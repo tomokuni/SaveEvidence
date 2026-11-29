@@ -294,56 +294,13 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.8.8, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.8.8, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
-      "esutil.ui.winui3.interop": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.8.8, )",
-          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
-          "Microsoft.WindowsAppSDK": "[2.0.1, )"
-        }
-      },
-      "esutil.ui.winui3.loupe": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.8.8, )",
-          "EsUtil.Platform.Core": "[0.8.8, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.8.8, )",
-          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
-          "Microsoft.WindowsAppSDK": "[2.0.1, )"
-        }
-      },
-      "esutil.ui.winui3.marquee": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.8.8, )",
-          "EsUtil.Platform.Core": "[0.8.8, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.8.8, )",
-          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
-          "Microsoft.WindowsAppSDK": "[2.0.1, )"
-        }
-      },
       "parts.capturepreview.controlwinui3": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.8.8, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.8.8, )",
-          "EsUtil.Ui.WinUI3.Loupe": "[0.8.8, )",
-          "EsUtil.Ui.WinUI3.Marquee": "[0.8.8, )",
+          "EsUtil.Platform.Core": "[0.9.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.9.0, )",
+          "EsUtil.Ui.WinUI3.Loupe": "[0.9.0, )",
+          "EsUtil.Ui.WinUI3.Marquee": "[0.9.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.6.5, )",
           "Parts.CapturePreview.Core": "[0.8.2, )"
@@ -352,9 +309,70 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.8.8, )",
-          "EsUtil.Feature.Marquee.Core": "[0.8.8, )",
-          "EsUtil.Platform.Core": "[0.8.8, )"
+          "EsUtil.Feature.Loupe.Core": "[0.9.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.9.0, )",
+          "EsUtil.Platform.Core": "[0.9.0, )"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "Jf6FDxNvOGGSHhyjs12819nuILop0kSTYW4hMDoU+DyOQYC/tAhK+kdb51kjbSxdZA6Ru5gAYPLMCE0g83i3sw==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.9.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "oGBensir7wvxhDkq1oziTIesXs9rdlVfQOeR5e+1xivRLY0X0/wzhagHOY3baFTLaO6UynSUCs1CgGofgY4XQQ==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.9.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "dds4uFeqB8JYa+CXC1JgtDhZ+U+SXqX6MGeW4BLcbcXa06+xWWdgDuBGqRe5+3X2EDcGxBvFy4qLP5xAelIlBQ=="
+      },
+      "EsUtil.Ui.WinUI3.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "4qVCnl92xv5UAlRH9DVTomEYFpUrZMKmZclAZKe/xAs8ycgOZj6Pw/KHgiZazoWe6+4hMz6lafXjhpf2SXn5Fg==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.9.0",
+          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
+          "Microsoft.WindowsAppSDK": "2.0.1"
+        }
+      },
+      "EsUtil.Ui.WinUI3.Loupe": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "Nrbpqlu5VMXM6RINb5cBQVxsAg6+mfgbVciX6v44Q+wKHyzVwlHB93tIgi3arDK27rirgfM8Zyp9LjAWzVMkGw==",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "0.9.0",
+          "EsUtil.Platform.Core": "0.9.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
+          "Microsoft.WindowsAppSDK": "2.0.1"
+        }
+      },
+      "EsUtil.Ui.WinUI3.Marquee": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "b1kyPSJa+R1EhJiU83GRIooxN+T8VOu2tlFas9q7c6EEV6hv04MwgS/e0VcRfMLq85BR4w+guRSc7pkE4BEAig==",
+        "dependencies": {
+          "EsUtil.Feature.Marquee.Core": "0.9.0",
+          "EsUtil.Platform.Core": "0.9.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
+          "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "Microsoft.Windows.SDK.BuildTools": {

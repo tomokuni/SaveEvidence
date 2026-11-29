@@ -324,13 +324,10 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.8.8, )",
+          "EsUtil.Platform.Core": "[0.9.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }
@@ -343,6 +340,12 @@
         "dependencies": {
           "Avalonia": "12.1.6"
         }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.9.0, )",
+        "resolved": "0.9.0",
+        "contentHash": "dds4uFeqB8JYa+CXC1JgtDhZ+U+SXqX6MGeW4BLcbcXa06+xWWdgDuBGqRe5+3X2EDcGxBvFy4qLP5xAelIlBQ=="
       }
     }
   }

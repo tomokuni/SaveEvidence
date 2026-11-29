@@ -11,15 +11,15 @@
     <!-- アプリの版から「使った EsUtil の版」を辿れるようにする（`+esutil.0.5.1`）。
          EsUtil はパッケージ参照であり、配布物だけを見ても版が分からないため、製品バージョンへ残す。
          SourceLink のコミット（`+<sha>`）は SDK が後ろへ足す。 -->
-    <EsUtilVersion>0.8.8</EsUtilVersion>
+    <EsUtilVersion>0.9.0</EsUtilVersion>
     <InformationalVersion Condition="'$(EsUtilVersion)' != ''">$(Version)+esutil.$(EsUtilVersion)</InformationalVersion>
 
-    <!-- **暫定**: 隣のリポジトリ EsUtil のソースを直接参照する（未公開の修正を試すときだけ）。
+    <!-- 隣のリポジトリ EsUtil のソースを直接参照する（未公開の修正を試すときだけ）。
          通常は false（公開パッケージを参照する。 規則は .github/依存関係.md §1）。
          true にすると Directory.Build.targets が `EsUtil.*` の PackageReference を、同じ名前の
          ProjectReference へ置き換える（復元の固定と DEP0007 の検査は一時的に外れる）。
          `dotnet build -p:EsUtilUseProjectReference=true` でも切り替えられる。 -->
-    <EsUtilUseProjectReference Condition="'$(EsUtilUseProjectReference)' == ''">true</EsUtilUseProjectReference>
+    <EsUtilUseProjectReference Condition="'$(EsUtilUseProjectReference)' == ''">false</EsUtilUseProjectReference>
     <EsUtilRepoRoot Condition="'$(EsUtilRepoRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\EsUtil'))</EsUtilRepoRoot>
   </PropertyGroup>
 

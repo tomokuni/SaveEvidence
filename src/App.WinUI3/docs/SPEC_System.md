@@ -219,8 +219,9 @@ classDiagram
   サムネイル生成のスケジューラ・容量制限付きキャッシュ・拡張子の判定・表示モードの文言・設定の写像は
   **コアの実装が単一所有**であり、本プロジェクトに同じ役割の型を持ちません（§4.2 の一覧）。
   内部型を使う理由は「公開 API を増やさずに UI 実装間で規則を 1 つに保つ」ことです。
-- **`EsUtil` リポジトリのプロジェクト**は `ProjectReference` の推移参照で解決します（本プロジェクトから
-  直接参照するのは `EsUtil.Ui.WinUI3.Interop` と `Parts.CapturePreview.ControlWinUI3` です）。
+- **`EsUtil` リポジトリのプロジェクト**は公開パッケージ（`PackageReference`）の推移参照で解決します（本プロジェクトから
+  直接参照するのは `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinUI3.Thumbnail` /
+  `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CapturePreview.ControlWinUI3` です）。
 
 ## 6. 例外処理ポリシー
 
