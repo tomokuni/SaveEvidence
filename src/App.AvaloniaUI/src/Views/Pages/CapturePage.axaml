@@ -45,6 +45,11 @@
                                   InputGesture="Ctrl+S"/>
                         <MenuItem Header="File - 注釈を開く"
                                   Click="OnOpenAnnotationsMenuClick"/>
+                        <MenuItem x:Name="DeleteAnnotationMenuItem"
+                                  Header="Annotation - 選択中の削除"
+                                  IsEnabled="False"
+                                  Click="OnDeleteAnnotationMenuClick"
+                                  InputGesture="Delete"/>
                         <Separator/>
                         <MenuItem Header="Clipboard - コピー"
                                   Command="{Binding CopyToClipboardCommand}"

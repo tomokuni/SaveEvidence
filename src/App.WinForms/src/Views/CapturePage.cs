@@ -767,6 +767,16 @@ internal static class CapturePage
             var menuStrip = new ContextMenuStrip();
             saveMenuItem = AddMenuItem(menuStrip, "画像を保存", "Ctrl+S", SaveImage, AppIcon.Save);
             AddMenuItem(menuStrip, "注釈を開く", "", () => _ = OpenAnnotationsAsync(annotation, viewModel, owner, viewModel.SaveFolderPathResolved));
+            var deleteAnnotationMenuItem = AddMenuItem(menuStrip, "注釈を削除", "Delete", () =>
+            {
+                if (annotation.Layer.DeleteSelected())
+                {
+                    viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+                }
+            });
+            deleteAnnotationMenuItem.Enabled = annotation.Layer.Selected is not null;
+            annotation.Layer.SelectionChanged += (_, _) =>
+                deleteAnnotationMenuItem.Enabled = annotation.Layer.Selected is not null;
             AddMenuItem(menuStrip, "コピー", "Ctrl+C", () => _ = viewModel.CopyToClipboardAsync());
             AddMenuItem(menuStrip, "貼り付け", "Ctrl+V", () => _ = PasteCoreAsync());
             menuStrip.Items.Add(new ToolStripSeparator());

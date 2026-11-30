@@ -550,6 +550,13 @@ internal static class CapturePage
         };
         var save = CreateMenuItem("File - 画像を保存", "Ctrl+S", () => _ = viewModel.SaveImageAsync(), CaptureIconFiles.Save);
         var openAnnotations = CreateMenuItem("File - 注釈を開く", null, () => _ = OpenAnnotationsAsync(annotation, viewModel, window));
+        var deleteAnnotation = CreateMenuItem("Annotation - 選択中の削除", "Delete", () =>
+        {
+            if (annotation.Layer.DeleteSelected())
+            {
+                viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+            }
+        });
         var copy = CreateMenuItem("Clipboard - コピー", "Ctrl+C", () => _ = viewModel.CopyToClipboardAsync());
         var paste = CreateMenuItem("Clipboard - 貼り付け", "Ctrl+V", () => _ = PasteAsync(services));
         var undo = CreateMenuItem("Image - 元に戻す", "Ctrl+Z", () => EditHistory.Undo(services.Main, services.UndoHistory));
@@ -562,6 +569,7 @@ internal static class CapturePage
 
         flyout.Items.Add(save);
         flyout.Items.Add(openAnnotations);
+        flyout.Items.Add(deleteAnnotation);
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(copy);
         flyout.Items.Add(paste);
@@ -586,10 +594,12 @@ internal static class CapturePage
             redo.IsEnabled = viewModel.HasPreviewImage;
             crop.IsEnabled = viewModel.HasPreviewImage;
             autoCrop.IsEnabled = viewModel.HasPreviewImage;
+            deleteAnnotation.IsEnabled = annotation.Layer.Selected is not null;
         }
 
         Apply();
         viewModel.PropertyChanged += (_, _) => Apply();
+        annotation.Layer.SelectionChanged += (_, _) => Apply();
 
         return new Button
         {

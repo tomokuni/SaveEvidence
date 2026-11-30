@@ -182,6 +182,7 @@ public sealed partial class CapturePage : UserControl
         // 注釈の保存（合成画像の描画は UI の仕事）と、色の表記・新規作成時の既定値を設定から反映する
         _viewModel.SaveCompanionFilesAsync = SaveAnnotationFilesAsync;
         AnnotationEditor.Layer.DocumentChanged += OnAnnotationDocumentChanged;
+        AnnotationEditor.Layer.SelectionChanged += (_, _) => UpdateAnnotationDeleteAvailability();
         ApplyAnnotationSettings();
 
         // CropViewControl（自己完結型複合コントロール）にロガーを注入する
@@ -606,6 +607,7 @@ public sealed partial class CapturePage : UserControl
 
         _annotationDocument = AnnotationEditor.Layer.Document;
         _viewModel.HasPendingAnnotationSave = true;
+        UpdateAnnotationDeleteAvailability();
     }
     /// <summary>注釈の文書を現在のプレビュー画像に合わせて作り直す。</summary>
     /// <remarks>
@@ -1034,6 +1036,28 @@ public sealed partial class CapturePage : UserControl
                 "注釈ファイルを開けませんでした。 ファイルが壊れている可能性があります。");
         }
     }
+
+    /// <summary>選択中の注釈を削除する（メニューの「Annotation - 選択中の削除」）。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">イベント情報。</param>
+    /// <remarks>
+    /// <b>削除はコアが単一所有する</b>（<c>AnnotationEditSession.DeleteSelected</c>。 履歴へ積まれるため
+    /// <c>Ctrl+Z</c> で戻せる）。 キーボードの <c>Delete</c> も注釈レイヤーが同じ処理を呼ぶ。
+    /// </remarks>
+    private void OnDeleteAnnotationMenuClick(object? sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+
+        if (AnnotationEditor.Layer.DeleteSelected())
+        {
+            _viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+        }
+    }
+
+    /// <summary>選択中の注釈があるかどうかに合わせて、削除のメニュー項目の可否を更新する。</summary>
+    private void UpdateAnnotationDeleteAvailability()
+        => DeleteAnnotationMenuItem.IsEnabled = AnnotationEditor.Layer.Selected is not null;
 
     /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>
     /// <returns>開く処理の非同期タスク。</returns>

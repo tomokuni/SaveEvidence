@@ -815,6 +815,13 @@ internal static class CapturePage
 
         Add("File - 画像を保存", () => _ = viewModel.SaveImageAsync(), () => viewModel.CanSave, "Ctrl+S", CaptureIconFiles.Save);
         Add("File - 注釈を開く", () => _ = OpenAnnotationsAsync(annotation, viewModel, viewModel.SaveFolderPathResolved));
+        Add("Annotation - 選択中の削除", () =>
+        {
+            if (annotation.Layer.DeleteSelected())
+            {
+                viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+            }
+        }, () => annotation.Layer.Selected is not null, "Delete");
         AddSeparator();
         Add("Clipboard - コピー", () => _ = viewModel.CopyToClipboardAsync(), () => viewModel.CanCopy, "Ctrl+C");
         Add("Clipboard - 貼り付け", () => _ = viewModel.PasteFromClipboardAsync(), () => viewModel.CanPaste, "Ctrl+V");
@@ -844,6 +851,7 @@ internal static class CapturePage
         }
 
         viewModel.PropertyChanged += (_, _) => RefreshEnabled();
+        annotation.Layer.SelectionChanged += (_, _) => RefreshEnabled();
 
         menu = new Border
         {
