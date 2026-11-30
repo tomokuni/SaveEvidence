@@ -230,7 +230,7 @@
           "EsUtil.Ui.MewUI.Interop": "[0.10.0, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.10.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.10.0, )",
-          "Parts.CapturePreview.Core": "[0.8.2, )"
+          "Parts.CapturePreview.Core": "[0.9.0, )"
         }
       },
       "parts.capturepreview.core": {

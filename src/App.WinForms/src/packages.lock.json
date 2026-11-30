@@ -111,8 +111,8 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )",
-          "Parts.CapturePreview.Core": "[0.8.2, )",
-          "Parts.LineDetection": "[0.8.2, )",
+          "Parts.CapturePreview.Core": "[0.9.0, )",
+          "Parts.LineDetection": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )"
@@ -125,7 +125,7 @@
           "EsUtil.Ui.WinForms.Interop": "[0.10.0, )",
           "EsUtil.Ui.WinForms.Loupe": "[0.10.0, )",
           "EsUtil.Ui.WinForms.Marquee": "[0.10.0, )",
-          "Parts.CapturePreview.Core": "[0.8.2, )"
+          "Parts.CapturePreview.Core": "[0.9.0, )"
         }
       },
       "parts.capturepreview.core": {
