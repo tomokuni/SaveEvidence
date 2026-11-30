@@ -1,14 +1,19 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Ocr;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.Parts.LineDetection;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.Core.ViewModels;
 
@@ -129,10 +134,29 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>MainViewModel の新しいインスタンスを初期化する。</summary>
     /// <param name="settingsService">設定サービス</param>
     /// <param name="imageWriter">画像書き込みサービス。 本番は <see cref="EsBitmapImageWriter"/>（コアの保存へ委譲する）を注入する。</param>
-    public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
+    /// <param name="textRecognizer">文字認識の実行手段。 null の場合は文字認識を使わない（ボタンが無効になる）。</param>
+    /// <param name="logger">ログの出力先（文字認識の記録に使う）。 null の場合は記録しない。</param>
+    /// <param name="textClipboard">認識した文字のクリップボードへの書き込み。 null の場合は Windows の標準実装を使う。</param>
+    public MainViewModel(
+        ISettingsService settingsService,
+        IImageWriter imageWriter,
+        ITextRecognizer? textRecognizer = null,
+        ILogger? logger = null,
+        IClipboardService? textClipboard = null)
     {
         _settingsService = settingsService;
         _imageWriter = imageWriter;
+        _textClipboard = textClipboard ?? new WinClipboard();
+
+        if (textRecognizer is not null)
+        {
+            _textRecognition = new TextRecognitionCore(textRecognizer, logger);
+            _textRecognitionAvailability = textRecognizer.GetAvailability();
+        }
+        else
+        {
+            _textRecognitionAvailability = TextRecognitionAvailability.Unavailable();
+        }
 
         var settings = _settingsService.Current;
         _fileNameTemplateText = settings.FileNameTemplate;
@@ -153,6 +177,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPreviewImage))]
     [NotifyPropertyChangedFor(nameof(CanCopy))]
     [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanRecognizeText))]
     [NotifyPropertyChangedFor(nameof(SavedFileName))]
     [NotifyPropertyChangedFor(nameof(ImageSizeDisplayText))]
     private EsReadOnlyBitmap? _previewImage;
@@ -428,6 +453,9 @@ public sealed partial class MainViewModel : ObservableObject
         _lastSavedFilePath = null;
         HasPendingAnnotationSave = false;
 
+        // 文字認識の結果も画像に属する（実行中の認識を取り消し、結果と重ね表示を消す）
+        ResetTextRecognition();
+
         // 差し替えは利用者の画像（撮影・切り出し・貼り付け等）のため初期画像ではない
         // （初期画像を設定する経路は SetStartupPreviewImage が印を引き継がせる）
         var wasStartupImage = _isStartupImage;
@@ -542,6 +570,9 @@ public sealed partial class MainViewModel : ObservableObject
         _savedTemplateText = FileNameTemplateText;
         OnPropertyChanged(nameof(HasTemplateChangedSinceSave));
         OnPropertyChanged(nameof(CanSave));
+
+        // 同じ画像の文字認識の結果があれば読み込んで重ね表示を再現する（寸法が一致する場合だけ）
+        TryLoadTextRecognition(imagePath);
         return true;
     }
 
@@ -877,6 +908,9 @@ public sealed partial class MainViewModel : ObservableObject
 
             // 撮影の通知を保存の通知で置き換える（保存後に何が起きたかがステータスバーで分かるようにする）
             StatusMessage = StatusMessages.SaveCompleted();
+
+            // 文字認識の結果があれば画像の隣へ残す（保存済みの画像でのみ書けるため、保存の完了後に書く）
+            TrySaveTextRecognition();
 
             // 注釈などの付随ファイルを書く（設定されていない UI は注釈を使わない）
             if (HasPendingAnnotationSave && SaveCompanionFilesAsync is not null)

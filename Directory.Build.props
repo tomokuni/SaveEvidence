@@ -14,13 +14,16 @@
     <EsUtilVersion>0.10.0</EsUtilVersion>
     <InformationalVersion Condition="'$(EsUtilVersion)' != ''">$(Version)+esutil.$(EsUtilVersion)</InformationalVersion>
 
-    <!-- 隣のリポジトリ EsUtil のソースを直接参照する（未公開の修正を試すときだけ）。
-         通常は false（公開パッケージを参照する。 規則は .github/依存関係.md §1）。
-         true にすると Directory.Build.targets が `EsUtil.*` の PackageReference を、同じ名前の
-         ProjectReference へ置き換える（復元の固定と DEP0007 の検査は一時的に外れる）。
-         `dotnet build -p:EsUtilUseProjectReference=true` でも切り替えられる。 -->
-    <EsUtilUseProjectReference Condition="'$(EsUtilUseProjectReference)' == ''">false</EsUtilUseProjectReference>
-    <EsUtilRepoRoot Condition="'$(EsUtilRepoRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\EsUtil'))</EsUtilRepoRoot>
+    <!-- 隣のリポジトリ EsUtil のソースを参照する（**現在は既定で true**）。
+         EsUtil の文字認識（OCR）を本アプリと同時に開発しているため、公開パッケージを待たずに
+         プロジェクト参照で使う（規則は .github/依存関係.md §1）。
+         EsUtil の OCR を nuget.org へ公開したら false へ戻す（パッケージ参照）。
+         `dotnet build -p:EsUtilUseProjectReference=false` で切り替えられる。
+         **参照先の探索**: ローカルは隣の `..\EsUtil`、CI は `EsUtil/`（ワークスペース内へチェックアウト）。 -->
+    <EsUtilUseProjectReference Condition="'$(EsUtilUseProjectReference)' == ''">true</EsUtilUseProjectReference>
+    <_SeSiblingEsUtilRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\EsUtil'))</_SeSiblingEsUtilRoot>
+    <EsUtilRepoRoot Condition="'$(EsUtilRepoRoot)' == '' And Exists('$(_SeSiblingEsUtilRoot)')">$(_SeSiblingEsUtilRoot)</EsUtilRepoRoot>
+    <EsUtilRepoRoot Condition="'$(EsUtilRepoRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)EsUtil'))</EsUtilRepoRoot>
   </PropertyGroup>
 
   <PropertyGroup>

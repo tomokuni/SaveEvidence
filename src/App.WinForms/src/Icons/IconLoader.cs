@@ -125,6 +125,8 @@ internal static class IconLoader
         AppIcon.WindowSelect => CaptureIconFiles.WindowSelect,
         AppIcon.AreaSelect => CaptureIconFiles.AreaSelect,
         AppIcon.Crop => CaptureIconFiles.Crop,
+        AppIcon.TextRecognition => CaptureIconFiles.TextRecognition,
+        AppIcon.Copy => CaptureIconFiles.Copy,
         AppIcon.ZoomIn => "ic_fluent_add_circle_24_regular.svg",
         AppIcon.ZoomOut => "ic_fluent_subtract_circle_24_regular.svg",
         AppIcon.ZoomFit => "ic_fluent_page_fit_24_regular.svg",

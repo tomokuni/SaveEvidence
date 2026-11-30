@@ -32,6 +32,8 @@
     <PackageReference Include="EsUtil.Platform.Core" />
     <!-- 注釈ファイルの名前の規則（接尾辞・目印）は注釈のコアが単一所有する -->
     <PackageReference Include="EsUtil.Feature.Annotation.Core" />
+    <!-- 文字認識（OCR）の手順・結果の JSON・重ね表示の描画計画（Windows の OCR は Platform.Core が持つ） -->
+    <PackageReference Include="EsUtil.Feature.TextRecognition.Core" />
     <!-- 自動切り出しの矩形検出（LineDetection は UI 非依存） -->
     <ProjectReference Include="..\..\Parts.LineDetection\src\Parts.LineDetection.csproj" />
   </ItemGroup>

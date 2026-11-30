@@ -106,6 +106,14 @@ jobs:
       - name: チェックアウト
         uses: actions/checkout@v7
 
+      # 文字認識（OCR）を同時に開発しているため、EsUtil のソースをワークスペース内へ置く
+      # （`EsUtilRepoRoot` が `EsUtil/` を探索する。 規則は .github/依存関係.md §1）
+      - name: EsUtil をチェックアウト
+        uses: actions/checkout@v7
+        with:
+          repository: tomokuni/EsUtil
+          path: EsUtil
+
       # .NET SDK は global.json が単一所有する（版をワークフローへ書かない）。
       - name: .NET SDK を導入
         uses: actions/setup-dotnet@v6

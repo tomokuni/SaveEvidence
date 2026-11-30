@@ -18,6 +18,12 @@ public static class CaptureIconFiles
     /// <summary>切り出しのアイコン。</summary>
     public const string Crop = "ic_fluent_crop_24_regular.svg";
 
+    /// <summary>文字認識（OCR）のアイコン。</summary>
+    public const string TextRecognition = "ic_fluent_scan_text_24_regular.svg";
+
+    /// <summary>認識した文字をコピーするアイコン。</summary>
+    public const string Copy = "ic_fluent_copy_24_regular.svg";
+
     /// <summary>メニュー（三本線）のアイコン。</summary>
     public const string Menu = "ic_fluent_navigation_24_regular.svg";
 }

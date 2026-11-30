@@ -83,6 +83,43 @@ public static class StatusMessages
     /// </remarks>
     public static string AnnotationDeleted() => "注釈を削除しました（Ctrl+Z で元に戻せます）。";
 
+    /// <summary>文字認識を開始したことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionStarted() => "文字を認識しています…";
+
+    /// <summary>文字認識が完了したことを通知する文言を取得する。</summary>
+    /// <param name="lineCount">認識した行の数。</param>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionCompleted(int lineCount)
+        => string.Create(CultureInfo.InvariantCulture, $"文字を認識しました（{lineCount} 行）");
+
+    /// <summary>文字が見つからなかったことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionNoText() => "文字が見つかりませんでした。";
+
+    /// <summary>文字認識を利用できないことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    /// <remarks>Windows の OCR 言語が入っていない環境で使う（設定への導線は文言で示す）。</remarks>
+    public static string TextRecognitionUnavailable()
+        => "文字認識を利用できません（Windows の OCR 言語がインストールされていません）。";
+
+    /// <summary>文字認識に失敗したことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionFailed() => "文字認識に失敗しました。";
+
+    /// <summary>文字認識の結果を保存できなかったことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    /// <remarks>画像の保存は成功しているため、結果が残らないことだけを伝える。</remarks>
+    public static string TextRecognitionResultSaveFailed() => "文字認識の結果を保存できませんでした。";
+
+    /// <summary>認識した文字をコピーしたことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionCopied() => "文字をコピーしました。";
+
+    /// <summary>認識した文字をコピーできなかったことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionCopyFailed() => "文字をコピーできませんでした。";
+
     /// <summary>「幅 x 高さ」の表記を取得する（カルチャに依存させない）。</summary>
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>

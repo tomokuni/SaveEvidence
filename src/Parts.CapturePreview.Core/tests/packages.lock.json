@@ -181,6 +181,21 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
+      "esutil.feature.loupe.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.marquee.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
@@ -188,30 +203,6 @@
           "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )"
         }
-      },
-      "EsUtil.Feature.Loupe.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Feature.Marquee.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
       }
     }
   }

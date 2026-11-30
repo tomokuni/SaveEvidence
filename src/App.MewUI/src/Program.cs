@@ -63,7 +63,12 @@ internal static class Program
         // AppLogging が変更通知を購読して切り替える。 再起動は要らない）
         AppLogging.ApplySettings(settings.Current);
 
-        var viewModel = new MainViewModel(settings, new EsBitmapImageWriter());
+        var viewModel = new MainViewModel(
+            settings,
+            new EsBitmapImageWriter(),
+            new WinOcrTextRecognizer(),
+            AppLog.CreateLogger(nameof(MainViewModel)),
+            new WinClipboard());
 
         // Undo / Redo 履歴はキャプチャページと 履歴で共有する（画像編集の直前に現在の画像を積む）
         var undoStack = new UndoHistory();

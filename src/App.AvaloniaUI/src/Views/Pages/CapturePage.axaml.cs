@@ -20,6 +20,7 @@ using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
@@ -86,6 +87,9 @@ public sealed partial class CapturePage : UserControl
     /// ショートカットを効かせるため、ページではなくウィンドウ（<see cref="TopLevel"/>）へ登録する。
     /// </remarks>
     private TopLevel? _shortcutTopLevel;
+
+    /// <summary>文字認識の重ね表示の描画計画を解決する（外観も保持する）。</summary>
+    private readonly TextRecognitionPresenter _textRecognitionPresenter = new();
 
     // アプリケーションロガー
     private static readonly ILogger s_logger = AppLog.CreateLogger("CapturePage");
@@ -262,6 +266,10 @@ public sealed partial class CapturePage : UserControl
                     // 自動切り出しの矩形オーバーレイを更新する
                     UpdateAutoCropOverlay();
                     break;
+                case nameof(MainViewModel.TextRecognitionDocument):
+                case nameof(MainViewModel.IsTextRecognitionVisible):
+                    UpdateTextRecognitionOverlay();
+                    break;
             }
         };
 
@@ -308,6 +316,10 @@ public sealed partial class CapturePage : UserControl
         // Capture メニューにホットキー設定（SelectScreenHotKey 等）を表示する
         // ホットキーはグローバル登録（WM_HOTKEY）のため、Ctrl ショートカット（Ctrl+Q 等）とは独立して動作する
         UpdateCaptureHotKeyGestures();
+
+        // 文字認識（OCR）の重ね表示と結果パネルを初期化する
+        InitializeTextRecognition();
+
         _settingsService.Current.PropertyChanged -= OnSettingsPropertyChanged;
         _settingsService.Current.PropertyChanged += OnSettingsPropertyChanged;
     }
@@ -531,12 +543,16 @@ public sealed partial class CapturePage : UserControl
         WindowSelectIcon.Data = IconLoader.LoadGeometry(CaptureIconFiles.WindowSelect);
         AreaSelectIcon.Data = IconLoader.LoadGeometry(CaptureIconFiles.AreaSelect);
         CropIcon.Data = IconLoader.LoadGeometry(CaptureIconFiles.Crop);
+        TextRecognitionIcon.Data = IconLoader.LoadGeometry(CaptureIconFiles.TextRecognition);
+        TextRecognitionCopyIcon.Data = IconLoader.LoadGeometry(CaptureIconFiles.Copy);
 
         SaveMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.Save);
         CaptureScreenMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.ScreenSelect);
         CaptureWindowMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.WindowSelect);
         CaptureAreaMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.AreaSelect);
         CropMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.Crop);
+        TextRecognitionMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.TextRecognition);
+        TextRecognitionCopyMenuItem.Icon = CreateMenuIcon(CaptureIconFiles.Copy);
 
         // ステータスバーのズーム（⊕⊖）アイコン
         ZoomOutIcon.Data = IconLoader.LoadGeometry("ic_fluent_subtract_circle_24_regular.svg");
@@ -551,6 +567,63 @@ public sealed partial class CapturePage : UserControl
             Width = ToolbarMetrics.IconSize,
             Height = ToolbarMetrics.IconSize,
         };
+
+    // ====================================================================
+    // 文字認識 (OCR)
+    // ====================================================================
+
+    /// <summary>文字認識の重ね表示と操作の配線を初期化する。</summary>
+    /// <remarks>
+    /// 文言・文字の大きさは <see cref="TextRecognitionTexts"/>（App.Core）と <see cref="TextRecognitionPresenter"/> が
+    /// 単一所有する。 結果は右側のパネルではなく画像へ重ねて描く。
+    /// </remarks>
+    private void InitializeTextRecognition()
+    {
+        ToolTip.SetTip(
+            TextRecognitionButton,
+            _viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip);
+        ToolTip.SetTip(TextRecognitionCopyButton, TextRecognitionTexts.CopyToolTip);
+        TextRecognitionOverlay.Appearance = _textRecognitionPresenter.Appearance;
+
+        _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
+
+        // ズーム・パン・ウィンドウの大きさが変わると画像の表示矩形も変わる
+        CropView.ViewportChanged += (_, _) => UpdateTextRecognitionOverlay();
+        CropView.ZoomChanged += (_, _) => UpdateTextRecognitionOverlay();
+        CropView.SizeChanged += (_, _) => UpdateTextRecognitionOverlay();
+        UpdateTextRecognitionOverlay();
+    }
+
+    /// <summary>文字認識の重ね表示を現在の画像の表示矩形へ合わせる。</summary>
+    private void UpdateTextRecognitionOverlay()
+    {
+        if (!_viewModel.IsTextRecognitionVisible || _viewModel.TextRecognitionDocument is not { } document)
+        {
+            TextRecognitionOverlay.Plan = TextRecognitionDrawPlan.Empty;
+            return;
+        }
+
+        var rect = CropView.ImageRectViewport();
+        TextRecognitionOverlay.Plan = _textRecognitionPresenter.ResolveDrawPlan(
+            document,
+            new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+    }
+
+    /// <summary>ツールバーの文字認識ボタンのクリック時に認識を開始する。</summary>
+    private void OnTextRecognitionButtonClick(object? sender, RoutedEventArgs e)
+        => _ = _viewModel.RecognizeTextAsync();
+
+    /// <summary>メニューの文字認識のクリック時に認識を開始する。</summary>
+    private void OnTextRecognitionMenuClick(object? sender, RoutedEventArgs e)
+        => _ = _viewModel.RecognizeTextAsync();
+
+    /// <summary>認識した文字をクリップボードへコピーする。</summary>
+    private async void OnTextRecognitionCopyClick(object? sender, RoutedEventArgs e)
+        => await _viewModel.CopyRecognizedTextAsync();
+
+    /// <summary>重ね表示を終了する（結果は保持する）。</summary>
+    private void OnTextRecognitionHideMenuClick(object? sender, RoutedEventArgs e)
+        => _viewModel.CloseTextRecognitionCommand.Execute(null);
 
     /// <summary>ファイル名テンプレートの ToolTip（プレースホルダ・オートインクリメントの説明）を構築する。</summary>
     /// <returns>ToolTip として表示する文言。</returns>

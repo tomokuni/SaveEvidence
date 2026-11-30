@@ -261,7 +261,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
 **SBOM（CycloneDX）は `.github/scripts/generateSbom.ps1` が作ります**（ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json) が単一所有し、`dotnet tool restore` で揃います）。 何のために付けるか:
 
 - 配布物（zip）からは「どの依存のどの版を使ったか」が分からない。 SBOM があれば、**公開済みの配布物から依存を辿れる**。
-- **EsUtil の版も SBOM に載る**（`EsUtil.*` はパッケージ参照のため、exe のプロパティだけでは分からない）。 アプリ側の版と併せて追跡できる。
+- **EsUtil は現在プロジェクト参照のため、SBOM のパッケージ一覧には載りません**（EsUtil のソースは exe へ取り込まれる。 製品バージョンの `+esutil.<版>` で使った版を辿れる）。 公開パッケージ参照へ戻した場合は `EsUtil.*` が SBOM に載ります。
 - SBOM は **`dry-run-pack` と `release` で作る**（`dry-run` では作らない。 作れない状態を公開前に検出するため、公開物の中身まで確かめたいときは `dry-run-pack` を使う）。
 - **SBOM の作成は配布物の作成と並列に走ります**（配布物は SBOM を使わないため。 直列にすると SBOM の所要時間を毎回待つことになります）。 順序は `verify` →（`sbom` と `publish` が同時）→ `release` です。
 
@@ -282,7 +282,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
   - **AOT 版**: **Native AOT はネイティブ DLL を exe へ内包できない**（実測 2026-10-20）。 Windows App SDK フレームワーク依存のままでは `PublishSingleFile` も拒否されるため、フォルダー配布になります。
   - **Single 版**: `SaveEvidenceSelfContained=true`（Windows App Runtime と .NET を同梱）+ `PublishSingleFile=true` + `IncludeNativeLibrariesForSelfExtract=true` で **1 つの exe** になります（起動・描画・終了・設定の往復を実測で確認済み）。 **何も導入できない環境（Windows Sandbox・まっさらな VM）向け**です。
   - **Single 版は `MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY` をプログラム開始前に設定する必要があります**（Windows App SDK の単一ファイル配布の要件）。 `Program.Main` が単一ファイルかを判定して設定します（`IsSingleFileBundle`）。
-  - **参照プロジェクトも単一ファイル公開の構成に追随させる必要があります**（`PublishSingleFile` は `ProjectReference` へ伝播する。 実測 2026-11-10: `Parts.CapturePreview.ControlWinUI3` に `EnableMsixTooling`（RID 指定時）と `WindowsAppSDKSingleFileVerifyConfiguration=false` を追加。 後者は**クラス ライブラリに `WindowsAppSDKSelfContained` を設定できない**ため必要な措置）。
+  - **単一ファイル公開の指定は、利用側のアプリのプロパティとして有効にします**（`-p:PublishSingleFile=true` は `ProjectReference` へ伝播し、Windows App SDK のライブラリが `PublishSingleFile requires …` で失敗する。 実測 2026-11-30: `src/App.WinUI3/src/App.WinUI3.csproj` の `SaveEvidenceSelfContained` のときだけ有効にする）。 参照プロジェクトへ伝播する構成（`-p:SaveEvidenceSelfContained=true`）は、ライブラリが単一ファイルの対象にならないため、そのまま使えます。
 
 - **WinUI 3 版は Windows App Runtime を同梱しません**（`WindowsAppSDKSelfContained=false`）。 フレームワーク依存はコード ページを他のアプリと共有するため、**起動が速くメモリも少なく**、Windows App SDK の保守も効きます（配布物の構成とサイズは `.github/verify/verifyPublish.ps1` が実測して表示します）。
 - **Windows App Runtime が無い環境への導入は `EsUtil.Ui.WinUI3.Interop` が担います**（`Bootstrapping.WindowsAppRuntimeBootstrap`。 EsUtil 0.5.2 で公開）。 **WinUI 3 版は起動時にその実装で確認し、無ければ案内（自動インストール / ダウンロード ページ / 終了）を出して導入します**（SDK の自動初期化は `WindowsAppSdkBootstrapInitialize=false` で止めています）。 **テストと配布物の起動検証は同じランタイムが要る**ため、CI はビルドの前と配布物の起動検証の前に導入します（`.github/scripts/installWindowsAppRuntime.ps1`。 [`検証手順.md`](検証手順.md) §17）。

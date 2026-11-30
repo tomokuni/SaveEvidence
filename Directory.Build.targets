@@ -122,15 +122,115 @@
   </Target>
   <!-- ============================================================
        **暫定**: EsUtilUseProjectReference=true のときだけ、`EsUtil.*` の PackageReference を
-       隣のリポジトリ（..\EsUtil）の ProjectReference へ置き換える。
-       未公開の修正を試すための切り替えであり、通常のビルドでは使わない
+       隣のリポジトリ（EsUtil）の ProjectReference へ置き換える。
+       文字認識（OCR）を EsUtil と同時に開発している間は既定で true（プロジェクト参照）。
+       EsUtil の OCR を nuget.org へ公開したら false へ戻す
        （規則は .github/依存関係.md §1。 復元の固定と DEP0007 の検査はこの間だけ外れる）。
+
+       **対応表をここに 1 か所だけ書く理由**: 評価の時点では項目のメタデータ（Identity）を
+       条件で参照できないため、パッケージ名からプロジェクトのパスを機械的に導けない。
+       宣言したパッケージだけを対象にする（宣言していないプロジェクトを足さない）。
        ============================================================ -->
+  <ItemGroup>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj">
+      <PackageName>EsUtil.Platform.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj">
+      <PackageName>EsUtil.Feature.Loupe.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj">
+      <PackageName>EsUtil.Feature.Marquee.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.Thumbnail.Core\src\EsUtil.Feature.Thumbnail.Core.csproj">
+      <PackageName>EsUtil.Feature.Thumbnail.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.Annotation.Core\src\EsUtil.Feature.Annotation.Core.csproj">
+      <PackageName>EsUtil.Feature.Annotation.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.Core\src\EsUtil.Feature.TextRecognition.Core.csproj">
+      <PackageName>EsUtil.Feature.TextRecognition.Core</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Annotation\src\EsUtil.Ui.AvaloniaUI.Annotation.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.Annotation</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\ColorSelector\src\EsUtil.Ui.AvaloniaUI.ColorSelector.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.ColorSelector</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.Interop</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Loupe\src\EsUtil.Ui.AvaloniaUI.Loupe.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.Loupe</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Marquee\src\EsUtil.Ui.AvaloniaUI.Marquee.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Thumbnail\src\EsUtil.Ui.AvaloniaUI.Thumbnail.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.Thumbnail</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Annotation\src\EsUtil.Ui.MewUI.Annotation.csproj">
+      <PackageName>EsUtil.Ui.MewUI.Annotation</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\ColorSelector\src\EsUtil.Ui.MewUI.ColorSelector.csproj">
+      <PackageName>EsUtil.Ui.MewUI.ColorSelector</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Interop\src\EsUtil.Ui.MewUI.Interop.csproj">
+      <PackageName>EsUtil.Ui.MewUI.Interop</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Loupe\src\EsUtil.Ui.MewUI.Loupe.csproj">
+      <PackageName>EsUtil.Ui.MewUI.Loupe</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Marquee\src\EsUtil.Ui.MewUI.Marquee.csproj">
+      <PackageName>EsUtil.Ui.MewUI.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Thumbnail\src\EsUtil.Ui.MewUI.Thumbnail.csproj">
+      <PackageName>EsUtil.Ui.MewUI.Thumbnail</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Annotation\src\EsUtil.Ui.WinForms.Annotation.csproj">
+      <PackageName>EsUtil.Ui.WinForms.Annotation</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Interop\src\EsUtil.Ui.WinForms.Interop.csproj">
+      <PackageName>EsUtil.Ui.WinForms.Interop</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Loupe\src\EsUtil.Ui.WinForms.Loupe.csproj">
+      <PackageName>EsUtil.Ui.WinForms.Loupe</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Marquee\src\EsUtil.Ui.WinForms.Marquee.csproj">
+      <PackageName>EsUtil.Ui.WinForms.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Thumbnail\src\EsUtil.Ui.WinForms.Thumbnail.csproj">
+      <PackageName>EsUtil.Ui.WinForms.Thumbnail</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Annotation\src\EsUtil.Ui.WinUI3.Annotation.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.Annotation</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\ColorSelector\src\EsUtil.Ui.WinUI3.ColorSelector.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.ColorSelector</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Interop\src\EsUtil.Ui.WinUI3.Interop.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.Interop</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Loupe\src\EsUtil.Ui.WinUI3.Loupe.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.Loupe</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Marquee\src\EsUtil.Ui.WinUI3.Marquee.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Thumbnail\src\EsUtil.Ui.WinUI3.Thumbnail.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.Thumbnail</PackageName>
+    </_SeEsUtilProject>
+  </ItemGroup>
+
   <ItemGroup Condition="'$(EsUtilUseProjectReference)' == 'true'">
-    <_SeEsUtilPackageReference Include="@(PackageReference)"
-                               Condition="$([System.String]::Copy('%(Identity)').StartsWith('EsUtil.'))" />
-    <PackageReference Remove="@(_SeEsUtilPackageReference)" />
-    <ProjectReference Include="@(_SeEsUtilPackageReference->'$(EsUtilRepoRoot)\**\%(Identity).csproj')" />
+    <!-- 宣言していないパッケージの対応を外し、残った対応だけをプロジェクト参照へ変える。 -->
+    <_SeEsUtilUndeclared Include="@(_SeEsUtilProject)" />
+    <_SeEsUtilDeclared Include="@(PackageReference)">
+      <PackageName>%(Identity)</PackageName>
+    </_SeEsUtilDeclared>
+    <_SeEsUtilUndeclared Remove="@(_SeEsUtilDeclared)" MatchOnMetadata="PackageName" />
+    <_SeEsUtilProject Remove="@(_SeEsUtilUndeclared)" />
+    <PackageReference Remove="EsUtil.*" />
+    <ProjectReference Include="@(_SeEsUtilProject)" />
   </ItemGroup>
 
 </Project>

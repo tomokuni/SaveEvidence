@@ -66,6 +66,11 @@
   <PropertyGroup Condition="'$(SaveEvidenceSelfContained)' == 'true'">
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
+    <!-- 単一ファイル化も**本プロジェクトのプロパティ**として有効にする（コマンド ラインの
+         `-p:PublishSingleFile=true` は参照プロジェクトへ伝播し、Windows App SDK のライブラリ側で
+         `PublishSingleFile requires ...` により失敗する。 実測 2026-11-30）。 -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- 自己完結でビルドしたことをコードへ伝える（抑制属性も実行時判定も使わずに済む）。
          Program.Main はこの定数があるときだけ `MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY` を設定する
          （Windows App SDK の単一ファイル配布の要件。 実測 2026-11-10）。 -->

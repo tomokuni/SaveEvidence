@@ -2,39 +2,6 @@
   "version": 2,
   "dependencies": {
     "net11.0-windows10.0.17763": {
-      "EsUtil.Ui.WinForms.Annotation": {
-        "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "lHhDGP7ImcnRKKaI1L64AN1Gdq3Z8bE9PsnVu+aNhrIUWfIiYKlnc4bs2rQp/wP+7VAfw7CZ4Smn1oGCdUfoPA==",
-        "dependencies": {
-          "EsUtil.Feature.Annotation.Core": "0.10.0",
-          "EsUtil.Feature.Marquee.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0",
-          "EsUtil.Ui.WinForms.StyledText": "0.10.0"
-        }
-      },
-      "EsUtil.Ui.WinForms.Interop": {
-        "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "XJfrQXDjWwqgNBGHRu/6yG4y3iB6ca0Re8/M15tuesYRVM990rNgJsCbFd/EjGnHLtwzpciCu80f9QLO8hhmrA==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Ui.WinForms.Thumbnail": {
-        "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "7R7eKW9a1uctIQYjz6GGmYZVnzlISuqQgtrNHAyM+7b8AoxOgA4DACJwnCrLTPSbEe8BntE12l12LQpmMB10Jw==",
-        "dependencies": {
-          "EsUtil.Feature.Thumbnail.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
-        }
-      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.339, )",
@@ -87,35 +54,106 @@
           "Serilog": "4.2.0"
         }
       },
-      "EsUtil.Feature.StyledText.Core": {
-        "type": "Transitive",
-        "resolved": "0.10.0",
-        "contentHash": "T8mhUTXoBgsqlrcarvLZtfX6I7w1TGAqeVp7rGIQoOqEpPO+y9eMvo0nHnFLlXTbSTqvnVDVpZh6WLgFX2c0SQ==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Ui.WinForms.StyledText": {
-        "type": "Transitive",
-        "resolved": "0.10.0",
-        "contentHash": "Po81JYs199OtNiJOlLaxx5oGoG7VYJe4rmaN9wJ0Io29pZVZHmeY06+O/vMfn/7HSZ+gmBVxWwE1v3lSe3OuIw==",
-        "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
-        }
-      },
       "app.core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
           "Parts.LineDetection": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )"
+        }
+      },
+      "esutil.feature.annotation.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.StyledText.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.loupe.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.marquee.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.styledtext.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.thumbnail.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
+      "esutil.ui.winforms.annotation": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.StyledText": "[0.10.0, )"
+        }
+      },
+      "esutil.ui.winforms.interop": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.ui.winforms.loupe": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
+        }
+      },
+      "esutil.ui.winforms.marquee": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
+        }
+      },
+      "esutil.ui.winforms.styledtext": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.StyledText.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
+        }
+      },
+      "esutil.ui.winforms.thumbnail": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Thumbnail.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
         }
       },
       "parts.capturepreview.controlwinforms": {
@@ -149,71 +187,6 @@
         "requested": "[8.4.2, )",
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
-      },
-      "EsUtil.Feature.Annotation.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "BqEyVumQyTzEiiNm01PuhkkhwI3n6Guk+0ovztGKKZi2RoxEj7LVM22MWUenKb961rXDCsuCzRFCtaq5bFt0Zg==",
-        "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Feature.Loupe.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Feature.Marquee.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Feature.Thumbnail.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "7/QGE0qOsIkqCwkQ53hqigTa4Z9DDcIPUWL1DkxmQ1I7LYa9xzIViFzHqEOVuzFvq2nlS3hZmS8Lq3Cql2Dz+w==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
-        }
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
-      },
-      "EsUtil.Ui.WinForms.Loupe": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "KA1B/NFds5yzxt0XUpO+Q1Ox9r+lad0i8+6zrc7wTxsL0bWCMbdfnjNpbjxHaUPgaUUr1bxDUXSRIgcuCxTVjQ==",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
-        }
-      },
-      "EsUtil.Ui.WinForms.Marquee": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "274/N7khCjEwdK7MSJryuiuASH3zOnT6JYKfWS1UjCQSag5bvVsLh9SsmoAL56qPJu6+r5TxyGPdBsxlawzIlQ==",
-        "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
-        }
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",

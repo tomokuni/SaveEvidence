@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:EsUtil.SaveEvidence.App.Core.ViewModels;assembly=App.Core"
              xmlns:crop="clr-namespace:EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;assembly=Parts.CapturePreview.ControlAvaloniaUI"
+             xmlns:controls="clr-namespace:EsUtil.SaveEvidence.App.AvaloniaUI.Controls"
              xmlns:annotation="clr-namespace:EsUtil.Ui.AvaloniaUI.Annotation;assembly=EsUtil.Ui.AvaloniaUI.Annotation"
              x:Class="EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages.CapturePage"
              x:DataType="vm:MainViewModel">
@@ -84,6 +85,18 @@
                                   IsEnabled="{Binding CanCopy}"
                                   Click="OnCropMenuClick"
                                   InputGesture="Ctrl+R"/>
+                        <MenuItem x:Name="TextRecognitionMenuItem"
+                                  Header="Text - 文字認識"
+                                  IsEnabled="{Binding CanRecognizeText}"
+                                  Click="OnTextRecognitionMenuClick"/>
+                        <MenuItem x:Name="TextRecognitionCopyMenuItem"
+                                  Header="Text - 認識した文字をコピー"
+                                  IsEnabled="{Binding HasTextRecognition}"
+                                  Click="OnTextRecognitionCopyClick"/>
+                        <MenuItem x:Name="TextRecognitionHideMenuItem"
+                                  Header="Text - 重ね表示を終了"
+                                  IsEnabled="{Binding IsTextRecognitionVisible}"
+                                  Click="OnTextRecognitionHideMenuClick"/>
                         <MenuItem Header="Crop - 自動切り出し"
                                   IsEnabled="{Binding CanCopy}"
                                   Command="{Binding AutoCropWindowCommand}"/>
@@ -150,6 +163,14 @@
             <Button x:Name="CropButton" Classes="toolbar toolbar-icon" ToolTip.Tip="切り出し（切出しモード開始/終了）" IsEnabled="{Binding CanCopy}" Click="OnCropButtonClick" Margin="1" VerticalAlignment="Center">
                 <PathIcon x:Name="CropIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
             </Button>
+            <!-- 文字認識（OCR）。 結果はプレビュー（画像）へ重ねて描き、認識した文字をその場に表示する -->
+            <Button x:Name="TextRecognitionButton" Classes="toolbar toolbar-icon" IsEnabled="{Binding CanRecognizeText}" Click="OnTextRecognitionButtonClick" Margin="1" VerticalAlignment="Center">
+                <PathIcon x:Name="TextRecognitionIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
+            </Button>
+            <!-- 認識した文字のコピー（結果があるときだけ押せる） -->
+            <Button x:Name="TextRecognitionCopyButton" Classes="toolbar toolbar-icon" IsEnabled="{Binding HasTextRecognition}" Click="OnTextRecognitionCopyClick" Margin="1" VerticalAlignment="Center">
+                <PathIcon x:Name="TextRecognitionCopyIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
+            </Button>
 
             <!-- キャプチャ時にタスク バーを隠す（設定ページの同じ項目と連動する。 変更通知で互いの表示が追従する） -->
             <Border Classes="toolbar-separator"/>
@@ -163,7 +184,7 @@
         </WrapPanel>
 
         <!-- メイン画像エリア（背景色は他の UI 版と同じ。 テーマ別の値は AppPalette が単一所有する） -->
-        <Grid Grid.Row="1" x:Name="ImageAreaGrid"
+        <Grid Grid.Row="1" x:Name="ImageAreaGrid" ColumnDefinitions="*"
               Background="{DynamicResource ImageAreaBackgroundBrush}">
             <!-- 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）は
                  CropViewControl.SurroundRenderer が同じ描画面へ先に描く（重ねると画像の端の混色の
@@ -174,11 +195,16 @@
                  自動切り出し（LineDetection 検出）のホバー強調も `HighlightSourceRect` / `HighlightAppearance` で
                  本コントロールへ委譲する（ホストはコントロールを重ねない）。 -->
 <crop:CropViewControl x:Name="CropView"
+                           Grid.Column="0"
                            Background="Transparent"/>
+
+            <!-- 文字認識（OCR）の重ね表示（画像・影・ズーム・パンの上、注釈の下）。
+                 入力は受け取らない（下のプレビューと注釈の操作を妨げない）。 -->
+            <controls:TextRecognitionOverlay x:Name="TextRecognitionOverlay" Grid.Column="0"/>
 
             <!-- 注釈レイヤー（プレビュー画像の上へ重ねる。 画像・影・ズーム・パンは CropViewControl が描く）。
                  注釈の無い場所では入力を受け取らず、プレビューの操作（ズーム・パン）を妨げない。 -->
-            <annotation:AnnotationEditorPanel x:Name="AnnotationEditor"/>
+            <annotation:AnnotationEditorPanel x:Name="AnnotationEditor" Grid.Column="0"/>
 
         </Grid>
 

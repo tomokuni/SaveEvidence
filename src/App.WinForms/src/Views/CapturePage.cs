@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
@@ -107,6 +108,47 @@ internal static class CapturePage
 
         // 注釈はプレビューの手前へ置く（WinForms は後から追加したコントロールが背面になるため）
         annotation.BringToFront();
+
+        // 文字認識（OCR）の重ね表示（注釈の手前・画像の上）。 画像ごと自分で描き、その上へ絞ったマスク・文字を重ねる
+        var textPresenter = new TextRecognitionPresenter();
+        var textOverlay = new TextRecognitionOverlay();
+        textOverlay.SetAppearance(textPresenter.Appearance);
+        textOverlay.SetSource(viewModel.PreviewImage);
+        canvas.Controls.Add(textOverlay);
+        textOverlay.BringToFront();
+
+        void UpdateTextRecognition()
+        {
+            if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
+            {
+                textOverlay.SetPlan(TextRecognitionDrawPlan.Empty, null);
+                return;
+            }
+
+            var rect = crop.ImageRectViewport();
+            textOverlay.SetPlan(
+                textPresenter.ResolveDrawPlan(document, rect),
+                rect);
+        }
+
+        crop.ZoomChanged += (_, _) => UpdateTextRecognition();
+        crop.ViewportChanged += (_, _) => UpdateTextRecognition();
+        crop.SizeChanged += (_, _) => UpdateTextRecognition();
+        viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
+
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.PreviewImage), StringComparison.Ordinal))
+            {
+                textOverlay.SetSource(viewModel.PreviewImage);
+            }
+
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+            {
+                UpdateTextRecognition();
+            }
+        };
 
         void SyncAnnotation()
         {
@@ -298,6 +340,28 @@ internal static class CapturePage
         toolbar.Controls.Add(UiFactory.CreateSeparator());
         toolbar.Controls.Add(UiFactory.CreateToolButton(
             AppIcon.Crop, "切り出し（開始 / 確定 / キャンセル）", ToggleCrop, isBorderless: true));
+        var textRecognitionButton = UiFactory.CreateToolButton(
+            AppIcon.TextRecognition,
+            viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
+            () => _ = viewModel.RecognizeTextAsync(),
+            isBorderless: true);
+        textRecognitionButton.Enabled = viewModel.CanRecognizeText;
+        toolbar.Controls.Add(textRecognitionButton);
+
+        // 認識した文字のコピー（結果があるときだけ押せる）
+        var textRecognitionCopyButton = UiFactory.CreateToolButton(
+            AppIcon.Copy,
+            TextRecognitionTexts.CopyToolTip,
+            () => _ = viewModel.CopyRecognizedTextAsync(),
+            isBorderless: true);
+        textRecognitionCopyButton.Enabled = viewModel.HasTextRecognition;
+        toolbar.Controls.Add(textRecognitionCopyButton);
+
+        viewModel.PropertyChanged += (_, _) =>
+        {
+            textRecognitionButton.Enabled = viewModel.CanRecognizeText;
+            textRecognitionCopyButton.Enabled = viewModel.HasTextRecognition;
+        };
 
         // キャプチャ時にタスク バーを隠す（設定ページの同じ項目と連動する）。
         // 設定は ViewModel が単一の入口で、変更通知で表示を追従させる
@@ -349,7 +413,9 @@ internal static class CapturePage
         UpdateTemplateWidth();
 
         var root = new Panel { Dock = DockStyle.Fill, BackColor = AppStyles.PageBackground };
-        root.Controls.Add(canvas);
+        var content = new Panel { Dock = DockStyle.Fill };
+        content.Controls.Add(canvas);
+        root.Controls.Add(content);
         root.Controls.Add(toolbar);
         root.Controls.Add(statusBar);
 
@@ -817,6 +883,9 @@ internal static class CapturePage
                 () => StartCapture(CaptureType.AreaSelect), AppIcon.AreaSelect);
             menuStrip.Items.Add(new ToolStripSeparator());
             AddMenuItem(menuStrip, "切り出し", "Ctrl+R", ToggleCrop, AppIcon.Crop);
+            AddMenuItem(menuStrip, "Text - 文字認識", "", () => _ = viewModel.RecognizeTextAsync(), AppIcon.TextRecognition);
+            AddMenuItem(menuStrip, "Text - 認識した文字をコピー", "", () => _ = viewModel.CopyRecognizedTextAsync(), AppIcon.Copy);
+            AddMenuItem(menuStrip, "Text - 重ね表示を終了", "", () => viewModel.CloseTextRecognitionCommand.Execute(null));
             AddMenuItem(menuStrip, "Crop - 自動切り出し", "", AutoCrop);
             menuStrip.Items.Add(new ToolStripSeparator());
             AddMenuItem(menuStrip, "ファイル名テンプレートを編集", "", () => templateBox.Focus());

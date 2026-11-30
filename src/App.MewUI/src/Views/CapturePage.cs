@@ -14,6 +14,7 @@ using EsUtil.SaveEvidence.App.MewUI.Services;
 using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
@@ -149,6 +150,8 @@ internal static class CapturePage
         var hasImage = new ObservableValue<bool>(viewModel.HasPreviewImage);
         var canSave = new ObservableValue<bool>(viewModel.CanSave);
         var canCopy = new ObservableValue<bool>(viewModel.CanCopy);
+        var canRecognizeText = new ObservableValue<bool>(viewModel.CanRecognizeText);
+        var hasTextRecognition = new ObservableValue<bool>(viewModel.HasTextRecognition);
 
         // 保存アイコンは可否に応じて色を差し替える（生成はツールバーの組み立て時）
         IconImage? saveIcon = null;
@@ -178,6 +181,12 @@ internal static class CapturePage
                     break;
                 case nameof(MainViewModel.CanCopy):
                     canCopy.Value = viewModel.CanCopy;
+                    break;
+                case nameof(MainViewModel.CanRecognizeText):
+                    canRecognizeText.Value = viewModel.CanRecognizeText;
+                    break;
+                case nameof(MainViewModel.HasTextRecognition):
+                    hasTextRecognition.Value = viewModel.HasTextRecognition;
                     break;
             }
         };
@@ -319,6 +328,22 @@ internal static class CapturePage
         var cropButton = IconButton(CaptureIconFiles.Crop, "切り出し（切出しモード開始/終了）", ToggleCrop, iconImages);
         cropButton.BindIsEnabled(hasImage);
 
+        // 文字認識（OCR）。 結果は画像へ重ねて描き、認識した文字をその場に表示する
+        var textRecognitionButton = IconButton(
+            CaptureIconFiles.TextRecognition,
+            viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
+            () => _ = viewModel.RecognizeTextAsync(),
+            iconImages);
+        textRecognitionButton.BindIsEnabled(canRecognizeText);
+
+        // 認識した文字のコピー（結果があるときだけ押せる）
+        var textRecognitionCopyButton = IconButton(
+            CaptureIconFiles.Copy,
+            TextRecognitionTexts.CopyToolTip,
+            () => _ = viewModel.CopyRecognizedTextAsync(),
+            iconImages);
+        textRecognitionCopyButton.BindIsEnabled(hasTextRecognition);
+
         // 自動保存のトグル（保存ボタンの右。 有効な間は画像が変わるたびに保存する）。
         // 高さは 4 UI 版で揃える（既定の最小高に負けないよう MinHeight も同じ値にする）。
         // ツールヒントは付けない（MewUI はツールヒント表示中の押下を取り消すため、
@@ -370,6 +395,8 @@ internal static class CapturePage
                 areaSelect,
                 AppStyles.CreateToolbarDivider(),
                 cropButton,
+                textRecognitionButton,
+                textRecognitionCopyButton,
                 AppStyles.CreateToolbarDivider(),
                 hideTaskbar);
         // ファイル名テンプレートの幅をテキストの実測に合わせる（上限は折り返さない幅）。
@@ -839,6 +866,9 @@ internal static class CapturePage
             gesture: hotKeys.AreaSelectHotKey.ToString(), iconFile: CaptureIconFiles.AreaSelect);
         AddSeparator();
         Add("Crop - 切り出し", toggleCrop, () => viewModel.CanCopy, "Ctrl+R", CaptureIconFiles.Crop);
+        Add("Text - 文字認識", () => _ = viewModel.RecognizeTextAsync(), () => viewModel.CanRecognizeText, iconFile: CaptureIconFiles.TextRecognition);
+        Add("Text - 認識した文字をコピー", () => _ = viewModel.CopyRecognizedTextAsync(), () => viewModel.HasTextRecognition, iconFile: CaptureIconFiles.Copy);
+        Add("Text - 重ね表示を終了", () => viewModel.CloseTextRecognitionCommand.Execute(null), () => viewModel.IsTextRecognitionVisible);
         Add("Crop - 自動切り出し", () => viewModel.AutoCropWindowCommand.Execute(null), () => viewModel.CanCopy);
 
         // 可否（保存済み・画像の有無・テンプレートの妥当性）に追従させる
@@ -1046,6 +1076,7 @@ internal static class CapturePage
         var host = new Grid()
             .Columns("*")
             .Rows("*");
+        host.Children(cropView);
 
         // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を CropView へ与える。
         // 色・枠線の太さ・表示可否は描画にだけ必要な設定であり、強調の描画手順は CropViewControl（Parts）が単一所有する。
@@ -1073,6 +1104,29 @@ internal static class CapturePage
             cropView.HighlightSourceRect = hovered?.ToEsRect();
         }
 
+        // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
+        var textPresenter = new TextRecognitionPresenter();
+        var textRecognition = new TextRecognitionOverlay { Appearance = textPresenter.Appearance };
+        host.Children(textRecognition);
+
+        void UpdateTextRecognition()
+        {
+            if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
+            {
+                textRecognition.Plan = TextRecognitionDrawPlan.Empty;
+                return;
+            }
+
+            var rect = cropView.ImageRectViewport();
+            textRecognition.Plan = textPresenter.ResolveDrawPlan(
+                document,
+                new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+        }
+
+        cropView.ViewportChanged += (_, _) => UpdateTextRecognition();
+        cropView.SizeChanged += _ => UpdateTextRecognition();
+        viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
+
         viewModel.PropertyChanged += (_, e) =>
         {
             switch (e.PropertyName)
@@ -1085,6 +1139,10 @@ internal static class CapturePage
                 case nameof(MainViewModel.HoveredRect):
                     SyncRects();
                     break;
+                case nameof(MainViewModel.TextRecognitionDocument):
+                case nameof(MainViewModel.IsTextRecognitionVisible):
+                    UpdateTextRecognition();
+                    break;
             }
         };
 
@@ -1092,8 +1150,6 @@ internal static class CapturePage
         SyncRects();
         ApplyPreviewBackground(cropView);
         cropView.CenterAlign = settings.CenterAlign;
-        host.Children(cropView);
-
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文のその場編集と書式バーをまとめて持つ。
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var annotationEditor = new AnnotationEditorPanel
@@ -1387,7 +1443,10 @@ internal static class CapturePage
                 s_logger.LogSettingsApplyError(ex, e.PropertyName ?? string.Empty);
             }
         };
-        return host;
+        // ── プレビューは画像エリアの全面を使う（文字認識の結果は画像へ重ねて描く）──
+        var previewHost = new Grid().Columns("*").Rows("*");
+        previewHost.Add(host.Column(0));
+        return previewHost;
     }
 
     /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>

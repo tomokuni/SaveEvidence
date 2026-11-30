@@ -45,6 +45,12 @@ internal enum AppIcon
     /// <summary>切り出し。</summary>
     Crop,
 
+    /// <summary>文字認識（OCR）。</summary>
+    TextRecognition,
+
+    /// <summary>認識した文字のコピー。</summary>
+    Copy,
+
     /// <summary>拡大。</summary>
     ZoomIn,
 

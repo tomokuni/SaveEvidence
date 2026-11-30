@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Ocr;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Services;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Views;
@@ -133,6 +134,11 @@ internal static class Program
 
         // 画像の書き込み（両 UI 共通の実装を MainViewModel（App.Core）へ注入する）
         services.AddSingleton<IImageWriter, EsBitmapImageWriter>();
+
+        // 文字認識（OCR）と、認識した文字のクリップボードへの書き込み（Windows の実装を注入する）
+        services.AddSingleton<ITextRecognizer>(_ => new WinOcrTextRecognizer());
+        services.AddSingleton<IClipboardService>(_ => new WinClipboard());
+        services.AddSingleton<Microsoft.Extensions.Logging.ILogger>(_ => AppLog.CreateLogger(nameof(MainViewModel)));
 
         // ViewModels
         // MainViewModel はシングルトン（ナビゲーションページ（FolderViewPage / UndoPage 等）が

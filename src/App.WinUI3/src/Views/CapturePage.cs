@@ -16,6 +16,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.Ui.WinUI3.Annotation;
 using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
@@ -339,6 +340,16 @@ internal static class CapturePage
             CaptureIconFiles.AreaSelect, "領域選択キャプチャ",
             () => CaptureFlow.Start(CaptureType.AreaSelect, AppContext(), captureSession), AppStyles.ToolbarIconSize);
         var crop = CreateIconButton(CaptureIconFiles.Crop, "切り出し（切出しモード開始/終了）", toggleCrop, AppStyles.ToolbarIconSize);
+        var textRecognition = CreateIconButton(
+            CaptureIconFiles.TextRecognition,
+            viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
+            () => _ = viewModel.RecognizeTextAsync(),
+            AppStyles.ToolbarIconSize);
+        var textRecognitionCopy = CreateIconButton(
+            CaptureIconFiles.Copy,
+            TextRecognitionTexts.CopyToolTip,
+            () => _ = viewModel.CopyRecognizedTextAsync(),
+            AppStyles.ToolbarIconSize);
 
         // 自動保存のトグル（保存ボタンの右。 有効な間は画像が変わるたびに保存する）。
         // 高さは 4 UI 版で揃える（既定の最小高に負けないよう MinHeight も同じ値にする）
@@ -383,7 +394,7 @@ internal static class CapturePage
             }
         };
 
-        // 並びと区切りは他の UI 版と同じにする（☰ | テンプレート | 保存 | 自動保存 | 撮影 3 種 | 切り出し | 注釈 | タスクバーを隠す）。
+        // 並びと区切りは他の UI 版と同じにする（☰ | テンプレート | 保存 | 自動保存 | 撮影 3 種 | 切り出し | 文字認識 | コピー | タスクバーを隠す）。
         // 元に戻す・やり直しはメニューから実行する（ツールバーに置かない）
         items.Children.Add(save);
         items.Children.Add(autoSave);
@@ -393,6 +404,8 @@ internal static class CapturePage
         items.Children.Add(area);
         items.Children.Add(AppStyles.CreateToolbarSeparator());
         items.Children.Add(crop);
+        items.Children.Add(textRecognition);
+        items.Children.Add(textRecognitionCopy);
 
         items.Children.Add(hideTaskbar);
 
@@ -414,6 +427,8 @@ internal static class CapturePage
         {
             ApplySaveEnabled();
             crop.IsEnabled = viewModel.HasPreviewImage;
+            textRecognition.IsEnabled = viewModel.CanRecognizeText;
+            textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
 
             if (!string.Equals(e.PropertyName, nameof(MainViewModel.FileNameTemplateText), StringComparison.Ordinal))
             {
@@ -429,6 +444,8 @@ internal static class CapturePage
 
         ApplySaveEnabled();
         crop.IsEnabled = viewModel.HasPreviewImage;
+        textRecognition.IsEnabled = viewModel.CanRecognizeText;
+        textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
 
         // 上書き確認で使う保存先をツールチップへ反映する
         UpdateSaveToolTip(save, viewModel);
@@ -565,6 +582,9 @@ internal static class CapturePage
         var windowSelect = CreateMenuItem("Capture - ウィンドウ選択", "Ctrl+Shift+W", () => CaptureFlow.Start(CaptureType.WindowSelect, AppContext(), captureSession), CaptureIconFiles.WindowSelect);
         var area = CreateMenuItem("Capture - 範囲選択", "Ctrl+Shift+E", () => CaptureFlow.Start(CaptureType.AreaSelect, AppContext(), captureSession), CaptureIconFiles.AreaSelect);
         var crop = CreateMenuItem("Crop - 切り出し", "Ctrl+R", toggleCrop, CaptureIconFiles.Crop);
+        var textRecognition = CreateMenuItem("Text - 文字認識", null, () => _ = viewModel.RecognizeTextAsync(), CaptureIconFiles.TextRecognition);
+        var textRecognitionCopy = CreateMenuItem("Text - 認識した文字をコピー", null, () => _ = viewModel.CopyRecognizedTextAsync(), CaptureIconFiles.Copy);
+        var textRecognitionHide = CreateMenuItem("Text - 重ね表示を終了", null, () => viewModel.CloseTextRecognitionCommand.Execute(null));
         var autoCrop = CreateMenuItem("Crop - 自動切り出し", null, () => viewModel.AutoCropWindowCommand.Execute(null));
 
         flyout.Items.Add(save);
@@ -582,6 +602,9 @@ internal static class CapturePage
         flyout.Items.Add(area);
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(crop);
+        flyout.Items.Add(textRecognition);
+        flyout.Items.Add(textRecognitionCopy);
+        flyout.Items.Add(textRecognitionHide);
         flyout.Items.Add(autoCrop);
 
         // 画像の状態に追従して可否を更新する
@@ -593,6 +616,9 @@ internal static class CapturePage
             undo.IsEnabled = viewModel.HasPreviewImage;
             redo.IsEnabled = viewModel.HasPreviewImage;
             crop.IsEnabled = viewModel.HasPreviewImage;
+            textRecognition.IsEnabled = viewModel.CanRecognizeText;
+            textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
+            textRecognitionHide.IsEnabled = viewModel.IsTextRecognitionVisible;
             autoCrop.IsEnabled = viewModel.HasPreviewImage;
             deleteAnnotation.IsEnabled = annotation.Layer.Selected is not null;
         }
@@ -757,6 +783,11 @@ internal static class CapturePage
         var host = new Grid { Background = new SolidColorBrush(Colors.Transparent) };
         host.Children.Add(crop);
 
+        // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
+        var textPresenter = new TextRecognitionPresenter();
+        var textOverlay = new TextRecognitionOverlay { Appearance = textPresenter.Appearance };
+        host.Children.Add(textOverlay);
+
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ。
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var annotationEditor = new AnnotationEditorPanel
@@ -916,6 +947,34 @@ internal static class CapturePage
             settings.PropertyChanged -= applyCenterAlign;
             session.Dispose();
         };
+
+        // ── 文字認識の重ね表示（結果は画像へ重ねて描く）──
+        void UpdateTextRecognition()
+        {
+            if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
+            {
+                textOverlay.Plan = TextRecognitionDrawPlan.Empty;
+                return;
+            }
+
+            var rect = crop.ImageRectViewport();
+            textOverlay.Plan = textPresenter.ResolveDrawPlan(
+                document,
+                new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+        }
+
+        crop.ViewportChanged += (_, _) => UpdateTextRecognition();
+        crop.SizeChanged += (_, _) => UpdateTextRecognition();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+            {
+                UpdateTextRecognition();
+            }
+        };
+        viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
+
         return host;
     }
 

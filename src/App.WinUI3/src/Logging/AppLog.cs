@@ -445,4 +445,12 @@ internal static partial class AppLog
     public static void LogTextRenderProbe(
         this ILogger logger, double textScaleFactor, string probeSize, string theme)
         => logger.LogTextRenderProbeCore(Prefix, textScaleFactor, probeSize, theme);
+
+    /// <summary>文字認識（OCR）の操作の失敗を記録する。</summary>
+    /// <remarks>文言は <see cref="AppLogMessage"/>、出力先と行の書式は <see cref="AppLogging"/> が単一所有する。</remarks>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="ex">発生した例外。</param>
+    /// <param name="operation">失敗した操作の名前（例: 認識 / 保存）。</param>
+    public static void LogTextRecognitionError(this ILogger logger, Exception ex, string operation)
+        => logger.LogTextRecognitionErrorCore(Prefix, ex, operation);
 }

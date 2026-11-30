@@ -324,6 +324,9 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
@@ -340,12 +343,6 @@
         "dependencies": {
           "Avalonia": "12.1.6"
         }
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
       }
     }
   }

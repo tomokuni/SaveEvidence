@@ -62,3 +62,6 @@ FolderProfile.pubxml.user
 **/weights/
 # SBOM などの生成物（CI がアップロードする。 コミットしない）
 /artifacts/
+
+# EsUtil を CI でワークスペース内へチェックアウトする（プロジェクト参照。 Directory.Build.props）
+/EsUtil/
