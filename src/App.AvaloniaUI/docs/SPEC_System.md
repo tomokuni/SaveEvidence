@@ -121,7 +121,7 @@ flowchart TB
 - **責務**:
   - ナビゲーション（キャプチャ / 保存フォルダ / 履歴 / 設定）の統括
   - キャプチャ（ScreenSelect / WindowSelect / AreaSelect）の開始と結果の反映
-  - グローバルホットキーの登録・WM_HOTKEY 受信（`IGlobalHotKeyService` 経由）
+  - グローバルホットキーの登録・WM_HOTKEY 受信（`IGlobalHotKeyService` 経由）。 **登録はウィンドウの生成時に 1 度だけ行い、ウィンドウが開いている間は常に有効**（ページの切り替えで解除しない。 解除すると設定・保存フォルダ・履歴のページを開いている間だけキャプチャのホットキーが効かなくなる）
   - 設定変更の CaptureSessionControl への即時反映（`ApplyCaptureSessionSettings`）
   - ウィンドウ位置・サイズの復元 / 保存
 - **公開メンバー**: `StartSelectionMode(CaptureType)` / `ApplyCaptureSessionSettings()` 等

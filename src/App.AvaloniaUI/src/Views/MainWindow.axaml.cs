@@ -130,13 +130,15 @@ public sealed partial class MainWindow : Window
         VersionText.Text = AppVersion.For("AvaloniaUI");
 
         // グローバルホットキーを登録（ネイティブウィンドウハンドルが必要）
-        // 実際の登録は NavigateTo(AppPage.Capture) が行う（キャプチャページ表示時のみ有効）
+        // ウィンドウが開いている間は常に有効にする（他の 3 つの UI 版と同じ。 ページごとに解除すると、
+        // 設定や履歴のページを開いている間だけキャプチャのホットキーが効かなくなる）
         _hotKeyService = hotKeyService;
         var platformHandle = TryGetPlatformHandle();
         if (platformHandle is not null)
         {
             _hotKeyService.Initialize(platformHandle.Handle);
             _hotKeySubscription = _hotKeyService.Subscribe(OnHotKeyPressed);
+            RegisterHotKeys();
         }
 
         // ウィンドウ位置・サイズの復元
@@ -809,16 +811,8 @@ public sealed partial class MainWindow : Window
                 break;
         }
 
-        // グローバルホットキーはキャプチャページ表示時のみ有効
-        // （他ページでの誤キャプチャを防ぐ）
-        if (page == AppPage.Capture)
-        {
-            RegisterHotKeys();
-        }
-        else
-        {
-            _hotKeyService?.UnregisterAll();
-        }
+        // グローバルホットキーはウィンドウが開いている間ずっと有効にする（ページの切り替えで解除しない）。
+        // 登録はウィンドウの生成時（コンストラクター）に 1 度だけ行う。
     }
 
     /// <summary>ナビゲーションアイテムの選択状態を更新する。</summary>

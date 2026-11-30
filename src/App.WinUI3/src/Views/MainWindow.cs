@@ -37,7 +37,9 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 /// （変換は <see cref="WindowPlacementStore"/> が単一所有する）。 ナビゲーション ペインの開閉も設定へ保存する。<br/>
 /// <br/>
 /// <b>グローバル ホットキー</b>: ウィンドウ ハンドルとウィンドウ プロシージャは生成時に確定するため、<br/>
-/// 初回の表示（<c>Activated</c>）で登録する。 終了時に解除する。<br/>
+/// 要素ツリーの読み込み後（ウィンドウの表示後）に 1 度だけ登録する。 終了時に解除する。<br/>
+/// <b>有効化の通知は待たない</b>: 他のアプリから起動したとき・最小化で起動したときは有効化の通知が来ないため、<br/>
+/// 有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない（実測 2026-12-01）。<br/>
 /// <br/>
 /// <b>先読み</b>: 初回の描画後に、一覧ページを表示せずに構築してサムネイルの低負荷生成を始める<br/>
 /// （起動を遅くせず、最初の切り替えを待たせない）。
@@ -114,8 +116,8 @@ internal sealed class MainWindow : Window
     /// <summary>現在表示中のページ。</summary>
     private AppPage _currentPage = AppPage.Capture;
 
-    /// <summary>初回の表示処理（配置の反映とホットキーの登録）を済ませたかどうか。</summary>
-    private bool _isActivated;
+    /// <summary>グローバル ホットキーの受信開始（ウィンドウ プロシージャの差し替えと登録）を済ませたかどうか。</summary>
+    private bool _isHotKeyInitialized;
 
     /// <summary>先読みを開始したかどうか。</summary>
     private bool _isWarmUpStarted;
@@ -198,7 +200,6 @@ internal sealed class MainWindow : Window
 
         // OS のテーマが変わったとき（System のとき）も色を追随させる
         ((FrameworkElement)Content).ActualThemeChanged += (_, _) => ApplyThemeResources();
-        Activated += OnWindowActivated;
         Closed += OnWindowClosed;
 
         // 先読みは要素ツリーが実体化した後に行う（表示が済んでから一覧の構築を始める）
@@ -223,6 +224,9 @@ internal sealed class MainWindow : Window
             ApplyMinimumSize();
             ApplyDefaultSizeIfNeeded();
 
+            // ホットキーは表示後に登録する（表示前にウィンドウ プロシージャを差し替えると WinUI 側の設定で
+            // 上書きされ得る）。 有効化の通知は待たない（他のアプリからの起動・最小化起動では来ない）
+            InitializeHotKeys();
             TryWarmUpPages();
         };
     }
@@ -1030,45 +1034,40 @@ internal sealed class MainWindow : Window
         }
     }
 
-    /// <summary>初回の表示時にウィンドウ配置の反映とホットキーの登録を行う。</summary>
-    /// <param name="sender">イベントの送信元（本ウィンドウ）。</param>
-    /// <param name="args">ウィンドウの有効化の情報。</param>
-    private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
+    /// <summary>グローバル ホットキーの受信を開始し、設定の組み合わせを登録する（1 度だけ）。</summary>
+    /// <remarks>
+    /// <b>ウィンドウの有効化を待たない</b>: 他のアプリから起動したとき・最小化で起動したときは有効化の通知が
+    /// 来ないため、有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない（実測 2026-12-01:
+    /// 有効化前は <c>RegisterHotKey</c> が 1 件も登録されておらず、最小化 → 復元で初めて登録された）。<br/>
+    /// <b>要素ツリーの読み込み後に呼ぶ</b>: 表示前にウィンドウ プロシージャを差し替えると WinUI 側の設定で
+    /// 上書きされ得る（<c>WM_HOTKEY</c> を受け取れなくなる）。
+    /// </remarks>
+    private void InitializeHotKeys()
     {
-        // 非アクティブ（他のウィンドウへ切り替え）では閉じない。 実測では表示直後にも通知が来て、
-        // 設定が「展開」でも収納のまま起動してしまう。 閉じるのはナビ領域の外の操作と項目の選択だけにする
-        if (args.WindowActivationState == WindowActivationState.Deactivated)
+        if (_isHotKeyInitialized)
         {
             return;
         }
 
-        if (_isActivated)
-        {
-            return;
-        }
+        _isHotKeyInitialized = true;
 
-        _isActivated = true;
-
-        // ウィンドウ ハンドルは生成時に確定するが、ウィンドウ プロシージャの差し替えは
-        // 表示後に行う（表示前に差し替えると WinUI 側の設定に上書きされ得る）
         var handle = this.ToEsPlatformHandle();
-        if (_hotKeys.Initialize(handle))
+        if (!_hotKeys.Initialize(handle))
         {
-            var viewModel = Services.Main;
-            _hotKeys.Subscribe(type =>
-            {
-                // ツールバーのボタンと同じ経路へ一本化する（開始処理を二重所有しない）
-                if (viewModel.StartSelectionMode is { } start)
-                {
-                    start(type);
-                }
-            });
-
-            _hotKeys.RegisterAll(Services.Settings.Current);
+            return;
         }
 
-        // 要素ツリーが既に実体化している場合（Loaded が先に発火した場合）に備えて、ここでも確認する
-        TryWarmUpPages();
+        var viewModel = Services.Main;
+        _hotKeys.Subscribe(type =>
+        {
+            // ツールバーのボタンと同じ経路へ一本化する（開始処理を二重所有しない）
+            if (viewModel.StartSelectionMode is { } start)
+            {
+                start(type);
+            }
+        });
+
+        _hotKeys.RegisterAll(Services.Settings.Current);
     }
 
     /// <summary>先読みを一度だけ開始する。</summary>
