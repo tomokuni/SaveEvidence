@@ -23,8 +23,8 @@ internal static class AppLogging
     /// <summary>出力する下限レベル（設定 <c>Settings.LogOutputLevel</c> に追従する）。</summary>
     /// <remarks>
     /// <b>スイッチを経由する理由</b>: Serilog の <see cref="Serilog.Core.LoggingLevelSwitch"/> は
-    /// ロガーを作り直さずに下限を切り替えられる（設定の変更が<b>再起動なしで</b>効く）。 既定は
-    /// <see cref="LogOutputLevel.Trace"/>（すべて出力する）。<br/>
+    /// ロガーを作り直さずに下限を切り替えられる（設定の変更が<b>再起動なしで</b>効く）。 初期値（設定を読む前）は
+    /// <see cref="LogOutputLevel.Trace"/>（すべて出力する。 起動直後の記録を取りこぼさないため）。<br/>
     /// <b>本クラスが単一所有する</b>: 下限の決定（設定 → レベル）はログの構成の一部であり、UI 版ごとに
     /// 書くと片方だけ写像がずれる（規則の所有者は <c>.github/ログ規約.md</c> §2）。
     /// </remarks>

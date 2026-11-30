@@ -62,12 +62,12 @@ public sealed partial class Settings : ObservableObject
 
     /// <summary>ログの出力レベル（このレベル以上の記録だけをファイルへ書く）を取得または設定する。</summary>
     /// <remarks>
-    /// 既定は <see cref="Enums.LogOutputLevel.Trace"/>（すべて出力する = これまでの動作）。<br/>
+    /// 既定は <see cref="Enums.LogOutputLevel.Information"/>（情報以上を出力する）。<br/>
     /// 反映は <c>Logging.AppLogging.ApplySettings</c> が行い、<b>変更は再起動を要さず即時に効く</b>
     /// （Serilog の <c>LoggingLevelSwitch</c> を経由する）。 絞り込みの規則は <c>.github/ログ規約.md</c> §2 が定める。
     /// </remarks>
     [ObservableProperty]
-    private LogOutputLevel _logOutputLevel = LogOutputLevel.Trace;
+    private LogOutputLevel _logOutputLevel = LogOutputLevel.Information;
 
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>

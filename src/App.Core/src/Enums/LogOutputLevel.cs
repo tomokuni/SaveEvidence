@@ -13,7 +13,7 @@ namespace EsUtil.SaveEvidence.App.Core.Enums;
 /// </remarks>
 public enum LogOutputLevel
 {
-    /// <summary>すべて出力する（トレースを含む。 既定）。</summary>
+    /// <summary>すべて出力する（トレースを含む）。</summary>
     [Description("すべて（トレース）")]
     Trace = 0,
 
@@ -21,7 +21,7 @@ public enum LogOutputLevel
     [Description("デバッグ")]
     Debug = 1,
 
-    /// <summary>情報以上を出力する。</summary>
+    /// <summary>情報以上を出力する（既定）。</summary>
     [Description("情報")]
     Information = 2,
 

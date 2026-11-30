@@ -38,7 +38,7 @@ public class AppLoggingTests
         try
         {
             AppLogging.ApplySettings(settings);
-            Assert.Equal(LogEventLevel.Verbose, AppLogging.MinimumLevel);
+            Assert.Equal(LogEventLevel.Information, AppLogging.MinimumLevel);
 
             settings.LogOutputLevel = LogOutputLevel.Error;
             Assert.Equal(LogEventLevel.Error, AppLogging.MinimumLevel);

@@ -708,9 +708,9 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 | 値 | 表示名 | 書き出される記録 |
 | --- | --- | --- |
-| `Trace`（0・既定） | すべて（トレース） | すべて（`TRC` 以上） |
+| `Trace`（0） | すべて（トレース） | すべて（`TRC` 以上） |
 | `Debug`（1） | デバッグ | `DBG` 以上 |
-| `Information`（2） | 情報 | `INF` 以上 |
+| `Information`（2・既定） | 情報 | `INF` 以上 |
 | `Warning`（3） | 警告 | `WRN` 以上 |
 | `Error`（4） | エラー | `ERR` 以上 |
 | `Critical`（5） | 重大 | `CRT` だけ |
@@ -718,4 +718,4 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - **切り替えは `Logging.AppLogging` が単一所有します**（Serilog の `LoggingLevelSwitch` を経由し、**ロガーを作り直さずに実行中でも反映**します）。 各 UI 版の合成ルートが起動時に `AppLogging.ApplySettings` を 1 回呼び、以後は `Settings.LogOutputLevel` の変更通知で追従します（設定ページは値を書き換えるだけです）。
 - **Serilog のレベルへの写像は `AppLogging.ToLogEventLevel`** です（`Trace` → `Verbose` / `Critical` → `Fatal` の 2 つだけ名前が違う）。
 - 設定ファイルへは**名前で保存**します（例: `"LogOutputLevel": "Warning"`。 数値で保存すると enum の並びを変えたときに別の重大度になるため）。
-- 既定は `Trace`（すべて出力）であり、これまでの動作を変えません。 絞り込みの規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2 が定めます。
+- 既定は `Information`（情報以上）であり、操作の記録は既定のまま残ります（`Debug` / `Trace` は設定ページで選んだときにだけ書かれます）。 絞り込みの規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2 が定めます。
