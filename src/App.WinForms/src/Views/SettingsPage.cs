@@ -656,7 +656,10 @@ internal static class SettingsPage
     /// <summary>注釈設定のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
     /// <returns>生成したセクション。</returns>
-    /// <remarks>新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。</remarks>
+    /// <remarks>
+    /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。<br/>
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
+    /// </remarks>
     private static Control BuildAnnotationSection(ISettingsService settingsService)
     {
         var settings = settingsService.Current;
@@ -717,6 +720,7 @@ internal static class SettingsPage
         AddColor("本文の文字色", () => settings.AnnotationTextColor, value => settings.AnnotationTextColor = value);
         AddNumber("本文の余白", () => settings.AnnotationBodyPadding, value => settings.AnnotationBodyPadding = value, 0, AnnotationLimits.BodyPaddingMax);
         AddNumber("しっぽの幅", () => settings.AnnotationTailWidth, value => settings.AnnotationTailWidth = value, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax);
+        AddColor("選択時の枠線", () => settings.AnnotationSelectionBorderColor, value => settings.AnnotationSelectionBorderColor = value);
 
         table.ResumeLayout(performLayout: true);
         section.Body.ResumeLayout(performLayout: true);

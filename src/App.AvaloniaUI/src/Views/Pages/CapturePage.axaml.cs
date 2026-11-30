@@ -30,7 +30,6 @@ using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 
@@ -326,39 +325,38 @@ public sealed partial class CapturePage : UserControl
                 UpdateCaptureHotKeyGestures();
                 break;
             case nameof(Settings.ColorTextFormat):
-            case nameof(Settings.AnnotationFrameBorderColor):
-            case nameof(Settings.AnnotationFrameBorderThickness):
-            case nameof(Settings.AnnotationFrameFillColor):
-            case nameof(Settings.AnnotationFrameCornerRadius):
-            case nameof(Settings.AnnotationBubbleBorderColor):
-            case nameof(Settings.AnnotationBubbleFillColor):
-            case nameof(Settings.AnnotationTextColor):
-            case nameof(Settings.AnnotationTextFontSize):
-            case nameof(Settings.AnnotationBodyPadding):
-            case nameof(Settings.AnnotationTailWidth):
+            case nameof(Settings.AnnotationSelectionBorderColor):
                 ApplyAnnotationSettings();
                 break;
         }
+
+        // 新規作成する注釈の既定値は、元になっている設定のどれが変わっても作り直す（項目の一覧はコアが単一所有する）
+        if (AnnotationDraftSettings.IsSource(e.PropertyName))
+        {
+            ApplyAnnotationDraftSettings();
+        }
     }
 
-    /// <summary>注釈の色の表記と新規作成時の既定値を、現在の設定から反映する。</summary>
-    /// <remarks>設定の項目から既定値への対応付けは <see cref="AnnotationDraftDefaultsFactory"/> が単一所有する。</remarks>
+    /// <summary>注釈の色の表記・新規作成時の既定値・選択枠の色を、現在の設定から反映する。</summary>
+    /// <remarks>
+    /// 設定の項目から既定値への対応付けは <see cref="AnnotationDraftSettings"/>（App.Core）が単一所有する。<br/>
+    /// 選択枠の色は新規作成の既定値とは違い、<b>既存の注釈にも適用する</b>（レイヤーが 1 つだけ持つ表示の設定。
+    /// ハンドルの色は変えない）。
+    /// </remarks>
     private void ApplyAnnotationSettings()
     {
         var settings = _settingsService.Current;
         AnnotationEditor.ColorTextFormat = settings.ColorTextFormat;
-        AnnotationEditor.Layer.DraftDefaults = AnnotationDraftDefaultsFactory.FromText(
-            settings.AnnotationFrameBorderColor,
-            settings.AnnotationFrameBorderThickness,
-            settings.AnnotationFrameFillColor,
-            settings.AnnotationFrameCornerRadius,
-            settings.AnnotationBubbleBorderColor,
-            settings.AnnotationBubbleFillColor,
-            settings.AnnotationTextColor,
-            settings.AnnotationTextFontSize,
-            settings.AnnotationBodyPadding,
-            settings.AnnotationTailWidth);
+        ApplyAnnotationDraftSettings();
+        AnnotationEditor.Layer.SelectionAppearance = AnnotationEditor.Layer.SelectionAppearance with
+        {
+            BorderColor = AnnotationSelectionColor.Resolve(settings.AnnotationSelectionBorderColor),
+        };
     }
+
+    /// <summary>新規作成する注釈の既定値を、現在の設定から反映する（既存の注釈は変わらない）。</summary>
+    private void ApplyAnnotationDraftSettings()
+        => AnnotationEditor.Layer.DraftDefaults = AnnotationDraftSettings.Resolve(_settingsService.Current);
 
     /// <summary>Capture メニュー項目の InputGesture にホットキー設定を反映する。</summary>
     /// <remarks>

@@ -470,13 +470,14 @@ internal static class SettingsPage
     /// <param name="settings">アプリ設定。</param>
     /// <returns>セクション。</returns>
     /// <remarks>
-    /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。 項目は AvaloniaUI 版と同じ並びにする。
+    /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。 項目は AvaloniaUI 版と同じ並びにする。<br/>
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
     /// </remarks>
     private static FrameworkElement BuildAnnotationSection(Settings settings)
     {
         var hint = new TextBlock
         {
-            Text = "新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。",
+            Text = "新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。",
             FontSize = SettingsMetrics.HintFontSize,
             Opacity = DisabledOpacity,
             TextWrapping = TextWrapping.Wrap,
@@ -494,7 +495,8 @@ internal static class SettingsPage
             Row("本文の文字サイズ", NumberRow(settings.AnnotationTextFontSize, TextLimits.FontSizeMin, TextLimits.FontSizeMax, 1, false, value => settings.AnnotationTextFontSize = value)),
             Row("本文の文字色", ColorRow(settings, settings.AnnotationTextColor, value => settings.AnnotationTextColor = value)),
             Row("本文の余白", NumberRow(settings.AnnotationBodyPadding, 0, AnnotationLimits.BodyPaddingMax, 1, false, value => settings.AnnotationBodyPadding = value)),
-            Row("しっぽの幅", NumberRow(settings.AnnotationTailWidth, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, 1, false, value => settings.AnnotationTailWidth = value)));
+            Row("しっぽの幅", NumberRow(settings.AnnotationTailWidth, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, 1, false, value => settings.AnnotationTailWidth = value)),
+            Row("選択時の枠線", ColorRow(settings, settings.AnnotationSelectionBorderColor, value => settings.AnnotationSelectionBorderColor = value)));
     }
 
     /// <summary>ログ設定のセクションを構築する。</summary>

@@ -92,6 +92,13 @@ internal static class CapturePage
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ
         var annotation = new AnnotationEditorPanel { Dock = DockStyle.Fill };
 
+        // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
+        ApplyAnnotationSelectionColor(settingsService.Current, annotation.Layer);
+
+        // 新規作成する注釈の既定値と色の表記を設定から反映する（設定ページの「注釈」が効かないと既定色で作られる）
+        ApplyAnnotationDraftSettings(settingsService.Current, annotation.Layer);
+        annotation.ColorTextFormat = settingsService.Current.ColorTextFormat;
+
         // 注釈はプレビューの上へ重ねる。 WinForms のコントロールは透明にできない（下のプレビューが隠れる）ため、
         // この UI だけはレイヤーが画像も描く（ズーム・パンへは PreviewImageRect で追従する）。
         annotation.Layer.ShowImage = true;
@@ -122,6 +129,23 @@ internal static class CapturePage
 
         SyncAnnotation();
         annotation.Layer.DocumentChanged += (_, _) => viewModel.HasPendingAnnotationSave = true;
+
+        // 注釈の設定（選択枠の色・新規作成の既定値・色の表記）は設定画面で変えたら即時に反映する
+        settingsService.Current.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(Settings.ColorTextFormat), StringComparison.Ordinal))
+            {
+                annotation.ColorTextFormat = settingsService.Current.ColorTextFormat;
+            }
+            else if (string.Equals(e.PropertyName, nameof(Settings.AnnotationSelectionBorderColor), StringComparison.Ordinal))
+            {
+                ApplyAnnotationSelectionColor(settingsService.Current, annotation.Layer);
+            }
+            else if (AnnotationDraftSettings.IsSource(e.PropertyName))
+            {
+                ApplyAnnotationDraftSettings(settingsService.Current, annotation.Layer);
+            }
+        };
 
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
@@ -961,6 +985,26 @@ internal static class CapturePage
         });
         return Task.CompletedTask;
     }
+
+    /// <summary>注釈の選択枠の色を設定から反映する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>
+    /// <b>既存の注釈にも適用する</b>: 新規作成の既定値ではなく、レイヤーが 1 つだけ持つ表示の設定である
+    /// （ハンドルの色は変えない）。 文字列の解釈は <see cref="AnnotationSelectionColor"/> が単一所有する。
+    /// </remarks>
+    private static void ApplyAnnotationSelectionColor(Settings settings, AnnotationLayerControl layer)
+        => layer.SelectionAppearance = layer.SelectionAppearance with
+        {
+            BorderColor = AnnotationSelectionColor.Resolve(settings.AnnotationSelectionBorderColor),
+        };
+
+    /// <summary>新規作成する注釈の既定値を設定から反映する（既存の注釈は変わらない）。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>設定の項目から既定値への対応付けは <see cref="AnnotationDraftSettings"/> が単一所有する。</remarks>
+    private static void ApplyAnnotationDraftSettings(Settings settings, AnnotationLayerControl layer)
+        => layer.DraftDefaults = AnnotationDraftSettings.Resolve(settings);
 
     /// <summary>画面の取得方式と枠の設定を撮影セッションへ反映する。</summary>
     /// <param name="session">撮影セッション。</param>

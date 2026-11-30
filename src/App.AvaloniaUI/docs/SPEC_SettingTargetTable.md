@@ -404,7 +404,9 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | 本文の文字色 | `AnnotationTextColor` | `TextStyle.Color` |
 | 本文の余白 | `AnnotationBodyPadding` | `AnnotationDraftDefaults.BodyPadding` |
 | しっぽの幅 | `AnnotationTailWidth` | `AnnotationDraftDefaults.TailWidth` |
+| 選択時の枠線 | `AnnotationSelectionBorderColor` | `AnnotationLayerControl.SelectionAppearance.BorderColor`（**既存の注釈にも適用**） |
 
-- 反映は `CapturePage.ApplyAnnotationSettings()` が行い、設定の変更通知で即時に追随する。 設定項目から既定値への対応付けは `AnnotationDraftDefaultsFactory.FromText`（`EsUtil.Feature.Annotation.Core`）が単一所有する（本アプリは値を渡すだけ）。
+- 反映は各 UI 版の `CapturePage` が設定の変更通知で行う（4 つの UI 版とも起動時に 1 回適用し、以後は変更へ追随する）。 設定項目から既定値への対応付けは `AnnotationDraftSettings`（App.Core）が単一所有し、値の解釈は `AnnotationDraftDefaultsFactory.FromText`（`EsUtil.Feature.Annotation.Core`）が単一所有する（本アプリは値を渡すだけ）。 適用先は注釈レイヤーの `DraftDefaults` であり、**既存の注釈は変わらない**。
+- **「選択時の枠線」だけは扱いが違う**: 新しく追加する注釈の既定値ではなく、注釈レイヤーが 1 つだけ持つ表示の設定であり、**既存の注釈（保存済みの注釈ファイルを開いた場合を含む）にも同じ色が適用される**（ハンドルの色は変えない）。 既定は `#00000000`（透明）で、色を選ぶまで選択枠の線は見えない。 文字列の解釈は `AnnotationSelectionColor`（App.Core）が単一所有する。
 - 色の入力欄の表記は設定画面の「色の表記」（`ColorTextFormat`）に従う。
 - 注釈の保存（`*.annotations.json` / `*.annotated.*`）と元に戻す / やり直しは [`../README.md`](../README.md) §8.3 を参照。

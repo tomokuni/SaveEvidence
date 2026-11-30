@@ -1101,6 +1101,12 @@ internal static class CapturePage
             ColorTextFormat = settings.ColorTextFormat,
         };
 
+        // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
+        ApplyAnnotationSelectionColor(settings, annotationEditor.Layer);
+
+        // 新規作成する注釈の既定値を設定から反映する（設定ページの「注釈」が効かないと既定色で作られる）
+        ApplyAnnotationDraftSettings(settings, annotationEditor.Layer);
+
         // 右クリック位置へ注釈の追加メニューを出す（プレビューと同じ座標系の host へ重ねる）
         Border? annotationAddMenu = null;
         long annotationAddMenuOpenedAt = 0;
@@ -1238,6 +1244,14 @@ internal static class CapturePage
             if (string.Equals(e.PropertyName, nameof(Settings.ColorTextFormat), StringComparison.Ordinal))
             {
                 annotationEditor.ColorTextFormat = settings.ColorTextFormat;
+            }
+            else if (string.Equals(e.PropertyName, nameof(Settings.AnnotationSelectionBorderColor), StringComparison.Ordinal))
+            {
+                ApplyAnnotationSelectionColor(settings, annotationEditor.Layer);
+            }
+            else if (AnnotationDraftSettings.IsSource(e.PropertyName))
+            {
+                ApplyAnnotationDraftSettings(settings, annotationEditor.Layer);
             }
         };
 
@@ -1619,6 +1633,26 @@ internal static class CapturePage
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
     }
+
+    /// <summary>注釈の選択枠の色を設定から反映する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>
+    /// <b>既存の注釈にも適用する</b>: 新規作成の既定値ではなく、レイヤーが 1 つだけ持つ表示の設定である
+    /// （ハンドルの色は変えない）。 文字列の解釈は <see cref="AnnotationSelectionColor"/> が単一所有する。
+    /// </remarks>
+    private static void ApplyAnnotationSelectionColor(Settings settings, AnnotationLayerControl layer)
+        => layer.SelectionAppearance = layer.SelectionAppearance with
+        {
+            BorderColor = AnnotationSelectionColor.Resolve(settings.AnnotationSelectionBorderColor),
+        };
+
+    /// <summary>新規作成する注釈の既定値を設定から反映する（既存の注釈は変わらない）。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>設定の項目から既定値への対応付けは <see cref="AnnotationDraftSettings"/> が単一所有する。</remarks>
+    private static void ApplyAnnotationDraftSettings(Settings settings, AnnotationLayerControl layer)
+        => layer.DraftDefaults = AnnotationDraftSettings.Resolve(settings);
 
     /// <summary>画像の表示矩形を、注釈レイヤーの座標へ写す。</summary>
     /// <param name="rect">ズーム ビューの座標での画像の表示矩形。</param>

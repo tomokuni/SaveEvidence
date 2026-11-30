@@ -119,6 +119,15 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private double _annotationTailWidth = AnnotationDefaults.TailWidthDefault;
 
+    /// <summary>注釈を選択したときの枠線の色を取得または設定する（<c>#AARRGGBB</c>。 透明なら見えない）。</summary>
+    /// <remarks>
+    /// <b>他の注釈の設定項目と違い、既存の注釈にも適用する</b>: 新規作成の既定値（枠線・本文など）ではなく、
+    /// 選択枠の表示の設定であり、レイヤーが 1 つだけ持つ（解釈は <see cref="Services.AnnotationSelectionColor"/>）。<br/>
+    /// 既定は透明（<c>#00000000</c>）で、色を選ぶまで選択枠の線は見えない（ハンドルの色は変えない）。
+    /// </remarks>
+    [ObservableProperty]
+    private string _annotationSelectionBorderColor = Services.AnnotationSelectionColor.Default;
+
     /// <summary>FolderViewForm の特大アイコンサイズ（ピクセル）。</summary>
     [ObservableProperty]
     private int _folderExtraLargeIconSize = 320;

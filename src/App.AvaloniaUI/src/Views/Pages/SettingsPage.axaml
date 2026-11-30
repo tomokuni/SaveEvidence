@@ -521,19 +521,19 @@
                         BorderThickness="1" Grid.Row="8" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="注釈" FontWeight="Bold" Margin="0,0,0,5"/>
-                        <TextBlock Text="新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。"
+                        <TextBlock Text="新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。"
                                    FontSize="11"
                                    Margin="0,0,0,5"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnSpacing="5" RowSpacing="5">
                             <Label Content="枠線の色:" Grid.Row="0" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationFrameBorderColorPicker"
                                                            HighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationFrameBorderColor, Mode=TwoWay}"
-                                                           Grid.Row="0" Grid.Column="1" MinWidth="200"
+                                                           Grid.Row="0" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="枠線の太さ:" Grid.Row="1" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameBorderThicknessInput" Value="{Binding Settings.AnnotationFrameBorderThickness}"
@@ -583,6 +583,13 @@
                             <NumericUpDown x:Name="AnnotationTailWidthInput" Value="{Binding Settings.AnnotationTailWidth}"
                                            Increment="1"
                                            Grid.Row="9" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                            <Label Content="選択時の枠線:" Grid.Row="10" Grid.Column="0"/>
+                            <controls:ColorSelectorControl x:Name="AnnotationSelectionBorderColorPicker"
+                                                           HighlightBorderOnError="True"
+                                                           TextFormat="{Binding Settings.ColorTextFormat}"
+                                                           SelectedColor="{Binding Settings.AnnotationSelectionBorderColor, Mode=TwoWay}"
+                                                           Grid.Row="10" Grid.Column="1"
+                                                           HorizontalAlignment="Left"/>
                         </Grid>
                     </StackPanel>
                 </Border>
