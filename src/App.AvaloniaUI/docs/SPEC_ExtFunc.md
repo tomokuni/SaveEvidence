@@ -78,7 +78,9 @@
 | `DarkGray（色名 + 不透明度）` | `DarkGray` / `Red+50%`（既定値） |
 | `#FFFFFFFF（カラーコード）` | `#FFA9A9A9` |
 
-- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（19 個の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定と注釈の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **タブ**: 注釈と同じ「代表色」と「ColorPicker」の 2 つ（`AnnotationPalette.Configure`。 定義は `AnnotationPaletteCatalog` が単一所有する）
+- **幅**: `SettingsColorSelectorMetrics`（App.Core）が `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうから決める（横幅いっぱいへ広げない）
 - **設定ファイル**: enum は文字列で保存（`"ColorTextFormat": "HexCode"`）
 
 ### 3.1 テーマ対応コンポーネント

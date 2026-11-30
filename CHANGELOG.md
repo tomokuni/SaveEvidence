@@ -178,6 +178,8 @@
 ### 変更
 
 - **設定画面の「出力ログレベル」の既定を「情報」にしました**（4 つの UI 版）。 これまでの既定（すべて（トレース））では、操作の記録に混ざって高頻度の値（`TRC` / `DBG`）が既定でも書き出されていました。 保存済みの設定がある場合はその値のままで、設定ファイルに値が無いときにだけ「情報」が使われます（`Settings.LogOutputLevel`）。
+- **設定画面の色選択のタブを、注釈と同じ「代表色」と「ColorPicker」の 2 つにしました**（AvaloniaUI / MewUI / WinUI 3 版）。 テーマの色と色名のタブを外し、よく使う代表色 40 色から選べます（構成は `AnnotationPalette.Configure`、定義はコアの `AnnotationPaletteCatalog` が単一所有する）。
+- **設定画面の色選択を横幅いっぱいに広げないようにしました**（AvaloniaUI / MewUI / WinUI 3 版）。 幅は `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうが描画できる幅とし、規則は `SettingsColorSelectorMetrics`（App.Core）が単一所有します（文字の送り幅は各 UI が測る）。 固定値（200 DIP）や行の幅いっぱいでは、右側に押せない余白が空いていました。
 - **EsUtil を 0.10.0 の公開パッケージへ更新しました**（`EsUtilVersion`）。 新規作成する吹き出しは、しっぽを出す辺の既定が**自動**（先端のある方向の辺）になり、付け根は先端を辺へ射影した位置へ置かれます（`BubbleEdge.Auto`。 既存の注釈ファイルは `BubbleEdge` の数値が互換のためそのまま読めます）。 あわせて、しっぽの付け根を枠の内側へ寄せる描画と、色の表記で不透明度が 100% 以外でも `+{n}%` が出ない不具合の修正（`ColorString.FormatWithName`）が入ります。 0.10.0 が要求する `Microsoft.WindowsAppSDK`（2.0.1 以上）と `Microsoft.Windows.SDK.BuildTools`（10.0.28000.2957）は現在の版で満たすため追随しません（実測）。
 - **EsUtil を 0.9.0 の公開パッケージへ更新し、参照をパッケージ（`PackageReference`）へ戻しました**（`EsUtilVersion`）。 0.9.0 が公開されたため、未公開の修正を試すための一時的なソース参照（`EsUtilUseProjectReference`）の既定を `false` に戻しました。 これにより `DEP0007`（リポジトリ外の参照の禁止）と「ロックどおりの復元」の検査が再び有効になります。
 - **注釈の文字とキャレットのずれ（DPI）を 4 つの UI 版で確認しました**: AvaloniaUI 版は測定（`FormattedText`）と描画（`DrawingContext.DrawText`）がどちらも DIP で、同じテキスト エンジンの送りを使うため差は出ません（書き出し用の `RenderTargetBitmap` の 96 DPI は画像の画素と 1:1 に対応させる指定で、画面の DPI とは無関係）。 WinUI 3 版は `TextBlock` の実測と描画が同じ XAML のテキスト エンジンです。 WinForms 版は画素単位（`GraphicsUnit.Pixel`）のフォントで測定と描画を行うため、DPI による送りの差は出ません。 MewUI 版の修正は**実際の画面の倍率を使う**ため、125% 以外の倍率でも同じ規則で一致します。

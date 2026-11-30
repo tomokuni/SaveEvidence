@@ -2,8 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.StyledText.Core.Defaults;
@@ -13,9 +15,12 @@ using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Ui.AvaloniaUI.Annotation;
+using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 
@@ -59,6 +64,9 @@ public sealed partial class SettingsPage : UserControl
         // 注釈の数値の安全域は EsUtil が単一所有する（画面ごとに書き分けない）
         ApplyAnnotationLimits();
 
+        // 色選択のタブと幅は、表示されたとき（ビジュアル ツリーができた後）に揃える
+        Loaded += (_, _) => ApplyColorSelectorLayout();
+
         // 保存先フォルダの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         SaveFolderHint.Text = SettingsMetrics.SaveFolderHint;
 
@@ -83,6 +91,33 @@ public sealed partial class SettingsPage : UserControl
         // 実行環境で使えない撮影の設定は無効にする（理由はツールチップで示す）
         ApplyCaptureSourceAvailability();
     }
+
+    /// <summary>色選択のタブと幅を揃える。</summary>
+    /// <remarks>
+    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。
+    /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
+    /// </remarks>
+    private void ApplyColorSelectorLayout()
+    {
+        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
+        var width = SettingsColorSelectorMetrics.ResolveWidth(text => MeasureText(typeface, text));
+        foreach (var selector in this.GetVisualDescendants().OfType<ColorSelectorControl>())
+        {
+            AnnotationPalette.Configure(selector, showPicker: true);
+            selector.HorizontalAlignment = HorizontalAlignment.Left;
+            selector.Width = width;
+        }
+    }
+
+    /// <summary>色の入力欄の文字の送り幅を測る。</summary>
+    /// <param name="typeface">書体。</param>
+    /// <param name="text">測る文字列。</param>
+    /// <returns>送り幅（DIP）。</returns>
+    private static double MeasureText(Typeface typeface, string text)
+        => new FormattedText(
+            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface,
+            SettingsMetrics.FontSize, Brushes.Black).Width;
 
     /// <summary>注釈の数値の入力範囲を安全域へ揃える。</summary>
     /// <remarks>

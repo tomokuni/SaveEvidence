@@ -5,6 +5,7 @@ using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
+using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.Ui.MewUI.ColorSelector;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
@@ -660,6 +661,8 @@ internal static class SettingsPage
     /// 色の入力・一覧・カラーピッカーは <see cref="ColorSelectorControl"/>（EsUtil.Ui.MewUI.ColorSelector）が担う。<br/>
     /// 受理する入力と保存値の形式はコア（<c>EsUtil.Platform.Core.Palette</c>）が単一所有するため、
     /// 設定画面は値を受け渡すだけでよい（他の UI 版と同じ解釈になる）。<br/>
+    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
     /// 入力欄の表記は <c>Models.Settings.ColorTextFormat</c> に従い、設定の変更へ追従する<br/>
     /// （設定画面を作り直さずに全行の表記が変わる）。
     /// </remarks>
@@ -672,7 +675,10 @@ internal static class SettingsPage
             SelectedColor = initial,
             TextFormat = settings.ColorTextFormat,
             TextFontSize = SettingsMetrics.FontSize,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Width = ResolveColorSelectorWidth(),
         };
+        AnnotationPalette.Configure(control, showPicker: true);
         control.SelectedColorChanged += (_, _) => apply(control.SelectedColor);
 
         settings.PropertyChanged += (_, e) =>
@@ -684,6 +690,24 @@ internal static class SettingsPage
         };
 
         return control;
+    }
+
+    /// <summary>色選択の幅（DIP）を求める。</summary>
+    /// <returns>幅（DIP）。</returns>
+    /// <remarks>
+    /// 規則（基準の文字列と余白）は <see cref="SettingsColorSelectorMetrics"/>（App.Core）が単一所有する。
+    /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
+    /// </remarks>
+    private static double ResolveColorSelectorWidth()
+    {
+        // 測るためだけの要素を使い回す（行ごとに作り直さない）
+        var probe = new TextBlock().FontSize(SettingsMetrics.FontSize);
+        return SettingsColorSelectorMetrics.ResolveWidth(text =>
+        {
+            probe.Text(text);
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return probe.DesiredSize.Width;
+        });
     }
 
     /// <summary>選択肢の行を構築する。</summary>

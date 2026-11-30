@@ -259,7 +259,7 @@
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureBorderColor, Mode=TwoWay}"
                                                           Margin="0,8,0,0"
-                                                         Grid.Row="5" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="5" Grid.Column="2"/>
                             <Label Content="選択枠の太さ:" Grid.Row="6" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.CaptureBorderThickness}"
                                            Minimum="0.5" Maximum="8.0" Increment="0.5"
@@ -273,7 +273,7 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureOverlayColor, Mode=TwoWay}"
-                                                         Grid.Row="8" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="8" Grid.Column="2"/>
 
                             <!-- ドラッグハンドル・マーカー -->
                             <!-- カテゴリ区切りの薄い水平線 -->
@@ -290,7 +290,7 @@
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.HandleColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
-                                                         Grid.Row="9" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="9" Grid.Column="2"/>
                             <Label Content="ハンドルのサイズ:" Grid.Row="10" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.HandleSize}"
                                            Minimum="2" Maximum="30" Increment="1"
@@ -304,7 +304,7 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.MarkerColor, Mode=TwoWay}"
-                                                         Grid.Row="12" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="12" Grid.Column="2"/>
                             <Label Content="マーカーの長さ:" Grid.Row="13" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.MarkerLength}"
                                            Minimum="8" Maximum="40" Increment="2"
@@ -325,7 +325,7 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeFrameColor, Mode=TwoWay}"
-                                                         Grid.Row="14" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="14" Grid.Column="2"/>
                             <Label Content="枠の太さ:" Grid.Row="15" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.LoupeFrameWidth}"
                                            Minimum="1" Maximum="10" Increment="1"
@@ -336,19 +336,19 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCrossColor, Mode=TwoWay}"
-                                                         Grid.Row="16" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="16" Grid.Column="2"/>
                             <Label Content="選択矩形破線の色A:" Grid.Row="17" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="LoupeSelectionRectColorAPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeSelectionRectColorA, Mode=TwoWay}"
-                                                         Grid.Row="17" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="17" Grid.Column="2"/>
                             <Label Content="選択矩形破線の色B:" Grid.Row="18" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="LoupeSelectionRectColorBPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeSelectionRectColorB, Mode=TwoWay}"
-                                                         Grid.Row="18" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="18" Grid.Column="2"/>
                             <Label Content="拡大率:" Grid.Row="19" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.LoupeZoomLevel}"
                                            Minimum="4" Maximum="32" Increment="2"
@@ -366,7 +366,7 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupePasteboardColor, Mode=TwoWay}"
-                                                         Grid.Row="22" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="22" Grid.Column="2"/>
 
 
                             <!-- 選択矩形内のラベル -->
@@ -384,13 +384,13 @@
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureTextColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
-                                                         Grid.Row="23" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="23" Grid.Column="2"/>
                             <Label Content="1 行目 背景色:" Grid.Row="24" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="SizeLabelBackgroundColorPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SizeLabelBackgroundColor, Mode=TwoWay}"
-                                                         Grid.Row="24" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="24" Grid.Column="2"/>
                             <Label Content="1 行目 フォントサイズ:" Grid.Row="25" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.SizeLabelFontSize}"
                                            Minimum="8" Maximum="32" Increment="1"
@@ -400,13 +400,13 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SubLineColor, Mode=TwoWay}"
-                                                         Grid.Row="26" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="26" Grid.Column="2"/>
                             <Label Content="2 行目 背景色:" Grid.Row="27" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="SubLineBackgroundColorPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SubLineBackgroundColor, Mode=TwoWay}"
-                                                         Grid.Row="27" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="27" Grid.Column="2"/>
                             <Label Content="2 行目 フォントサイズ:" Grid.Row="28" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.SubLineFontSize}"
                                            Minimum="8" Maximum="32" Increment="1"
@@ -416,13 +416,13 @@
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.InfoLabelColor, Mode=TwoWay}"
-                                                         Grid.Row="29" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="29" Grid.Column="2"/>
                             <Label Content="3 行目 背景色:" Grid.Row="30" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="InfoLabelBackgroundColorPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.InfoLabelBackgroundColor, Mode=TwoWay}"
-                                                         Grid.Row="30" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="30" Grid.Column="2"/>
                             <Label Content="3 行目 フォントサイズ:" Grid.Row="31" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.InfoLabelFontSize}"
                                            Minimum="8" Maximum="32" Increment="1"
@@ -443,13 +443,13 @@
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CoordLabelColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
-                                                         Grid.Row="32" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="32" Grid.Column="2"/>
                             <Label Content="背景色:" Grid.Row="33" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="CoordLabelBackgroundColorPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CoordLabelBackgroundColor, Mode=TwoWay}"
-                                                         Grid.Row="33" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="33" Grid.Column="2"/>
                             <Label Content="フォントサイズ:" Grid.Row="34" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.CoordLabelFontSize}"
                                            Minimum="6" Maximum="48" Increment="1"
@@ -470,13 +470,13 @@
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCoordLabelColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
-                                                         Grid.Row="35" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="35" Grid.Column="2"/>
                             <Label Content="座標ラベルの背景色:" Grid.Row="36" Grid.Column="1"/>
                             <controls:ColorSelectorControl x:Name="LoupeCoordLabelBackgroundColorPicker"
                                                          HighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCoordLabelBackgroundColor, Mode=TwoWay}"
-                                                         Grid.Row="36" Grid.Column="2" MinWidth="200"/>
+                                                         Grid.Row="36" Grid.Column="2"/>
                             <Label Content="座標ラベルのフォントサイズ:" Grid.Row="37" Grid.Column="1"/>
                             <NumericUpDown Value="{Binding Settings.LoupeCoordLabelFontSize}"
                                            Minimum="6" Maximum="48" Increment="1"
@@ -544,7 +544,7 @@
                                                            HighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationFrameFillColor, Mode=TwoWay}"
-                                                           Grid.Row="2" Grid.Column="1" MinWidth="200"
+                                                           Grid.Row="2" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="角丸:" Grid.Row="3" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameCornerRadiusInput" Value="{Binding Settings.AnnotationFrameCornerRadius}"
@@ -555,14 +555,14 @@
                                                            HighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationBubbleBorderColor, Mode=TwoWay}"
-                                                           Grid.Row="4" Grid.Column="1" MinWidth="200"
+                                                           Grid.Row="4" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="吹き出しの内側の色:" Grid.Row="5" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationBubbleFillColorPicker"
                                                            HighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationBubbleFillColor, Mode=TwoWay}"
-                                                           Grid.Row="5" Grid.Column="1" MinWidth="200"
+                                                           Grid.Row="5" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="本文の文字サイズ:" Grid.Row="6" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationTextFontSizeInput" Value="{Binding Settings.AnnotationTextFontSize}"
@@ -573,7 +573,7 @@
                                                            HighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationTextColor, Mode=TwoWay}"
-                                                           Grid.Row="7" Grid.Column="1" MinWidth="200"
+                                                           Grid.Row="7" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="本文の余白:" Grid.Row="8" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationBodyPaddingInput" Value="{Binding Settings.AnnotationBodyPadding}"
