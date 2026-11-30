@@ -19,6 +19,9 @@
          「AOT（フォルダー配布）」で公開する（buildScript/publish_WinUI3.bat）。 -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- ファイルを開くダイアログの COM 呼び出し（Services/NativeFileDialog）が vtable を関数ポインターで
+         直接呼ぶため（AOT で [ComImport] の相互運用を使わない）。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>EsUtil.SaveEvidence.App.WinUI3</RootNamespace>
     <!-- 実行ファイルの名前は製品名を優先する（配布物の exe 名。 命名規約の例外）。 -->
     <AssemblyName>SaveEvidence.WinUI3</AssemblyName>

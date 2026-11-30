@@ -47,6 +47,7 @@
 
 ### 修正
 
+- **WinUI 3 版の配布物（Native AOT）を作れない不具合を修正しました**（WinUI 3 版）。 「注釈を開く」のダイアログを COM（`IFileDialog`）で出す実装が `[ComImport]` インターフェースの相互運用を使っており、AOT では `CsWinRT1033` / `IL2050` / `IL2072` で拒否されて発行が失敗していました（実測 2026-11-30: `publish_WinUI3.bat` の AOT が失敗）。 vtable を関数ポインターで直接呼ぶ形にし、AOT でも発行できるようにしました。
 - **注釈の設定（設定ページの「注釈」）が MewUI 版・WinUI 3 版・WinForms 版で反映されていなかった不具合を修正しました**（MewUI 版・WinUI 3 版・WinForms 版）。 新規作成する注釈の既定値（`DraftDefaults`）を設定から反映していたのは AvaloniaUI 版だけで、ほかの 3 版は**常にコアの既定値で注釈を作っていました**（実測 2026-11-30: 設定で枠線の色を変えても、新規作成した吹き出しの枠線が既定の黒のまま）。 4 つの UI 版とも起動時に 1 回適用し、以後は設定の変更へ追随します。 設定項目と既定値の対応は `AnnotationDraftSettings`（App.Core）が単一所有します（項目の一覧を UI ごとに写さない）。
 - **WinUI 3 版で注釈をダブルクリックすると例外になり、以後入力できなくなる不具合を修正しました**（WinUI 3 版）。 パネルを画面の内側へ収めるために**コントロール自身**をウィンドウのハンドルとして渡していたため、`WinRT.Interop.WindowNative.GetWindowHandle` が `InvalidCastException` で落ちていました。 ハンドルは `XamlRoot.ContentIslandEnvironment.AppWindowId` から取ります。
 - **AvaloniaUI 版で書式バーを消した後、注釈をダブルクリックしても出てこない不具合を修正しました**（AvaloniaUI 版）。 外側のクリックでパネルのウィンドウを**非表示にしただけ**だったため、そのままでは二度と表示されませんでした。 必要になったときに `Show` で出し直します。 **MewUI 版も同じ理由で出なくなっていた**ため、閉じる（`Close`）のをやめて非表示（`Hide`）にしました。
