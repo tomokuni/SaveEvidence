@@ -19,6 +19,9 @@
          「AOT（フォルダー配布）」で公開する（buildScript/publish_WinUI3.bat）。 -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- ファイルを開くダイアログの COM 呼び出し（Services/NativeFileDialog）が vtable を関数ポインターで
+         直接呼ぶため（AOT で [ComImport] の相互運用を使わない）。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>EsUtil.SaveEvidence.App.WinUI3</RootNamespace>
     <!-- 実行ファイルの名前は製品名を優先する（配布物の exe 名。 命名規約の例外）。 -->
     <AssemblyName>SaveEvidence.WinUI3</AssemblyName>
@@ -112,6 +115,8 @@
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
     <!-- WinUI 3 版の撮影セッション（オーバーレイ・切り出しビュー） -->
     <ProjectReference Include="..\..\Parts.CapturePreview.ControlWinUI3\src\Parts.CapturePreview.ControlWinUI3.csproj" />
+    <!-- 注釈（枠線・吹き出し）の編集レイヤー -->
+    <PackageReference Include="EsUtil.Ui.WinUI3.Annotation" />
     <!-- WinUI 3 版 Interop（コア型 ⇔ WinUI 型・ウィンドウ配置の換算・表示の描画基盤） -->
     <PackageReference Include="EsUtil.Ui.WinUI3.Interop" />
     <PackageReference Include="EsUtil.Ui.WinUI3.Thumbnail" />
@@ -173,4 +178,7 @@
   </Target>
 
 
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.Annotation" />
+  </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using EsUtil.SaveEvidence.App.Core.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -17,7 +18,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3;
 /// <b>DI コンテナを使う理由</b>: ページとコア オブジェクトの対応（共有 / 都度生成）を宣言で表し、<br/>
 /// 生成順の誤り（履歴より先にページを作る等）を起動時の解決で検出する。<br/>
 /// <b>共有の範囲</b>: メイン ViewModel・設定サービス・編集履歴は共有（複数ページが同じ状態を見る）。<br/>
-/// フォルダビューの表示状態も、ページを再利用するため 1 つだけ生成して共有する。
+/// 保存フォルダの表示状態も、ページを再利用するため 1 つだけ生成して共有する。
 /// </remarks>
 internal static class AppHost
 {
@@ -71,6 +72,11 @@ internal static class AppHost
         s_provider = provider;
 
         var settings = provider.GetRequiredService<ISettingsService>();
+
+        // 設定の出力ログレベルをログの構成へ反映する（起動後に設定ページで変えた分は
+        // AppLogging が変更通知を購読して切り替える。 再起動は要らない）
+        AppLogging.ApplySettings(settings.Current);
+
         var viewModel = provider.GetRequiredService<MainViewModel>();
         var undoHistory = provider.GetRequiredService<UndoHistory>();
         var folderView = provider.GetRequiredService<FolderViewViewModel>();

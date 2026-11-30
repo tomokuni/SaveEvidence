@@ -48,17 +48,20 @@
 - [36. `Services.FileSystemActions`（静的クラス）](#36-servicesfilesystemactions静的クラス)
 - [37. `Services.ClipboardImage`（静的クラス）](#37-servicesclipboardimage静的クラス)
 - [38. `Services.StatusBarTexts`（静的クラス）](#38-servicesstatusbartexts静的クラス)
+- [39. `Services.LogFileActions`（静的クラス）](#39-serviceslogfileactions静的クラス)
+- [40. `Enums.LogOutputLevel`（列挙型）](#40-enumslogoutputlevel列挙型)
 
 ## 1. 公開 API の可視性
 
 | 型 | 可視性 | 参照可能なアセンブリ |
 | --- | --- | --- |
-| `Enums.AppPage` / `Enums.ThemeMode` | `public` | 任意 |
+| `Enums.AppPage` / `Enums.ThemeMode` / `Enums.LogOutputLevel` | `public` | 任意 |
 | `Models.Settings` / `Models.FileNameTemplate` / `Models.UndoHistory` | `public` | 任意 |
 | `Services.ISettingsService` / `Services.SettingsService` | `public` | 任意 |
 | `Services.StatusMessages` / `Services.AppPalette` / `Services.NavPanelMetrics` / `Services.StartupPreviewImage` / `Services.EnumDisplayNames` / `Services.ColorTextFormatDisplay` / `Services.SettingsMetrics` / `Services.ToolbarMetrics` / `Services.ZoomMenuLevels` / `Icons.CaptureIconFiles` | `public` | 任意 |
 | `Services.IImageWriter` | `public` | 任意 |
 | `Services.FileSystemActions` | `public` | 任意 |
+| `Services.LogFileActions` | `public` | 任意 |
 | `Services.ClipboardImage` | `public` | 任意（MewUI 版が使う。 画像クリップボードの API を持たない UI のため） |
 | `Models.ThumbnailScheduler` | `internal` | 同上 |
 | `Models.ThumbnailPriority` | `internal` | 同上 |
@@ -90,6 +93,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `SelectScreenHotKey` / `WindowSelectHotKey` / `AreaSelectHotKey` | `HotKeySetting` | グローバルホットキー |
 | `FileNameTemplate` / `SaveFolderPath` | `string` | ファイル名テンプレート・保存先フォルダ |
 | `ThemeMode` | `ThemeMode` | テーマモード |
+| `LogOutputLevel` | `LogOutputLevel` | ログの出力レベル（このレベル以上の記録だけをファイルへ書く。 `Trace` = すべて（既定）〜 `Critical` = 重大。 変更は再起動なしで反映） |
 | `ColorTextFormat` | `ColorTextFormat`（EsUtil.Platform.Core.Palette） | 色選択コントロールの入力欄へ出す表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）。 保存値は変わらない |
 | `IsNavigationExpanded` | `bool` | ナビゲーションパネルの展開状態 |
 | `StartupPreview` | `StartupPreviewMode` | 起動直後のキャプチャ ページに置く画像（`Gradient` = グラデーション画像 / `Blank` = 空白。 既定は `Gradient`） |
@@ -97,8 +101,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `HideTaskbarOnCapture` | `bool` | キャプチャ時にタスク バーを隠す（撮影画像に写さない。 4 UI 版で共有。 既定は無効） |
 | `UseWindowsGraphicsCapture` | `bool` | 画面の取得に Windows.Graphics.Capture を使う（既定は無効 = GDI。 4 UI 版で共有） |
 | `HideCaptureBorder` | `bool` | 撮影中の枠を消す（既定は無効。 **`UseWindowsGraphicsCapture` がオンのときだけ効く**。 Windows 11 / ビルド 22000 未満では無視される） |
-| `CopyAfterCapture` | `bool` | 撮影・切り出しの後に画像をクリップボードへコピーする（4 UI 版で共有。 既定は無効） |
-| `FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize` | `int` | フォルダビューのアイコンサイズ |
+| `FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize` | `int` | 保存フォルダのアイコンサイズ |
 
 ## 5. `Services.ISettingsService` / `Services.SettingsService`（クラス）
 
@@ -210,7 +213,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 - **起動時は仕事をしません**: 生成は要求（`Enqueue`）が積まれて初めて動きます。 生成ループは要求が無い間は信号待ちであり、ページを表示するまで負荷をかけません（起動を遅くしない）。
 - **失敗は `onError` へ渡して次の要求へ進みます**（1 件の失敗でループを止めません）。
 - **`Clear()` は実行中の要求のトークンをキャンセルしますが、CTS を破棄しません**（実行側がトークンを参照しているため。 世代番号で古い結果を無効化する）。 `Dispose()` も同様です。
-- 用途はフォルダビュー / Undo 一覧のサムネイル生成（両 UI で共用）です。 表示中の全力生成と、**起動後の先読み**（ウィンドウを表示した後に低負荷で生成しておき、ページの切り替えを待たせない）の両方に使います。 `Enqueue` が返す `ThumbnailRequest`（入れ子型）は `Reprioritize` の識別子として呼び出し側が保持します。
+- 用途は保存フォルダ / 履歴のサムネイル生成（両 UI で共用）です。 表示中の全力生成と、**起動後の先読み**（ウィンドウを表示した後に低負荷で生成しておき、ページの切り替えを待たせない）の両方に使います。 `Enqueue` が返す `ThumbnailRequest`（入れ子型）は `Reprioritize` の識別子として呼び出し側が保持します。
 
 ## 12. `Models.ThumbnailPriority`（内部・構造体）
 
@@ -238,7 +241,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 ## 14. `ViewModels.FolderViewViewModel`（クラス）
 
-フォルダビューの表示モード・ソート順の状態を保持し、変更を通知します（`ObservableObject`）。
+保存フォルダの表示モード・ソート順の状態を保持し、変更を通知します（`ObservableObject`）。
 
 | メンバー | 説明 |
 | --- | --- |
@@ -249,7 +252,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 ## 15. `ViewModels.UndoViewModel`（クラス）
 
-Undo 一覧の表示モード状態を保持し、変更を通知します（`ObservableObject`）。
+履歴の表示モード状態を保持し、変更を通知します（`ObservableObject`）。
 
 | メンバー | 説明 |
 | --- | --- |
@@ -280,11 +283,11 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `IsAutoCropActive` | `bool` | 自動切り出しモード中かどうか |
 | `StatusMessage` / `ZoomDisplayText` / `PointerDisplayText` | `string` | 画面表示用テキスト |
 | `IsSaved` / `SavedFileName` | `bool` / `string` | 保存済み状態と保存したファイル名（保存状態の専用ラベルは持たない。 保存のたびに通知する） |
+| `HasPendingAnnotationSave` | `bool` | 保存していない注釈の変更があるか（true の間は保存済みでも `CanSave` が true。 注釈を持つ UI が更新する） |
 | `IsStartupImage` | `bool` | 起動直後の初期画像（プレースホルダ）を表示しているか（true の間は保存できない） |
 | `HasTemplateChangedSinceSave` | `bool` | 保存後にファイル名テンプレートが変わったか（保存時の自動インクリメントで +1 されただけの状態は「変わっていない」とみなす。 `CanSave` の判定に使う） |
 | `AutoSave` | `bool` | 自動保存（`Settings.AutoSave` を読み書きし、設定へ保存する） |
 | `HideTaskbarOnCapture` | `bool` | キャプチャ時にタスク バーを隠す（`Settings.HideTaskbarOnCapture` を読み書きし、設定へ保存する。 キャプチャ ページのツールバーと設定ページが共有する） |
-| `CopyAfterCapture` | `bool` | 撮影・切り出しの後にクリップボードへコピーする（`Settings.CopyAfterCapture` を読み書きし、設定へ保存する） |
 | `FileNameTemplateText` | `string` | ファイル名テンプレート（変更時に検証と保存） |
 | `SaveFolderPath` / `SaveFolderPathResolved` / `HasInvalidSaveFolder` | `string` / `bool` | 保存先フォルダ |
 | `ValidationMessage` / `HasValidTemplate` / `HasInvalidTemplate` | `string?` / `bool` | テンプレート検証結果 |
@@ -299,8 +302,8 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | --- | --- |
 | `SetPreviewImage(EsReadOnlyBitmap)` / `SetPreviewImage(EsBitmap)` | プレビュー画像を設定する（所有権が本 ViewModel へ移る）。 書き換え可能な画像を渡す版は、渡した実体を**凍結**して 0 コピーで共有する |
 | `SetStartupPreviewImage(EsBitmap)` | 起動直後の初期画像を設定する（`IsStartupImage` を立て、**保存できない**状態にする） |
-| `CopyAfterEditIfEnabledAsync()` | 撮影・切り出しの直後に呼ぶ。 `CopyAfterCapture` が有効なら現在の画像をクリップボードへコピーする（撮影の完了通知は変えない） |
-| `SaveImageAsync()` | プレビュー画像を保存する（テンプレートからファイル名を生成。 同名時は `ConfirmOverwriteAsync`）。 失敗時は `StatusMessage` と `SaveFailed` へ通知する |
+| `CopyResultToClipboardAsync()` | 撮影・切り出しの直後に呼ぶ。 現在の画像をクリップボードへコピーする（設定に依らず常にコピーする。 撮影の完了通知は変えない） |
+| `SaveImageAsync()` | プレビュー画像を保存する（テンプレートからファイル名を生成。 同名時は `ConfirmOverwriteAsync`）。 失敗時は `StatusMessage` と `SaveFailed` へ通知する。 **画像が保存済みで注釈だけが変わった場合は、画像を書き直さず付随ファイルだけを書く** |
 | `CropPreviewCommand` / `ConfirmAutoCropCommand` | 矩形で切り出す（画像座標 `EsRectInt`）。 成功時に `切り出しました（W x H）` を通知する |
 | `AutoCropWindowCommand` / `CancelAutoCropCommand` | 窓枠の自動検出（`LogicLineDetector` + `LineRectangleReconstructor`）。 検出結果とキャンセルを通知する |
 | `HitDetectedRect(double x, double y)` | 指定座標（画像ピクセル）を含む検出矩形のうち面積が最小のものを返す（無ければ null）。 両 UI のホバー強調と確定・キャンセル判定が共用する |
@@ -314,6 +317,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `PasteFromClipboardAsync` | `Func<Task<EsBitmap?>>?` | null（貼り付けは画像を**作る**操作であるため、書き換え可能な型を返すコールバックを受ける） |
 | `ConfirmOverwriteAsync` | `Func<string, Task<bool>>?` | null（未設定時は上書きしない） |
 | `BeforeEditAction` | `Action?` | null |
+| `SaveCompanionFilesAsync` | `Func<string, Task>?` | null（注釈の付随ファイル（`*.annotations.json` / `*.annotated.*`）を保存するコールバック。 引数は保存した画像のパス。 未設定時は付随ファイルを書かない） |
 | `StartSelectionMode` | `Action<CaptureType>?` | null |
 
 ## 17. `Services.StatusMessages`（静的クラス）
@@ -351,7 +355,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | ページ（ウィンドウ）の下地 | `#FFFFFF` | `#202020` | `Page(bool isDark)` |
 | ナビゲーション項目の選択中の背景（薄いグレー） | `#DEDEDE` | `#373737` | `NavItemSelected(bool isDark)` |
 | ナビゲーション項目の選択マーク（左端の青） | `#0067C0` | `#4CC2FF` | `NavItemSelectionAccent(bool isDark)` |
-| 一覧（フォルダビュー / Undo 一覧）の背景 | `#F2F2F2` | `#2B2B2B` | `ListBackground(bool isDark)` |
+| 一覧（保存フォルダ / 履歴）の背景 | `#F2F2F2` | `#2B2B2B` | `ListBackground(bool isDark)` |
 | リンク（青字 + 下線）の文字 | `#0067C0` | `#4CC2FF` | `Link(bool isDark)` |
 | ボタンの面（通常時） | `#FFFFFF` | `#2D2D2D` | `ButtonFace(bool isDark)` |
 | ボタンの枠線 | `#D6D6D6` | `#303030` | `ButtonBorder(bool isDark)` |
@@ -380,7 +384,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `SelectionMarkWidth` / `SelectionMarkLeft` | 3 / 4 | 選択中のマークの幅と左端 |
 | `IconSize` | 16 | 項目のアイコンの一辺（開閉ボタン・左上のアプリ アイコン・ツールバーも同じ値） |
 | `IconSpacing` | 8 | アイコンと文字の間隔 |
-| `LabelWidth` | 68 | 最も長い項目名（「フォルダビュー」）の実測幅 |
+| `LabelWidth` | 68 | 最も長い項目名（「保存フォルダ」）の実測幅 |
 | `TrailingSlack` | 20 | UI ごとの内部余白の差を吸収する α |
 | `CompactWidth` | 40 | 収納時の幅（左右の余白 + アイコン） |
 | `ExpandedWidth` | 136 | 展開時の幅（左右の余白 + アイコン + 間隔 + 文字 + α） |
@@ -453,12 +457,13 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | FontSize | 14 DIP | 設定ページの文字サイズ（見出し・項目名・チェック ボックス・コンボ ボックス） |
 | HintFontSize | 11 DIP | 補足（例・説明）の文字サイズ |
 | SaveFolderHint | 文字列 | 保存先フォルダの入力欄の下へ出す補足（例: {MyPictures}\SaveEvidence（…）） |
+| LogFileHint | 文字列 | 「ログファイルを表示」ボタンの下へ出す補足（当日のログ ファイルを既定のアプリで開く。 無い場合はログ フォルダを開く） |
 
 WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 に換算します。
 
 ## 25. `Services.ThumbnailTileMetrics`（静的クラス）
 
-一覧（フォルダビュー / Undo 一覧）のサムネイル 1 件の見た目の寸法を単一所有します（UI 版ごとに影の濃さ・名前の位置がずれないようにするため）。 **画像の周りに枠線・下地は置きません**（影だけを付けます）。
+一覧（保存フォルダ / 履歴）のサムネイル 1 件の見た目の寸法を単一所有します（UI 版ごとに影の濃さ・名前の位置がずれないようにするため）。 **画像の周りに枠線・下地は置きません**（影だけを付けます）。
 
 | 定数 | 値 | 意味 |
 | --- | --- | --- |
@@ -469,13 +474,13 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | `ItemGap` | 28 DIP | 隣り合う画像の間隔（`(ItemPadding + ItemMargin) × 2`） |
 | `HoverBackground(bool isDark)` | `#DADADA` / `#303030` | マウスを重ねたときの帯の色（AvaloniaUI 版の一覧の項目と同じ） |
 
-`ImageHeight(double width, int pixelWidth, int pixelHeight)` は、幅を固定したときの表示高さ（縦横比を保つ）を返します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります（AvaloniaUI 版の `BottomAlignWrapPanel` と同じ並べ方）。
+幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります（AvaloniaUI 版の `BottomAlignWrapPanel` と同じ並べ方）。
 
-**影は `Services.ShadowPlan` が単一所有します**（下記「`Services.ShadowPlan`」）。 Undo 一覧も同じ寸法を使い、現在表示中の画像は**枠を変えずに名前を太字にする**ため、影・ホバーがフォルダビューと一致します。
+**影は `Services.ShadowPlan` が単一所有します**（下記「`Services.ShadowPlan`」）。 履歴も同じ寸法を使い、現在表示中の画像は**枠を変えずに名前を太字にする**ため、影・ホバーが保存フォルダと一致します。
 
 **`Services.ShadowPlan`（静的クラス）と影の計画**
 
-画像の 4 辺と 4 隅へ落とす影の**唯一の定義**です（キャプチャページの画像・フォルダビュー・Undo 一覧のサムネイルが同じ影になる）。 値は AvaloniaUI 版の `BoxShadow`（ぼかし 10 DIP・黒 54%）を実測して写したものです。
+画像の 4 辺と 4 隅へ落とす影の**唯一の定義**です（キャプチャページの画像・保存フォルダ・履歴のサムネイルが同じ影になる）。 値は AvaloniaUI 版の `BoxShadow`（ぼかし 10 DIP・黒 54%）を実測して写したものです。
 
 | メンバー | 値 | 意味 |
 | --- | --- | --- |
@@ -513,6 +518,7 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | `IconFileName` | `ic_fluent_scan_table_24_regular.svg` | ウィンドウ（タスク バー）アイコン（4 UI 版が共有） |
 | `LocalAppDataFolder` | `%LOCALAPPDATA%\SaveEvidence` | 設定・ログの置き場 |
 | `LogsFolder` / `GetLogFilePath` | `…\logs` / `…\logs\<アセンブリ名>..log`（実際のファイル名は `<アセンブリ名>.<yyyyMMdd>.log`） | ログ出力（Serilog） |
+| `GetDailyLogFilePath` | `…\logs\<アセンブリ名>.<yyyyMMdd>.log` | 当日のログ ファイルの解決（設定ページの「ログファイルを表示」） |
 | `SettingsFilePath` | `…\settings.json` | 設定ファイル |
 | `TempFolder` | `%TEMP%\SaveEvidence` | 実行時に組み立てるファイル（ICO 等） |
 
@@ -683,3 +689,33 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 - 数値は**現在のカルチャに依存させません**（桁区切りが入ると幅の基準を超えるため）。
 - 幅の基準（§23 の `PositionWidthReferenceText` / `ImageSizeWidthReferenceText`）は、この接頭辞と最も長い値から組み立てます（接頭辞を変えたときに基準が追随します）。
+
+## 39. `Services.LogFileActions`（静的クラス）
+
+設定ページの「ログファイルを表示」が行う手順（**当日のログ ファイルを既定のアプリで開く・無ければログ フォルダを開く**）を単一所有します。 4 つの UI 版が同じ手順を使います（UI 版ごとに書くと、当日分が無いときに何を開くかが版ごとにずれるため）。 **失敗は例外で表し、記録は呼び出し側（各 UI 版のロガー）が行います**（コアはロガーを持ちません）。
+
+| メソッド | 説明 |
+| --- | --- |
+| `ShowCurrentLogFile(string assemblyName)` | 当日のログ ファイル（`AppIdentity.GetDailyLogFilePath` が解決する `<アセンブリ名>.<yyyyMMdd>.log`）を既定の関連付けのアプリで開く。 **当日分が無いときはログ フォルダ**（`AppIdentity.LogsFolder`）をエクスプローラーで開く |
+
+- 表示は**既定の関連付けに任せます**（`.log` の関連付け（メモ帳等）が利用者の環境の見方に合う。 アプリ内に読み込み専用のビューアを持たない）。
+- **当日分が無いときにフォルダを開く理由**: ボタンが無反応に見えるのを避けるためです（日次ローテーションの直後や、書き込みに失敗している環境でも置き場所へ辿れます）。
+- 起動に失敗した場合は `InvalidOperationException`、ログ ファイルもログ フォルダも無い場合は `DirectoryNotFoundException` を投げます。
+
+## 40. `Enums.LogOutputLevel`（列挙型）
+
+ログの出力レベル（**このレベル以上の記録だけをファイルへ書く**）です。 値は重大度の順で、`Microsoft.Extensions.Logging.LogLevel` と同じ並びにします（Serilog の `LogEventLevel` へ 1 対 1 で写すため）。 表示名は `DescriptionAttribute` が単一所有します（設定ページの選択肢は `Services.EnumDisplayNames` で読みます）。
+
+| 値 | 表示名 | 書き出される記録 |
+| --- | --- | --- |
+| `Trace`（0） | すべて（トレース） | すべて（`TRC` 以上） |
+| `Debug`（1） | デバッグ | `DBG` 以上 |
+| `Information`（2・既定） | 情報 | `INF` 以上 |
+| `Warning`（3） | 警告 | `WRN` 以上 |
+| `Error`（4） | エラー | `ERR` 以上 |
+| `Critical`（5） | 重大 | `CRT` だけ |
+
+- **切り替えは `Logging.AppLogging` が単一所有します**（Serilog の `LoggingLevelSwitch` を経由し、**ロガーを作り直さずに実行中でも反映**します）。 各 UI 版の合成ルートが起動時に `AppLogging.ApplySettings` を 1 回呼び、以後は `Settings.LogOutputLevel` の変更通知で追従します（設定ページは値を書き換えるだけです）。
+- **Serilog のレベルへの写像は `AppLogging.ToLogEventLevel`** です（`Trace` → `Verbose` / `Critical` → `Fatal` の 2 つだけ名前が違う）。
+- 設定ファイルへは**名前で保存**します（例: `"LogOutputLevel": "Warning"`。 数値で保存すると enum の並びを変えたときに別の重大度になるため）。
+- 既定は `Information`（情報以上）であり、操作の記録は既定のまま残ります（`Debug` / `Trace` は設定ページで選んだときにだけ書かれます）。 絞り込みの規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2 が定めます。

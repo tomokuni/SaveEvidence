@@ -16,6 +16,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.Ui.AvaloniaUI.Interop;
@@ -87,7 +88,7 @@ public sealed partial class CropViewControl : Panel
 
     /// <summary>強調オーバーレイ（ホストが与える強調矩形を描く装飾専用の選択矩形コントロール）。</summary>
     /// <remarks>入力は受けず（<c>IsHitTestVisible = false</c>）描画のみを担う（ズーム・ドラッグは下のレイヤが受ける）。</remarks>
-    private readonly MarqueeControl _highlight = new() { ZIndex = 30, IsHitTestVisible = false };
+    private readonly MarqueeControl _highlight = new(new NeverHideCursorService()) { ZIndex = 30, IsHitTestVisible = false };
 
     /// <summary>画像の周囲（影など）を画像より奥へ描く子（入力は受けない）。</summary>
     private readonly SurroundPainter _surround = new() { ZIndex = -1 };
@@ -406,6 +407,26 @@ public sealed partial class CropViewControl : Panel
         add => _zoomView.ZoomChanged += value;
         remove => _zoomView.ZoomChanged -= value;
     }
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    /// <remarks>注釈レイヤーがプレビュー領域の入力を受け取るため、パンの開始をここへ転送する。</remarks>
+    public void BeginPan(Point position) => _zoomView.BeginPan(position);
+
+    /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void PanTo(Point position) => _zoomView.PanTo(position);
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
+    public void EndPan() => _zoomView.EndPan();
+
+    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
+    /// <param name="delta">ホイールの移動量。</param>
+    /// <param name="shift">Shift キーが押されているかどうか。</param>
+    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)
+        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
 
     /// <summary>ビューポート（パン・ズーム・表示状態）が変化したときに発火するイベント（<see cref="ZoomViewControl.ViewportChanged"/> へ委譲）。</summary>
     public event EventHandler? ViewportChanged

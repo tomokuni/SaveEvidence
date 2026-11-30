@@ -8,11 +8,21 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
+      "EsUtil.Feature.Annotation.Core": {
+        "type": "Direct",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "BqEyVumQyTzEiiNm01PuhkkhwI3n6Guk+0ovztGKKZi2RoxEj7LVM22MWUenKb961rXDCsuCzRFCtaq5bFt0Zg==",
+        "dependencies": {
+          "EsUtil.Feature.StyledText.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0"
+        }
+      },
       "EsUtil.Platform.Core": {
         "type": "Direct",
-        "requested": "[0.7.6, )",
-        "resolved": "0.7.6",
-        "contentHash": "nd2Zm2V3J/VBBLDAHEnWeS/MvId4SF825BPSKAxpHCHy117bUIb8RVAHo+nCf/Xx8JtH/d+2HPu41K11elR7ww=="
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
       },
       "Meziantou.Analyzer": {
         "type": "Direct",
@@ -57,38 +67,46 @@
           "Serilog": "4.2.0"
         }
       },
+      "EsUtil.Feature.StyledText.Core": {
+        "type": "Transitive",
+        "resolved": "0.10.0",
+        "contentHash": "T8mhUTXoBgsqlrcarvLZtfX6I7w1TGAqeVp7rGIQoOqEpPO+y9eMvo0nHnFLlXTbSTqvnVDVpZh6WLgFX2c0SQ==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.10.0"
+        }
+      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.7.6, )",
-          "EsUtil.Feature.Marquee.Core": "[0.7.6, )",
-          "EsUtil.Platform.Core": "[0.7.6, )"
+          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )"
         }
       },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.7.6, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.7.6, )",
-        "resolved": "0.7.6",
-        "contentHash": "tIJMZThVIAf8RFu13U143QiRXpxpMCwWWs250fgfC5i2qirqU3VZz3Yry8N0YwSNXwwVz2RYVm2rgSCi931VVA==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.7.6"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.7.6, )",
-        "resolved": "0.7.6",
-        "contentHash": "PIZhD6kIsbAD9PmC4e39SF2BvHvDRD2bEdJQkUStZiYkdX9rvRUy/QRpcveXfeNkA2SXrMydatSxJh59BfcOHw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.7.6"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {

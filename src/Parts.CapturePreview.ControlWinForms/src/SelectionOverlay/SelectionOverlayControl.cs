@@ -8,6 +8,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Overlay;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.Loupe;
@@ -45,7 +46,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.SelectionOverlay;
 public sealed class SelectionOverlayControl : Control
 {
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new();
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService());
 
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new();
@@ -713,12 +714,25 @@ public sealed class SelectionOverlayControl : Control
     }
 
     /// <summary>ルーペの表示可否をモード・拡大元画像・中心から更新する。</summary>
-    /// <remarks>表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が単一所有する。</remarks>
+    /// <remarks>
+    /// 表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が、
+    /// カーソル位置の座標ラベルの可否は <c>SelectionOverlayState.ShouldShowCursorCoordLabel</c> が単一所有する。
+    /// </remarks>
     private void UpdateLoupeVisibility()
     {
-        _loupe.Visible = SelectionOverlayState
-            .Resolve(_mode)
-            .IsLoupeVisible(_loupe.Source is not null, _loupe.CenterPoint is not null);
+        var state = SelectionOverlayState.Resolve(_mode);
+        var isVisible = state.IsLoupeVisible(
+            _loupe.Source is not null, _loupe.CenterPoint is not null);
+        _loupe.Visible = isVisible;
+
+        // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
+        var showCoordLabel = SelectionOverlayState.ShouldShowCursorCoordLabel(
+            _hostAppearance.ShowCoordLabel, isVisible);
+        if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
+        {
+            _marquee.Appearance = _marquee.Appearance with { ShowCoordLabel = showCoordLabel };
+            _marquee.InvalidateRender();
+        }
     }
 
     /// <summary>描画完了時にホスト固有の付加情報（操作ラベル・情報ラベル）を描画する。</summary>

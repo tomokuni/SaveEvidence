@@ -1,15 +1,19 @@
 using EsUtil.Platform.Core;
+using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.SaveEvidence.App.WinForms.Logging;
 using EsUtil.SaveEvidence.App.WinForms.Services;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
 /// <summary>設定ページ（7 セクションの縦 1 列。 変更はその場で設定ファイルへ保存する）。</summary>
 /// <remarks>
-/// <b>セクション</b>: 外観テーマ / 保存 / 画像 / キャプチャ / 矩形選択範囲の制限 / ホットキー / 外観設定。<br/>
+/// <b>セクション</b>: 保存 / 画像 / キャプチャ / 矩形選択範囲の制限 / ホットキー / 外観設定 / ログ。<br/>
 /// <b>即時保存</b>: 入力のたびに <see cref="ISettingsService.Save"/> を呼ぶ（「適用」ボタンを持たない）。<br/>
 /// <b>色の入力</b>: 色の選択は GDI+ の色ダイアログで行う（色と不透明度は設定の <c>#AARRGGBB</c> 形式で保持する）。<br/>
 /// <b>反映</b>: 外観設定の変更は設定の変更通知を通じてキャプチャページの撮影セッションへ反映される。
@@ -18,6 +22,9 @@ internal static class SettingsPage
 {
     /// <summary>値の列の幅（DIP）。</summary>
     private const int ValueColumnWidth = 260;
+
+    /// <summary>ロガー（ログ ファイルを開く操作の失敗を記録する）。</summary>
+    private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(SettingsPage));
 
     /// <summary>サブグループの区切り行の高さ（ピクセル）。 線（1）と上下の余白を含む。</summary>
     private const int SeparatorHeight = 11;
@@ -77,6 +84,8 @@ internal static class SettingsPage
         stack.Controls.Add(BuildSelectionClampSection(settingsService));
         stack.Controls.Add(BuildHotKeySection(settingsService));
         stack.Controls.Add(BuildAppearanceSection(settingsService));
+        stack.Controls.Add(BuildAnnotationSection(settingsService));
+        stack.Controls.Add(BuildLogSection(settingsService));
 
         // セクションの幅をウィンドウ幅へ追従させる（FlowLayoutPanel は子を引き伸ばさないため明示する）
         void LayoutSections()
@@ -320,15 +329,6 @@ internal static class SettingsPage
             }
         };
         section.Body.Controls.Add(hideTaskbar);
-
-        section.Body.Controls.Add(CreateCheckBox(
-            "撮影・切り出しの後にクリップボードへコピーする",
-            settingsService.Current.CopyAfterCapture,
-            value =>
-            {
-                settingsService.Current.CopyAfterCapture = value;
-                settingsService.Save();
-            }));
 
         var useWindowsGraphicsCapture = CreateGatedCheckBox(
             "画面の取得に Windows.Graphics.Capture を使う",
@@ -651,6 +651,156 @@ internal static class SettingsPage
         section.Body.ResumeLayout(performLayout: true);
 
         return section;
+    }
+
+    /// <summary>注釈設定のセクションを生成する。</summary>
+    /// <param name="settingsService">設定サービス。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>
+    /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。<br/>
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
+    /// </remarks>
+    private static Control BuildAnnotationSection(ISettingsService settingsService)
+    {
+        var settings = settingsService.Current;
+        var section = CreateSection("注釈");
+
+        var table = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            Padding = new Padding(0, 4, 0, 0),
+        };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ValueColumnWidth));
+
+        table.SuspendLayout();
+        section.Body.SuspendLayout();
+        section.Body.Controls.Add(table);
+
+        void AddRow(string caption, Control input)
+        {
+            var row = table.RowCount;
+            table.RowCount++;
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.Controls.Add(new Label { Text = caption, AutoSize = true, Margin = new Padding(0, 6, 8, 0) }, 0, row);
+            table.Controls.Add(input, 1, row);
+        }
+
+        void AddColor(string caption, Func<string?> get, Action<string> set)
+        {
+            var color = SettingsColorMath.ToDrawingColor(get(), Color.Transparent);
+            AddRow(caption, UiFactory.CreateColorButton(color, selected =>
+            {
+                set(UiFactory.FormatColor(selected));
+                settingsService.Save();
+            }));
+        }
+
+        void AddNumber(string caption, Func<double> get, Action<double> set, double minimum, double maximum)
+        {
+            var input = UiFactory.CreateDecimalInput(get(), minimum, maximum, 1, decimals: 1);
+            input.ValueChanged += (_, _) =>
+            {
+                set((double)input.Value);
+                settingsService.Save();
+            };
+            AddRow(caption, input);
+        }
+
+        AddColor("枠線の色", () => settings.AnnotationFrameBorderColor, value => settings.AnnotationFrameBorderColor = value);
+        AddNumber("枠線の太さ", () => settings.AnnotationFrameBorderThickness, value => settings.AnnotationFrameBorderThickness = value, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax);
+        AddColor("枠線の内側の色", () => settings.AnnotationFrameFillColor, value => settings.AnnotationFrameFillColor = value);
+        AddNumber("角丸", () => settings.AnnotationFrameCornerRadius, value => settings.AnnotationFrameCornerRadius = value, 0, AnnotationLimits.CornerRadiusMax);
+        AddColor("吹き出しの枠線の色", () => settings.AnnotationBubbleBorderColor, value => settings.AnnotationBubbleBorderColor = value);
+        AddColor("吹き出しの内側の色", () => settings.AnnotationBubbleFillColor, value => settings.AnnotationBubbleFillColor = value);
+        AddNumber("本文の文字サイズ", () => settings.AnnotationTextFontSize, value => settings.AnnotationTextFontSize = value, TextLimits.FontSizeMin, TextLimits.FontSizeMax);
+        AddColor("本文の文字色", () => settings.AnnotationTextColor, value => settings.AnnotationTextColor = value);
+        AddNumber("本文の余白", () => settings.AnnotationBodyPadding, value => settings.AnnotationBodyPadding = value, 0, AnnotationLimits.BodyPaddingMax);
+        AddNumber("しっぽの幅", () => settings.AnnotationTailWidth, value => settings.AnnotationTailWidth = value, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax);
+        AddColor("選択時の枠線", () => settings.AnnotationSelectionBorderColor, value => settings.AnnotationSelectionBorderColor = value);
+
+        table.ResumeLayout(performLayout: true);
+        section.Body.ResumeLayout(performLayout: true);
+        return section;
+    }
+
+    /// <summary>ログのセクションを生成する。</summary>
+    /// <param name="settingsService">設定サービス（出力ログレベルの所有者）。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>
+    /// 出力ログレベルを選ぶと、以後の記録の下限が変わる（切り替えは <c>AppLogging</c> が単一所有する）。<br/>
+    /// 「ログファイルを表示」は当日のログ ファイルを既定のアプリで開く
+    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。
+    /// </remarks>
+    private static Control BuildLogSection(ISettingsService settingsService)
+    {
+        var section = CreateSection("ログ");
+
+        var levels = MainViewModel.LogOutputLevels;
+        var level = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 200,
+            Height = AppStyles.SettingsControlHeight,
+        };
+        foreach (var item in levels)
+        {
+            level.Items.Add(EnumDisplayNames.Get(item));
+        }
+
+        // 表示と設定値を合わせる（設定ファイルの値から選ぶ）
+        level.SelectedIndex = Math.Max(0, levels.ToList().IndexOf(settingsService.Current.LogOutputLevel));
+        level.SelectedIndexChanged += (_, _) =>
+        {
+            if (level.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            settingsService.Current.LogOutputLevel = levels[level.SelectedIndex];
+            settingsService.Save();
+        };
+        section.Body.Controls.Add(UiFactory.CreateRow("出力ログレベル", level));
+
+        var show = new Button
+        {
+            // 文言と文字サイズ（DPI で変わる）に合わせて自動で大きさを決める
+            Text = "ログファイルを表示",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            TabStop = false,
+        };
+        show.Click += (_, _) => ShowLogFile();
+        section.Body.Controls.Add(show);
+
+        // ボタンの動作の説明（文言は SettingsMetrics（App.Core）が単一所有する）
+        section.Body.Controls.Add(new Label
+        {
+            Text = SettingsMetrics.LogFileHint,
+            AutoSize = true,
+            Font = AppStyles.SettingsHintFont,
+            ForeColor = AppStyles.Foreground,
+            Margin = new Padding(0, 0, 0, 4),
+        });
+
+        return section;
+    }
+
+    /// <summary>当日のログ ファイルを既定のアプリで開く。</summary>
+    /// <remarks>失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。</remarks>
+    private static void ShowLogFile()
+    {
+        try
+        {
+            LogFileActions.ShowCurrentLogFile(AppLog.AssemblyName);
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenLogFileError(ex);
+        }
     }
 
     /// <summary>セクションの枠（見出し付きの入れ物）を生成する。</summary>

@@ -10,6 +10,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Loupe;
@@ -65,7 +66,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.SelectionOverlay;
 public sealed class SelectionOverlayControl : Panel
 {
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new() { IsHitTestVisible = true };
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService()) { IsHitTestVisible = true };
 
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new() { IsHitTestVisible = false, IsVisible = false };
@@ -573,9 +574,20 @@ public sealed class SelectionOverlayControl : Panel
     /// <remarks>表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が単一所有する。</remarks>
     private void UpdateLoupeVisibility()
     {
-        _loupe.IsVisible = SelectionOverlayState
-            .Resolve(_mode)
-            .IsLoupeVisible(_loupe.Source is not null, _loupe.CenterPoint is not null);
+        var state = SelectionOverlayState.Resolve(_mode);
+        var isVisible = state.IsLoupeVisible(
+            _loupe.Source is not null, _loupe.CenterPoint is not null);
+        _loupe.IsVisible = isVisible;
+
+        // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
+        var showCoordLabel = SelectionOverlayState.ShouldShowCursorCoordLabel(
+            _hostAppearance.ShowCoordLabel, isVisible);
+        if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
+        {
+            _marquee.Appearance = _marquee.Appearance with { ShowCoordLabel = showCoordLabel };
+            _marquee.InvalidateRender();
+        }
+
         InvalidateArrange();
     }
 

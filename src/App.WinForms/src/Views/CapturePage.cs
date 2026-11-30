@@ -16,7 +16,9 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.ZoomView;
+using EsUtil.Ui.WinForms.Annotation;
 using Microsoft.Extensions.Logging;
+using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
@@ -79,13 +81,82 @@ internal static class CapturePage
         // UI 依存の操作はコールバックとして ViewModel へ渡す（UI 非依存のコアを保つ）
         viewModel.CopyToClipboardCallback = ClipboardImageService.CopyAsync;
         viewModel.PasteFromClipboardCallback = ClipboardImageService.PasteAsync;
-        viewModel.ConfirmOverwriteAsync = fileName => Task.FromResult(ConfirmOverwrite(owner, fileName));
+        viewModel.ConfirmOverwriteAsync = fileName => Task.FromResult(ConfirmOverwrite(owner, viewModel, fileName));
 
         // 撮影結果の反映はイベント（同期）で行う（オーナーの再表示より前に画像を差し替える）
         captureSession.CaptureCompleted += (_, e) => ApplyCaptureResult(services, viewModel, e);
 
         var canvas = new Panel { Dock = DockStyle.Fill, BackColor = AppStyles.ImageAreaBackground };
         canvas.Controls.Add(crop);
+
+        // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ
+        var annotation = new AnnotationEditorPanel { Dock = DockStyle.Fill };
+
+        // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
+        ApplyAnnotationSelectionColor(settingsService.Current, annotation.Layer);
+
+        // 新規作成する注釈の既定値と色の表記を設定から反映する（設定ページの「注釈」が効かないと既定色で作られる）
+        ApplyAnnotationDraftSettings(settingsService.Current, annotation.Layer);
+        annotation.ColorTextFormat = settingsService.Current.ColorTextFormat;
+
+        // 注釈はプレビューの上へ重ねる。 WinForms のコントロールは透明にできない（下のプレビューが隠れる）ため、
+        // この UI だけはレイヤーが画像も描く（ズーム・パンへは PreviewImageRect で追従する）。
+        annotation.Layer.ShowImage = true;
+        annotation.BackColor = AppStyles.ImageAreaBackground;
+        canvas.Controls.Add(annotation);
+
+        // 注釈はプレビューの手前へ置く（WinForms は後から追加したコントロールが背面になるため）
+        annotation.BringToFront();
+
+        void SyncAnnotation()
+        {
+            var layer = annotation.Layer;
+            if (viewModel.PreviewImage is { } image)
+            {
+                layer.Source = image;
+                layer.SourcePixelWidth = image.Size.Width;
+                layer.SourcePixelHeight = image.Size.Height;
+                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+            }
+            else
+            {
+                layer.Source = null;
+                layer.Document = new AnnotationDocument(1, 1);
+            }
+
+            viewModel.HasPendingAnnotationSave = false;
+        }
+
+        SyncAnnotation();
+        annotation.Layer.DocumentChanged += (_, _) => viewModel.HasPendingAnnotationSave = true;
+
+        // 注釈の設定（選択枠の色・新規作成の既定値・色の表記）は設定画面で変えたら即時に反映する
+        settingsService.Current.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(Settings.ColorTextFormat), StringComparison.Ordinal))
+            {
+                annotation.ColorTextFormat = settingsService.Current.ColorTextFormat;
+            }
+            else if (string.Equals(e.PropertyName, nameof(Settings.AnnotationSelectionBorderColor), StringComparison.Ordinal))
+            {
+                ApplyAnnotationSelectionColor(settingsService.Current, annotation.Layer);
+            }
+            else if (AnnotationDraftSettings.IsSource(e.PropertyName))
+            {
+                ApplyAnnotationDraftSettings(settingsService.Current, annotation.Layer);
+            }
+        };
+
+        // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
+        // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
+        annotation.Layer.ImageRectProvider = () => crop.ImageRectViewport();
+        void SyncAnnotationOverlay() => annotation.Layer.InvalidateRender();
+        SyncAnnotationOverlay();
+        crop.ZoomChanged += (_, _) => SyncAnnotationOverlay();
+        crop.ViewportChanged += (_, _) => SyncAnnotationOverlay();
+
+        // 注釈の付随ファイル（*.annotations.json / *.annotated.*）の書き出しは UI が担う
+        viewModel.SaveCompanionFilesAsync = path => SaveAnnotationFilesAsync(annotation, path);
 
         // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
@@ -309,9 +380,82 @@ internal static class CapturePage
 
         crop.ViewportChanged += (_, _) => captureSession.NotifyViewportChanged();
 
+        // 注釈の無い場所の操作（パン・ズーム・ホバー・ダブルクリック・右クリック）は、注釈レイヤーが
+        // 受け取ってここへ渡す（入力の所有者は注釈レイヤー。 座標はプレビューと同じ）。
+        annotation.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
+        annotation.Layer.AddMenuRequested += (_, e) => ShowAnnotationAddMenu(new Point((int)e.X, (int)e.Y));
+
+        void ForwardAnnotationGesture(AnnotationPreviewGestureEventArgs e)
+        {
+            var position = new Point((int)e.X, (int)e.Y);
+            var esPoint = new EsPoint(e.X, e.Y);
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.Press:
+                    // 外観フライアウトは枠なしウィンドウへ出しているため、ウィンドウ内の押下はここへ届かない。
+                    // 画像側の押下は常に「外側」なので閉じる（実測 2026-11-23）。
+                    if (annotation.IsStylePanelOpen)
+                        annotation.CloseStylePanel();
+
+                    break;
+                case AnnotationPreviewGesture.DragStart:
+                    crop.ZoomView.BeginDragPan(esPoint);
+                    break;
+                case AnnotationPreviewGesture.DragMove:
+                    crop.ZoomView.DragPan(esPoint);
+                    break;
+                case AnnotationPreviewGesture.DragEnd:
+                    crop.ZoomView.EndDragPan();
+                    break;
+                case AnnotationPreviewGesture.Wheel:
+                    crop.ZoomView.ForwardWheel(
+                        new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, esPoint);
+                    break;
+                case AnnotationPreviewGesture.Hover:
+                    OnPointerMoved(position);
+                    break;
+                case AnnotationPreviewGesture.Leave:
+                    viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
+                    viewModel.HoveredRect = null;
+                    break;
+                case AnnotationPreviewGesture.DoubleClick:
+                    OnCanvasDoubleClick(position);
+                    break;
+            }
+        }
+
+        void ShowAnnotationAddMenu(Point location)
+        {
+            if (viewModel.PreviewImage is null)
+            {
+                return;
+            }
+
+            var addMenu = new ContextMenuStrip();
+            var frame = new ToolStripMenuItem("枠線を追加");
+            frame.Click += (_, _) => annotation.Layer.AddFrameAt(new EsPoint(location.X, location.Y));
+            var bubble = new ToolStripMenuItem("吹き出しを追加");
+            bubble.Click += (_, _) => annotation.Layer.AddBubbleAt(new EsPoint(location.X, location.Y));
+            addMenu.Items.Add(frame);
+            addMenu.Items.Add(bubble);
+            addMenu.Show(annotation, location);
+        }
         // 入力はズームビューが受け取る（切り出しビュー自身は子へ入力を渡すだけのため）
         crop.ZoomView.MouseMove += (_, e) => OnPointerMoved(e.Location);
         crop.ZoomView.MouseDoubleClick += (_, e) => OnCanvasDoubleClick(e.Location);
+        // 注釈レイヤーが入力を受ける間も、ポインタ位置の表示・ホイールのズーム・ドラッグのパンを
+        // プレビューへ渡す（レイヤーは透過するが、編集コントロールが受け取るためここで転送する）。
+        annotation.MouseMove += (_, e) => OnPointerMoved(e.Location);
+        annotation.MouseWheel += (_, e) => crop.ZoomView.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
+        annotation.MouseDown += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left && !annotation.Layer.HitTestAt(new EsPoint(e.Location.X, e.Location.Y)))
+            {
+                crop.ZoomView.BeginDragPan(new EsPoint(e.X, e.Y));
+            }
+        };
+        annotation.MouseMove += (_, e) => crop.ZoomView.DragPan(new EsPoint(e.X, e.Y));
+        annotation.MouseUp += (_, _) => crop.ZoomView.EndDragPan();
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -320,6 +464,7 @@ internal static class CapturePage
                 crop.Source = viewModel.PreviewImage;
                 crop.ClearLoupe();
                 crop.NotifyViewportChanged();
+                SyncAnnotation();
             }
 
             if (e.PropertyName is nameof(MainViewModel.DetectedRects) or nameof(MainViewModel.IsAutoCropActive))
@@ -376,6 +521,7 @@ internal static class CapturePage
             UiFactory.SetStatusLabelSideMargins(savedFileLabel, 0, 6);
             // 画像領域（プレビューの下地）だけは他の UI 版と同じ色にする（色は AppPalette が単一所有する）
             canvas.BackColor = AppStyles.ImageAreaBackground;
+            annotation.BackColor = AppStyles.ImageAreaBackground;
             templateBox.ForeColor = AppStyles.Foreground;
             templateBox.BackColor = pageBackground;
             hideTaskbarBox.ForeColor = AppStyles.Foreground;
@@ -518,7 +664,17 @@ internal static class CapturePage
         // 切り出しの直前の画像は MainViewModel.ApplyPixelEdit が履歴へ積む（ここでは積まない）。
         async Task StartCropCoreAsync()
         {
-            var bounds = await captureSession.StartCropAsync(crop, owner).ConfigureAwait(true);
+            // 切り出し中は注釈を隠す（注釈が切り出し範囲の選択を妨げないようにする）
+            annotation.Visible = false;
+            EsRectInt? bounds;
+            try
+            {
+                bounds = await captureSession.StartCropAsync(crop, owner).ConfigureAwait(true);
+            }
+            finally
+            {
+                annotation.Visible = true;
+            }
             if (bounds is not { } rect || rect.IsEmpty)
             {
                 return;
@@ -634,6 +790,17 @@ internal static class CapturePage
         {
             var menuStrip = new ContextMenuStrip();
             saveMenuItem = AddMenuItem(menuStrip, "画像を保存", "Ctrl+S", SaveImage, AppIcon.Save);
+            AddMenuItem(menuStrip, "注釈を開く", "", () => _ = OpenAnnotationsAsync(annotation, viewModel, owner, viewModel.SaveFolderPathResolved));
+            var deleteAnnotationMenuItem = AddMenuItem(menuStrip, "注釈を削除", "Delete", () =>
+            {
+                if (annotation.Layer.DeleteSelected())
+                {
+                    viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+                }
+            });
+            deleteAnnotationMenuItem.Enabled = annotation.Layer.Selected is not null;
+            annotation.Layer.SelectionChanged += (_, _) =>
+                deleteAnnotationMenuItem.Enabled = annotation.Layer.Selected is not null;
             AddMenuItem(menuStrip, "コピー", "Ctrl+C", () => _ = viewModel.CopyToClipboardAsync());
             AddMenuItem(menuStrip, "貼り付け", "Ctrl+V", () => _ = PasteCoreAsync());
             menuStrip.Items.Add(new ToolStripSeparator());
@@ -738,6 +905,107 @@ internal static class CapturePage
         }
     }
 
+    /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール。</param>
+    /// <param name="viewModel">アプリのメイン ViewModel。</param>
+    /// <param name="owner">ダイアログのオーナー。</param>
+    /// <param name="saveFolder">既定のフォルダ（保存フォルダ）。</param>
+    /// <returns>開く処理の非同期タスク。</returns>
+    /// <remarks>
+    /// <b>元画像も読み直す</b>: 注釈は元画像に属するため、注釈だけを差し替えると別の画像の注釈になる。<br/>
+    /// <b>元画像が見つからない場合は開かない</b>: 注釈だけを開いても表示できないため、理由を利用者へ伝える。
+    /// </remarks>
+    private static Task OpenAnnotationsAsync(AnnotationEditorPanel annotation, MainViewModel viewModel, Form owner, string saveFolder)
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "注釈を開く",
+            Filter = "注釈ファイル (*.annotations.json)|*.annotations.json|すべてのファイル (*.*)|*.*",
+            CheckFileExists = true,
+            InitialDirectory = Directory.Exists(saveFolder) ? saveFolder : string.Empty,
+        };
+
+        if (dialog.ShowDialog(owner) != DialogResult.OK)
+        {
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            var document = annotation.Layer.Core.Load(dialog.FileName);
+            var imagePath = AnnotationJson.ResolveImagePath(dialog.FileName, document);
+            if (imagePath is null)
+            {
+                MessageBox.Show(
+                    owner,
+                    "注釈ファイルに対応する元画像が見つかりません。 元画像を同じフォルダへ置いてから開いてください。",
+                    "注釈を開く",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return Task.CompletedTask;
+            }
+
+            using (var bitmap = EsUtil.Platform.Core.Imaging.EsBitmap.Load(imagePath))
+            {
+                viewModel.SetPreviewImage(bitmap);
+            }
+
+            annotation.Layer.Document = document;
+            viewModel.MarkImageSaved(imagePath);
+            viewModel.StatusMessage = "注釈を開きました。";
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogAnnotationOpenError(ex, dialog.FileName);
+            MessageBox.Show(
+                owner,
+                "注釈ファイルを開けませんでした。 ファイルが壊れている可能性があります。",
+                "注釈を開く",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>注釈の付随ファイル（<c>*.annotations.json</c> / <c>*.annotated.*</c>）を書き出す。</summary>
+    /// <param name="annotation">注釈の編集コントロール。</param>
+    /// <param name="imagePath">保存した画像のパス（付随ファイルの名前の基になる）。</param>
+    /// <returns>書き出しの非同期処理。</returns>
+    /// <remarks>
+    /// 注釈が無いときは既存の付随ファイルを消す（画像だけの状態と一致させる）。 判断はコアが単一所有する
+    /// （<see cref="AnnotationCore.SaveOrRemoveCompanionFiles"/>）。 本メソッドは合成画像の描画だけを持つ。
+    /// </remarks>
+    private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
+    {
+        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        {
+            using var composed = annotation.Layer.RenderComposedImage();
+            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+        });
+        return Task.CompletedTask;
+    }
+
+    /// <summary>注釈の選択枠の色を設定から反映する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>
+    /// <b>既存の注釈にも適用する</b>: 新規作成の既定値ではなく、レイヤーが 1 つだけ持つ表示の設定である
+    /// （ハンドルの色は変えない）。 文字列の解釈は <see cref="AnnotationSelectionColor"/> が単一所有する。
+    /// </remarks>
+    private static void ApplyAnnotationSelectionColor(Settings settings, AnnotationLayerControl layer)
+        => layer.SelectionAppearance = layer.SelectionAppearance with
+        {
+            BorderColor = AnnotationSelectionColor.Resolve(settings.AnnotationSelectionBorderColor),
+        };
+
+    /// <summary>新規作成する注釈の既定値を設定から反映する（既存の注釈は変わらない）。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>設定の項目から既定値への対応付けは <see cref="AnnotationDraftSettings"/> が単一所有する。</remarks>
+    private static void ApplyAnnotationDraftSettings(Settings settings, AnnotationLayerControl layer)
+        => layer.DraftDefaults = AnnotationDraftSettings.Resolve(settings);
+
     /// <summary>画面の取得方式と枠の設定を撮影セッションへ反映する。</summary>
     /// <param name="session">撮影セッション。</param>
     /// <param name="settings">アプリ設定。</param>
@@ -770,18 +1038,21 @@ internal static class CapturePage
         // 通知の文言はコアが単一所有する（キャプチャ結果は画像の差し替えより後に通知する）
         viewModel.StatusMessage = StatusMessages.CaptureCompleted(captured.Width, captured.Height);
 
-        // 設定が有効なら撮影した画像をクリップボードへコピーする
-        _ = viewModel.CopyAfterEditIfEnabledAsync();
+        // 撮影した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
+        _ = viewModel.CopyResultToClipboardAsync();
     }
 
     /// <summary>上書きの確認ダイアログを表示する。</summary>
     /// <param name="owner">ダイアログのオーナー。</param>
+    /// <param name="viewModel">アプリのメイン ViewModel（付随ファイルの有無を判定する）。</param>
     /// <param name="fileName">既に存在するファイル名。</param>
     /// <returns>上書きする場合は true。</returns>
-    private static bool ConfirmOverwrite(Form owner, string fileName)
+    private static bool ConfirmOverwrite(Form owner, MainViewModel viewModel, string fileName)
         => MessageBox.Show(
             owner,
-            $"ファイル「{fileName}」は既に存在します。上書きしますか？",
+            viewModel.HasPendingAnnotationSave
+                ? $"ファイル「{fileName}」は既に存在します。上書きしますか？\n注釈のファイル（*.annotations.json / *.annotated.*）も上書きします。"
+                : $"ファイル「{fileName}」は既に存在します。上書きしますか？",
             "上書き確認",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question,

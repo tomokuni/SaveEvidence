@@ -84,6 +84,21 @@ internal static partial class AppLogMessage
     [LoggerMessage(LogLevel.Error, "{Prefix} 設定変更の撮影セッション反映で例外が発生: {PropertyName}")]
     internal static partial void LogSettingsApplyErrorCore(this ILogger logger, string prefix, Exception ex, string propertyName);
 
+
+    /// <summary>注釈ファイルを開けなかったことを記録する。</summary>
+    /// <remarks>
+    /// LogLevel: Error <br/>
+    /// 出力書式: <c>[App.&lt;UI&gt;] 注釈ファイルを開けませんでした: {Path}</c>（例外はスタックトレース込み）<br/>
+    /// 壊れた JSON や読み取り権限の不足で起こる。 利用者へはダイアログで知らせ、アプリは止めない。
+    /// </remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="ex">発生した例外。</param>
+    /// <param name="path">開こうとした注釈ファイルのパス。</param>
+    [LoggerMessage(LogLevel.Error, "{Prefix} 注釈ファイルを開けませんでした: {Path}")]
+    internal static partial void LogAnnotationOpenErrorCore(
+        this ILogger logger, string prefix, Exception ex, string path);
+
     /// <summary>終了時のウィンドウ配置の保存で例外が発生したことを記録する。</summary>
     /// <remarks>
     /// LogLevel: Warning <br/>
@@ -150,7 +165,7 @@ internal static partial class AppLogMessage
     [LoggerMessage(LogLevel.Warning, "{Prefix} 画像をクリップボードへコピーできませんでした: {FilePath}")]
     internal static partial void LogClipboardCopyErrorCore(this ILogger logger, string prefix, Exception? ex, string filePath);
 
-    /// <summary>履歴（Undo 一覧）の画像をクリップボードへコピーできなかったことを記録する。</summary>
+    /// <summary>履歴（履歴）の画像をクリップボードへコピーできなかったことを記録する。</summary>
     /// <remarks>
     /// LogLevel: Warning <br/>
     /// 出力書式: <c>[App.&lt;UI&gt;] 履歴の画像をクリップボードへコピーできませんでした</c><br/>
@@ -172,6 +187,18 @@ internal static partial class AppLogMessage
     /// <param name="folderPath">対象のフォルダパス。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix} エクスプローラーを起動できませんでした: {FolderPath}")]
     internal static partial void LogOpenFolderErrorCore(this ILogger logger, string prefix, Exception ex, string folderPath);
+
+    /// <summary>ログ ファイルを開けなかったことを記録する。</summary>
+    /// <remarks>
+    /// LogLevel: Warning <br/>
+    /// 出力書式: <c>[App.&lt;UI&gt;] ログ ファイルを開けませんでした</c>（例外はスタックトレース込み）<br/>
+    /// 設定ページの「ログファイルを表示」の失敗である（対象のパスは例外メッセージに含まれる）。 操作は継続する。
+    /// </remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="ex">発生した例外。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix} ログ ファイルを開けませんでした")]
+    internal static partial void LogOpenLogFileErrorCore(this ILogger logger, string prefix, Exception ex);
 
     /// <summary>背景のサムネイル生成で想定外の例外が発生したことを記録する。</summary>
     /// <remarks>

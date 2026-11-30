@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:EsUtil.SaveEvidence.App.Core.ViewModels;assembly=App.Core"
              xmlns:crop="clr-namespace:EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;assembly=Parts.CapturePreview.ControlAvaloniaUI"
+             xmlns:annotation="clr-namespace:EsUtil.Ui.AvaloniaUI.Annotation;assembly=EsUtil.Ui.AvaloniaUI.Annotation"
              x:Class="EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages.CapturePage"
              x:DataType="vm:MainViewModel">
     <UserControl.Resources>
@@ -42,6 +43,13 @@
                                   Command="{Binding SaveImageCommand}"
                                   IsEnabled="{Binding CanSave}"
                                   InputGesture="Ctrl+S"/>
+                        <MenuItem Header="File - 注釈を開く"
+                                  Click="OnOpenAnnotationsMenuClick"/>
+                        <MenuItem x:Name="DeleteAnnotationMenuItem"
+                                  Header="Annotation - 選択中の削除"
+                                  IsEnabled="False"
+                                  Click="OnDeleteAnnotationMenuClick"
+                                  InputGesture="Delete"/>
                         <Separator/>
                         <MenuItem Header="Clipboard - コピー"
                                   Command="{Binding CopyToClipboardCommand}"
@@ -142,6 +150,7 @@
             <Button x:Name="CropButton" Classes="toolbar toolbar-icon" ToolTip.Tip="切り出し（切出しモード開始/終了）" IsEnabled="{Binding CanCopy}" Click="OnCropButtonClick" Margin="1" VerticalAlignment="Center">
                 <PathIcon x:Name="CropIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
             </Button>
+
             <!-- キャプチャ時にタスク バーを隠す（設定ページの同じ項目と連動する。 変更通知で互いの表示が追従する） -->
             <Border Classes="toolbar-separator"/>
             <CheckBox x:Name="HideTaskbarCheckBox"
@@ -155,8 +164,7 @@
 
         <!-- メイン画像エリア（背景色は他の UI 版と同じ。 テーマ別の値は AppPalette が単一所有する） -->
         <Grid Grid.Row="1" x:Name="ImageAreaGrid"
-              Background="{DynamicResource ImageAreaBackgroundBrush}"
-              PointerPressed="OnImageAreaPointerPressed">
+              Background="{DynamicResource ImageAreaBackgroundBrush}">
             <!-- 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）は
                  CropViewControl.SurroundRenderer が同じ描画面へ先に描く（重ねると画像の端の混色の
                  下地が背景になり、画像と影の間に白い線として見える）。 -->
@@ -167,6 +175,10 @@
                  本コントロールへ委譲する（ホストはコントロールを重ねない）。 -->
 <crop:CropViewControl x:Name="CropView"
                            Background="Transparent"/>
+
+            <!-- 注釈レイヤー（プレビュー画像の上へ重ねる。 画像・影・ズーム・パンは CropViewControl が描く）。
+                 注釈の無い場所では入力を受け取らず、プレビューの操作（ズーム・パン）を妨げない。 -->
+            <annotation:AnnotationEditorPanel x:Name="AnnotationEditor"/>
 
         </Grid>
 

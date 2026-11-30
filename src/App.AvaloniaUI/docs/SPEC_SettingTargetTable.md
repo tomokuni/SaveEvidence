@@ -26,8 +26,9 @@
   - [10.2 2 行目: 操作ラベル](#102-2-行目-操作ラベル)
   - [10.3 3 行目: 情報ラベル](#103-3-行目-情報ラベル)
 - [11. ホットキー設定](#11-ホットキー設定)
-- [12. 設定外・自動保存（フォルダビュー / Undo 一覧 / ウィンドウ状態）](#12-設定外自動保存フォルダビュー--undo-一覧--ウィンドウ状態)
+- [12. 設定外・自動保存（保存フォルダ / 履歴 / ウィンドウ状態）](#12-設定外自動保存保存フォルダ--履歴--ウィンドウ状態)
 - [13. 外観設定のデフォルト値への復元](#13-外観設定のデフォルト値への復元)
+- [14. 注釈](#14-注釈)
 
 ## 1. 文書概要
 
@@ -360,15 +361,15 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | ウィンドウ選択キャプチャ | `WindowSelectHotKey` | `WinGlobalHotKeyService`（WM_HOTKEY 登録） |
 | 範囲選択キャプチャ | `AreaSelectHotKey` | `WinGlobalHotKeyService`（WM_HOTKEY 登録） |
 
-## 12. 設定外・自動保存（フォルダビュー / Undo 一覧 / ウィンドウ状態）
+## 12. 設定外・自動保存（保存フォルダ / 履歴 / ウィンドウ状態）
 
 設定画面には表示しないが、`Settings` に保存され起動時に復元される項目。
 
 | 項目 | Settings プロパティ | 反映先 |
 | --- | --- | --- |
-| フォルダビューの表示モード（特大 / 大 / 中） | `FolderViewModeIndex` | `FolderViewPage`（ToggleButton 選択状態） |
-| フォルダビューのソート順 | `FolderViewSortAscending` | `FolderViewPage`（ソート処理・ToggleButton） |
-| Undo 一覧の表示モード（特大 / 大 / 中） | `UndoViewModeIndex` | `UndoPage`（ToggleButton 選択状態） |
+| 保存フォルダの表示モード（特大 / 大 / 中） | `FolderViewModeIndex` | `FolderViewPage`（ToggleButton 選択状態） |
+| 保存フォルダのソート順 | `FolderViewSortAscending` | `FolderViewPage`（ソート処理・ToggleButton） |
+| 履歴の表示モード（特大 / 大 / 中） | `UndoViewModeIndex` | `UndoPage`（ToggleButton 選択状態） |
 | ナビゲーションパネルの展開状態 | `IsNavigationExpanded` | `MainWindow`（ナビパネル幅は `NavPanelMetrics`（App.Core）が単一所有。 展開 136 / 収納 40 DIP） |
 | ウィンドウの位置・サイズ | `MainWindowBounds` | `MainWindow`（起動時復元・終了時保存） |
 | ウィンドウの状態 | `MainWindowState` | `MainWindow`（起動時復元・終了時保存） |
@@ -376,7 +377,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 - `MainWindowBounds` は**画面物理ピクセルのウィンドウ外寸**（枠を含む）で、4 UI 版が同じ単位を使う。 Avalonia の `Position` は物理ピクセル、`Width` / `Height` はクライアント DIP のため、実際の枠を測定して保存・復元時に換算する（換算は `EsWindowPlacementMath`（EsUtil.Platform.Core）が単一所有する）
 - 復元してよいか（画面外・最小化）の判定も `EsWindowPlacementMath` が単一所有し、復元できない場合は既定の配置で表示する
 
-- Undo 一覧のアイコンサイズはフォルダビューと同じ値（`FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize`）を使用する
+- 履歴のアイコンサイズは保存フォルダと同じ値（`FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize`）を使用する
 
 ## 13. 外観設定のデフォルト値への復元
 
@@ -386,3 +387,26 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 - デフォルト値は各コントロール（`MarqueeControl` / `LoupeControl` の `Options` と `Appearance` / 装飾の `MarqueeAppearance`）の既定値と一致させる
 - 変更は `PropertyChanged` 購読により自動保存される
 - 外観設定以外（テーマ・保存設定・ホットキー等）は変更されない
+
+## 14. 注釈
+
+設定画面「注釈」は、**新しく追加する注釈の既定値**を変える（既存の注釈は各注釈が持つ値のまま）。
+
+| 設定項目 | `Settings` プロパティ | 反映先 |
+| --- | --- | --- |
+| 枠線の色 | `AnnotationFrameBorderColor` | `AnnotationDraftDefaults.FrameAppearance.Border` |
+| 枠線の太さ | `AnnotationFrameBorderThickness` | `FrameAppearance.BorderThickness` / `BubbleAppearance.BorderThickness` |
+| 枠線の内側の色 | `AnnotationFrameFillColor` | `FrameAppearance.Fill` |
+| 角丸 | `AnnotationFrameCornerRadius` | `FrameAppearance.CornerRadius` / `BubbleAppearance.CornerRadius` |
+| 吹き出しの枠線の色 | `AnnotationBubbleBorderColor` | `BubbleAppearance.Border` |
+| 吹き出しの内側の色 | `AnnotationBubbleFillColor` | `BubbleAppearance.Fill` |
+| 本文の文字サイズ | `AnnotationTextFontSize` | `TextStyle.FontSize` |
+| 本文の文字色 | `AnnotationTextColor` | `TextStyle.Color` |
+| 本文の余白 | `AnnotationBodyPadding` | `AnnotationDraftDefaults.BodyPadding` |
+| しっぽの幅 | `AnnotationTailWidth` | `AnnotationDraftDefaults.TailWidth` |
+| 選択時の枠線 | `AnnotationSelectionBorderColor` | `AnnotationLayerControl.SelectionAppearance.BorderColor`（**既存の注釈にも適用**） |
+
+- 反映は各 UI 版の `CapturePage` が設定の変更通知で行う（4 つの UI 版とも起動時に 1 回適用し、以後は変更へ追随する）。 設定項目から既定値への対応付けは `AnnotationDraftSettings`（App.Core）が単一所有し、値の解釈は `AnnotationDraftDefaultsFactory.FromText`（`EsUtil.Feature.Annotation.Core`）が単一所有する（本アプリは値を渡すだけ）。 適用先は注釈レイヤーの `DraftDefaults` であり、**既存の注釈は変わらない**。
+- **「選択時の枠線」だけは扱いが違う**: 新しく追加する注釈の既定値ではなく、注釈レイヤーが 1 つだけ持つ表示の設定であり、**既存の注釈（保存済みの注釈ファイルを開いた場合を含む）にも同じ色が適用される**（ハンドルの色は変えない）。 既定は `#00000000`（透明）で、色を選ぶまで選択枠の線は見えない。 文字列の解釈は `AnnotationSelectionColor`（App.Core）が単一所有する。
+- 色の入力欄の表記は設定画面の「色の表記」（`ColorTextFormat`）に従う。
+- 注釈の保存（`*.annotations.json` / `*.annotated.*`）と元に戻す / やり直しは [`../README.md`](../README.md) §8.3 を参照。

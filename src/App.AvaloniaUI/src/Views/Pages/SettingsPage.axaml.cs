@@ -2,22 +2,31 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using EsUtil.Platform.Core;
+using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
+using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Ui.AvaloniaUI.Annotation;
+using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Globalization;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 
 /// <summary>アプリケーション設定ページ。</summary>
 /// <remarks>
-/// キャプチャ設定、保存設定、ルーペ設定、ホットキー設定、画像設定、色設定を
+/// キャプチャ設定、保存設定、ルーペ設定、ホットキー設定、画像設定、色設定、ログの表示を
 /// 一画面で編集する。<br/>
 /// 全設定は変更即座に自動保存される。 ホットキーの有効化はキャプチャページ表示時に行う。<br/>
 /// </remarks>
@@ -30,6 +39,9 @@ public sealed partial class SettingsPage : UserControl
     /// <summary>「撮影中の枠を消す」が他の設定に依存して使えない理由（ツールチップに出す）。</summary>
     private const string BorderRequiresWgcReason =
         "「画面の取得に Windows.Graphics.Capture を使う」がオンのときだけ使えます";
+
+    /// <summary>ロガー（ログ ファイルを開く操作の失敗を記録する）。</summary>
+    private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(SettingsPage));
 
     private readonly MainViewModel _viewModel = null!;
     private readonly SettingsService _settingsService = null!;
@@ -49,8 +61,17 @@ public sealed partial class SettingsPage : UserControl
         _settingsService = Program.SettingsService;
         DataContext = _viewModel;
 
+        // 注釈の数値の安全域は EsUtil が単一所有する（画面ごとに書き分けない）
+        ApplyAnnotationLimits();
+
+        // 色選択のタブと幅は、表示されたとき（ビジュアル ツリーができた後）に揃える
+        Loaded += (_, _) => ApplyColorSelectorLayout();
+
         // 保存先フォルダの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         SaveFolderHint.Text = SettingsMetrics.SaveFolderHint;
+
+        // ログ ファイルを表示するボタンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
+        LogFileHint.Text = SettingsMetrics.LogFileHint;
 
         // 全設定変更を即時ファイル保存する
         _settingsService.Current.PropertyChanged += (_, _) => _settingsService.Save();
@@ -71,6 +92,50 @@ public sealed partial class SettingsPage : UserControl
         ApplyCaptureSourceAvailability();
     }
 
+    /// <summary>色選択のタブと幅を揃える。</summary>
+    /// <remarks>
+    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。
+    /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
+    /// </remarks>
+    private void ApplyColorSelectorLayout()
+    {
+        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
+        var width = SettingsColorSelectorMetrics.ResolveWidth(text => MeasureText(typeface, text));
+        foreach (var selector in this.GetVisualDescendants().OfType<ColorSelectorControl>())
+        {
+            AnnotationPalette.Configure(selector, showPicker: true);
+            selector.HorizontalAlignment = HorizontalAlignment.Left;
+            selector.Width = width;
+        }
+    }
+
+    /// <summary>色の入力欄の文字の送り幅を測る。</summary>
+    /// <param name="typeface">書体。</param>
+    /// <param name="text">測る文字列。</param>
+    /// <returns>送り幅（DIP）。</returns>
+    private static double MeasureText(Typeface typeface, string text)
+        => new FormattedText(
+            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface,
+            SettingsMetrics.FontSize, Brushes.Black).Width;
+
+    /// <summary>注釈の数値の入力範囲を安全域へ揃える。</summary>
+    /// <remarks>
+    /// 値の安全域は EsUtil が単一所有する（枠線・角丸・余白・しっぽは <see cref="AnnotationLimits"/>、
+    /// 文字の大きさは <see cref="TextLimits"/>）。 XAML へ数値を直書きすると、コアが補正する範囲と
+    /// 画面が受け付ける範囲が食い違う（入力した値が黙って補正される）。
+    /// </remarks>
+    private void ApplyAnnotationLimits()
+    {
+        AnnotationFrameBorderThicknessInput.Minimum = AnnotationLimits.BorderThicknessMinDecimal;
+        AnnotationFrameBorderThicknessInput.Maximum = AnnotationLimits.BorderThicknessMaxDecimal;
+        AnnotationFrameCornerRadiusInput.Maximum = AnnotationLimits.CornerRadiusMaxDecimal;
+        AnnotationTextFontSizeInput.Minimum = TextLimits.FontSizeMinDecimal;
+        AnnotationTextFontSizeInput.Maximum = TextLimits.FontSizeMaxDecimal;
+        AnnotationBodyPaddingInput.Maximum = AnnotationLimits.BodyPaddingMaxDecimal;
+        AnnotationTailWidthInput.Minimum = AnnotationLimits.TailWidthMinDecimal;
+        AnnotationTailWidthInput.Maximum = AnnotationLimits.TailWidthMaxDecimal;
+    }
     /// <summary>撮影の設定を使えるかどうかに合わせて、項目の有効・無効と理由を反映する。</summary>
     /// <remarks>
     /// 使えない項目は入力も無効にする（無効に見えるのに保存値が変わると、次の起動で効いているように見える）。
@@ -204,6 +269,25 @@ public sealed partial class SettingsPage : UserControl
         if (folders.Count > 0)
         {
             _viewModel.SaveFolderPath = folders[0].Path.LocalPath;
+        }
+    }
+
+    /// <summary>当日のログ ファイルを既定のアプリで開く（設定ページの「ログファイルを表示」）。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">イベント引数。</param>
+    /// <remarks>
+    /// 手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する。<br/>
+    /// 失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。
+    /// </remarks>
+    private void OnShowLogFileClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            LogFileActions.ShowCurrentLogFile(AppLog.AssemblyName);
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenLogFileError(ex);
         }
     }
 

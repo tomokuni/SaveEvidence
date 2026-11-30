@@ -1,3 +1,5 @@
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
+using EsUtil.SaveEvidence.App.Core.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -31,6 +33,8 @@ internal static class Program
     private static void Main()
     {
         // タスク バーのグループ分けを 4 つの UI 版で揃える（ウィンドウを作る前に設定する）
+        // 撮影中に強制終了するとタスク バーが隠れたまま残るため、起動時に一度だけ戻す（コアが単一所有）。
+        CaptureTaskbarScope.EnsureVisible();
         TaskbarIdentity.Apply();
         // DPI 対応を有効化する（他の API より前に呼ぶ必要がある）
         _ = Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -42,9 +46,14 @@ internal static class Program
         // 設定は UI 非依存の共通実装を使う（%LOCALAPPDATA%\SaveEvidence\settings.json）
         // JSON ソース生成コンテキストを渡すことで、トリミング / Native AOT でも設定を読み書きできる
         var settings = new SettingsService(SettingsJsonContext.Default);
+
+        // 設定の出力ログレベルをログの構成へ反映する（起動後に設定ページで変えた分は
+        // AppLogging が変更通知を購読して切り替える。 再起動は要らない）
+        AppLogging.ApplySettings(settings.Current);
+
         var viewModel = new MainViewModel(settings, new EsBitmapImageWriter());
 
-        // 履歴はキャプチャページと Undo 一覧で共有する（画像編集の直前に現在の画像を積む）
+        // 履歴はキャプチャページと 履歴で共有する（画像編集の直前に現在の画像を積む）
         var undoHistory = new UndoHistory();
         viewModel.BeforeEditAction = () => undoHistory.Push(viewModel.PreviewImage);
 

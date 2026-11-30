@@ -32,7 +32,7 @@
 
 SaveEvidence は、Windows デスクトップ上の画面をキャプチャし、プレビュー・編集・保存するための Avalonia UI アプリケーションです（.NET 11.0 / C# 14 / MVVM）。
 
-本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・フォルダビュー・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CapturePreview.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
+本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・保存フォルダ・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CapturePreview.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
 
 ## 2. 技術スタック
 
@@ -119,7 +119,7 @@ flowchart TB
 
 - **分類**: 公開ウィンドウ（`public sealed partial class : Window`）
 - **責務**:
-  - ナビゲーション（キャプチャ / フォルダビュー / Undo 一覧 / 設定）の統括
+  - ナビゲーション（キャプチャ / 保存フォルダ / 履歴 / 設定）の統括
   - キャプチャ（ScreenSelect / WindowSelect / AreaSelect）の開始と結果の反映
   - グローバルホットキーの登録・WM_HOTKEY 受信（`IGlobalHotKeyService` 経由）
   - 設定変更の CaptureSessionControl への即時反映（`ApplyCaptureSessionSettings`）
@@ -132,12 +132,13 @@ flowchart TB
 - **分類**: 公開ページ（`public sealed partial class : UserControl`）
 - **責務**:
   - 画像プレビュー（`CropViewControl`（ズーム + 領域選択 + ルーペを内包））の統括
+  - 注釈（`AnnotationEditorPanel`。 枠線・吹き出しの編集・元に戻す / やり直す）の統括と、保存時の `*.annotations.json` / `*.annotated.*` の書き出し
   - 切出し（Crop）セッションの開始・確定・キャンセル
   - キャプチャメニュー（全画面 / ウィンドウ / 範囲選択）の受付
   - ステータスバーへのポインタ座標・画像サイズ表示
   - Ctrl ショートカット（保存 / コピー / 貼り付け / Undo / Redo / 切り出し / ズーム）の一括処理（`OnGlobalKeyDown`）
 - **公開メンバー**: `Initialize(...)` / `ExitCropMode()` / `CleanupCaptureResources()` 等
-- **依存**: MainViewModel / CropViewControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ CaptureSessionControl / UndoHistory / AppLog
+- **依存**: MainViewModel / CropViewControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
 
 ### 6.3 FolderViewPage
 
@@ -185,6 +186,7 @@ flowchart TB
 - **外観設定**: テーマ（`ThemeMode`: Light / Dark / System）を ComboBox で選択。 System は OS の設定に追従。 右下の「デフォルト値に戻す」ボタンで外観設定（選択枠・暗転・ハンドル・マーカー・ルーペ・ラベル）を `Settings.ResetAppearanceToDefaults()` により一括復元（外観設定以外は変更されない）
 - **ラベル設定**: キャプチャ選択画面の左上ラベル（1 行目 = サイズ / 2 行目 = 操作 / 3 行目 = 情報）を行ごとに設定。 各行で表示・文字色・背景色・フォントサイズを個別に設定可能（背景色は不透明度を統合した `#AARRGGBB` 形式。 カラーピッカーでアルファも設定できる）
 - **設定項目の対応先**: 全設定項目と反映先コントロールの対応は `SPEC_SettingTargetTable.md` を参照
+- **ログ**: 「出力ログレベル」（すべて / デバッグ / 情報 / 警告 / エラー / 重大。 **既定は「情報」**。 **変更は再起動なしで反映**）。 「ログファイルを表示」で当日のログ ファイル（`%LOCALAPPDATA%\SaveEvidence\logs\<アセンブリ名>.<yyyyMMdd>.log`）を既定のアプリで開く。 当日分が無いときはログ フォルダをエクスプローラーで開く（手順は `LogFileActions.ShowCurrentLogFile`、レベルの切り替えは `AppLogging`（いずれも App.Core）が単一所有する）
 - **依存**: SettingsService / EsUtil.Ui.AvaloniaUI.ColorSelector（色選択）
 
 ### 6.6 CropViewControl（ズーム・パン表示と領域選択）
@@ -196,8 +198,8 @@ flowchart TB
 | コンポーネント | 分類 | 責務 |
 | --- | --- | --- |
 | `MainViewModel` | `ObservableObject` | メイン画面の状態（PreviewImage / ZoomPercent / ZoomDisplayText / PointerDisplayText / 保存・コピーコマンド等）。 テーマ選択肢 `ThemeModes` を提供 |
-| `FolderViewViewModel` | `ObservableObject` | フォルダビューの状態（ItemCount / SelectedViewModeIndex / IsSortAscending / FolderPathText） |
-| `UndoViewModel` | `ObservableObject` | Undo 一覧の状態（ItemCount / SelectedViewModeIndex） |
+| `FolderViewViewModel` | `ObservableObject` | 保存フォルダの状態（ItemCount / SelectedViewModeIndex / IsSortAscending / FolderPathText） |
+| `UndoViewModel` | `ObservableObject` | 履歴の状態（ItemCount / SelectedViewModeIndex） |
 
 ### 6.8 SettingsService
 
@@ -220,7 +222,7 @@ flowchart TB
 - **分類**: アプリケーションエントリポイント（`public sealed partial class : Application`）
 - **責務**: DI コンテナ初期化（Program.cs）・MainWindow 表示・テーマ（`ThemeMode`）の `RequestedThemeVariant` への反映
 - **テーマ反映**: 起動時に `Settings.ThemeMode` を反映し、変更時は `PropertyChanged` 購読で即時反映する。 `Light` → `ThemeVariant.Light` / `Dark` → `ThemeVariant.Dark` / `System` → `ThemeVariant.Default`（OS 追従）
-- **特徴**: FluentTheme の DynamicResource により、テーマ切替で全コントロールの色が自動的に切り替わる。 フォルダビュー等は標準リソース（`SystemControlBackgroundAltHighBrush` 等）を参照し、サムネイル影のみ App リソース（`ThumbnailShadow`）で定義する
+- **特徴**: FluentTheme の DynamicResource により、テーマ切替で全コントロールの色が自動的に切り替わる。 保存フォルダ等は標準リソース（`SystemControlBackgroundAltHighBrush` 等）を参照し、サムネイル影のみ App リソース（`ThumbnailShadow`）で定義する
 
 ## 7. 依存ルール
 
@@ -229,6 +231,7 @@ flowchart TB
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
 - ズーム計算・表示は `CropViewControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CropViewControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
 - キャプチャ・切出しの詳細は Parts.CapturePreview.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
+- 注釈の描画・入力・変更履歴は `EsUtil.Ui.AvaloniaUI.Annotation`（`AnnotationEditorPanel` / `AnnotationLayerControl`）と `EsUtil.Feature.Annotation` に委譲し、app は保存（JSON と合成画像の書き出し）だけを担う。
 
 ## 8. ログ
 

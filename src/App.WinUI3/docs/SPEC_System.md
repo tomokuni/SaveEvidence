@@ -122,8 +122,8 @@ src/App.WinUI3/src/
     ├── PageContent.cs                  ページの内容と表示ライフサイクルの処理
     ├── AppStyles.cs                    共通の寸法とテーマの適用
     ├── CapturePage.cs                  キャプチャ ページ
-    ├── FolderViewPage.cs               フォルダビュー ページ
-    ├── UndoPage.cs                     Undo 一覧ページ
+    ├── FolderViewPage.cs               保存フォルダ ページ
+    ├── UndoPage.cs                     履歴ページ
     ├── SettingsPage.cs                 設定ページ
     ├── ConfirmDialog.cs                上書き確認ダイアログ
 ```
@@ -135,14 +135,14 @@ src/App.WinUI3/src/
 | `Program` | 未処理の例外の記録を登録し、合成 → XAML アプリケーションの開始 → 終了の記録を行う |
 | `App` | XAML のアプリケーション定義。 メイン ウィンドウの生成（UI スレッド）と UI スレッド例外の記録を担う |
 | `AppHost` | 合成ルート。 DI コンテナと共有オブジェクト（`AppServices`）を組み立て、メイン ウィンドウを生成する |
-| `AppServices` | ページへ渡すコア オブジェクトの束（メイン ViewModel / 設定サービス / 編集履歴 / フォルダビューの表示状態） |
+| `AppServices` | ページへ渡すコア オブジェクトの束（メイン ViewModel / 設定サービス / 編集履歴 / 保存フォルダの表示状態） |
 | `MainWindow` | ナビゲーション ペイン・ページの切り替え・キーの転送・ウィンドウ配置の保存と復元・ホットキーの登録。 **ページは初回に 1 度だけホストへ加え、切り替えは可視性（`Visibility`）で行う**（要素を付け替えると一覧の項目が作り直され、切り替えが待たされるため。 実測 2026-10-25） |
 | `PageContent` | 1 ページ分の内容と、表示 / 非表示 / 先読み / キー入力で実行する処理 |
 | `AppStyles` | 共通の寸法とテーマの適用（テーマ変更の通知を含む） |
 | `CapturePage` | ツールバー・プレビュー・ステータス バーの組み立てと、撮影・切り出し・履歴・クリップボードの接続 |
 | `FolderViewPage` | 保存先フォルダのサムネイル一覧（表示モード・ソート順・既定アプリで開く） |
 | `UndoPage` | 編集履歴と現在の画像のサムネイル一覧（一時ファイルへ書き出して開く） |
-| `SettingsPage` | 設定のセクションと入力（真偽値 / 数値 / 色 / 選択肢 / ホットキー） |
+| `SettingsPage` | 設定のセクションと入力（真偽値 / 数値 / 色 / 選択肢 / ホットキー）とログ（出力ログレベル・ログ ファイルの表示） |
 | `ThumbnailView` | 画像を縦横比を保って領域へ収める表示（描画は `EsUtil.Ui.WinUI3.Interop` の画像表示ビューへ委譲する） |
 | `WrapLayoutMath` / `AppStyles` | 一覧の配置の計算・共通の寸法 |
 | `CaptureFlow` | 撮影の開始（多重起動の防止）。 画像の反映は撮影完了イベントの購読側が行う |
@@ -219,8 +219,9 @@ classDiagram
   サムネイル生成のスケジューラ・容量制限付きキャッシュ・拡張子の判定・表示モードの文言・設定の写像は
   **コアの実装が単一所有**であり、本プロジェクトに同じ役割の型を持ちません（§4.2 の一覧）。
   内部型を使う理由は「公開 API を増やさずに UI 実装間で規則を 1 つに保つ」ことです。
-- **`EsUtil` リポジトリのプロジェクト**は `ProjectReference` の推移参照で解決します（本プロジェクトから
-  直接参照するのは `EsUtil.Ui.WinUI3.Interop` と `Parts.CapturePreview.ControlWinUI3` です）。
+- **`EsUtil` リポジトリのプロジェクト**は公開パッケージ（`PackageReference`）の推移参照で解決します（本プロジェクトから
+  直接参照するのは `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinUI3.Thumbnail` /
+  `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CapturePreview.ControlWinUI3` です）。
 
 ## 6. 例外処理ポリシー
 

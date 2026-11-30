@@ -11,6 +11,7 @@ using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.MewUI.Icons;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
+using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
@@ -19,13 +20,14 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
+using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
 /// <summary>キャプチャページ（MewUI 版）。</summary>
 /// <remarks>
 /// Avalonia 版 <c>CapturePage.axaml</c> に相当する。<br/>
-/// プレビュー（ズーム・パン・矩形オーバーレイ）・ルーペ（カーソル追従）・切り出し・撮影・履歴操作を担う。<br/>
+/// プレビュー（ズーム・パン・矩形オーバーレイ）・ルーペ（カーソル追従）・切り出し・撮影・履歴操作・注釈を担う。<br/>
 /// 書き出し形式の判定は <see cref="IImageWriter"/>（<see cref="EsBitmapImageWriter"/>。 コアの保存）が担い、撮影は <see cref="CaptureFlow"/>、
 /// 切り出しは <see cref="CaptureSessionControl"/>（Facade）、履歴は <see cref="EditHistory"/> へ委譲する。
 /// </remarks>
@@ -72,6 +74,12 @@ internal static class CapturePage
     /// <summary>ファイル名テンプレートの幅に足す左右の余白（DIP・枠とカーソル分）。 Avalonia 版と同じ値。</summary>
     private const double TemplateHorizontalPadding = 24;
 
+    /// <summary>折り返しの判定に残す余裕（DIP。 合計が利用幅と同じでも WrapPanel は折り返すため）。</summary>
+    private const double ToolbarWrapReserve = 12;
+
+    /// <summary>テキストボックスをこれ以上狭くしない幅（DIP。 狭すぎると入力できないため折り返しを選ぶ）。</summary>
+    private const double TemplateCompactWidth = 48;
+
     /// <summary>自動切り出しの検出矩形の枠線色（水色・不透明。 Avalonia 版と同じ）。</summary>
     private static readonly System.Drawing.Color s_autoCropBorder = System.Drawing.Color.FromArgb(255, 0, 191, 255);
 
@@ -96,14 +104,17 @@ internal static class CapturePage
     {
         var viewModel = services.Main;
         var settings = services.Settings.Current;
-        var preview = BuildPreview(viewModel, settings, out var crop, out var captureSession);
+        var preview = BuildPreview(viewModel, settings, out var crop, out var captureSession, out var annotation);
+
+        // 注釈の付随ファイル（*.annotations.json / *.annotated.*）の書き出しは UI が担う（コアは順序と可否だけを決める）
+        viewModel.SaveCompanionFilesAsync = path => SaveAnnotationFilesAsync(annotation, path);
 
         // グローバルホットキーからの開始経路も同じ Facade を通す（撮影と切り出しの排他を 1 箇所で効かせる）
         viewModel.StartSelectionMode = type => CaptureFlow.Start(type, captureSession);
 
         // 切り出しの開始・確定・キャンセルの判断は 1 つの窓口へ集約する
         // （ボタン・キー・メニューの 3 経路で同じ規則を使う。 Avalonia 版と同じ）
-        void ToggleCrop() => ToggleCropSession(captureSession, crop, viewModel, services);
+        void ToggleCrop() => ToggleCropSession(captureSession, crop, viewModel, services, annotation);
 
         // 撮影結果の反映（Undo 退避・プレビュー差し替え・ステータス通知）は CaptureCompleted（同期）で行う。
         // イベントはオーナーの再表示より前に発行されるため、画像を差し替えてからアプリが再表示される
@@ -186,7 +197,7 @@ internal static class CapturePage
         // ── メニュー（☰ の下へ出すプルダウン。 Avalonia 版の MenuFlyout に相当）──
         // 項目を選んで閉じたときも覆いを隠す（隠さないと次のクリックが覆いに吸われる）
         var menuPanel = BuildMenu(
-            viewModel, services, captureSession, ToggleCrop, iconImages, () => dismissLayer.IsVisible = false);
+            viewModel, services, captureSession, ToggleCrop, annotation, iconImages, () => dismissLayer.IsVisible = false);
 
         // ── 拡大率メニュー（% 表示のクリックで出す。 Avalonia 版のフライアウトに相当）──
         var zoomMenu = BuildZoomMenu(crop);
@@ -261,11 +272,12 @@ internal static class CapturePage
         });
 
         // 保存するファイル名テンプレート（保存ボタンの左）
-        // 幅はテキストの実測に合わせ、ツールバーが折り返さない幅を上限にする（下の UpdateTemplateWidth）
+        // 幅はテキストの実測に合わせ、ツールバーが折り返さない幅を上限にする（下の UpdateTemplateWidth）。
+        // **MinWidth は与えない**: 与えると計算した幅より広く配置され、折り返しを防ぐために縮められなく
+        // なる（実測 2026-11-22: 93.6 を指定しても 100 で配置された）。 下限は ResolveTemplateWidth が決める
         var template = new TextBox
         {
             Text = viewModel.FileNameTemplateText,
-            MinWidth = TemplateMinWidth,
             Height = AppStyles.ToolbarButtonHeight,
             Margin = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Center,
@@ -360,7 +372,6 @@ internal static class CapturePage
                 cropButton,
                 AppStyles.CreateToolbarDivider(),
                 hideTaskbar);
-
         // ファイル名テンプレートの幅をテキストの実測に合わせる（上限は折り返さない幅）。
         // ツールバーの幅が変わったら計算し直す
         var measureText = new TextBlock().FontSize(template.FontSize);
@@ -368,18 +379,75 @@ internal static class CapturePage
         {
             measureText.Text(template.Text ?? string.Empty);
             measureText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            var width = measureText.DesiredSize.Width + TemplateHorizontalPadding;
-            template.Width = Math.Max(TemplateMinWidth, Math.Min(width, ResolveTemplateMaxWidth()));
+            var textWidth = measureText.DesiredSize.Width + TemplateHorizontalPadding;
+            template.Width = ResolveTemplateWidth(textWidth);
         }
 
-        double ResolveTemplateMaxWidth()
+        // レイアウトの後に決め直す（レイアウト中に幅を変えても再配置されないため）。
+        // レイアウト中に変えてはいけない: SizeChanged は配置の最中に通知されるため、その中で幅を
+        // 変えても無効化が捨てられ、画面が古い幅のまま残る（実測 2026-11-22: 幅を 93.6 にしても
+        // 222 のまま 2 段だった）。 次のレイアウト機会へ回す。
+        // 同じ値なら何もしない: 呼び直しで無限にレイアウトが続くのを防ぐ。
+        void ScheduleTemplateWidth()
         {
-            var available = toolbar.Bounds.Width;
-            if (available <= 1)
+            if (Application.Current?.Dispatcher is not { } dispatcher)
             {
+                UpdateTemplateWidth();
+                return;
+            }
+
+            dispatcher.BeginInvoke(DispatcherPriority.Layout, () =>
+            {
+                var previous = template.Width;
+                UpdateTemplateWidth();
+                if (Math.Abs(template.Width - previous) > 0.01)
+                {
+                    toolbar.InvalidateMeasure();
+                }
+            });
+        }
+
+        // テンプレートへ与える幅を決める（折り返さないことを最優先にする）
+        double ResolveTemplateWidth(double textWidth)
+        {
+            var limit = ResolveTemplateLimit();
+            if (double.IsNaN(limit))
+            {
+                // まだ配置されていない（入れ物の実幅が無い）。 レイアウト後に決め直す
+                return Math.Max(TemplateMinWidth, textWidth);
+            }
+
+            // **折り返しの判定に残す余裕**: 合計が利用幅と「ちょうど同じ」でも WrapPanel は折り返す
+            // （実測 2026-11-22: 105.6 + 他の項目 457.6 + 余白 2 = 565.2 が利用幅 565.2 と一致し、
+            // 2 段になった）。 丸めの分だけ残す。
+            var room = limit - ToolbarWrapReserve;
+
+            // **最小幅を守れないときは最小幅を諦める**: 余地が最小幅より狭いのに最小幅を守ると、
+            // 合計が必ず余地を超えて折り返す（実測 2026-11-22: 初期表示で 2 段になった）
+            var max = Math.Max(0, room);
+            if (max < TemplateCompactWidth)
+            {
+                // 余地が小さすぎる（入力欄が使い物にならない）。 ここだけは折り返しを受け入れる
                 return TemplateMinWidth;
             }
 
+            var min = Math.Min(TemplateMinWidth, max);
+            return Math.Clamp(textWidth, min, max);
+        }
+
+        // テンプレートに割り当てられる幅（DIP）を求める（まだ配置されていない場合は NaN）。
+        // 入れ物（ページ）の実幅から引く（WrapPanel の Bounds は中身の合計幅になることがある）。
+        // 余白は二重に引かない: ツールバーの右余白（ToolbarMarginRight）がシステム ボタンの領域を
+        // 確保しているため、さらに安全余白を引くと最小幅でも収まらず必ず折り返す
+        // （実測 2026-11-22: ページ 707 DIP・他の項目 457.6 DIP・最小幅 100 DIP で 18 DIP 超えた）。
+        double ResolveTemplateLimit()
+        {
+            if (toolbar.Parent is not FrameworkElement host || host.ActualWidth <= 1)
+            {
+                return double.NaN;
+            }
+
+            var available = host.ActualWidth - toolbar.Margin.Left - toolbar.Margin.Right;
             var others = 0.0;
             foreach (var child in toolbar.Children)
             {
@@ -392,16 +460,16 @@ internal static class CapturePage
                 others += child.DesiredSize.Width + element.Margin.Left + element.Margin.Right;
             }
 
-            return Math.Max(TemplateMinWidth, available - others - template.Margin.Left - template.Margin.Right);
+            return available - others - template.Margin.Left - template.Margin.Right;
         }
 
         // 入力に合わせて幅を計算し直す（テキスト変更・ツールバーの幅の変更）
         template.OnTextChanged(value =>
         {
             viewModel.FileNameTemplateText = value;
-            UpdateTemplateWidth();
+            ScheduleTemplateWidth();
         });
-        toolbar.SizeChanged += _ => UpdateTemplateWidth();
+        toolbar.SizeChanged += _ => ScheduleTemplateWidth();
         UpdateTemplateWidth();
 
         // ── ステータスバー ──
@@ -549,6 +617,11 @@ internal static class CapturePage
             .Columns("*")
             .Children(toolbar, preview, statusBar);
 
+        // **入れ物（ページ）の幅が確定したら決め直す**: ツールバー自身の大きさは中身で決まるため、
+        // ページの幅が変わっても通知されないことがある（実測 2026-11-22: 初期表示でテキスト幅の
+        // まま 2 段になった）。
+        page.SizeChanged += _ => ScheduleTemplateWidth();
+
         // ページの左上へメニューのプルダウンを重ねる（ツールバーの直下に出す）
         menuPanel.HorizontalAlignment = HorizontalAlignment.Left;
         menuPanel.VerticalAlignment = VerticalAlignment.Top;
@@ -590,7 +663,15 @@ internal static class CapturePage
                 }
 
                 var focused = (template.FindVisualRoot() as Window)?.FocusManager.FocusedElement;
-                if (e.ControlKey && focused is not TextBox)
+
+                // **注釈の入力中は画像のコピー・貼り付けを行わない**: 色の入力はコンボボックスと
+                // 文字入力を重ねて作るため、フォーカスの要素だけでは判断できない（実測 2026-11-23:
+                // 色の欄で Ctrl+V しても画像の貼り付けになった）。 注釈を編集している間・
+                // 右クリックのフライアウトを出している間は、文字の編集を優先する。
+                var isTextInput = focused is TextBox or ComboBox
+                    || annotation.IsEditing
+                    || annotation.IsStylePanelOpen;
+                if (e.ControlKey && !isTextInput)
                 {
                     if (e.Key == Key.C)
                     {
@@ -634,6 +715,7 @@ internal static class CapturePage
     /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
     /// <param name="captureSession">撮影・切り出しの Facade（切り出しメニューの接続先）。</param>
     /// <param name="toggleCrop">切り出しの開始・確定・キャンセルを行う窓口（ツールバー・キーと同じもの）。</param>
+    /// <param name="annotation">注釈の編集コントロール（注釈を開く操作の接続先）。</param>
     /// <param name="icons">テーマに応じて再生成するメニュー アイコン。</param>
     /// <param name="onClosed">項目の選択でメニューを閉じたときに呼ぶ処理（外側クリック用の覆いを隠す）。</param>
     /// <returns>初期状態で非表示のプルダウン。</returns>
@@ -646,6 +728,7 @@ internal static class CapturePage
         AppServices services,
         CaptureSessionControl captureSession,
         Action toggleCrop,
+        AnnotationEditorPanel annotation,
         List<IconImage> icons,
         Action? onClosed = null)
     {
@@ -731,6 +814,14 @@ internal static class CapturePage
             });
 
         Add("File - 画像を保存", () => _ = viewModel.SaveImageAsync(), () => viewModel.CanSave, "Ctrl+S", CaptureIconFiles.Save);
+        Add("File - 注釈を開く", () => _ = OpenAnnotationsAsync(annotation, viewModel, viewModel.SaveFolderPathResolved));
+        Add("Annotation - 選択中の削除", () =>
+        {
+            if (annotation.Layer.DeleteSelected())
+            {
+                viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
+            }
+        }, () => annotation.Layer.Selected is not null, "Delete");
         AddSeparator();
         Add("Clipboard - コピー", () => _ = viewModel.CopyToClipboardAsync(), () => viewModel.CanCopy, "Ctrl+C");
         Add("Clipboard - 貼り付け", () => _ = viewModel.PasteFromClipboardAsync(), () => viewModel.CanPaste, "Ctrl+V");
@@ -760,6 +851,7 @@ internal static class CapturePage
         }
 
         viewModel.PropertyChanged += (_, _) => RefreshEnabled();
+        annotation.Layer.SelectionChanged += (_, _) => RefreshEnabled();
 
         menu = new Border
         {
@@ -928,6 +1020,7 @@ internal static class CapturePage
     /// <param name="settings">設定（切り出しの外観）。</param>
     /// <param name="crop">生成したクロップビュー（ツールバーから操作するため返す）。</param>
     /// <param name="captureSession">生成した撮影・切り出しの Facade（ツールバーのボタン・メニューから開始する）。</param>
+    /// <param name="annotation">生成した注釈エディター（保存・追加メニューから操作する）。</param>
     /// <returns>プレビューと切り出しを重ねた要素。</returns>
     /// <remarks>
     /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包し、矩形オーバーレイを重ねる）。<br/>
@@ -936,7 +1029,11 @@ internal static class CapturePage
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
     private static FrameworkElement BuildPreview(
-        MainViewModel viewModel, Settings settings, out CropViewControl crop, out CaptureSessionControl captureSession)
+        MainViewModel viewModel,
+        Settings settings,
+        out CropViewControl crop,
+        out CaptureSessionControl captureSession,
+        out AnnotationEditorPanel annotation)
     {
         crop = new CropViewControl();
 
@@ -997,6 +1094,167 @@ internal static class CapturePage
         cropView.CenterAlign = settings.CenterAlign;
         host.Children(cropView);
 
+        // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文のその場編集と書式バーをまとめて持つ。
+        // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
+        var annotationEditor = new AnnotationEditorPanel
+        {
+            ColorTextFormat = settings.ColorTextFormat,
+        };
+
+        // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
+        ApplyAnnotationSelectionColor(settings, annotationEditor.Layer);
+
+        // 新規作成する注釈の既定値を設定から反映する（設定ページの「注釈」が効かないと既定色で作られる）
+        ApplyAnnotationDraftSettings(settings, annotationEditor.Layer);
+
+        // 右クリック位置へ注釈の追加メニューを出す（プレビューと同じ座標系の host へ重ねる）
+        Border? annotationAddMenu = null;
+        long annotationAddMenuOpenedAt = 0;
+
+        void ShowAnnotationMenu(Point position)
+        {
+            CloseAnnotationMenu();
+
+            var items = new StackPanel().Vertical().Spacing(0).Padding(new Thickness(4));
+            Border? menu = null;
+
+            void AddItem(string text, Action action)
+            {
+                var button = new Button
+                {
+                    Content = new TextBlock().Text(text).FontSize(12),
+                    Padding = new Thickness(10, 6, 10, 6),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    CornerRadius = 0,
+                    StyleName = AppStyles.FlatButton,
+                };
+
+                button.OnClick(() =>
+                {
+                    CloseAnnotationMenu();
+                    action();
+                });
+                items.Add(button);
+            }
+
+            AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
+            AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+            menu = new Border
+            {
+                Child = items,
+                StyleName = AppStyles.MenuSurface,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(position.X, position.Y, 0, 0),
+            };
+
+            annotationAddMenu = menu;
+            annotationAddMenuOpenedAt = Environment.TickCount64;
+            host.Add(menu);
+        }
+
+        void CloseAnnotationMenu()
+        {
+            if (annotationAddMenu is { } open)
+            {
+                annotationAddMenu = null;
+                host.Remove(open);
+            }
+        }
+
+        // メニューの表示中に外側を押したら閉じる（開いた押下そのものでは閉じない）。
+        // 押下は注釈レイヤーが受け取り、Press としてここへ届く。
+        bool CloseAnnotationMenuOnOutsidePress()
+        {
+            if (annotationAddMenu is null)
+            {
+                return false;
+            }
+
+            if (Environment.TickCount64 - annotationAddMenuOpenedAt < 300)
+            {
+                return false;
+            }
+
+            CloseAnnotationMenu();
+            return true;
+        }
+        // 注釈はプレビューの上へ重ねる（画像・影はプレビューが描く）。 ズーム・パンへ追従させる
+        annotationEditor.Layer.ShowImage = false;
+        annotation = annotationEditor;
+        host.Children(annotationEditor);
+
+        void SyncAnnotation()
+        {
+            // **画像の表示矩形を取り直す**: 画像を差し替えると縦横比が変わり、表示矩形も変わる。
+            // 取り直さないと前の画像の矩形のまま注釈がずれる（実測 2026-11-20）。
+            // 座標はズーム ビューから注釈レイヤーへ写す（内部の余白・枠の分のずれを吸収する）
+            annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
+                cropView.ImageRectViewport(), cropView.ZoomView, annotationEditor.Layer);
+
+            var layer = annotationEditor.Layer;
+            if (viewModel.PreviewImage is { } image)
+            {
+                layer.Source = image;
+                layer.SourcePixelWidth = image.Size.Width;
+                layer.SourcePixelHeight = image.Size.Height;
+                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+            }
+            else
+            {
+                layer.Source = null;
+                layer.Document = new AnnotationDocument(1, 1);
+            }
+
+            viewModel.HasPendingAnnotationSave = false;
+        }
+
+        SyncAnnotation();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.PreviewImage), StringComparison.Ordinal))
+            {
+                SyncAnnotation();
+            }
+        };
+
+        annotationEditor.Layer.DocumentChanged += (_, _) => viewModel.HasPendingAnnotationSave = true;
+
+        // プレビューのズーム・パンへ注釈を追従させる（out パラメーターはラムダ内で参照できないためローカルへコピーする）
+        var cropForAnnotation = crop;
+        void SyncAnnotationOverlay()
+        {
+            // **ズーム ビューの座標を注釈レイヤーの座標へ写す**: 2 つは同じ領域を覆うが、
+            // 内部の余白・枠の分だけ原点がずれることがある。 写さないと注釈が画像の左上へ
+            // ずれてはみ出す（実測 2026-11-21）。
+            annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
+                cropForAnnotation.ImageRectViewport(), cropForAnnotation.ZoomView, annotationEditor.Layer);
+        }
+
+        SyncAnnotationOverlay();
+        cropForAnnotation.ZoomChanged += (_, _) => SyncAnnotationOverlay();
+        cropForAnnotation.ViewportChanged += (_, _) => SyncAnnotationOverlay();
+
+        // **寸法が変わったときも取り直す**: 画像の差し替えやウィンドウの大きさの変更では
+        // ZoomChanged / ViewportChanged が出ない。 取り直さないと、前の画像の表示矩形のまま
+        // 注釈がずれる（実測 2026-11-20: 縦長の画像で枠が画像の左・上へはみ出した）
+        cropForAnnotation.SizeChanged += _ => SyncAnnotationOverlay();
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(Settings.ColorTextFormat), StringComparison.Ordinal))
+            {
+                annotationEditor.ColorTextFormat = settings.ColorTextFormat;
+            }
+            else if (string.Equals(e.PropertyName, nameof(Settings.AnnotationSelectionBorderColor), StringComparison.Ordinal))
+            {
+                ApplyAnnotationSelectionColor(settings, annotationEditor.Layer);
+            }
+            else if (AnnotationDraftSettings.IsSource(e.PropertyName))
+            {
+                ApplyAnnotationDraftSettings(settings, annotationEditor.Layer);
+            }
+        };
+
         // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
         cropView.ZoomView.SurroundRenderer = ShadowRenderer.Render;
@@ -1009,10 +1267,67 @@ internal static class CapturePage
         // 座標系は CropViewControl と一致する。
         var zoomView = cropView.ZoomView;
 
-        zoomView.OnMouseMove(e =>
+        // マウス操作はヒットテストされた要素から親へ伝わる（兄弟へは伝わらない）。 注釈レイヤーはヒットテストを
+        // 透過するため、実際の宛先は注釈レイヤー・切り出しビューのいずれかになる。 どちらでも受け取れるよう、
+        // 共通の親（プレビューと同じ座標系の host）で受ける。
+        // 注釈の無い場所の操作は、注釈レイヤーが受け取ってここへ渡す（入力の所有者は注釈レイヤー）
+        annotationEditor.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
+        // 追加メニューは画像の上（枠線・注釈を描く範囲）を右クリックしたときだけ出す
+        // 追加メニューを出すかの判断（画像の内側か）は注釈レイヤーが行う（規則はコアが単一所有する）
+        annotationEditor.Layer.AddMenuRequested += (_, e) =>
         {
-            var position = e.GetPosition(zoomView);
-            var point = new EsPoint(position.X, position.Y);
+            // 注釈レイヤーの座標を host の座標へ写す（重なりの余白・配置の違いでずれないようにする）
+            var inHost = annotationEditor.Layer.TranslatePoint(new Point(e.X, e.Y), host);
+            ShowAnnotationMenu(inHost);
+        };
+
+        // 注釈の無い場所の操作（パン・ズーム・ホバー・ダブルクリック）は、注釈レイヤーが受け取って
+        // ここへ渡す（入力の所有者は注釈レイヤー。 座標系はプレビューと同じ）。
+        void ForwardAnnotationGesture(AnnotationPreviewGestureEventArgs e)
+        {
+            // 追加メニューの表示中の押下は、閉じるだけにする（メニューの外を押したら消える）
+            if (e.Gesture == AnnotationPreviewGesture.Press && CloseAnnotationMenuOnOutsidePress())
+            {
+                return;
+            }
+
+            // 外観フライアウトは独立したウィンドウなので、外側の押下でウィンドウが非アクティブになって閉じる
+            var point = new EsPoint(e.X, e.Y);
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.DragStart:
+                    zoomView.BeginPan(point);
+                    break;
+                case AnnotationPreviewGesture.DragMove:
+                    zoomView.PanTo(point);
+                    break;
+                case AnnotationPreviewGesture.DragEnd:
+                    zoomView.EndPan();
+                    break;
+                case AnnotationPreviewGesture.Wheel:
+                    zoomView.ForwardWheel(
+                        new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, point);
+                    break;
+                case AnnotationPreviewGesture.Hover:
+                    HandleHover(point.X, point.Y);
+                    break;
+                case AnnotationPreviewGesture.Leave:
+                    viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
+                    viewModel.HoveredRect = null;
+                    break;
+                case AnnotationPreviewGesture.DoubleClick:
+                    if (viewModel.IsAutoCropActive)
+                    {
+                        ConfirmAutoCropAt(point.X, point.Y);
+                    }
+
+                    break;
+            }
+        }
+
+        void HandleHover(double x, double y)
+        {
+            var point = new EsPoint(x, y);
             UpdatePointerText(viewModel, zoomView, point);
 
             // 自動切り出し中はホバー中の矩形を更新する（Avalonia 版と同じ判定）
@@ -1024,24 +1339,11 @@ internal static class CapturePage
                     viewModel.HoveredRect = hovered;
                 }
             }
-        });
+        }
 
-        zoomView.OnMouseLeave(() =>
+        void ConfirmAutoCropAt(double x, double y)
         {
-            viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-            viewModel.HoveredRect = null;
-        });
-
-        // ダブルクリックで矩形を確定し、矩形の外側ならキャンセルする（Avalonia 版と同じ操作）
-        zoomView.OnMouseDoubleClick(e =>
-        {
-            if (!viewModel.IsAutoCropActive)
-            {
-                return;
-            }
-
-            var position = e.GetPosition(zoomView);
-            if (FindAutoCropHit(viewModel, zoomView, new EsPoint(position.X, position.Y)) is { } hit)
+            if (FindAutoCropHit(viewModel, zoomView, new EsPoint(x, y)) is { } hit)
             {
                 viewModel.ConfirmAutoCropCommand.Execute(hit);
                 return;
@@ -1049,8 +1351,7 @@ internal static class CapturePage
 
             // 領域外のダブルクリックはキャンセル（切り出しモードの「矩形外クリック: キャンセル」と同じ）
             viewModel.CancelAutoCropCommand.Execute(null);
-        });
-
+        }
         // 中央寄せを変えたときにプレビューへ即時反映する
         settings.PropertyChanged += (_, e) =>
         {
@@ -1087,6 +1388,88 @@ internal static class CapturePage
             }
         };
         return host;
+    }
+
+    /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール。</param>
+    /// <param name="viewModel">アプリのメイン ViewModel。</param>
+    /// <param name="saveFolder">既定のフォルダ（保存フォルダ）。</param>
+    /// <returns>開く処理の非同期タスク。</returns>
+    /// <remarks>
+    /// <b>元画像も読み直す</b>: 注釈は元画像に属するため、注釈だけを差し替えると別の画像の注釈になる。<br/>
+    /// <b>元画像が見つからない場合は開かない</b>: 注釈だけを開いても表示できないため、理由を利用者へ伝える。
+    /// </remarks>
+    private static Task OpenAnnotationsAsync(AnnotationEditorPanel annotation, MainViewModel viewModel, string saveFolder)
+    {
+        var dialog = Application.Current?.PlatformServices.FileDialog;
+        if (dialog is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var selected = dialog.OpenFile(new OpenFileDialogOptions
+        {
+            // ネイティブのダイアログはオーナー未指定だと既定のフォルダを無視することがある
+            Owner = Application.Current?.MainWindow,
+            PreferNative = true,
+            Title = "注釈を開く",
+            InitialDirectory = Directory.Exists(saveFolder) ? saveFolder : null,
+            Filters =
+            [
+                new FileFilter("注釈ファイル (*.annotations.json)", ["*.annotations.json"]),
+                new FileFilter("すべてのファイル (*.*)", ["*.*"]),
+            ],
+        });
+
+        if (selected is not { Length: > 0 } || selected[0] is not { Length: > 0 } documentPath)
+        {
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            var document = annotation.Layer.Core.Load(documentPath);
+            var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
+            if (imagePath is null)
+            {
+                viewModel.StatusMessage = "注釈に対応する元画像が見つかりません。";
+                return Task.CompletedTask;
+            }
+
+            using (var bitmap = EsUtil.Platform.Core.Imaging.EsBitmap.Load(imagePath))
+            {
+                viewModel.SetPreviewImage(bitmap);
+            }
+
+            annotation.Layer.Document = document;
+            viewModel.MarkImageSaved(imagePath);
+            viewModel.StatusMessage = "注釈を開きました。";
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogAnnotationOpenError(ex, documentPath);
+            viewModel.StatusMessage = "注釈ファイルを開けませんでした。";
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>注釈の付随ファイル（<c>*.annotations.json</c> / <c>*.annotated.*</c>）を書き出す。</summary>
+    /// <param name="annotation">注釈エディター。</param>
+    /// <param name="imagePath">保存した画像のパス（付随ファイルの名前の基になる）。</param>
+    /// <returns>書き出しの非同期処理。</returns>
+    /// <remarks>
+    /// 注釈が無いときは既存の付随ファイルを消す（画像だけの状態と一致させる）。 判断はコアが単一所有する
+    /// （<see cref="AnnotationCore.SaveOrRemoveCompanionFiles"/>）。 本メソッドは合成画像の描画だけを持つ。
+    /// </remarks>
+    private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
+    {
+        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        {
+            using var composed = annotation.Layer.RenderComposedImage();
+            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+        });
+        return Task.CompletedTask;
     }
 
     /// <summary>画面の取得方式と枠の設定を撮影セッションへ反映する。</summary>
@@ -1131,8 +1514,8 @@ internal static class CapturePage
         // 通知の文言はコアが単一所有する（キャプチャ結果は画像の差し替えより後に通知する）
         viewModel.StatusMessage = StatusMessages.CaptureCompleted(captured.Width, captured.Height);
 
-        // 設定が有効なら撮影した画像をクリップボードへコピーする
-        _ = viewModel.CopyAfterEditIfEnabledAsync();
+        // 撮影した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
+        _ = viewModel.CopyResultToClipboardAsync();
     }
 
     /// <summary>切り出しの開始・確定・キャンセルを 1 つの操作で切り替える（ボタン・キー・メニュー共通）。</summary>
@@ -1140,17 +1523,19 @@ internal static class CapturePage
     /// <param name="cropView">切り出しを行う複合コントロール（表示中の画像が切り出しの対象）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（切り出しの適用先）。</param>
     /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
+    /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
     /// <remarks>
     /// どの操作を行うかの判断はコア（<c>CropSessionActions.Resolve</c>）が単一所有する<br/>
     /// （未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）。 Avalonia 版の切り出しボタンと同じ規則を使う。
     /// </remarks>
     private static void ToggleCropSession(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services)
+        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        AnnotationEditorPanel annotation)
     {
         switch (captureSession.ResolveCropAction())
         {
             case CropSessionAction.Start:
-                _ = StartCropSessionAsync(captureSession, cropView, viewModel, services);
+                _ = StartCropSessionAsync(captureSession, cropView, viewModel, services, annotation);
                 break;
             case CropSessionAction.Confirm:
                 // 開始済み・矩形あり → 現在の選択矩形で確定（既に待機しているタスクが完了する）
@@ -1172,6 +1557,7 @@ internal static class CapturePage
     /// <param name="cropView">切り出しを行う複合コントロール（表示中の画像が切り出しの対象）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（切り出しの適用先）。</param>
     /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
+    /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
     /// <returns>待機タスク。</returns>
     /// <remarks>
     /// 切り出しの対象画像は表示中の画像（<see cref="CropViewControl.Source"/>）から解決されるため、画像を別引数で渡さない。<br/>
@@ -1179,14 +1565,25 @@ internal static class CapturePage
     /// 開始できなかった場合（他のセッションが実行中）は結果 null が即時返る（無駄な待機をしない）。
     /// </remarks>
     private static async Task StartCropSessionAsync(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services)
+        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        AnnotationEditorPanel annotation)
     {
         if (Application.Current?.MainWindow is not { } hostWindow)
         {
             return;
         }
 
-        var bounds = await captureSession.StartCropAsync(cropView, hostWindow).ConfigureAwait(true);
+        // 切り出し中は注釈を隠す（注釈が切り出し範囲の選択を妨げないようにする）
+        annotation.IsVisible = false;
+        EsRectInt? bounds;
+        try
+        {
+            bounds = await captureSession.StartCropAsync(cropView, hostWindow).ConfigureAwait(true);
+        }
+        finally
+        {
+            annotation.IsVisible = true;
+        }
 
         // 確定時のみ切り出す（開始できなかった場合は null、キャンセルは空の矩形。
         // 空の判定はコアの契約（EsRectInt.IsEmpty）が単一所有する）
@@ -1235,6 +1632,46 @@ internal static class CapturePage
         var content = view.ClientToDisplayedSource(position);
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
+    }
+
+    /// <summary>注釈の選択枠の色を設定から反映する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>
+    /// <b>既存の注釈にも適用する</b>: 新規作成の既定値ではなく、レイヤーが 1 つだけ持つ表示の設定である
+    /// （ハンドルの色は変えない）。 文字列の解釈は <see cref="AnnotationSelectionColor"/> が単一所有する。
+    /// </remarks>
+    private static void ApplyAnnotationSelectionColor(Settings settings, AnnotationLayerControl layer)
+        => layer.SelectionAppearance = layer.SelectionAppearance with
+        {
+            BorderColor = AnnotationSelectionColor.Resolve(settings.AnnotationSelectionBorderColor),
+        };
+
+    /// <summary>新規作成する注釈の既定値を設定から反映する（既存の注釈は変わらない）。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <param name="layer">注釈レイヤー。</param>
+    /// <remarks>設定の項目から既定値への対応付けは <see cref="AnnotationDraftSettings"/> が単一所有する。</remarks>
+    private static void ApplyAnnotationDraftSettings(Settings settings, AnnotationLayerControl layer)
+        => layer.DraftDefaults = AnnotationDraftSettings.Resolve(settings);
+
+    /// <summary>画像の表示矩形を、注釈レイヤーの座標へ写す。</summary>
+    /// <param name="rect">ズーム ビューの座標での画像の表示矩形。</param>
+    /// <param name="view">ズーム ビュー。</param>
+    /// <param name="target">写す先（注釈レイヤー）。</param>
+    /// <returns>注釈レイヤーの座標での画像の表示矩形。</returns>
+    /// <remarks>
+    /// <b>同じ視覚ツリーに無い場合はそのまま返す</b>: 生成の途中ではまだ重なっていないため
+    /// <c>TranslatePoint</c> が例外になる（実測 2026-11-21）。 その場合も矩形そのものは正しいので
+    /// そのまま使う（重なった後の再計算で直る）。
+    /// </remarks>
+    private static EsRect ResolveOverlayRect(EsRect rect, ZoomViewControl view, AnnotationLayerControl target)
+    {
+        // **MewUI の Bounds はウィンドウの絶対座標**である（親からの相対ではない）。 したがって
+        // 差を取るだけで写せる。 <c>TranslatePoint</c> は対象が同じ視覚ツリーに無い場合に変換せず
+        // 元の値を返すことがあり、注釈が画像からずれる（実測 2026-11-21: 右上方向へずれた）。
+        var offsetX = view.Bounds.X - target.Bounds.X;
+        var offsetY = view.Bounds.Y - target.Bounds.Y;
+        return new EsRect(rect.X + offsetX, rect.Y + offsetY, rect.Width, rect.Height);
     }
 
     /// <summary>プレビュー上のカーソル位置にある自動切り出しの矩形（面積が最小のもの）を求める。</summary>

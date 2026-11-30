@@ -76,6 +76,13 @@ public static class StatusMessages
     /// <returns>通知の文言。</returns>
     public static string AutoCropCanceled() => "自動切り出しをキャンセルしました。";
 
+    /// <summary>注釈を削除したことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    /// <remarks>
+    /// 削除は取り消せる（<c>Ctrl+Z</c>）ため、それを添えて操作の結果だけでなく戻し方も伝える。
+    /// </remarks>
+    public static string AnnotationDeleted() => "注釈を削除しました（Ctrl+Z で元に戻せます）。";
+
     /// <summary>「幅 x 高さ」の表記を取得する（カルチャに依存させない）。</summary>
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>

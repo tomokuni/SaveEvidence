@@ -1,4 +1,6 @@
 using EsUtil.Platform.Core;
+using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
 using EsUtil.SaveEvidence.App.Core.Enums;
@@ -6,6 +8,7 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
+using EsUtil.Ui.WinUI3.Annotation;
 using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
@@ -20,7 +23,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 /// <summary>設定ページ（WinUI 3 版）。</summary>
 /// <remarks>
 /// 設定は変更のたびに即時保存する（保存ボタンを持たない）。 セクションと項目の構成は他の UI 版と同じにする。<br/>
-/// <b>セクション</b>: テーマ / 保存 / 画像 / キャプチャ / 矩形選択範囲の制限 / ホットキー / 外観。<br/>
+/// <b>セクション</b>: テーマ / 保存 / 画像 / キャプチャ / 矩形選択範囲の制限 / ホットキー / 外観 / ログ。<br/>
 /// <b>外観の入力</b>: 真偽値はチェック ボックス、数値は増減入力、色は色ピッカー（現在値の表示付き）を使う。<br/>
 /// <b>ファイル名テンプレート</b>はキャプチャ ページのツールバーで編集する（設定ページには置かない）。
 /// </remarks>
@@ -78,6 +81,8 @@ internal static class SettingsPage
         root.Children.Add(BuildSelectionLimitSection(settings));
         root.Children.Add(BuildHotKeySection(settings));
         root.Children.Add(BuildAppearanceSection(settings));
+        root.Children.Add(BuildAnnotationSection(settings));
+        root.Children.Add(BuildLogSection(settings));
 
         var page = new Grid
         {
@@ -257,7 +262,6 @@ internal static class SettingsPage
             "キャプチャ設定",
             CheckRow(settings.HideMainWindowOnCapture, value => settings.HideMainWindowOnCapture = value, "キャプチャ時にメイン ウィンドウを隠す"),
             hideTaskbar,
-            CheckRow(settings.CopyAfterCapture, value => settings.CopyAfterCapture = value, "撮影・切り出しの後にクリップボードへコピーする"),
             useWindowsGraphicsCapture.Row,
             hideCaptureBorder.Row);
 
@@ -463,6 +467,85 @@ internal static class SettingsPage
         return grid;
     }
 
+    /// <summary>注釈設定のセクションを構築する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <returns>セクション。</returns>
+    /// <remarks>
+    /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。 項目は AvaloniaUI 版と同じ並びにする。<br/>
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
+    /// </remarks>
+    private static FrameworkElement BuildAnnotationSection(Settings settings)
+    {
+        var hint = new TextBlock
+        {
+            Text = "新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。",
+            FontSize = SettingsMetrics.HintFontSize,
+            Opacity = DisabledOpacity,
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        return Section(
+            "注釈",
+            hint,
+            Row("枠線の色", ColorRow(settings, settings.AnnotationFrameBorderColor, value => settings.AnnotationFrameBorderColor = value)),
+            Row("枠線の太さ", NumberRow(settings.AnnotationFrameBorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax, 1, false, value => settings.AnnotationFrameBorderThickness = value)),
+            Row("枠線の内側の色", ColorRow(settings, settings.AnnotationFrameFillColor, value => settings.AnnotationFrameFillColor = value)),
+            Row("角丸", NumberRow(settings.AnnotationFrameCornerRadius, 0, AnnotationLimits.CornerRadiusMax, 1, false, value => settings.AnnotationFrameCornerRadius = value)),
+            Row("吹き出しの枠線の色", ColorRow(settings, settings.AnnotationBubbleBorderColor, value => settings.AnnotationBubbleBorderColor = value)),
+            Row("吹き出しの内側の色", ColorRow(settings, settings.AnnotationBubbleFillColor, value => settings.AnnotationBubbleFillColor = value)),
+            Row("本文の文字サイズ", NumberRow(settings.AnnotationTextFontSize, TextLimits.FontSizeMin, TextLimits.FontSizeMax, 1, false, value => settings.AnnotationTextFontSize = value)),
+            Row("本文の文字色", ColorRow(settings, settings.AnnotationTextColor, value => settings.AnnotationTextColor = value)),
+            Row("本文の余白", NumberRow(settings.AnnotationBodyPadding, 0, AnnotationLimits.BodyPaddingMax, 1, false, value => settings.AnnotationBodyPadding = value)),
+            Row("しっぽの幅", NumberRow(settings.AnnotationTailWidth, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, 1, false, value => settings.AnnotationTailWidth = value)),
+            Row("選択時の枠線", ColorRow(settings, settings.AnnotationSelectionBorderColor, value => settings.AnnotationSelectionBorderColor = value)));
+    }
+
+    /// <summary>ログ設定のセクションを構築する。</summary>
+    /// <param name="settings">アプリ設定。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>
+    /// 出力ログレベルを選ぶと、以後の記録の下限が変わる（切り替えは <c>AppLogging</c> が単一所有する）。<br/>
+    /// 「ログファイルを表示」は当日のログ ファイルを既定のアプリで開く
+    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。
+    /// </remarks>
+    private static FrameworkElement BuildLogSection(Settings settings)
+    {
+        var levels = MainViewModel.LogOutputLevels;
+        var options = levels.Select(EnumDisplayNames.Get).ToArray();
+        var selected = Math.Max(0, levels.ToList().IndexOf(settings.LogOutputLevel));
+
+        var show = new Button { Content = "ログファイルを表示", FontSize = SettingsMetrics.FontSize };
+        show.Click += (_, _) => ShowLogFile();
+
+        var hint = new TextBlock
+        {
+            Text = SettingsMetrics.LogFileHint,
+            FontSize = SettingsMetrics.HintFontSize,
+            Opacity = DisabledOpacity,
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        return Section(
+            "ログ",
+            Row("出力ログレベル", ChoiceRow(options, selected, index => settings.LogOutputLevel = levels[index])),
+            show,
+            hint);
+    }
+
+    /// <summary>当日のログ ファイルを既定のアプリで開く。</summary>
+    /// <remarks>失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。</remarks>
+    private static void ShowLogFile()
+    {
+        try
+        {
+            LogFileActions.ShowCurrentLogFile(AppLog.AssemblyName);
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenLogFileError(ex);
+        }
+    }
+
     /// <summary>セクション（枠付きの見出しと行）を生成する。</summary>
     /// <param name="title">見出し。</param>
     /// <param name="rows">行の並び。</param>
@@ -653,12 +736,21 @@ internal static class SettingsPage
     /// 色の入力・一覧・カラーピッカーは <see cref="ColorSelectorControl"/>（EsUtil.Ui.WinUI3.ColorSelector）が担う。<br/>
     /// 受理する入力と保存値の形式はコア（<c>EsUtil.Platform.Core.Palette</c>）が単一所有するため、
     /// 設定画面は値を受け渡すだけでよい（4 つの UI 版で同じ解釈になる）。<br/>
+    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
     /// 入力欄の表記は <c>Models.Settings.ColorTextFormat</c> に従い、設定の変更へ追従する
     /// （設定画面を作り直さずに全行の表記が変わる）。
     /// </remarks>
     private static FrameworkElement ColorRow(Settings settings, string initial, Action<string> apply)
     {
-        var control = new ColorSelectorControl { SelectedColor = initial, TextFormat = settings.ColorTextFormat };
+        var control = new ColorSelectorControl
+        {
+            SelectedColor = initial,
+            TextFormat = settings.ColorTextFormat,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Width = ResolveColorSelectorWidth(),
+        };
+        AnnotationPalette.Configure(control, showPicker: true);
         control.SelectedColorChanged += (_, _) => apply(control.SelectedColor);
 
         settings.PropertyChanged += (_, e) =>
@@ -671,6 +763,24 @@ internal static class SettingsPage
 
         return control;
     }
+
+    /// <summary>色選択の幅（DIP）を求める。</summary>
+    /// <returns>幅（DIP）。</returns>
+    /// <remarks>
+    /// 規則（基準の文字列と余白）は <see cref="SettingsColorSelectorMetrics"/>（App.Core）が単一所有する。
+    /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
+    /// </remarks>
+    private static double ResolveColorSelectorWidth()
+    {
+        var probe = new TextBlock { FontSize = SettingsMetrics.FontSize };
+        return SettingsColorSelectorMetrics.ResolveWidth(text =>
+        {
+            probe.Text = text;
+            probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            return probe.DesiredSize.Width;
+        });
+    }
+
     /// <summary>選択肢の行を生成する。</summary>
     /// <param name="options">選択肢の表示名。</param>
     /// <param name="selectedIndex">初期の選択位置。</param>

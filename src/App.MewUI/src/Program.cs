@@ -1,7 +1,9 @@
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using Aprillz.MewUI;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.SaveEvidence.App.Core.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -38,6 +40,8 @@ internal static class Program
     private static void Main()
     {
         // タスク バーのグループ分けを 4 つの UI 版で揃える（ウィンドウを作る前に設定する）
+        // 撮影中に強制終了するとタスク バーが隠れたまま残るため、起動時に一度だけ戻す（コアが単一所有）。
+        CaptureTaskbarScope.EnsureVisible();
         TaskbarIdentity.Apply();
         // Per-Monitor V2 の DPI 対応を有効化する（アプリ起動時に呼ぶ必要がある）。
         // これを呼ばないと OS の DPI クエリが 96 に仮想化され、ウィンドウ配置の復元がずれる。
@@ -54,13 +58,18 @@ internal static class Program
         // 設定は UI 非依存の共通実装を使う（%LOCALAPPDATA%\SaveEvidence\settings.json）
         // JSON ソース生成コンテキストを渡すことで、トリミング / Native AOT でも設定を読み書きできる
         var settings = new SettingsService(SettingsJsonContext.Default);
+
+        // 設定の出力ログレベルをログの構成へ反映する（起動後に設定ページで変えた分は
+        // AppLogging が変更通知を購読して切り替える。 再起動は要らない）
+        AppLogging.ApplySettings(settings.Current);
+
         var viewModel = new MainViewModel(settings, new EsBitmapImageWriter());
 
-        // Undo / Redo 履歴はキャプチャページと Undo 一覧で共有する（画像編集の直前に現在の画像を積む）
+        // Undo / Redo 履歴はキャプチャページと 履歴で共有する（画像編集の直前に現在の画像を積む）
         var undoStack = new UndoHistory();
         viewModel.BeforeEditAction = () => undoStack.Push(viewModel.PreviewImage);
 
-        // フォルダビューの表示状態（表示モード・ソート順）もコアが保持し、設定へ保存する
+        // 保存フォルダの表示状態（表示モード・ソート順）もコアが保持し、設定へ保存する
         var services = new AppServices(viewModel, settings, undoStack, new FolderViewViewModel(), new UndoViewModel());
 
         // キャプチャの開始は ViewModel のコールバック（ツールバーのボタン）とグローバルホットキーの両方から呼ぶ。

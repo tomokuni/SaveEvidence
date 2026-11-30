@@ -58,10 +58,27 @@ finally {
 # 導入されたことを確かめる。 パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、
 # 2.x が `Microsoft.WindowsAppRuntime.<major>`（版は `2.6.5.0` のように minor まで持つ）である。
 # 実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない。
+# **要求する版以上であればよい**（AKA.MS の `<major>.<minor>/latest` は、その系列より新しい minor を
+# 入れることがある。 実測 2026-11-30: 2.6 の latest が `Microsoft.WindowsAppRuntime.2` の 2.7.0.0 を入れた）。
+# 名前は `<major>` で始まるものに限る（`...CBS.1.6` のような別系統の版を拾わない）。
 $major = ($majorMinor -split '\.')[0]
-$installed = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*' | Where-Object {
-        $_.Name -eq "Microsoft.WindowsAppRuntime.$majorMinor" -or
-        ($_.Name -eq "Microsoft.WindowsAppRuntime.$major" -and $_.Version -like "$majorMinor.*")
+$requiredMinor = [int](($majorMinor -split '\.')[1])
+$installed = @(Get-AppxPackage -Name "Microsoft.WindowsAppRuntime.$major*" | Where-Object {
+        $_.Version -match '^(?<major>\d+)\.(?<minor>\d+)\.' -and
+        [int]$Matches['major'] -eq [int]$major -and
+        [int]$Matches['minor'] -ge $requiredMinor
     })
-if ($installed.Count -eq 0) { throw "Windows App Runtime $majorMinor 系を導入できませんでした" }
+if ($installed.Count -eq 0) {
+    # 何が入っているかを残す（導入できなかった原因を CI のログだけで判断できるようにする）
+    Write-Host "導入されている Windows App Runtime（$majorMinor 以上を検出できませんでした）:"
+    $all = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime*')
+    if ($all.Count -eq 0) {
+        Write-Host '  （Microsoft.WindowsAppRuntime.* のパッケージがありません）'
+    }
+    else {
+        ($all | Select-Object Name, Version, Architecture | Sort-Object Name, Version | Format-Table | Out-String).Trim() | Write-Host
+    }
+
+    throw "Windows App Runtime $majorMinor 以上を導入できませんでした"
+}
 ($installed | Select-Object Name, Version | Format-Table | Out-String).Trim() | Write-Host

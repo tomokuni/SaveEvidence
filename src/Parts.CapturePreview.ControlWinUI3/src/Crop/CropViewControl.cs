@@ -7,6 +7,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay;
@@ -53,7 +54,7 @@ public sealed partial class CropViewControl : Grid
 
     /// <summary>強調オーバーレイ（ホストが与える強調矩形を描く装飾専用の選択矩形コントロール）。</summary>
     /// <remarks>入力は受けず（<c>IsHitTestVisible = false</c>）描画のみを担う（ズーム・ドラッグは下のレイヤが受ける）。</remarks>
-    private readonly MarqueeControl _highlight = new() { IsHitTestVisible = false };
+    private readonly MarqueeControl _highlight = new(new NeverHideCursorService()) { IsHitTestVisible = false };
 
     /// <summary>外部提供矩形（対象座標）。</summary>
     private IReadOnlyList<OverlayRect> _rects = [];
@@ -268,6 +269,25 @@ public sealed partial class CropViewControl : Grid
             throw;
         }
     }
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void BeginPan(EsPoint position) => _zoomView.BeginPan(position);
+
+    /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void PanTo(EsPoint position) => _zoomView.PanTo(position);
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
+    public void EndPan() => _zoomView.EndPan();
+
+    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
+    /// <param name="delta">ホイールの移動量。</param>
+    /// <param name="shift">Shift キーが押されているかどうか。</param>
+    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
+        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
 
     /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
     public void ZoomFit()

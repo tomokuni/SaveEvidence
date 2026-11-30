@@ -6,10 +6,10 @@
 - [2. 目的](#2-目的)
 - [3. テーマ（外観設定）](#3-テーマ外観設定)
   - [3.1 テーマ対応コンポーネント](#31-テーマ対応コンポーネント)
-- [4. フォルダビュー](#4-フォルダビュー)
+- [4. 保存フォルダ](#4-保存フォルダ)
   - [4.1 表示モード・ソート順の保存と復元](#41-表示モードソート順の保存と復元)
   - [4.2 一覧表示](#42-一覧表示)
-  - [4.3 Undo 一覧](#43-undo-一覧)
+  - [4.3 履歴](#43-履歴)
   - [4.4 ラベル設定（キャプチャ・切出し時の左上ラベル）](#44-ラベル設定キャプチャ切出し時の左上ラベル)
   - [4.5 キーボードショートカット（Ctrl キー）](#45-キーボードショートカットctrl-キー)
 - [5. ファイル名テンプレートのバリデーション](#5-ファイル名テンプレートのバリデーション)
@@ -30,7 +30,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 対象 | アプリ本体（テーマ / フォルダビュー / ファイル名テンプレート / 保存 / キャプチャ・プレビュー連携） |
+| 対象 | アプリ本体（テーマ / 保存フォルダ / ファイル名テンプレート / 保存 / キャプチャ・プレビュー連携） |
 | プロジェクト | `src/App.AvaloniaUI/src/App.AvaloniaUI.csproj` |
 | 名前空間 | `EsUtil.SaveEvidence.App.AvaloniaUI.Views` / `.Services` / `.Controls` / `.Converters` / `.Logging` 等 |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0` |
@@ -51,7 +51,7 @@
 - キャプチャ（スクリーン / ウィンドウ / 範囲選択）の開始と結果の反映
 - プレビュー画像のズーム・パン・Fit 表示（`CropViewControl` が内包する `ZoomViewControl` へ委譲）
 - 画像の保存（ファイル名テンプレート・オートインクリメント・上書き確認）
-- フォルダビュー / Undo 一覧 / 設定画面
+- 保存フォルダ / 履歴 / 設定画面
 - テーマ（ライト / ダーク / システム）
 
 ズーム率の遷移・表示方式などの詳細仕様は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
@@ -78,7 +78,9 @@
 | `DarkGray（色名 + 不透明度）` | `DarkGray` / `Red+50%`（既定値） |
 | `#FFFFFFFF（カラーコード）` | `#FFA9A9A9` |
 
-- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（19 個の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定と注釈の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **タブ**: 注釈と同じ「代表色」と「ColorPicker」の 2 つ（`AnnotationPalette.Configure`。 定義は `AnnotationPaletteCatalog` が単一所有する）
+- **幅**: `SettingsColorSelectorMetrics`（App.Core）が `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうから決める（横幅いっぱいへ広げない）
 - **設定ファイル**: enum は文字列で保存（`"ColorTextFormat": "HexCode"`）
 
 ### 3.1 テーマ対応コンポーネント
@@ -92,11 +94,11 @@
 
 - 背景・文字色は **Fluent テーマの標準リソース（DynamicResource）** を参照し、テーマ切替に自動追従する（カスタム ThemeDictionaries は不使用）
 - **画像の周りは影だけ**にする（枠線・下地・角丸は描かない）
-- サムネイル影は `ShadowFactory` が `ShadowPlan`（App.Core）の値（`BlurRadius` / `ColorArgb`）から `BoxShadow` を生成する（キャプチャページの画像・Undo 一覧と同じ計画を使う。 位置はずらさない）
+- サムネイル影は `ShadowFactory` が `ShadowPlan`（App.Core）の値（`BlurRadius` / `ColorArgb`）から `BoxShadow` を生成する（キャプチャページの画像・履歴と同じ計画を使う。 位置はずらさない）
 - **キャプチャページの画像の影**は `CropViewControl.SurroundRenderer`（実体は画像より奥の子 `SurroundPainter`）が `ShadowRenderer` で同じ計画から描く（`BuildDeviceBands` の 1 画素の帯を単色で塗るだけ。 隅は画像の隅の頂点からの斜めの距離で濃さを決める。 `ClipToBounds` でプレビュー領域の外へ描かない。 画像より奥へ置くため、画像の端の混色の下地が影になり、白い線が出ない）
 - ホバー時は影を非表示にし、一覧の項目（`ListBoxItem`）の帯（`#DADADA`）を表示する
 
-## 4. フォルダビュー
+## 4. 保存フォルダ
 
 ### 4.1 表示モード・ソート順の保存と復元
 
@@ -118,7 +120,7 @@
 
 ### 4.2 一覧表示
 
-**一覧は 2 つのページで共通のコントロール**: フォルダビューと Undo 一覧は、同じ `ThumbnailList`（`ListBox` の派生。 テーマは `ListBox` のものを使用）を使います。 枠・影・名前の行・ホバーの表現・並べ方（`BottomAlignWrapPanel`）はこのコントロールが単一所有し、ページは並べる項目（`ThumbnailListItem`）を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
+**一覧は 2 つのページで共通のコントロール**: 保存フォルダと履歴は、同じ `ThumbnailList`（`ListBox` の派生。 テーマは `ListBox` のものを使用）を使います。 枠・影・名前の行・ホバーの表現・並べ方（`BottomAlignWrapPanel`）はこのコントロールが単一所有し、ページは並べる項目（`ThumbnailListItem`）を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
 
 - 項目の外側の余白は 12 DIP（`ListBoxItem` の既定）＋ 2 DIP（項目の `Margin`）で、隣り合う画像の間隔は 28 DIP（`ThumbnailTileMetrics.ItemGap`）です。
 - マウスを重ねると、項目全体（余白を含む）へ薄いグレーの帯（`#DADADA`）を出し、影を消します。
@@ -127,29 +129,29 @@
 
 | 一覧 | 画像の出所 | デコード | 縮小 | 画質 |
 | --- | --- | --- | --- | --- |
-| フォルダビュー | ファイル（未デコード） | `Bitmap.DecodeToWidth`（**コーデックの縮小デコード**） | コーデックが縮小した分をそのまま使う（PNG のように縮小デコード非対応の形式はコアの面積平均へ） | 面積平均相当 |
-| Undo 一覧 | メモリ上のコアの画像（デコード済み） | 不要（既にデコード済み） | コアの `EsReadOnlyBitmap.Resize`（`EsImageScalingMode.WicFant` = 面積平均と同じフィルタ。 読み込み経路と同じ補間） | 面積平均相当 |
+| 保存フォルダ | ファイル（未デコード） | `Bitmap.DecodeToWidth`（**コーデックの縮小デコード**） | コーデックが縮小した分をそのまま使う（PNG のように縮小デコード非対応の形式はコアの面積平均へ） | 面積平均相当 |
+| 履歴 | メモリ上のコアの画像（デコード済み） | 不要（既にデコード済み） | コアの `EsReadOnlyBitmap.Resize`（`EsImageScalingMode.WicFant` = 面積平均と同じフィルタ。 読み込み経路と同じ補間） | 面積平均相当 |
 
-- **フォルダビューがコーデックを使う理由**: ファイルはどのみちデコードが必要で、**JPEG はコーデックが 1/8 の縮小デコード（DCT スケーリング）に対応する**ため、原寸を確保せずに読める。 一方 **PNG は縮小デコードに対応しない**（`SKCodec.GetScaledDimensions` が原寸を返す）ため、原寸デコード + 縮小の 2 段になる（それでも結果は面積平均と同じ）。
+- **保存フォルダがコーデックを使う理由**: ファイルはどのみちデコードが必要で、**JPEG はコーデックが 1/8 の縮小デコード（DCT スケーリング）に対応する**ため、原寸を確保せずに読める。 一方 **PNG は縮小デコードに対応しない**（`SKCodec.GetScaledDimensions` が原寸を返す）ため、原寸デコード + 縮小の 2 段になる（それでも結果は面積平均と同じ）。
 - **コーデックの縮小デコードを使っても画質は揃う**: JPEG で「1/8 デコード + 面積平均」と「原寸デコード + 面積平均」を比べても線の残り方はほぼ同じになる。 PNG は `GetScaledDimensions` が原寸を返すため両者**完全一致**する。 → **デコードは速い経路を使いつつ、縮小の規則は 1 つ（面積平均）に揃えられる**。
-- **Undo 一覧がコアの縮小を使う理由**: 画像はメモリ上に既にあり**デコードが存在しない**ため、縮小だけを行う。 表示のたびにアダプタを作り直すが、面積平均は並列化されるため、枚数が増えても待ち時間が積み上がらない。
+- **履歴がコアの縮小を使う理由**: 画像はメモリ上に既にあり**デコードが存在しない**ため、縮小だけを行う。 表示のたびにアダプタを作り直すが、面積平均は並列化されるため、枚数が増えても待ち時間が積み上がらない。
 - **コストはどちらも「元画像を読む画素数」で決まる**（縮小先の寸法にはほぼよらない）。
-- **MewUI 版も同じ規則に揃えている**: フォルダビューはコアの `EsReadOnlyBitmap.Load(string, int)`（WIC のスケーラーでデコードしながら縮小する。 補間は Fant）、Undo 一覧はコアの面積平均で DIP サイズへ縮小してから描画する（描画時のサンプリングは**既定が最近傍**で、同じ寸法でも画質が変わる）。
+- **MewUI 版も同じ規則に揃えている**: 保存フォルダはコアの `EsReadOnlyBitmap.Load(string, int)`（WIC のスケーラーでデコードしながら縮小する。 補間は Fant）、履歴はコアの面積平均で DIP サイズへ縮小してから描画する（描画時のサンプリングは**既定が最近傍**で、同じ寸法でも画質が変わる）。
 
-### 4.3 Undo 一覧
+### 4.3 履歴
 
-ナビパネル「Undo 一覧」から、キャプチャページの Undo / Redo スタックと現在のプレビュー画像をサムネイル一覧表示します。
+ナビパネル「履歴」から、キャプチャページの Undo / Redo スタックと現在のプレビュー画像をサムネイル一覧表示します。
 
 - **表示順**: 時系列順で「新しい → 古い」の固定。 `Redo（新しい）→ 現在 → Undo（古い）` の順に並ぶ
   - Redo: `_redoStack[0]`（現在に最も近い未来）から順に「Redo 1」「Redo 2」…
   - 現在: 現在のプレビュー画像（ラベル「現在」）
   - Undo: `_stack[^1]`（現在の直前）から順に「Undo 1」「Undo 2」…
 - **現在の画像の強調**: 現在のキャプチャページに表示中の画像は青枠（`BorderBrush #0078D4`・`BorderThickness 3`）で強調表示する
-- **表示モード**: ツールバーの特大 / 大 / 中 ボタンで切替可能。 選択状態は `Settings.UndoViewModeIndex`（0=特大, 1=大, 2=中、既定 1=大）に保存・復元される。 アイコンサイズはフォルダビューと同じ値（`FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize`）を使用する
+- **表示モード**: ツールバーの特大 / 大 / 中 ボタンで切替可能。 選択状態は `Settings.UndoViewModeIndex`（0=特大, 1=大, 2=中、既定 1=大）に保存・復元される。 アイコンサイズは保存フォルダと同じ値（`FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize`）を使用する
 - **外部ツール表示**: サムネイルのダブルクリックで一時フォルダへ PNG として保存し、OS の既定アプリ（外部ツール）で開く（Undo / Redo スタックの画像はファイルではなく Bitmap のため）
 - **コピー**: 選んだ画像をクリップボードへコピーする（`Ctrl+C` または右クリックのメニュー「コピー」。 一覧は縮小した画像を持つため、コピーには元画像を使う。 書き込みは 4 UI 版で共通の `ClipboardImage`（`CF_DIB`））
-- **サムネイルの縮小**: コアの `EsReadOnlyBitmap.Resize`（`EsImageScalingMode.WicFant` = 面積平均と同じフィルタ）を使う（フォルダビューがコーデックの縮小デコードを使う理由との比較は §4.2 を参照）
-- **更新タイミング**: ナビゲーションで Undo 一覧を表示するたびに最新の履歴を読み込む（`UndoPage` が `IsVisible` 変更を監視し、保存済み設定の復元と一覧の再構築を行う。 UndoHistory / MainViewModel は DI シングルトンから取得）
+- **サムネイルの縮小**: コアの `EsReadOnlyBitmap.Resize`（`EsImageScalingMode.WicFant` = 面積平均と同じフィルタ）を使う（保存フォルダがコーデックの縮小デコードを使う理由との比較は §4.2 を参照）
+- **更新タイミング**: ナビゲーションで 履歴を表示するたびに最新の履歴を読み込む（`UndoPage` が `IsVisible` 変更を監視し、保存済み設定の復元と一覧の再構築を行う。 UndoHistory / MainViewModel は DI シングルトンから取得）
 - **表示モードの保存・復元**: 表示モード切替操作のたびに保存（`SaveViewModeSettings`）。 復元はページ表示時（範囲チェック付き・`ViewModeDisplay.ClampIndex`）
 
 ### 4.4 ラベル設定（キャプチャ・切出し時の左上ラベル）
@@ -177,6 +179,7 @@
 | `Ctrl+Z` | Image - 元に戻す |
 | `Ctrl+Y` | Image - 元に戻すを取り消す |
 | `Ctrl+R` | Crop - 切り出し |
+| `Delete` | Annotation - 選択中の削除（選択中の注釈を削除する。 `Ctrl+Z` で戻せる） |
 | `Ctrl +` | ズームイン（⊖⊕ボタンと同じ 23 段階遷移） |
 | `Ctrl -` | ズームアウト（⊖⊕ボタンと同じ 23 段階遷移） |
 
@@ -205,7 +208,7 @@
 - **即時反映**: テキスト入力中も含め即時検証・反映され、エラー解消で自動的に通常表示へ戻る
 - **自動保存**: ツールバーの「自動保存」トグル（**保存ボタンの右**。 高さは 4 UI 版で共通の `ToolbarMetrics.AutoSaveHeight` = 22.4 DIP）が有効な間は、画像が変わるたびに自動で保存する（`Settings.AutoSave`。 4 UI 版で共有）。 同名のファイルがある場合は確認せずに中止する（`StatusMessages.AutoSaveSkipped`）
 - **クリップボードへのコピー**: Avalonia の `Clipboard.SetDataObject`（`SetBitmapAsync`）ではなく、**共通基盤の `ClipboardImage`（`CF_DIB`。 下から上の向き）**へ書き込む（Avalonia の実装は上から下の DIB を書き、Paint など一部のアプリが画像として貼り付けできない。 実測 2026-11-12）。 書き込めない場合だけ Avalonia のクリップボードへ委譲する
-- **撮影後のコピー**: 設定「撮影・切り出しの後に画像をクリップボードへコピーする」（`Settings.CopyAfterCapture`）が有効な間は、撮影・切り出しの完了後に画像をクリップボードへ置く（`MainViewModel.CopyAfterEditIfEnabledAsync`）
+- **撮影後のコピー**: スクリーン・ウィンドウ・領域の選択キャプチャと切り出しの完了後に、結果の画像をクリップボードへ置く（`MainViewModel.CopyResultToClipboardAsync`。 設定に依らず常にコピーする）
 - **オートインクリメント**: 保存成功後に、テンプレート文字列の**右端の数値**をインクリメントして次のファイル名を自動生成する（`FileNameTemplate.IncrementRightmostNumber`。 桁数は維持: `screenshot_001.png` → `screenshot_002.png`）。 数値がなければそのまま維持される
 - **入力欄の幅**: 入力した文字列の実測幅に合わせて広がる（最小 100 DIP・左右の余白 24 DIP）。 上限は**ツールバーが折り返さない幅**（ツールバーの幅から自分以外の要素と余白を除いた幅）で、超える分は入力欄の中でスクロールする（アイコン類が 2 段にならない）。 ウィンドウの幅が変わったときも上限を計算し直す
 - **アイコン ボタンの外観**: WinUI 3 の既定のボタンと同じ外観にする（面 + 1 DIP の枠線 + 角丸 4 DIP。 面・枠線・選択中のアクセント色は `AppPalette.ButtonFace` / `ButtonBorder` / `ButtonCheckedFace` が単一所有し、MewUI 版・WinUI 3 版と揃える）。 マウスを重ねると薄いグレー、押している間はさらに濃くなる。 表示モードの `ToggleButton` は選択中にアクセント色で塗り、文字色を反転する（明色は白 / 暗色は黒）

@@ -12,6 +12,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Loupe;
@@ -68,7 +69,7 @@ public sealed class SelectionOverlayControl : Panel
 {
 
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new() { IsHitTestVisible = true, ZIndex = 60, ClipToBounds = true };
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService()) { IsHitTestVisible = true, ZIndex = 60, ClipToBounds = true };
 
     /// <summary>ルーペコントロール（外観・表示状態の真のソース）。</summary>
     private readonly LoupeControl _loupeControl = new() { ZIndex = 70, IsHitTestVisible = false };
@@ -117,7 +118,7 @@ public sealed class SelectionOverlayControl : Panel
         // （選択矩形の描画自体と外側の装飾は選択矩形コントロールがセッションから直接読んで描画する）。
         _marquee.SelectionChanged += OnSelectionChanged;
         _marquee.LoupePositionMoved += OnLoupePositionMoved;
-        _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect);
+        _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect.ToAvaloniaRect());
         _marquee.CancelRequested += (_, _) => RaiseCancelRequested();
 
         // サイズラベルとカーソル座標ラベルは選択矩形コントロールがテキスト要素として配置する。
@@ -249,7 +250,7 @@ public sealed class SelectionOverlayControl : Panel
     {
         if (SelectionUsability.IsUsable(rect.Width, rect.Height))
         {
-            _marquee.SetSelection(rect);
+            _marquee.SetSelection(rect.ToEsRect());
         }
         else
         {
@@ -425,7 +426,7 @@ public sealed class SelectionOverlayControl : Panel
     public void SetLoupePosition(Point sourcePos)
     {
         if (_loupeControl.Parent is null) return;
-        UpdateLoupePosition(sourcePos);
+        UpdateLoupePosition(sourcePos.ToEsPoint());
     }
 
     /// <summary>ルーペの中心位置（対象座標）を設定して表示可否を更新する。</summary>
@@ -436,7 +437,7 @@ public sealed class SelectionOverlayControl : Panel
     /// 表示可否の判断（選択矩形を使うモードでのみ表示する・拡大元画像が未設定なら表示しない）は<br/>
     /// コアの <c>SelectionOverlayState.IsLoupeVisible</c> が単一所有する。
     /// </remarks>
-    private void UpdateLoupePosition(Point sourcePos)
+    private void UpdateLoupePosition(EsPoint sourcePos)
     {
         // LoupeControl.CenterPoint は StyledProperty（UI 境界）のため、境界で設定する。
         _loupeControl.CenterPoint = sourcePos;
@@ -444,11 +445,26 @@ public sealed class SelectionOverlayControl : Panel
     }
 
     /// <summary>ルーペの表示可否をモード・拡大元画像・中心から更新する。</summary>
-    /// <remarks>表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が単一所有する。</remarks>
+    /// <remarks>
+    /// 表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が、
+    /// カーソル位置の座標ラベルの可否は <c>SelectionOverlayState.ShouldShowCursorCoordLabel</c> が単一所有する。
+    /// </remarks>
     private void UpdateLoupeVisibility()
-        => _loupeControl.IsVisible = SelectionOverlayState
-            .Resolve(_mode)
-            .IsLoupeVisible(_loupeControl.Source is not null, _loupeControl.CenterPoint is not null);
+    {
+        var state = SelectionOverlayState.Resolve(_mode);
+        var isVisible = state.IsLoupeVisible(
+            _loupeControl.Source is not null, _loupeControl.CenterPoint is not null);
+        _loupeControl.IsVisible = isVisible;
+
+        // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
+        var showCoordLabel = SelectionOverlayState.ShouldShowCursorCoordLabel(
+            _hostAppearance.ShowCoordLabel, isVisible);
+        if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
+        {
+            _marquee.Appearance = _marquee.Appearance with { ShowCoordLabel = showCoordLabel };
+            _marquee.InvalidateRender();
+        }
+    }
 
     /// <summary>選択オーバーレイ（暗転マスク・ハイライト・選択矩形）の再描画を要求する。</summary>
     /// <remarks>ハイライト等の状態を変更した後に呼び出す。</remarks>
@@ -499,12 +515,12 @@ public sealed class SelectionOverlayControl : Panel
         // 表示用の射影も解除する（拡大元と対で保持するため、片方だけ残さない）
         _loupeControl.DisplaySource = null;
         _loupeControl.CenterPoint = null;
-        _loupeControl.Clear();
+        _loupeControl.IsVisible = false;
     }
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     /// <remarks>ルーペの表示状態の確認（テスト・座標検証）に使用する。</remarks>
-    public Point? LoupeCenterPoint => _loupeControl.CenterPoint;
+    public Point? LoupeCenterPoint => _loupeControl.CenterPoint is { } center ? center.ToAvaloniaPoint() : null;
 
     /// <summary>ルーペコントロール（Source 設定・テスト用アクセサ）。</summary>
     internal LoupeControl Loupe => _loupeControl;
@@ -601,7 +617,7 @@ public sealed class SelectionOverlayControl : Panel
 
         _marquee.InvalidateRender();
         // 破線の表示可否はルーペのプロパティに現れないため、既存の Bitmap から破線を消す（または描く）ために再生成を要求する
-        _loupeControl.RequestRender();
+        _loupeControl.InvalidateRender();
     }
 
     /// <summary>選択矩形の変更時に、ルーペ画像上の破線を描き直すために再生成を要求する（SelectionChanged）。</summary>
@@ -612,7 +628,7 @@ public sealed class SelectionOverlayControl : Panel
     /// 破線はルーペの Bitmap へ焼き込まれるため、選択矩形が変わるたびに再生成を要求する。
     /// </remarks>
     private void OnSelectionChanged(object? sender, SelectionRectEventArgs e)
-        => _loupeControl.RequestRender();
+        => _loupeControl.InvalidateRender();
 
     /// <summary>描画完了時にホスト固有の付加情報（操作ラベル・情報ラベル）を描画する。</summary>
     /// <param name="sender">イベント送信元（選択矩形コントロール）。</param>
@@ -738,8 +754,8 @@ public sealed class SelectionOverlayControl : Panel
 
     /// <summary>ルーペ中心更新イベントを発火する。</summary>
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
-    private void RaiseLoupePositionMoved(Point sourcePos)
-        => LoupePositionMoved?.Invoke(this, new LoupePositionEventArgs(sourcePos));
+    private void RaiseLoupePositionMoved(EsPoint sourcePos)
+        => LoupePositionMoved?.Invoke(this, new LoupePositionEventArgs(sourcePos.ToAvaloniaPoint()));
 
     // ====================================================================
     // レイアウト

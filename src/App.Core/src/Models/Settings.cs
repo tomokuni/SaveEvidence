@@ -1,5 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.StyledText;
+using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Platform.Core.Window;
@@ -56,6 +60,15 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private ThemeMode _themeMode = ThemeMode.System;
 
+    /// <summary>ログの出力レベル（このレベル以上の記録だけをファイルへ書く）を取得または設定する。</summary>
+    /// <remarks>
+    /// 既定は <see cref="Enums.LogOutputLevel.Information"/>（情報以上を出力する）。<br/>
+    /// 反映は <c>Logging.AppLogging.ApplySettings</c> が行い、<b>変更は再起動を要さず即時に効く</b>
+    /// （Serilog の <c>LoggingLevelSwitch</c> を経由する）。 絞り込みの規則は <c>.github/ログ規約.md</c> §2 が定める。
+    /// </remarks>
+    [ObservableProperty]
+    private LogOutputLevel _logOutputLevel = LogOutputLevel.Information;
+
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>
     /// 保存値は表記に依らず <c>#AARRGGBB</c> のままである（表記は画面に出す文字列だけを決める）。<br/>
@@ -64,6 +77,56 @@ public sealed partial class Settings : ObservableObject
     /// </remarks>
     [ObservableProperty]
     private ColorTextFormat _colorTextFormat = ColorTextFormat.NameWithAlpha;
+
+    /// <summary>注釈の枠線の色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    /// <remarks>新しく追加する枠線へ適用する（既存の注釈は変わらない）。 既定は赤。</remarks>
+    [ObservableProperty]
+    private string _annotationFrameBorderColor = AnnotationDefaults.FrameAppearance.Border.ToHexText();
+
+    /// <summary>注釈の枠線の太さ（元画像ピクセル）を取得または設定する。</summary>
+    [ObservableProperty]
+    private double _annotationFrameBorderThickness = AnnotationDefaults.BorderThicknessDefault;
+
+    /// <summary>注釈の枠線の内側の色を取得または設定する（<c>#AARRGGBB</c>。 透明なら塗らない）。</summary>
+    [ObservableProperty]
+    private string _annotationFrameFillColor = AnnotationDefaults.FrameAppearance.Fill.ToHexText();
+
+    /// <summary>注釈の角丸の半径（元画像ピクセル）を取得または設定する。</summary>
+    [ObservableProperty]
+    private double _annotationFrameCornerRadius = AnnotationDefaults.CornerRadiusDefault;
+
+    /// <summary>注釈の吹き出しの枠線の色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    [ObservableProperty]
+    private string _annotationBubbleBorderColor = AnnotationDefaults.BubbleAppearance.Border.ToHexText();
+
+    /// <summary>注釈の吹き出しの内側の色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    [ObservableProperty]
+    private string _annotationBubbleFillColor = AnnotationDefaults.BubbleAppearance.Fill.ToHexText();
+
+    /// <summary>注釈の本文の文字色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    [ObservableProperty]
+    private string _annotationTextColor = TextStyle.Default.Color.ToHexText();
+
+    /// <summary>注釈の本文の文字サイズ（元画像ピクセル）を取得または設定する。</summary>
+    [ObservableProperty]
+    private double _annotationTextFontSize = TextDefaults.FontSizeDefault;
+
+    /// <summary>注釈の本文の余白（元画像ピクセル）を取得または設定する。</summary>
+    [ObservableProperty]
+    private double _annotationBodyPadding = AnnotationDefaults.BodyPaddingDefault;
+
+    /// <summary>注釈の吹き出しのしっぽの幅（元画像ピクセル）を取得または設定する。</summary>
+    [ObservableProperty]
+    private double _annotationTailWidth = AnnotationDefaults.TailWidthDefault;
+
+    /// <summary>注釈を選択したときの枠線の色を取得または設定する（<c>#AARRGGBB</c>。 透明なら見えない）。</summary>
+    /// <remarks>
+    /// <b>他の注釈の設定項目と違い、既存の注釈にも適用する</b>: 新規作成の既定値（枠線・本文など）ではなく、
+    /// 選択枠の表示の設定であり、レイヤーが 1 つだけ持つ（解釈は <see cref="Services.AnnotationSelectionColor"/>）。<br/>
+    /// 既定は透明（<c>#00000000</c>）で、色を選ぶまで選択枠の線は見えない（ハンドルの色は変えない）。
+    /// </remarks>
+    [ObservableProperty]
+    private string _annotationSelectionBorderColor = Services.AnnotationSelectionColor.Default;
 
     /// <summary>FolderViewForm の特大アイコンサイズ（ピクセル）。</summary>
     [ObservableProperty]
@@ -78,17 +141,17 @@ public sealed partial class Settings : ObservableObject
     private int _folderMediumIconSize = 160;
 
     /// <summary>FolderViewForm の表示モード（0=特大, 1=大, 2=中）。</summary>
-    /// <remarks>フォルダビューの表示モード選択状態。 起動時に復元される。</remarks>
+    /// <remarks>保存フォルダの表示モード選択状態。 起動時に復元される。</remarks>
     [ObservableProperty]
     private int _folderViewModeIndex = 1;
 
     /// <summary>FolderViewForm のソート順（true=昇順, false=降順）。</summary>
-    /// <remarks>フォルダビューのソート順選択状態。 起動時に復元される。</remarks>
+    /// <remarks>保存フォルダのソート順選択状態。 起動時に復元される。</remarks>
     [ObservableProperty]
     private bool _folderViewSortAscending = true;
 
-    /// <summary>Undo 一覧の表示モード（0=特大, 1=大, 2=中）。</summary>
-    /// <remarks>Undo 一覧ページの表示モード選択状態。 起動時に復元される。</remarks>
+    /// <summary>履歴の表示モード（0=特大, 1=大, 2=中）。</summary>
+    /// <remarks>履歴ページの表示モード選択状態。 起動時に復元される。</remarks>
     [ObservableProperty]
     private int _undoViewModeIndex = 1;
 
@@ -113,13 +176,6 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private bool _autoSave;
 
-    /// <summary>撮影・切り出しの後に画像をクリップボードへコピーするかどうかを取得または設定する。</summary>
-    /// <remarks>
-    /// 有効な場合、撮影（スクリーン / ウィンドウ / 領域選択）と切り出しの確定後に自動でコピーする<br/>
-    /// （4 つの UI 版で共有する。 既定は無効）。
-    /// </remarks>
-    [ObservableProperty]
-    private bool _copyAfterCapture;
 
     /// <summary>キャプチャ時（SnipOverlayWindow）の選択枠境界線色を取得または設定する。</summary>
     /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: DarkGray = <c>#FFA9A9A9</c>）。</remarks>
@@ -391,7 +447,7 @@ public sealed partial class Settings : ObservableObject
     /// <summary>表示モードインデックスに対応するアイコンサイズを取得する。</summary>
     /// <param name="viewModeIndex">表示モード（0=特大, 1=大, 2=中）。 範囲外は中アイコン。</param>
     /// <returns>アイコンサイズ（ピクセル）。</returns>
-    /// <remarks>フォルダビューと Undo 一覧のサムネイルサイズで共用する（単一所有・DRY）。</remarks>
+    /// <remarks>保存フォルダと 履歴のサムネイルサイズで共用する（単一所有・DRY）。</remarks>
     public int GetIconSize(int viewModeIndex) => viewModeIndex switch
     {
         0 => FolderExtraLargeIconSize,

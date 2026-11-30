@@ -69,6 +69,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\App.Core\src\App.Core.csproj" />
     <ProjectReference Include="..\..\Parts.CapturePreview.ControlAvaloniaUI\src\Parts.CapturePreview.ControlAvaloniaUI.csproj" />
+    <!-- 注釈レイヤー（Avalonia UI 版）。 保存・設定はホスト（本アプリ）が担う -->
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Annotation" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Interop" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.ColorSelector" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Thumbnail" />
@@ -78,5 +80,8 @@
     <!-- アイコン（SVG）をアセンブリリソースとして埋め込む -->
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.Annotation" />
+  </ItemGroup>
 </Project>
 

@@ -7,6 +7,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.WinUI3.Interop.Imaging;
 using EsUtil.Ui.WinUI3.Loupe;
 using EsUtil.Ui.WinUI3.Marquee;
@@ -49,7 +50,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay;
 public sealed partial class SelectionOverlayControl : Panel
 {
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new() { IsHitTestVisible = true };
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService()) { IsHitTestVisible = true };
 
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -548,20 +549,33 @@ public sealed partial class SelectionOverlayControl : Panel
 
         _marquee.InvalidateRender();
         // ルーペは描画のたびに選択矩形の破線を組み立てるため、破線色の変更は再描画で反映される
-        _loupe.RequestRedraw();
+        _loupe.InvalidateRender();
         InvalidateArrange();
     }
 
     /// <summary>ルーペの表示可否をモード・拡大元画像・中心から更新する。</summary>
-    /// <remarks>表示可否の判断はコアの <c>SelectionOverlayState</c> が単一所有する。</remarks>
+    /// <remarks>
+    /// 表示可否の判断はコアの <c>SelectionOverlayState.IsLoupeVisible</c> が、
+    /// カーソル位置の座標ラベルの可否は <c>SelectionOverlayState.ShouldShowCursorCoordLabel</c> が単一所有する。
+    /// </remarks>
     private void UpdateLoupeVisibility()
     {
-        // WinUI 3 の要素は可視性を列挙型（Visibility）で表すため、コアの判断（真偽）を写す
-        var visible = SelectionOverlayState
-            .Resolve(_mode)
-            .IsLoupeVisible(_loupe.Source is not null, _loupe.CenterPoint is not null);
+        var state = SelectionOverlayState.Resolve(_mode);
+        var isVisible = state.IsLoupeVisible(
+            _loupe.Source is not null, _loupe.CenterPoint is not null);
 
-        _loupe.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        // WinUI 3 の要素は可視性を列挙型（Visibility）で表すため、コアの判断（真偽）を写す
+        _loupe.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
+        var showCoordLabel = SelectionOverlayState.ShouldShowCursorCoordLabel(
+            _hostAppearance.ShowCoordLabel, isVisible);
+        if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
+        {
+            _marquee.Appearance = _marquee.Appearance with { ShowCoordLabel = showCoordLabel };
+            _marquee.InvalidateRender();
+        }
+
         InvalidateArrange();
     }
 
@@ -585,7 +599,7 @@ public sealed partial class SelectionOverlayControl : Panel
     /// <summary>選択矩形の変更を処理する（ルーペ画像上の破線の再描画）。</summary>
     /// <param name="sender">イベントの送信元（ドラッグ選択コントロール）。</param>
     /// <param name="e">選択矩形の情報。</param>
-    private void OnMarqueeSelectionChanged(object? sender, SelectionRectEventArgs e) => _loupe.RequestRedraw();
+    private void OnMarqueeSelectionChanged(object? sender, SelectionRectEventArgs e) => _loupe.InvalidateRender();
 
     /// <summary>ルーペ位置の通知を処理する（ホストへの転送）。</summary>
     /// <param name="sender">イベントの送信元（ドラッグ選択コントロール）。</param>

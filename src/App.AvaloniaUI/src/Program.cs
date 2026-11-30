@@ -1,3 +1,4 @@
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Threading;
@@ -7,6 +8,7 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Services;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Views;
+using EsUtil.SaveEvidence.App.Core.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -37,6 +39,8 @@ internal static class Program
     private static void Main(string[] args)
     {
         // タスク バーのグループ分けを 4 つの UI 版で揃える（ウィンドウを作る前に設定する）
+        // 撮影中に強制終了するとタスク バーが隠れたまま残るため、起動時に一度だけ戻す（コアが単一所有）。
+        CaptureTaskbarScope.EnsureVisible();
         TaskbarIdentity.Apply();
         // Serilog を初期化（ファイル出力先は AppLog.CreateLoggingConfiguration と整合させる）。
         // グローバル例外ハンドラの即時ログ出力に使用するため、Log.Logger を設定する。
@@ -89,6 +93,10 @@ internal static class Program
             var services = new ServiceCollection();
             ConfigureServices(services);
             ServiceProvider = services.BuildServiceProvider();
+
+            // 設定の出力ログレベルをログの構成へ反映する（起動後に設定ページで変えた分は
+            // AppLogging が変更通知を購読して切り替える。 再起動は要らない）
+            AppLogging.ApplySettings(SettingsService.Current);
 
             // Avalonia アプリケーションを起動（戻り値 = 終了コード）
             var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
