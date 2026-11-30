@@ -226,18 +226,18 @@
         "type": "Project",
         "dependencies": {
           "Avalonia.Desktop": "[12.1.6, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.9.0, )",
-          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.9.0, )",
-          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.9.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )",
+          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.10.0, )",
+          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.10.0, )",
           "Parts.CapturePreview.Core": "[0.8.2, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.9.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.9.0, )",
-          "EsUtil.Platform.Core": "[0.9.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )"
         }
       },
       "Avalonia.Skia": {
@@ -257,60 +257,60 @@
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "Jf6FDxNvOGGSHhyjs12819nuILop0kSTYW4hMDoU+DyOQYC/tAhK+kdb51kjbSxdZA6Ru5gAYPLMCE0g83i3sw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "oGBensir7wvxhDkq1oziTIesXs9rdlVfQOeR5e+1xivRLY0X0/wzhagHOY3baFTLaO6UynSUCs1CgGofgY4XQQ==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "dds4uFeqB8JYa+CXC1JgtDhZ+U+SXqX6MGeW4BLcbcXa06+xWWdgDuBGqRe5+3X2EDcGxBvFy4qLP5xAelIlBQ=="
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
       },
       "EsUtil.Ui.AvaloniaUI.Interop": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "dioBX55M8HtUOH0e06TOqFKFDY2vSddxOSJBqgnuyCK4TaaLbqJCkDx+yt3tyBbBWGe1H969J4joIPV0kqtVMw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "fopK/NjGwgO8XZGwrxp2SdXOI43QijHysrjTV5h3+JhNyk8mUoVB1nMX/Ay1MavFvdEBvMZvyhS9DsChxKxtsg==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Loupe": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "ZaM7vSYE5aJ62/3zdQr1w6aJ+ok0DqFIYG2L+6Z91XFdeX50sDJCGoDCoO2UOwYZMipLLZBybn9PLlQ8dTcSrQ==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "L2gkhZLTEk5cRm8+EZQXHKThTqW3p17/1IvnPyzrk24QSspMRDTxpAD0ilAjHNGNrCdyV9VJK1lWAjtW6kreFA==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Loupe.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.9.0"
+          "EsUtil.Feature.Loupe.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.10.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Marquee": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "2hmnDMKoYq3C2177YEnqxLWsaZ2jGxUEJsI2XCP+4arLQ41HoDPl3oy0WZk6aBKN51CLB9SoKfbu/6T3RbiwOA==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "Dz/Xz5/Qfci7/4OBB/lO+EAowK/h3bZJlYdMVW6chNpGChXL0BRIz5duP9S1aFeFUTFQBSsB/NMs/VFthytOnw==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Marquee.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.9.0"
+          "EsUtil.Feature.Marquee.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.10.0"
         }
       }
     }

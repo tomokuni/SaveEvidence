@@ -53,21 +53,21 @@
       },
       "EsUtil.Feature.StyledText.Core": {
         "type": "Transitive",
-        "resolved": "0.9.0",
-        "contentHash": "Nzpb073w/WqCWDBFoiwxnBCdfFsuJ+TIE15qMZX0PMEGLmiSisU3yWCBss8dYALg0COsAftBd9oesHtNPSEbBA==",
+        "resolved": "0.10.0",
+        "contentHash": "T8mhUTXoBgsqlrcarvLZtfX6I7w1TGAqeVp7rGIQoOqEpPO+y9eMvo0nHnFLlXTbSTqvnVDVpZh6WLgFX2c0SQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Ui.WinUI3.StyledText": {
         "type": "Transitive",
-        "resolved": "0.9.0",
-        "contentHash": "BHxZbYcwRSSO6d1zX9uaRQiyJsl38euWE2iGqGF0xPK29phsbt8Tz6JyqnxZ340AqpYy/nJFeUo4e0DyzoTLiQ==",
+        "resolved": "0.10.0",
+        "contentHash": "0tGtahR9UASwtOWAaci0JcNtA5/4bla+NeOo9oProS60y151UHRFgkLH9fk3gwDlysYAlbpBYJaL5adoqBcaDg==",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.WinUI3.ColorSelector": "0.9.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "EsUtil.Feature.StyledText.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.WinUI3.ColorSelector": "0.10.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
@@ -324,8 +324,8 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.Annotation.Core": "[0.9.0, )",
-          "EsUtil.Platform.Core": "[0.9.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
           "Parts.CapturePreview.Core": "[0.8.2, )",
           "Parts.LineDetection": "[0.8.2, )",
           "Serilog": "[4.4.0, )",
@@ -336,10 +336,10 @@
       "parts.capturepreview.controlwinui3": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.Loupe": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.Marquee": "[0.9.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Loupe": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Marquee": "[0.10.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.6.5, )",
           "Parts.CapturePreview.Core": "[0.8.2, )"
@@ -348,15 +348,15 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.9.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.9.0, )",
-          "EsUtil.Platform.Core": "[0.9.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )"
         }
       },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.9.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }
@@ -365,10 +365,10 @@
         "type": "Project",
         "dependencies": {
           "App.Core": "[0.8.2, )",
-          "EsUtil.Ui.WinUI3.Annotation": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.ColorSelector": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.9.0, )",
-          "EsUtil.Ui.WinUI3.Thumbnail": "[0.9.0, )",
+          "EsUtil.Ui.WinUI3.Annotation": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.ColorSelector": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Thumbnail": "[0.10.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.0, )",
           "Microsoft.Extensions.Logging": "[11.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
@@ -388,59 +388,59 @@
       },
       "EsUtil.Feature.Annotation.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "L9mER2KIBgS8Q5tYOOATRZtEzgv4JQwlf1hNLaVaz4e7D4zagmuSQvp9cRx6MsqbFidJmjD1NvAlVP9Pl3L12w==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "BqEyVumQyTzEiiNm01PuhkkhwI3n6Guk+0ovztGKKZi2RoxEj7LVM22MWUenKb961rXDCsuCzRFCtaq5bFt0Zg==",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Feature.StyledText.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "Jf6FDxNvOGGSHhyjs12819nuILop0kSTYW4hMDoU+DyOQYC/tAhK+kdb51kjbSxdZA6Ru5gAYPLMCE0g83i3sw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "oGBensir7wvxhDkq1oziTIesXs9rdlVfQOeR5e+1xivRLY0X0/wzhagHOY3baFTLaO6UynSUCs1CgGofgY4XQQ==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Feature.Thumbnail.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "x2mmrXz46ocNk9RO+TqmFM0OS0E7SfZ4nlJ7U0OB2psc9oXWvJIOJq3lNyyLJYArxEJqCkdl7d6GsvYwWBXhZQ==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "7/QGE0qOsIkqCwkQ53hqigTa4Z9DDcIPUWL1DkxmQ1I7LYa9xzIViFzHqEOVuzFvq2nlS3hZmS8Lq3Cql2Dz+w==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0"
+          "EsUtil.Platform.Core": "0.10.0"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "dds4uFeqB8JYa+CXC1JgtDhZ+U+SXqX6MGeW4BLcbcXa06+xWWdgDuBGqRe5+3X2EDcGxBvFy4qLP5xAelIlBQ=="
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
       },
       "EsUtil.Ui.WinUI3.Annotation": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "1KvdQqiyY6gjkhlzYFxoKh4kbIEJiCTEv5JRUc/MNecqbiY0WsbdQfEGaSM27yZVpYzShnk+G74/6xN4j4POug==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "IkJJUs2tJEjOG+53Rq5zq03stNFkRHqmPzc/mQibbOB1dCOLKF2GDpwxMN+CzfgTwztMBxN01sOchuNBf9MC9A==",
         "dependencies": {
-          "EsUtil.Feature.Annotation.Core": "0.9.0",
-          "EsUtil.Feature.Marquee.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.WinUI3.ColorSelector": "0.9.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
-          "EsUtil.Ui.WinUI3.StyledText": "0.9.0",
+          "EsUtil.Feature.Annotation.Core": "0.10.0",
+          "EsUtil.Feature.Marquee.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.WinUI3.ColorSelector": "0.10.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.10.0",
+          "EsUtil.Ui.WinUI3.StyledText": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1",
           "System.Drawing.Common": "10.0.0"
@@ -448,61 +448,61 @@
       },
       "EsUtil.Ui.WinUI3.ColorSelector": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "jydW5t5TIKXAyGehbZMcTG49tnY6gJqNMseT3WDLHaAZtLC5S8BUs/DQ7B224V+jz8k9JuTQu8d0fMEzkT/kRg==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "0xGkv/qDYXNCemI/+j0e+YzrCopSU1FOcQK9Z58Ua/4Et8Bj8h/VJSTBDnoRDsKiXyhn2k+dx2dXBbRnhl1Hdw==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0",
+          "EsUtil.Platform.Core": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "EsUtil.Ui.WinUI3.Interop": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "4qVCnl92xv5UAlRH9DVTomEYFpUrZMKmZclAZKe/xAs8ycgOZj6Pw/KHgiZazoWe6+4hMz6lafXjhpf2SXn5Fg==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "QmF0NJoKxzSy9GbRcRO+zvDcSpWZv6d4Kbx8ccaU4As99lyGFzMEuyICXPRdL8fiPuzBSLoC5rK0HpeQ361Xog==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.9.0",
+          "EsUtil.Platform.Core": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "EsUtil.Ui.WinUI3.Loupe": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "Nrbpqlu5VMXM6RINb5cBQVxsAg6+mfgbVciX6v44Q+wKHyzVwlHB93tIgi3arDK27rirgfM8Zyp9LjAWzVMkGw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "HyzvgHTIiB+SsYPDLlCTKP+IX3P7L8P/WHv1D4zqV6TGQn8c/wOVchYlppUuH50YKkvuERVVMzxSzNfXW7HRcw==",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "EsUtil.Feature.Loupe.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "EsUtil.Ui.WinUI3.Marquee": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "b1kyPSJa+R1EhJiU83GRIooxN+T8VOu2tlFas9q7c6EEV6hv04MwgS/e0VcRfMLq85BR4w+guRSc7pkE4BEAig==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "pX/JMXFqj7DYSX7ECj+wN6GQBY6BbTNkGdM0EVKWm5HxPcO42jd4yklg/3d9m6hR2JCmIaJKkN4jkQETmhKR7Q==",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "EsUtil.Feature.Marquee.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "EsUtil.Ui.WinUI3.Thumbnail": {
         "type": "CentralTransitive",
-        "requested": "[0.9.0, )",
-        "resolved": "0.9.0",
-        "contentHash": "yfub62aBVtgtQPI2zg3oWHLWU/oS3OrCeh/hIOzN48n9VrXhOzORCbOUut7YBCPdoBvuLZi+YCsF1wEqz3MbCw==",
+        "requested": "[0.10.0, )",
+        "resolved": "0.10.0",
+        "contentHash": "2jHh4ZTph6joDd54gq+WZQmrron5W/NC+DTmYDqqsnPALKT6kfioaEAqBVpg0254527qUw3rQCIlYCwfVmh0UQ==",
         "dependencies": {
-          "EsUtil.Feature.Thumbnail.Core": "0.9.0",
-          "EsUtil.Platform.Core": "0.9.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.9.0",
+          "EsUtil.Feature.Thumbnail.Core": "0.10.0",
+          "EsUtil.Platform.Core": "0.10.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.10.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }

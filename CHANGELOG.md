@@ -174,6 +174,7 @@
 
 ### 変更
 
+- **EsUtil を 0.10.0 の公開パッケージへ更新しました**（`EsUtilVersion`）。 新規作成する吹き出しは、しっぽを出す辺の既定が**自動**（先端のある方向の辺）になり、付け根は先端を辺へ射影した位置へ置かれます（`BubbleEdge.Auto`。 既存の注釈ファイルは `BubbleEdge` の数値が互換のためそのまま読めます）。 あわせて、しっぽの付け根を枠の内側へ寄せる描画と、色の表記で不透明度が 100% 以外でも `+{n}%` が出ない不具合の修正（`ColorString.FormatWithName`）が入ります。 0.10.0 が要求する `Microsoft.WindowsAppSDK`（2.0.1 以上）と `Microsoft.Windows.SDK.BuildTools`（10.0.28000.2957）は現在の版で満たすため追随しません（実測）。
 - **EsUtil を 0.9.0 の公開パッケージへ更新し、参照をパッケージ（`PackageReference`）へ戻しました**（`EsUtilVersion`）。 0.9.0 が公開されたため、未公開の修正を試すための一時的なソース参照（`EsUtilUseProjectReference`）の既定を `false` に戻しました。 これにより `DEP0007`（リポジトリ外の参照の禁止）と「ロックどおりの復元」の検査が再び有効になります。
 - **注釈の文字とキャレットのずれ（DPI）を 4 つの UI 版で確認しました**: AvaloniaUI 版は測定（`FormattedText`）と描画（`DrawingContext.DrawText`）がどちらも DIP で、同じテキスト エンジンの送りを使うため差は出ません（書き出し用の `RenderTargetBitmap` の 96 DPI は画像の画素と 1:1 に対応させる指定で、画面の DPI とは無関係）。 WinUI 3 版は `TextBlock` の実測と描画が同じ XAML のテキスト エンジンです。 WinForms 版は画素単位（`GraphicsUnit.Pixel`）のフォントで測定と描画を行うため、DPI による送りの差は出ません。 MewUI 版の修正は**実際の画面の倍率を使う**ため、125% 以外の倍率でも同じ規則で一致します。
 - **注釈の構成を Core と Presenter に分けました**（EsUtil リポジトリへ移す前提の整理）。 Feature.Annotation.Core の中を src/Core/（文書・書式・幾何・履歴・当たり判定）と src/Presenter/（描画計画・外観・パネルの配置・書式バーの寸法・代表色・フォントの並べ方・選択の解決）に分け、名前空間も EsUtil.Feature.Annotation.Core / .Presenter にしました。 **UI 層から判断・既定値・データを減らし**、写像とフレームワーク固有の列挙だけにしています。
