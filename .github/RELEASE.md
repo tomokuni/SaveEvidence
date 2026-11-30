@@ -23,13 +23,18 @@
    - `publish` ジョブまで進んだあと、**`release` 環境の承認待ち**で止まります
    - `Actions` → 実行 → **Review deployments** → `release` → **Approve** で承認する
    - 承認後に**タグと GitHub Release** が作られ、配布物と SBOM が添付されます
-6. <https://github.com/tomokuni/SaveEvidence/releases> に配布物が添付されていることを確認する
+6. **`dev` を公開したコミットへ進める（自動）**
+   - 最後に `sync-dev` ジョブが走り、**`dev` が `main` に遅れているだけなら fast-forward で進めます**（`dev` → `main` をマージコミットで入れると `dev` は 1 コミット遅れるため。 `git push` を人が打たない）
+   - **`dev` に `main` へ無いコミットがあるときは進めません**（未マージの作業を消さないため。 強制 push はしない）。 その場合は何もせずに成功で終わります
+   - **タグはコミットに付くため、`dev` が同じコミットへ進めば `dev` からも同じタグが見えます**（`dev` 用のタグは作りません）
+7. <https://github.com/tomokuni/SaveEvidence/releases> に配布物が添付されていることを確認する
 
 ```mermaid
 flowchart LR
     A["dry-run<br/>検証のみ"] --> A2["dry-run-pack<br/>検証・SBOM・publish"] --> B["release<br/>同じコミット"]
     B --> C["承認<br/>(environment: release)"]
     C --> D["タグ + Release<br/>配布物と SBOM を添付"]
+    D --> E["sync-dev<br/>dev を同じコミットへ<br/>(fast-forward のときだけ)"]
 ```
 
 **注意事項**:
@@ -41,6 +46,7 @@ flowchart LR
 - **版は自動採番しません**。 入力 `version` は**確認用**であり、`Directory.Build.props` の `<Version>` と一致しなければ失敗します。
 - **タグは公開が成功した後にだけ作ります**（作成に失敗しても、タグは消費されません）。
 - **`release` ジョブは `environment: release` を持ちます**。 承認者（Required reviewers）の設定は「2.2 リポジトリの設定（初回のみ）」を参照してください。
+- **`dev` の更新は `sync-dev` ジョブが単一所有します**（人が `dev` を fast-forward して push しません）。 **`dev` への push を制限しない**設定（§2.2.2）が前提です。
 - **ワークフローはバージョンをコミットしません**（`main` の版はリリース前に人が上げます）。
 - **同じ系列の中で既存以下のバージョンは検証で失敗します**（同値の再リリースも不可）。
 - **実行一覧（`Actions` → Release）の実行名は `DryRun <ブランチ> <SHA>` / `Release <ブランチ> <SHA>`** です（どのコミットを出したかを一判別できます）。
@@ -91,7 +97,7 @@ UI の追加・変更は **`release-config.json` の `uis[]` を編集します*
         ├── build.yml              # main 向け PR でビルド・テスト（配布物は作らない。 必須チェックは ci）
         ├── locks.yml              # main 向け PR で packages.lock.json を自動更新（版の変更に追随）
         ├── publish.yml            # 全 UI の publish と保管（release.yml から呼ばれる）
-        └── release.yml            # 手動実行で検証・publish・タグ・Release 作成
+        └── release.yml            # 手動実行で検証・publish・タグ・Release 作成・dev の追随
 ```
 
 **注意事項**:
@@ -173,7 +179,7 @@ UI の追加・変更は **`release-config.json` の `uis[]` を編集します*
 | --- | --- | --- |
 | [`workflows/build.yml`](workflows/build.yml) | `main` 向け PR、手動実行（**push では実行しない**） | 復元・ビルド・テストと走査（**配布物は作らない**）。 PR の必須チェックは集約ジョブ `ci` |
 | [`workflows/publish.yml`](workflows/publish.yml) | `workflow_call` | 全 UI の publish・**配布物の起動検証**・保管の単一実装（`version` を受け取るとそのバージョンでビルドする） |
-| [`workflows/release.yml`](workflows/release.yml) | **手動実行のみ。 実行ブランチは `mode` に従う**（`dry-run` は `dryRunBranches`、公開は `releaseBranches`）。 `mode` で 3 段階（`dry-run`（検証のみ）/ `dry-run-pack`（+ 配布物の作成と検証）/ `release`） | 検証 → SBOM → 全 UI の publish →（release のみ）**承認** → タグ + GitHub Release 作成 |
+| [`workflows/release.yml`](workflows/release.yml) | **手動実行のみ。 実行ブランチは `mode` に従う**（`dry-run` は `dryRunBranches`、公開は `releaseBranches`）。 `mode` で 3 段階（`dry-run`（検証のみ）/ `dry-run-pack`（+ 配布物の作成と検証）/ `release`） | 検証 → SBOM → 全 UI の publish →（release のみ）**承認** → タグ + GitHub Release 作成 → `dev` を公開したコミットへ進める（`sync-dev`。 fast-forward のときだけ） |
 
 `ci`（`build.yml` の集約ジョブ）の成功はリリースの**前提（ゲート）**です。 マージの前提は ruleset が保証するため、`release.yml` はリリース対象コミットに対する `build.yml` の実行を探しません（マージ後のコミットには実行が無いため）。
 
@@ -194,9 +200,11 @@ flowchart TD
         S["sbom<br/>CycloneDX を作成"]
         G["publish<br/>publish.yml を呼ぶ<br/>全 UI を publish して保管"]
         H["release（environment: release）<br/>承認 → タグ + Release 作成（SBOM を添付）"]
+        Y["sync-dev<br/>dev を公開したコミットへ進める<br/>（fast-forward のときだけ）"]
         F --> S
         F --> G
         G --> H
+        H --> Y
     end
 
     D -->|"mode=dry-run（検証だけ）"| D0["verify<br/>公開もタグ作成もしない"]
@@ -334,7 +342,7 @@ publish は `buildScript/` の `publish_<UI>.bat` をそのまま実行するた
 
 ### 4.5 失敗した場合の復旧
 
-`release.yml` は **承認 → タグ作成 → Release 作成**の順に進みます。 そのため途中で失敗してもタグは作成されません。
+`release.yml` は **承認 → タグ作成 → Release 作成 → `dev` の追随（`sync-dev`）**の順に進みます。 そのため途中で失敗してもタグは作成されません。 最後の `dev` の追随だけが失敗しても、公開とタグは済んでいます（§1 の 6）。
 
 | 失敗したジョブ | 状態 | 復旧方法 |
 | --- | --- | --- |
@@ -342,6 +350,7 @@ publish は `buildScript/` の `publish_<UI>.bat` をそのまま実行するた
 | `sbom` | 何も変更されていない | 再実行する |
 | `publish` | 何も変更されていない（タグ未作成） | **同じモードで再実行**する |
 | `release`（承認後） | タグが未作成、または Release 作成のみ失敗 | **同じモードで再実行**する（タグは公開後に作るため、二重には作られない） |
+| `sync-dev`（`dev` の更新の失敗） | 公開・タグ付けは済んでいる | `git switch dev; git merge --ff-only origin/main; git push origin dev` で手動で進める（公開済みの版には影響しない） |
 
 - 失敗した実行を「Re-run」しても**その実行時のワークフロー定義**が使われるため、定義を修正した場合は再実行せず、新しく `Run workflow` してください。
 - **`publish` の成果物を再利用したい場合は、`release` だけを再実行できません**（ジョブの依存関係により `publish` から再実行されます）。 時間はかかりますが、同じ入力から同じ成果物になります。
@@ -363,6 +372,10 @@ $info.prerelease    # -> False
 
 # 現在のバージョン状況を確認する（読み取りのみ。ネットワークを使わない場合は -NoNetwork）
 & .github/scripts/show-current-versions.ps1 -Branch main
+
+# リリース後の `dev` の位置を確認する（sync-dev が進めていれば main と同じコミット）
+git fetch origin
+git rev-parse origin/main origin/dev
 ```
 
 バージョンの規則（形式・比較）だけを確認する場合は、ライブラリを直接使えます。

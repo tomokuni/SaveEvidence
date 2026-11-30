@@ -343,3 +343,52 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "GitHub Release の作成に失敗しました（exit $LASTEXITCODE）" }
 
           Write-Host "リリースを作成しました: $env:TAG（添付 $($assets.Count) 件）"
+
+  # ────────────────────────────────────────────────────────────
+  # 5. 公開したコミットへ `dev` を進める（`dev` → `main` をマージコミットで入れたときの後始末）
+  # **タグはコミットに付くため、`dev` が同じコミットへ進めば `dev` からも同じタグが見える**（別のタグは作らない）。
+  # **fast-forward できるときだけ進める**: `dev` に `main` へ無いコミットがあるときは触らない
+  # （強制 push をすると、まだマージしていない作業を消す）。
+  # ────────────────────────────────────────────────────────────
+  sync-dev:
+    needs: [verify, release]
+    if: github.event_name != 'pull_request' && inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: dev が遅れていれば進める
+        shell: pwsh
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # **`dev` を明示して取る**（チェックアウトは実行した ref だけを取るため）
+          & git fetch --no-tags origin '+refs/heads/dev:refs/remotes/origin/dev'
+          if ($LASTEXITCODE -ne 0) { throw 'dev の取得に失敗しました' }
+
+          $dev = (& git rev-parse refs/remotes/origin/dev).Trim()
+          $target = $env:SHA
+          if ($dev -eq $target) {
+              Write-Host "dev は公開したコミットと同じです: $target"
+              exit 0
+          }
+
+          # **進めてよいのは fast-forward できるときだけ**（`dev` の内容がすべて `main` に含まれる）
+          & git merge-base --is-ancestor $dev $target
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "dev に main へ無いコミットがあります（未マージの作業を消さないため進めません）: dev=$dev main=$target"
+              exit 0
+          }
+
+          # **強制 push をしない**（fast-forward だけ。 競合したら失敗させ、人へ知らせる）
+          & git push origin "$($target):refs/heads/dev"
+          if ($LASTEXITCODE -ne 0) { throw "dev の更新に失敗しました: $target" }
+          Write-Host "dev を $dev から $target へ進めました（タグも同じコミットを指します）"
