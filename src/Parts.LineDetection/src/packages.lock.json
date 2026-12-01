@@ -10,9 +10,9 @@
       },
       "Meziantou.Analyzer": {
         "type": "Direct",
-        "requested": "[3.0.339, )",
-        "resolved": "3.0.339",
-        "contentHash": "oB0KVTYO0CkqscgCp2Fce6Q4G9gIVvVy39ULQLU2eOJfTNWS63Lk7VZbgerx6XMdUxPC4bprv87r8f7EZfp6gQ=="
+        "requested": "[3.0.344, )",
+        "resolved": "3.0.344",
+        "contentHash": "SoujFQ4sDV+tx0NzVKq6mfjpguPJHySmylKoSJvh/FlHc38Dd4R43a9kNF1zH8inxtB40pzkbgUuk5Sk2l3PWA=="
       },
       "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
         "type": "Direct",
@@ -28,15 +28,15 @@
       },
       "OpenCvSharp5": {
         "type": "Direct",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "tzeUegRQDXivBHq23f1zdtOYY/lZndPZ9EO89sBUTU+DyoulNCcbhMVQZIaTidfaQwDKxQpu6ekA3KMwetj+fA=="
+        "requested": "[5.1.0.20261125, )",
+        "resolved": "5.1.0.20261125",
+        "contentHash": "UHwnmNFO0OdFHF0LgLnHwsufPljvMQlOul0d3LR9C8D9Ph5qrCO8mRwTQOqvzYl4ae3Sx09Y5H50Lr7SiIwK5Q=="
       },
       "OpenCvSharp5.runtime.win.slim": {
         "type": "Direct",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "nPE5HxAukKaWisVv7kl8ovLCDpQvCBnWtHN67gDr9ZfsS8ziYhHtNGncUZrcn1mlnjM8ZJT3GQCBXwGVl3alQw=="
+        "requested": "[5.1.0.20261125, )",
+        "resolved": "5.1.0.20261125",
+        "contentHash": "Jh2ktO5n4Vw4PyT/oyRzEHGp2vnPPDonIInGyRwhOmTgxNp6asFAYrWRvynqDcpCmNmelvdmJX6n7lHgEZ6goA=="
       }
     }
   }
