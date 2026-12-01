@@ -150,6 +150,9 @@
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.Core\src\EsUtil.Feature.TextRecognition.Core.csproj">
       <PackageName>EsUtil.Feature.TextRecognition.Core</PackageName>
     </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.RapidOcr\src\EsUtil.Feature.TextRecognition.RapidOcr.csproj">
+      <PackageName>EsUtil.Feature.TextRecognition.RapidOcr</PackageName>
+    </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Annotation\src\EsUtil.Ui.AvaloniaUI.Annotation.csproj">
       <PackageName>EsUtil.Ui.AvaloniaUI.Annotation</PackageName>
     </_SeEsUtilProject>
@@ -231,6 +234,25 @@
     <_SeEsUtilProject Remove="@(_SeEsUtilUndeclared)" />
     <PackageReference Remove="EsUtil.*" />
     <ProjectReference Include="@(_SeEsUtilProject)" />
+  </ItemGroup>
+
+  <!-- ============================================================
+       文字認識（RapidOCR）のモデルの配置
+       ============================================================ -->
+  <!-- モデルはリポジトリへ含めない（ONNX が 16 MB を超える）。 リポジトリの models/rapidocr へ置いた場合だけ
+       アプリの出力へ写す（置き場所の規則は EsUtil の RapidOcrOptions.DefaultModelDirectoryName が単一所有する）。
+       無い場合、アプリは Windows の OCR だけで動く（RapidOCR を選ぶと利用できない理由が出る）。 -->
+  <ItemGroup Condition="'$(OutputType)' == 'WinExe' AND Exists('$(MSBuildThisFileDirectory)models\rapidocr')">
+    <Content Include="$(MSBuildThisFileDirectory)models\rapidocr\*.onnx"
+             Link="models\rapidocr\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Visible="false" />
+    <Content Include="$(MSBuildThisFileDirectory)models\rapidocr\*.txt"
+             Link="models\rapidocr\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Visible="false" />
   </ItemGroup>
 
 </Project>

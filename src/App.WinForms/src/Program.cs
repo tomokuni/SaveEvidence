@@ -56,7 +56,8 @@ internal static class Program
             new EsBitmapImageWriter(),
             new EsUtil.Platform.Core.Native.Win.WinOcrTextRecognizer(),
             AppLog.CreateLogger(nameof(MainViewModel)),
-            new EsUtil.Platform.Core.Native.Win.WinClipboard());
+            new EsUtil.Platform.Core.Native.Win.WinClipboard(),
+            new EsUtil.SaveEvidence.App.Core.Services.TextRecognizerFactory());
 
         // 履歴はキャプチャページと 履歴で共有する（画像編集の直前に現在の画像を積む）
         var undoHistory = new UndoHistory();

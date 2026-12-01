@@ -66,6 +66,22 @@
         "resolved": "18.12.0",
         "contentHash": "OhOPSaCAQhBJgXF1OrX0uK3eTkwZ1XnM44iGLZplYgKrmgKzQUdv9xtGGaE568RuQ738TlrTJ3pm9aWL5FH7iw=="
       },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.32.0",
+        "contentHash": "3O3isLjl6ChjMvzZMt3in+uUymFxQK5+vd1UuSShmbUjHezHXgcze6KF5NquC/uPuL/++0CpI7qUBRrf+g1ezg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.32.0"
+        }
+      },
+      "Microsoft.ML.OnnxRuntime.Managed": {
+        "type": "Transitive",
+        "resolved": "1.32.0",
+        "contentHash": "ApCfJdeUnrO4v+9KWtxnm/Uk3UlzdbNqGb64uBXh85RToxYbW1COJM/avDj3INNTwfEE6LUIWaJIxov0YWNa1g==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "1.9.1",
@@ -305,6 +321,7 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
           "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
           "Parts.LineDetection": "[0.9.0, )",
@@ -342,6 +359,13 @@
         "type": "Project",
         "dependencies": {
           "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.rapidocr": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
         }
       },
       "esutil.feature.thumbnail.core": {

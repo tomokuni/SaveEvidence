@@ -80,6 +80,7 @@ internal static class SettingsPage
         // 本 UI 版はダークテーマを使用しないため、テーマの選択は表示しない（設定ファイルの値も反映しない）
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
         stack.Controls.Add(BuildImageSection(settingsService));
+        stack.Controls.Add(BuildTextRecognitionSection(services));
         stack.Controls.Add(BuildCaptureSection(services));
         stack.Controls.Add(BuildSelectionClampSection(settingsService));
         stack.Controls.Add(BuildHotKeySection(settingsService));
@@ -282,6 +283,44 @@ internal static class SettingsPage
 
         section.Body.Controls.Add(UiFactory.CreateRow(
             "起動時の画像", combo, "起動直後のキャプチャ ページに置く画像（次回起動から反映）"));
+
+        return section;
+    }
+
+    /// <summary>文字認識（OCR）設定のセクションを生成する。</summary>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
+    /// <returns>生成したセクション。</returns>
+    private static Control BuildTextRecognitionSection(AppServices services)
+    {
+        var section = CreateSection("文字認識設定");
+
+        // 選べるエンジンの選択肢（表示名は列挙の説明属性が単一所有する）
+        var engines = MainViewModel.TextRecognitionEngineOptions;
+        var combo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 200,
+        };
+
+        foreach (var engine in engines)
+        {
+            combo.Items.Add(EnumDisplayNames.Get(engine));
+        }
+
+        combo.SelectedIndex = Math.Max(0, engines.ToList().IndexOf(services.Main.TextRecognitionEngine));
+        combo.SelectedIndexChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            // 設定への保存と認識器の作り直しは ViewModel が単一所有する
+            services.Main.TextRecognitionEngine = engines[combo.SelectedIndex];
+        };
+
+        section.Body.Controls.Add(UiFactory.CreateRow(
+            "エンジン", combo, SettingsMetrics.TextRecognitionEngineHint));
 
         return section;
     }

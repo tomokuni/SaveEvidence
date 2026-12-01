@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.RapidOcr;
+using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
@@ -240,6 +242,53 @@ public sealed class TextRecognitionTests
         }
     }
 
+    /// <summary>設定に保存されたエンジンで認識器を作ることを確認する。</summary>
+    [Fact]
+    internal void Constructor_uses_engine_from_settings()
+    {
+        var settings = new MockSettingsService();
+        settings.Current.TextRecognitionEngine = TextRecognitionEngine.RapidOcr;
+        var factory = new FakeFactory();
+
+        _ = new MainViewModel(
+            settings,
+            new MockImageWriter(),
+            textRecognizer: null,
+            logger: null,
+            textClipboard: new FakeClipboard(),
+            textRecognizerFactory: factory);
+
+        Assert.Equal([TextRecognitionEngine.RapidOcr], factory.Requests);
+    }
+
+    /// <summary>エンジンを変えると設定へ保存し、そのエンジンで認識器を作り直すことを確認する。</summary>
+    [Fact]
+    internal void EngineChange_persists_and_recreates_recognizer()
+    {
+        var settings = new MockSettingsService();
+        var factory = new FakeFactory();
+        var viewModel = new MainViewModel(
+            settings,
+            new MockImageWriter(),
+            textRecognizer: null,
+            logger: null,
+            textClipboard: new FakeClipboard(),
+            textRecognizerFactory: factory);
+
+        Assert.True(viewModel.IsTextRecognitionAvailable);
+
+        // モデルが無いエンジン（偽の工場では null）へ変えると利用できない扱いになる
+        viewModel.TextRecognitionEngine = TextRecognitionEngine.RapidOcr;
+
+        Assert.Equal(
+            [TextRecognitionEngine.WindowsOcr, TextRecognitionEngine.RapidOcr],
+            factory.Requests);
+        Assert.Equal(TextRecognitionEngine.RapidOcr, settings.Current.TextRecognitionEngine);
+        Assert.False(viewModel.IsTextRecognitionAvailable);
+        Assert.False(viewModel.CanRecognizeText);
+        Assert.NotEqual("", viewModel.TextRecognitionUnavailableReason);
+    }
+
     /// <summary>テスト用の ViewModel を作る（画像と認識器を設定する）。</summary>
     /// <param name="recognizer">文字認識の実行手段。</param>
     /// <param name="clipboard">クリップボード（省略時はテスト用）。</param>
@@ -256,6 +305,7 @@ public sealed class TextRecognitionTests
         viewModel.SetPreviewImage(image);
         return viewModel;
     }
+
 
     /// <summary>テスト用の画像（白・10x10）を作る。</summary>
     /// <returns>読み取り専用の画像。 破棄は呼び出し側。</returns>
@@ -302,6 +352,38 @@ public sealed class TextRecognitionTests
             TextRecognitionLanguage language,
             CancellationToken cancellationToken = default)
             => Task.FromResult(result);
+    }
+
+    /// <summary>モデルが置かれている場合に RapidOCR の認識器を作れることを確認する。</summary>
+    /// <remarks>
+    /// モデル（合計 21 MB）はリポジトリへ含めないため、テストの出力フォルダーに置かれているときだけ実行する
+    /// （置き方は <c>models/rapidocr/README.md</c>）。 置かれていない環境では省略する。
+    /// </remarks>
+    [Fact]
+    internal void Factory_creates_rapidocr_recognizer_when_models_exist()
+    {
+        var files = RapidOcrModelFiles.FromDirectory(
+            Path.Combine(AppContext.BaseDirectory, "models", "rapidocr"));
+        Assert.SkipUnless(files.Exists(), "RapidOCR のモデルがテストの出力フォルダーに無いため省略する");
+
+        var recognizer = new TextRecognizerFactory().Create(TextRecognitionEngine.RapidOcr);
+
+        Assert.NotNull(recognizer);
+        Assert.True(recognizer.GetAvailability().IsAvailable);
+    }
+
+    /// <summary>テスト用の工場（Windows の OCR だけ作れる）。</summary>
+    private sealed class FakeFactory : ITextRecognizerFactory
+    {
+        /// <summary>作るよう求められたエンジンの並び。</summary>
+        public List<TextRecognitionEngine> Requests { get; } = [];
+
+        /// <inheritdoc />
+        public ITextRecognizer? Create(TextRecognitionEngine engine)
+        {
+            Requests.Add(engine);
+            return engine == TextRecognitionEngine.WindowsOcr ? new FakeRecognizer(CreateResult(lineCount: 1)) : null;
+        }
     }
 
     /// <summary>テスト用のクリップボード（最後に書いた文字列を保持する）。</summary>

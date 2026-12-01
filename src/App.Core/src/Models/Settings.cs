@@ -69,6 +69,14 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private LogOutputLevel _logOutputLevel = LogOutputLevel.Information;
 
+    /// <summary>文字認識（OCR）のエンジンを取得または設定する。</summary>
+    /// <remarks>
+    /// 既定は <see cref="TextRecognitionEngine.WindowsOcr"/>（追加の配布物が無い）。<br/>
+    /// <b>モデルを同梱した場合だけ RapidOCR を選べる</b>（無い場合は設定画面で選べない）。
+    /// </remarks>
+    [ObservableProperty]
+    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.WindowsOcr;
+
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>
     /// 保存値は表記に依らず <c>#AARRGGBB</c> のままである（表記は画面に出す文字列だけを決める）。<br/>

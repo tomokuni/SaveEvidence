@@ -100,6 +100,7 @@ internal static class SettingsPage
                 BuildThemeSection(settings),
                 BuildSaveSection(services),
                 BuildImageSection(settings),
+                BuildTextRecognitionSection(services.Main),
                 BuildCaptureSection(settings, services.Main),
                 BuildSelectionLimitSection(settings),
                 BuildHotKeySection(settings),
@@ -204,6 +205,22 @@ internal static class SettingsPage
             "画像設定",
             Row("", CheckRow(settings.CenterAlign, value => settings.CenterAlign = value, "画像を中央に配置（オフで左上配置）")),
             Row("起動時の画像", ChoiceRow(options, selected, index => settings.StartupPreview = modes[index])));
+    }
+
+    /// <summary>文字認識（OCR）設定のセクションを構築する。</summary>
+    /// <param name="viewModel">アプリのメイン ViewModel（エンジンの変更を設定へ反映する単一の入口）。</param>
+    /// <returns>セクションの要素。</returns>
+    private static Element BuildTextRecognitionSection(MainViewModel viewModel)
+    {
+        // 選べるエンジンの表示名（列挙の説明属性が単一所有する）
+        var engines = MainViewModel.TextRecognitionEngineOptions;
+        var options = engines.Select(EnumDisplayNames.Get).ToArray();
+        var selected = Math.Max(0, engines.ToList().IndexOf(viewModel.TextRecognitionEngine));
+
+        return Section(
+            "文字認識設定",
+            Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("", new Label().Text(SettingsMetrics.TextRecognitionEngineHint).FontSize(SettingsMetrics.HintFontSize)));
     }
 
     /// <summary>キャプチャ設定のセクションを構築する。</summary>

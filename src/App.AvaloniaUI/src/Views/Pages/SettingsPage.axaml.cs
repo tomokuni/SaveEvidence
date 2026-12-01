@@ -73,6 +73,9 @@ public sealed partial class SettingsPage : UserControl
         // ログ ファイルを表示するボタンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         LogFileHint.Text = SettingsMetrics.LogFileHint;
 
+        // 文字認識のエンジンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
+        TextRecognitionEngineHint.Text = SettingsMetrics.TextRecognitionEngineHint;
+
         // 全設定変更を即時ファイル保存する
         _settingsService.Current.PropertyChanged += (_, _) => _settingsService.Save();
 

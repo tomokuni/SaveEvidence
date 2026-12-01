@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EsUtil.Feature.TextRecognition;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -137,26 +136,24 @@ public sealed partial class MainViewModel : ObservableObject
     /// <param name="textRecognizer">文字認識の実行手段。 null の場合は文字認識を使わない（ボタンが無効になる）。</param>
     /// <param name="logger">ログの出力先（文字認識の記録に使う）。 null の場合は記録しない。</param>
     /// <param name="textClipboard">認識した文字のクリップボードへの書き込み。 null の場合は Windows の標準実装を使う。</param>
+    /// <param name="textRecognizerFactory">選んだエンジンの認識器を作る手段。 null の場合は <paramref name="textRecognizer"/> だけを使う（エンジンを切り替えない）。</param>
     public MainViewModel(
         ISettingsService settingsService,
         IImageWriter imageWriter,
         ITextRecognizer? textRecognizer = null,
         ILogger? logger = null,
-        IClipboardService? textClipboard = null)
+        IClipboardService? textClipboard = null,
+        ITextRecognizerFactory? textRecognizerFactory = null)
     {
         _settingsService = settingsService;
         _imageWriter = imageWriter;
         _textClipboard = textClipboard ?? new WinClipboard();
+        _textRecognizerFactory = textRecognizerFactory;
+        _textRecognitionLogger = logger;
 
-        if (textRecognizer is not null)
-        {
-            _textRecognition = new TextRecognitionCore(textRecognizer, logger);
-            _textRecognitionAvailability = textRecognizer.GetAvailability();
-        }
-        else
-        {
-            _textRecognitionAvailability = TextRecognitionAvailability.Unavailable();
-        }
+        // 設定に保存されたエンジンで始める（工場が無い場合は注入された認識器だけを使う）
+        _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
+        ApplyTextRecognizer(textRecognizerFactory?.Create(_textRecognitionEngine) ?? textRecognizer);
 
         var settings = _settingsService.Current;
         _fileNameTemplateText = settings.FileNameTemplate;
@@ -378,6 +375,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>貼り付け可能かどうかを取得する。</summary>
     public bool CanPaste => PasteFromClipboardCallback is not null;
 
+    /// <summary>文字認識（OCR）のエンジンの選択肢を取得する。</summary>
+    /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は列挙の説明属性が単一所有する）。</remarks>
+    public static IReadOnlyList<TextRecognitionEngine> TextRecognitionEngineOptions => s_textRecognitionEngines;
+
     /// <summary>テーマモードの選択肢（Light / Dark / System）を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する。</remarks>
     public static IReadOnlyList<ThemeMode> ThemeModes => s_themeModes;
@@ -396,6 +397,8 @@ public sealed partial class MainViewModel : ObservableObject
     /// 並びは重大度の順である（<c>Enum.GetValues</c> は値の順に返す）。
     /// </remarks>
     public static IReadOnlyList<LogOutputLevel> LogOutputLevels => s_logOutputLevels;
+
+    private static readonly TextRecognitionEngine[] s_textRecognitionEngines = Enum.GetValues<TextRecognitionEngine>();
 
     private static readonly ThemeMode[] s_themeModes = Enum.GetValues<ThemeMode>();
 

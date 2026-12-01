@@ -77,6 +77,7 @@ internal static class SettingsPage
         root.Children.Add(BuildThemeSection(window, settings));
         root.Children.Add(BuildSaveSection(window, viewModel, settings));
         root.Children.Add(BuildImageSection(settings));
+        root.Children.Add(BuildTextRecognitionSection(viewModel));
         root.Children.Add(BuildCaptureSection(settings, viewModel));
         root.Children.Add(BuildSelectionLimitSection(settings));
         root.Children.Add(BuildHotKeySection(settings));
@@ -211,6 +212,34 @@ internal static class SettingsPage
             "画像設定",
             CheckRow(settings.CenterAlign, value => settings.CenterAlign = value, "画像を中央に配置"),
             Row("起動時の画像", ChoiceRow(options, selected, index => settings.StartupPreview = modes[index])));
+    }
+
+    /// <summary>文字認識（OCR）のセクションを生成する。</summary>
+    /// <param name="viewModel">アプリのメイン ViewModel（エンジンの変更を設定へ反映する単一の入口）。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>エンジンの変更は次の認識から反映する（再起動を要しない）。</remarks>
+    private static FrameworkElement BuildTextRecognitionSection(MainViewModel viewModel)
+    {
+        // 選べるエンジンの選択肢（表示名は列挙の説明属性が単一所有する）
+        var engines = MainViewModel.TextRecognitionEngineOptions;
+        var options = engines.Select(EnumDisplayNames.Get).ToArray();
+        var selected = Math.Max(0, engines.ToList().IndexOf(viewModel.TextRecognitionEngine));
+
+        // 補足（文言は SettingsMetrics（App.Core）が単一所有する）
+        var hint = new TextBlock
+        {
+            Text = SettingsMetrics.TextRecognitionEngineHint,
+            FontSize = SettingsMetrics.HintFontSize,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 3, 0, 0),
+            Opacity = 0.75,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        return Section(
+            "文字認識設定",
+            Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            hint);
     }
 
     /// <summary>キャプチャのセクションを生成する。</summary>

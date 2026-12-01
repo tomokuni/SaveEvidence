@@ -34,6 +34,8 @@
     <PackageReference Include="EsUtil.Feature.Annotation.Core" />
     <!-- 文字認識（OCR）の手順・結果の JSON・重ね表示の描画計画（Windows の OCR は Platform.Core が持つ） -->
     <PackageReference Include="EsUtil.Feature.TextRecognition.Core" />
+    <!-- 文字認識の代替エンジン（RapidOCR / ONNX Runtime）。 モデルはアプリの models/rapidocr に置く -->
+    <PackageReference Include="EsUtil.Feature.TextRecognition.RapidOcr" />
     <!-- 自動切り出しの矩形検出（LineDetection は UI 非依存） -->
     <ProjectReference Include="..\..\Parts.LineDetection\src\Parts.LineDetection.csproj" />
   </ItemGroup>

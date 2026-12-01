@@ -24,7 +24,7 @@
         <ScrollViewer Grid.Row="1"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                   Margin="10">
 
                 <!-- 外観設定 -->
@@ -591,6 +591,33 @@
                                                            Grid.Row="10" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                         </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 文字認識（OCR）のエンジン -->
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                        BorderThickness="1" Grid.Row="9" Margin="0,0,0,5" Padding="5">
+                    <StackPanel>
+                        <TextBlock Text="文字認識設定" FontWeight="Bold" Margin="0,0,0,5"/>
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">
+                            <Label Content="エンジン:" Grid.Column="0"/>
+                            <ComboBox ItemsSource="{Binding TextRecognitionEngineOptions}"
+                                      SelectedItem="{Binding TextRecognitionEngine}"
+                                      Grid.Column="1"
+                                      MinWidth="180"
+                                      HorizontalAlignment="Left">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="enum:TextRecognitionEngine">
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumToDisplayNameConverter}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                        <TextBlock x:Name="TextRecognitionEngineHint"
+                                   FontSize="11"
+                                   Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>
                 </Border>
 

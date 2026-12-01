@@ -32,4 +32,12 @@ public static class SettingsMetrics
     /// </remarks>
     public const string LogFileHint =
         "当日のログ ファイルを既定のアプリで開きます（無い場合はログ フォルダを開きます）。";
+
+    /// <summary>文字認識（OCR）のエンジンの選択に添える補足の文言。</summary>
+    /// <remarks>
+    /// 選べるエンジンの一覧は <c>MainViewModel.TextRecognitionEngineOptions</c> が単一所有する。<br/>
+    /// 文言は 4 つの UI 版で共通にする（版ごとに条件の説明がずれないようにする）。
+    /// </remarks>
+    public const string TextRecognitionEngineHint =
+        "RapidOCR はモデルを同梱した場合だけ選べます（小さい文字に強い）。 変更はすぐに反映されます";
 }

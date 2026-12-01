@@ -53,7 +53,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | 一覧 | 保存フォルダ（サムネイル・表示モード・ソート・ごみ箱へ移動） | [Avalonia UI](src/App.AvaloniaUI/README.md) |
 | 外観 | テーマ（ライト / ダーク / システム）・選択枠 / 暗転 / ハンドル / ルーペ / ラベルの色と寸法 | [設定項目の対応表](src/App.AvaloniaUI/docs/SPEC_SettingTargetTable.md) |
 | タスク バー | 撮影時にタスク バーを隠す（ツールバーと設定ページで共通の設定） | 各 UI の README |
-| 文字認識（OCR） | 画像から日本語・英数字の文字を取り出し、認識した文字を画像の上の同じ位置へ重ねて表示する（文字の位置以外は半透明で覆う。 Windows の OCR をローカルで使う）。 結果はコピーでき、保存時に `<画像名>.ocr.json` へ残す | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
+| 文字認識（OCR） | 画像から日本語・英数字の文字を取り出し、認識した文字を画像の上の同じ位置へ重ねて表示する（文字の位置以外は半透明で覆う。 ローカルで動き、外部へ送信しない）。 **エンジンは Windows の OCR と RapidOCR（ONNX Runtime）から選べる**（設定 > 文字認識設定）。 結果はコピーでき、保存時に `<画像名>.ocr.json` へ残す | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
 
 ## 3. システム要件
 
@@ -62,7 +62,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | **OS** | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | **.NET ランタイム** | .NET 11.0 以降（自己完結の配布物は同梱のため不要） |
 | **WinUI 3 版の追加要件** | Windows App Runtime 2.6.5 以降（無い場合は起動時に導入できます） |
-| **文字認識（OCR）の追加要件** | Windows の OCR 言語（設定 > 時刻と言語 > 言語 > 光学式文字認識）。 無い場合はボタンが無効になり、理由をツールチップで表示します |
+| **文字認識（OCR）の追加要件** | Windows の OCR 言語（設定 > 時刻と言語 > 言語 > 光学式文字認識）。 無い場合はボタンが無効になり、理由をツールチップで表示します。 **RapidOCR を使う場合はモデル（合計 21 MB）を `models/rapidocr` へ置きます**（[取得手順](models/rapidocr/README.md)。 置いていない場合は選べません） |
 | **アーキテクチャ** | x64 |
 
 ## 4. インストール方法

@@ -13,4 +13,12 @@ public class SettingsTests
     {
         Assert.Equal(Enums.LogOutputLevel.Information, new Settings().LogOutputLevel);
     }
+
+    /// <summary>文字認識エンジンの既定が Windows の OCR であることを検証する。</summary>
+    /// <remarks>RapidOCR はモデルを同梱した場合だけ使えるため、既定にしてはならない。</remarks>
+    [Fact]
+    public void 文字認識エンジンの既定はWindowsのOCR()
+    {
+        Assert.Equal(Enums.TextRecognitionEngine.WindowsOcr, new Settings().TextRecognitionEngine);
+    }
 }

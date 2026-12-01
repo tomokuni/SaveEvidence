@@ -6,7 +6,9 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.Core.ViewModels;
 
@@ -20,11 +22,17 @@ namespace EsUtil.SaveEvidence.App.Core.ViewModels;
 /// </remarks>
 public sealed partial class MainViewModel
 {
-    /// <summary>認識の窓口（認識器が注入されていない場合は null）。</summary>
-    private readonly TextRecognitionCore? _textRecognition;
+    /// <summary>認識の窓口（エンジンを選べない・モデルが無い場合は null）。</summary>
+    private TextRecognitionCore? _textRecognition;
 
-    /// <summary>認識を実行できるかどうかと使える言語（起動時に 1 回だけ取得する）。</summary>
-    private readonly TextRecognitionAvailability _textRecognitionAvailability;
+    /// <summary>認識を実行できるかどうかと使える言語（エンジンを変えるたびに取り直す）。</summary>
+    private TextRecognitionAvailability _textRecognitionAvailability = TextRecognitionAvailability.Unavailable();
+
+    /// <summary>選んだエンジンの認識器を作る手段（注入されていない場合は切り替えない）。</summary>
+    private readonly ITextRecognizerFactory? _textRecognizerFactory;
+
+    /// <summary>文字認識の記録に使うロガー（エンジンを切り替えても作り直すため保持する）。</summary>
+    private readonly ILogger? _textRecognitionLogger;
 
     /// <summary>認識した文字をクリップボードへ書く手段。</summary>
     private readonly IClipboardService _textClipboard;
@@ -340,6 +348,44 @@ public sealed partial class MainViewModel
             ? StatusMessages.TextRecognitionCopied()
             : StatusMessages.TextRecognitionCopyFailed();
         return Task.FromResult(copied);
+    }
+
+    /// <summary>文字認識のエンジンを取得または設定する（設定へ保存し、認識器を作り直す）。</summary>
+    /// <value>既定は <see cref="TextRecognitionEngine.WindowsOcr"/>。</value>
+    /// <remarks>
+    /// <b>変更はすぐに効く</b>（結果と実行中の認識を捨て、選んだエンジンで認識器を作り直す）。<br/>
+    /// <b>モデルが無いエンジンを選んだ場合</b>は「利用できない」として扱い、理由を設定画面とツールチップへ出す。
+    /// </remarks>
+    [ObservableProperty]
+    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.WindowsOcr;
+
+    /// <summary>エンジンが変わったときに認識器を作り直す。</summary>
+    /// <param name="value">新しいエンジン。</param>
+    partial void OnTextRecognitionEngineChanged(TextRecognitionEngine value)
+    {
+        _settingsService.Current.TextRecognitionEngine = value;
+        if (_textRecognizerFactory is null)
+        {
+            return;
+        }
+
+        CancelTextRecognition();
+        TextRecognitionDocument = null;
+        IsTextRecognitionVisible = false;
+        ApplyTextRecognizer(_textRecognizerFactory.Create(value));
+        OnPropertyChanged(nameof(IsTextRecognitionAvailable));
+        OnPropertyChanged(nameof(TextRecognitionUnavailableReason));
+        OnPropertyChanged(nameof(CanRecognizeText));
+    }
+
+    /// <summary>選んだエンジンの認識器を設定する。</summary>
+    /// <param name="recognizer">認識器。 利用できない場合は null。</param>
+    private void ApplyTextRecognizer(ITextRecognizer? recognizer)
+    {
+        _textRecognition = recognizer is null
+            ? null
+            : new TextRecognitionCore(recognizer, _textRecognitionLogger);
+        _textRecognitionAvailability = recognizer?.GetAvailability() ?? TextRecognitionAvailability.Unavailable();
     }
 
     /// <summary>画像の差し替えに合わせて、結果と実行中の認識を捨てる。</summary>
