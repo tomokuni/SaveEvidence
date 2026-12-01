@@ -76,7 +76,7 @@
     <PackageVersion Include="OpenCvSharp5" Version="5.0.0.20261109" />
     <PackageVersion Include="OpenCvSharp5.runtime.win.slim" Version="5.0.0.20261109" />
     <PackageVersion Include="Serilog" Version="4.4.0" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="System.Reactive" Version="7.0.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
