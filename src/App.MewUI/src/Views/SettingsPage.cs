@@ -217,9 +217,26 @@ internal static class SettingsPage
         var options = engines.Select(EnumDisplayNames.Get).ToArray();
         var selected = Math.Max(0, engines.ToList().IndexOf(viewModel.TextRecognitionEngine));
 
+        // 取得の状態は ViewModel が単一所有する（利用者の指示でモデルと DLL を取得する）
+        var assetsText = new ObservableValue<string>(viewModel.RapidOcrAssetsText);
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (string.Equals(args.PropertyName, nameof(MainViewModel.RapidOcrAssetsText), StringComparison.Ordinal))
+            {
+                assetsText.Value = viewModel.RapidOcrAssetsText;
+            }
+        };
+
+        var download = new Button()
+            .Content("RapidOCR のモデルと DLL を取得")
+            .FontSize(SettingsMetrics.FontSize)
+            .OnClick(() => viewModel.DownloadRapidOcrAssetsCommand.Execute(null));
+
         return Section(
             "文字認識設定",
             Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("RapidOCR", download),
+            Row("", new Label().BindText(assetsText).FontSize(SettingsMetrics.HintFontSize)),
             Row("", new Label().Text(SettingsMetrics.TextRecognitionEngineHint).FontSize(SettingsMetrics.HintFontSize)));
     }
 

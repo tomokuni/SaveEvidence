@@ -322,6 +322,41 @@ internal static class SettingsPage
         section.Body.Controls.Add(UiFactory.CreateRow(
             "エンジン", combo, SettingsMetrics.TextRecognitionEngineHint));
 
+        // 取得の状態は ViewModel が単一所有する（利用者の指示でモデルと DLL を取得する）
+        var status = new Label
+        {
+            Text = services.Main.RapidOcrAssetsText,
+            AutoSize = true,
+            Font = AppStyles.SettingsHintFont,
+            Margin = new Padding(0, 4, 0, 0),
+        };
+        services.Main.PropertyChanged += (_, args) =>
+        {
+            if (!string.Equals(args.PropertyName, nameof(MainViewModel.RapidOcrAssetsText), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (status.IsDisposed)
+            {
+                return;
+            }
+
+            status.Text = services.Main.RapidOcrAssetsText;
+        };
+
+        var download = new Button
+        {
+            Text = "RapidOCR のモデルと DLL を取得",
+            AutoSize = true,
+            Font = AppStyles.SettingsFont,
+            Margin = new Padding(0, 4, 0, 0),
+        };
+        download.Click += (_, _) => services.Main.DownloadRapidOcrAssetsCommand.Execute(null);
+
+        section.Body.Controls.Add(download);
+        section.Body.Controls.Add(status);
+
         return section;
     }
 

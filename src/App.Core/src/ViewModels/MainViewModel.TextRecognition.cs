@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -30,6 +31,9 @@ public sealed partial class MainViewModel
 
     /// <summary>選んだエンジンの認識器を作る手段（注入されていない場合は切り替えない）。</summary>
     private readonly ITextRecognizerFactory? _textRecognizerFactory;
+
+    /// <summary>現在のエンジンの実装（可用性を測り直すために保持する。 無い場合は null）。</summary>
+    private IOcrEngine? _textRecognizerEngine;
 
     /// <summary>文字認識の記録に使うロガー（エンジンを切り替えても作り直すため保持する）。</summary>
     private readonly ILogger? _textRecognitionLogger;
@@ -359,8 +363,24 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngines.Default;
 
+    /// <summary>RapidOCR のモデルと DLL を取得中かどうか。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadRapidOcrAssets))]
+    private bool _isRapidOcrAssetsDownloading;
+
+    /// <summary>RapidOCR のモデルと DLL の状態の説明を取得または設定する（設定画面に出す）。</summary>
+    [ObservableProperty]
+    private string _rapidOcrAssetsText = string.Empty;
+
+    /// <summary>RapidOCR のモデルと DLL を取得できるかどうか。</summary>
+    /// <value>取得の手段があり、取得中でない場合に <see langword="true"/>。</value>
+    public bool CanDownloadRapidOcrAssets => _textRecognizerFactory is not null && !IsRapidOcrAssetsDownloading;
+
     /// <summary>エンジンが変わったときに認識器を作り直す。</summary>
     /// <param name="value">新しいエンジン。</param>
+    /// <remarks>
+    /// <b>選び直したら可用性を測り直す</b>（Snipping Tool を入れた直後・モデルを取得した直後でも反映される）。
+    /// </remarks>
     partial void OnTextRecognitionEngineChanged(TextRecognitionEngine value)
     {
         _settingsService.Current.TextRecognitionEngine = value;
@@ -372,10 +392,81 @@ public sealed partial class MainViewModel
         CancelTextRecognition();
         TextRecognitionDocument = null;
         IsTextRecognitionVisible = false;
-        ApplyTextRecognizer(_textRecognizerFactory.Create(value));
+
+        var engine = _textRecognizerFactory.Create(value);
+        engine.RefreshAvailability();
+        _textRecognizerEngine = engine;
+        ApplyTextRecognizer(engine);
+        NotifyTextRecognitionAvailabilityChanged();
+        UpdateRapidOcrAssetsText();
+    }
+
+    /// <summary>RapidOCR のモデルとネイティブ DLL を取得する（利用者の指示で実行する）。</summary>
+    /// <remarks>
+    /// <b>取得しても自動では切り替えない</b>（選んだエンジンは変えない）。 取得の後は可用性を測り直すため、
+    /// 自動を選んでいれば次の認識から RapidOCR も候補になる。
+    /// </remarks>
+    [RelayCommand]
+    public async Task DownloadRapidOcrAssetsAsync()
+    {
+        if (_textRecognizerFactory is null || IsRapidOcrAssetsDownloading)
+        {
+            return;
+        }
+
+        IsRapidOcrAssetsDownloading = true;
+        StatusMessage = StatusMessages.TextRecognitionDownloading();
+        try
+        {
+            var status = await _textRecognizerFactory.DownloadRapidOcrAsync().ConfigureAwait(true);
+            UpdateRapidOcrAssetsText(status);
+
+            // 取得したモデルを次の認識から使えるようにする（自動の場合は鎖の各エンジンも測り直す）
+            _textRecognizerEngine?.RefreshAvailability();
+            NotifyTextRecognitionAvailabilityChanged();
+            StatusMessage = status.IsReady
+                ? StatusMessages.TextRecognitionDownloadCompleted()
+                : StatusMessages.TextRecognitionDownloadFailed();
+        }
+        catch (OperationCanceledException)
+        {
+            // 取り消しは利用者の指示であり、失敗として通知しない
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // 原因はイベントでホストへ渡す（記録はログの所有者であるアプリが行う）
+            StatusMessage = StatusMessages.TextRecognitionDownloadFailed();
+            RaiseTextRecognitionFailed(ex, "モデルの取得");
+        }
+        finally
+        {
+            IsRapidOcrAssetsDownloading = false;
+        }
+    }
+
+    /// <summary>RapidOCR の状態の説明を更新する（取得の手段が無い場合は空にする）。</summary>
+    /// <param name="status">状態。 null の場合は今の状態を測る。</param>
+    private void UpdateRapidOcrAssetsText(RapidOcrAssetStatus? status = null)
+    {
+        if (_textRecognizerFactory is null)
+        {
+            RapidOcrAssetsText = string.Empty;
+            return;
+        }
+
+        var current = status ?? _textRecognizerFactory.GetRapidOcrStatus();
+        RapidOcrAssetsText = current.IsReady
+            ? TextRecognitionTexts.RapidOcrReady
+            : TextRecognitionTexts.RapidOcrMissing(current.MissingCount);
+    }
+
+    /// <summary>可用性が変わったことを画面へ通知する。</summary>
+    private void NotifyTextRecognitionAvailabilityChanged()
+    {
         OnPropertyChanged(nameof(IsTextRecognitionAvailable));
         OnPropertyChanged(nameof(TextRecognitionUnavailableReason));
         OnPropertyChanged(nameof(CanRecognizeText));
+        OnPropertyChanged(nameof(CanDownloadRapidOcrAssets));
     }
 
     /// <summary>選んだエンジンの認識器を設定する。</summary>

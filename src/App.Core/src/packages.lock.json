@@ -103,6 +103,12 @@
           "EsUtil.Platform.Core": "[0.10.0, )"
         }
       },
+      "esutil.feature.textrecognition.oneocr": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
       "esutil.feature.textrecognition.rapidocr": {
         "type": "Project",
         "dependencies": {

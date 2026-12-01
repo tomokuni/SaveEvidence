@@ -1,3 +1,5 @@
+using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.OneOcr;
 using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Ocr;
@@ -7,24 +9,74 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 
 /// <summary>エンジンごとの文字認識器を作る（既定の実装）。</summary>
 /// <remarks>
-/// <b>モデルの置き場所はアプリのフォルダー配下</b>（<c>models/rapidocr</c>）である。 配布物へモデルを含めた場合だけ
-/// RapidOCR が使える（無い場合は <see cref="Create"/> が <see langword="null"/> を返し、設定画面で選べない）。<br/>
-/// <b>生成するのは認識器だけ</b>である: 結果の保存・重ね表示の計画は <c>EsUtil.Feature.TextRecognition.Core</c> が持つ。
+/// <b>インスタンスは 1 つだけ作る</b>: 可用性の判定（Snipping Tool の照会・モデルの確認）と OneOCR の
+/// パイプラインの初期化は重いため、切り替えのたびに作り直さない。<br/>
+/// <b>自動は <see cref="OcrEngineChain"/></b>: OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試す
+/// （優先順は <see cref="TextRecognitionEngines.FallbackOrder"/> が単一所有する）。<br/>
+/// <b>RapidOCR のモデルはアプリのデータのフォルダーへ取得する</b>（配布物へ含めない。 取得は利用者の指示で行う）。
 /// </remarks>
 internal sealed class TextRecognizerFactory : ITextRecognizerFactory
 {
-    /// <inheritdoc />
-    public ITextRecognizer? Create(TextRecognitionEngine engine) => engine switch
+    /// <summary>RapidOCR のモデルと DLL を置くフォルダー（アプリのデータ）。</summary>
+    private static readonly string s_rapidOcrRoot = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "SaveEvidence",
+        "ocr",
+        "rapidocr");
+
+    /// <summary>RapidOCR の調整値（置き場所をアプリのデータへ向ける）。</summary>
+    private static readonly RapidOcrOptions s_rapidOcrOptions = new RapidOcrOptions
     {
-        TextRecognitionEngine.RapidOcr => CreateRapidOcr(),
-        _ => new WinOcrTextRecognizer(),
+        ModelDirectory = Path.Combine(s_rapidOcrRoot, "models"),
+        RuntimeDirectory = Path.Combine(s_rapidOcrRoot, "runtime"),
+    }.Normalize();
+
+    /// <summary>OneOCR の実装（初回に作る）。</summary>
+    private readonly Lazy<IOcrEngine> _oneOcr = new(() => new OneOcrEngine());
+
+    /// <summary>RapidOCR の実装（初回に作る）。</summary>
+    private readonly Lazy<IOcrEngine> _rapidOcr;
+
+    /// <summary>Windows の OCR の実装（初回に作る）。</summary>
+    private readonly Lazy<IOcrEngine> _windowsOcr = new(() => new WinOcrTextRecognizer());
+
+    /// <summary>エンジンごとの実装を作る。</summary>
+    public TextRecognizerFactory()
+    {
+        _rapidOcr = new Lazy<IOcrEngine>(() => new RapidOcrTextRecognizer(s_rapidOcrOptions));
+    }
+
+    /// <inheritdoc />
+    public IOcrEngine Create(TextRecognitionEngine engine) => engine switch
+    {
+        TextRecognitionEngine.OneOcr => _oneOcr.Value,
+        TextRecognitionEngine.RapidOcr => _rapidOcr.Value,
+        TextRecognitionEngine.WindowsOcr => _windowsOcr.Value,
+        _ => CreateAuto(),
     };
 
-    /// <summary>RapidOCR の認識器を作る（モデルが無い場合は null）。</summary>
-    /// <returns>認識器。 モデルが無い場合は <see langword="null"/>。</returns>
-    private static ITextRecognizer? CreateRapidOcr()
+    /// <inheritdoc />
+    public RapidOcrAssetStatus GetRapidOcrStatus() => RapidOcrAssets.GetStatus(s_rapidOcrOptions);
+
+    /// <inheritdoc />
+    public async Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
+        IProgress<RapidOcrDownloadProgress>? progress = null,
+        CancellationToken cancellationToken = default)
     {
-        var recognizer = new RapidOcrTextRecognizer();
-        return recognizer.GetAvailability().IsAvailable ? recognizer : null;
+        var status = await RapidOcrAssets.DownloadAsync(s_rapidOcrOptions, progress, cancellationToken)
+            .ConfigureAwait(false);
+
+        // 取得したモデルを次の認識から使えるようにする（可用性の判定を測り直す）
+        if (_rapidOcr.IsValueCreated)
+        {
+            _rapidOcr.Value.RefreshAvailability();
+        }
+
+        return status;
     }
+
+    /// <summary>優先順に試す実装を作る。</summary>
+    /// <returns>利用できるエンジンを順に試す文字認識器。</returns>
+    private OcrEngineChain CreateAuto()
+        => new(TextRecognitionEngines.FallbackOrder.Select(Create));
 }

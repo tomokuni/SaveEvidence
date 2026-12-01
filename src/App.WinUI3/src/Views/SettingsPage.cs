@@ -236,9 +236,35 @@ internal static class SettingsPage
             VerticalAlignment = VerticalAlignment.Center,
         };
 
+        // 取得の状態は ViewModel が単一所有する（利用者の指示でモデルと DLL を取得する）
+        var status = new TextBlock
+        {
+            Text = viewModel.RapidOcrAssetsText,
+            FontSize = SettingsMetrics.HintFontSize,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 3, 0, 0),
+            Opacity = 0.75,
+        };
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (string.Equals(args.PropertyName, nameof(MainViewModel.RapidOcrAssetsText), StringComparison.Ordinal))
+            {
+                status.Text = viewModel.RapidOcrAssetsText;
+            }
+        };
+
+        var download = new Button
+        {
+            Content = "RapidOCR のモデルと DLL を取得",
+            FontSize = SettingsMetrics.FontSize,
+        };
+        download.Click += (_, _) => viewModel.DownloadRapidOcrAssetsCommand.Execute(null);
+
         return Section(
             "文字認識設定",
             Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("RapidOCR", download),
+            status,
             hint);
     }
 

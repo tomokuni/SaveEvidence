@@ -277,16 +277,53 @@ public sealed class TextRecognitionTests
 
         Assert.True(viewModel.IsTextRecognitionAvailable);
 
-        // モデルが無いエンジン（偽の工場では null）へ変えると利用できない扱いになる
+        // 利用できないエンジンへ変えると（偽の工場では RapidOCR が利用できない）利用できない扱いになる
         viewModel.TextRecognitionEngine = TextRecognitionEngine.RapidOcr;
 
         Assert.Equal(
-            [TextRecognitionEngine.WindowsOcr, TextRecognitionEngine.RapidOcr],
+            [TextRecognitionEngine.Auto, TextRecognitionEngine.RapidOcr],
             factory.Requests);
         Assert.Equal(TextRecognitionEngine.RapidOcr, settings.Current.TextRecognitionEngine);
         Assert.False(viewModel.IsTextRecognitionAvailable);
         Assert.False(viewModel.CanRecognizeText);
         Assert.NotEqual("", viewModel.TextRecognitionUnavailableReason);
+    }
+
+    /// <summary>自動を選ぶと優先順（OneOCR → RapidOCR → Windows の OCR）の鎖になることを確認する。</summary>
+    [Fact]
+    internal void Auto_engine_uses_fallback_order()
+    {
+        var identity = new TextRecognizerFactory();
+
+        var engine = identity.Create(TextRecognitionEngine.Auto);
+
+        var chain = Assert.IsType<OcrEngineChain>(engine);
+        Assert.Equal(
+            ["oneocr", "rapidocr", "windows-ocr"],
+            chain.Engines.Select(item => item.EngineId));
+    }
+
+    /// <summary>RapidOCR の取得を指示すると状態が更新されることを確認する。</summary>
+    [Fact]
+    internal async Task DownloadRapidOcrAssets_updates_state()
+    {
+        var factory = new FakeFactory();
+        var viewModel = new MainViewModel(
+            new MockSettingsService(),
+            new MockImageWriter(),
+            textRecognizer: null,
+            logger: null,
+            textClipboard: new FakeClipboard(),
+            textRecognizerFactory: factory);
+
+        Assert.True(viewModel.CanDownloadRapidOcrAssets);
+        Assert.False(string.IsNullOrEmpty(viewModel.RapidOcrAssetsText));
+
+        await viewModel.DownloadRapidOcrAssetsAsync();
+
+        Assert.Equal(1, factory.Downloads);
+        Assert.Equal(StatusMessages.TextRecognitionDownloadFailed(), viewModel.StatusMessage);
+        Assert.False(viewModel.IsRapidOcrAssetsDownloading);
     }
 
     /// <summary>テスト用の ViewModel を作る（画像と認識器を設定する）。</summary>
@@ -354,36 +391,106 @@ public sealed class TextRecognitionTests
             => Task.FromResult(result);
     }
 
-    /// <summary>モデルが置かれている場合に RapidOCR の認識器を作れることを確認する。</summary>
+    /// <summary>RapidOCR のエンジンを作れることと、モデルの置き場所を確認する。</summary>
     /// <remarks>
-    /// モデル（合計 21 MB）はリポジトリへ含めないため、テストの出力フォルダーに置かれているときだけ実行する
-    /// （置き方は <c>models/rapidocr/README.md</c>）。 置かれていない環境では省略する。
+    /// モデル（合計 21 MB）はリポジトリへ含めないため、取得の状態は環境によって変わる
+    /// （取得の手順は <c>models/rapidocr/README.md</c>）。 ここでは置き場所だけを確かめる。
     /// </remarks>
     [Fact]
-    internal void Factory_creates_rapidocr_recognizer_when_models_exist()
+    internal void Factory_creates_rapidocr_engine_with_app_data_directory()
     {
-        var files = RapidOcrModelFiles.FromDirectory(
-            Path.Combine(AppContext.BaseDirectory, "models", "rapidocr"));
-        Assert.SkipUnless(files.Exists(), "RapidOCR のモデルがテストの出力フォルダーに無いため省略する");
+        var factory = new TextRecognizerFactory();
 
-        var recognizer = new TextRecognizerFactory().Create(TextRecognitionEngine.RapidOcr);
+        var engine = factory.Create(TextRecognitionEngine.RapidOcr);
+        var status = factory.GetRapidOcrStatus();
 
-        Assert.NotNull(recognizer);
-        Assert.True(recognizer.GetAvailability().IsAvailable);
+        Assert.Equal("rapidocr", engine.EngineId);
+        Assert.StartsWith(
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SaveEvidence",
+                "ocr",
+                "rapidocr"),
+            status.ModelDirectory,
+            StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>テスト用の工場（Windows の OCR だけ作れる）。</summary>
+    /// <summary>テスト用の工場（Windows の OCR だけ利用できる）。</summary>
     private sealed class FakeFactory : ITextRecognizerFactory
     {
+        /// <summary>取得したモデルの状態（テストでは常に不足）。</summary>
+        private static readonly RapidOcrAssetStatus s_status =
+            new(ModelsAvailable: false, RuntimeAvailable: false, "models", "runtime");
+
         /// <summary>作るよう求められたエンジンの並び。</summary>
         public List<TextRecognitionEngine> Requests { get; } = [];
 
+        /// <summary>取得を求められた回数。</summary>
+        public int Downloads { get; private set; }
+
         /// <inheritdoc />
-        public ITextRecognizer? Create(TextRecognitionEngine engine)
+        public IOcrEngine Create(TextRecognitionEngine engine)
         {
             Requests.Add(engine);
-            return engine == TextRecognitionEngine.WindowsOcr ? new FakeRecognizer(CreateResult(lineCount: 1)) : null;
+
+            // Windows の OCR だけ利用できる（自動は Windows の OCR が 1 つだけの鎖になる）
+            var available = engine == TextRecognitionEngine.Auto || engine == TextRecognitionEngine.WindowsOcr;
+            return new FakeEngine(engine.ToString(), available, CreateResult(lineCount: 1));
         }
+
+        /// <inheritdoc />
+        public RapidOcrAssetStatus GetRapidOcrStatus() => s_status;
+
+        /// <inheritdoc />
+        public Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
+            IProgress<RapidOcrDownloadProgress>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            Downloads++;
+            return Task.FromResult(s_status);
+        }
+    }
+
+    /// <summary>テスト用のエンジン（決まった結果を返す）。</summary>
+    /// <param name="engineId">エンジンの識別子。</param>
+    /// <param name="available">利用できるかどうか。</param>
+    /// <param name="result">返す結果。</param>
+    private sealed class FakeEngine(string engineId, bool available, TextRecognitionResult? result) : IOcrEngine
+    {
+        /// <inheritdoc />
+        public string EngineId => engineId;
+
+        /// <inheritdoc />
+        public string DisplayName => engineId;
+
+        /// <inheritdoc />
+        public string EngineName => engineId;
+
+        /// <inheritdoc />
+        public int MaxImageDimension => 10000;
+
+        /// <summary>測り直しを求められた回数。</summary>
+        public int Refreshes { get; private set; }
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability GetAvailability()
+            => available
+                ? new TextRecognitionAvailability(true, [new TextRecognitionLanguage("ja", "日本語")], MaxImageDimension)
+                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability RefreshAvailability()
+        {
+            Refreshes++;
+            return GetAvailability();
+        }
+
+        /// <inheritdoc />
+        public Task<TextRecognitionResult?> RecognizeAsync(
+            EsReadOnlyBitmap image,
+            TextRecognitionLanguage language,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(result);
     }
 
     /// <summary>テスト用のクリップボード（最後に書いた文字列を保持する）。</summary>

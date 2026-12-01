@@ -60,9 +60,7 @@ FolderProfile.pubxml.user
 *.safetensors
 *.ckpt
 **/weights/
-# 文字認識（RapidOCR）のモデルと辞書（取得手順は models/rapidocr/README.md）
-/models/rapidocr/*
-!/models/rapidocr/README.md
+
 # SBOM などの生成物（CI がアップロードする。 コミットしない）
 /artifacts/
 

@@ -613,6 +613,15 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
+                        <Button Content="RapidOCR のモデルと DLL を取得"
+                                Command="{Binding DownloadRapidOcrAssetsCommand}"
+                                HorizontalAlignment="Left"
+                                Margin="0,5,0,0"/>
+                        <TextBlock FontSize="11"
+                                   Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                   Text="{Binding RapidOcrAssetsText}"/>
                         <TextBlock x:Name="TextRecognitionEngineHint"
                                    FontSize="11"
                                    Margin="0,3,0,0"

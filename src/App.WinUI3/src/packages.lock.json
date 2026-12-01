@@ -224,6 +224,7 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
           "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.10.0, )",
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
@@ -259,6 +260,12 @@
         }
       },
       "esutil.feature.textrecognition.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.10.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.oneocr": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Platform.Core": "[0.10.0, )"

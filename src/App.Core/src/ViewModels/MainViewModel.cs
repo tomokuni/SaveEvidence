@@ -153,7 +153,9 @@ public sealed partial class MainViewModel : ObservableObject
 
         // 設定に保存されたエンジンで始める（工場が無い場合は注入された認識器だけを使う）
         _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
-        ApplyTextRecognizer(textRecognizerFactory?.Create(_textRecognitionEngine) ?? textRecognizer);
+        _textRecognizerEngine = textRecognizerFactory?.Create(_textRecognitionEngine);
+        ApplyTextRecognizer(_textRecognizerEngine ?? textRecognizer);
+        UpdateRapidOcrAssetsText();
 
         var settings = _settingsService.Current;
         _fileNameTemplateText = settings.FileNameTemplate;

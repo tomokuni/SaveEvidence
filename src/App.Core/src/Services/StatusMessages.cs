@@ -103,6 +103,19 @@ public static class StatusMessages
     public static string TextRecognitionUnavailable()
         => "文字認識を利用できません（Windows の OCR 言語がインストールされていません）。";
 
+    /// <summary>RapidOCR のモデルを取得していることを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionDownloading() => "RapidOCR のモデルを取得しています…";
+
+    /// <summary>RapidOCR のモデルの取得が完了したことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionDownloadCompleted() => "RapidOCR のモデルを取得しました。";
+
+    /// <summary>RapidOCR のモデルを取得できなかったことを通知する文言を取得する。</summary>
+    /// <returns>通知の文言。</returns>
+    public static string TextRecognitionDownloadFailed()
+        => "RapidOCR のモデルを取得できませんでした（ネットワークをご確認ください）。";
+
     /// <summary>文字認識に失敗したことを通知する文言を取得する。</summary>
     /// <returns>通知の文言。</returns>
     public static string TextRecognitionFailed() => "文字認識に失敗しました。";
