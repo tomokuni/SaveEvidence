@@ -76,7 +76,7 @@ internal sealed class TextRecognitionOverlay : Control
     {
         _plan = plan;
         _imageRect = imageRect;
-        Visible = !plan.MaskRects.IsDefaultOrEmpty;
+        Visible = !plan.Lines.IsDefaultOrEmpty;
         Invalidate();
     }
 
@@ -137,23 +137,11 @@ internal sealed class TextRecognitionOverlay : Control
                     new DrawingRectangleF((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height));
             }
 
-            DrawMask(graphics);
             DrawLines(graphics);
         }
         finally
         {
             graphics.Restore(state);
-        }
-    }
-
-    /// <summary>文字の位置以外を覆う。</summary>
-    /// <param name="graphics">描画先（DIP）。</param>
-    private void DrawMask(Graphics graphics)
-    {
-        using var brush = new DrawingBrush(_appearance.MaskColor);
-        foreach (var rect in _plan.MaskRects)
-        {
-            graphics.FillRectangle(brush, ToRectangleF(rect));
         }
     }
 

@@ -58,7 +58,7 @@ internal sealed class TextRecognitionOverlay : Control
     /// <inheritdoc />
     protected override void OnRender(IGraphicsContext context)
     {
-        if (_plan.MaskRects.IsDefaultOrEmpty && _plan.Lines.IsDefaultOrEmpty)
+        if (_plan.Lines.IsDefaultOrEmpty)
         {
             return;
         }
@@ -68,12 +68,6 @@ internal sealed class TextRecognitionOverlay : Control
         context.Translate(Bounds.X, Bounds.Y);
         try
         {
-            var mask = ToColor(_appearance.MaskColor);
-            foreach (var rect in _plan.MaskRects)
-            {
-                context.FillRectangle(ToRect(rect), mask);
-            }
-
             var selection = ToColor(_appearance.SelectionColor);
             foreach (var rect in _plan.SelectionRects)
             {

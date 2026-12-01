@@ -10,17 +10,17 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Controls;
 
-/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（マスク・行の下地・文字）。</summary>
+/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・文字・選択）。</summary>
 /// <remarks>
-/// <b>描画計画をそのまま写すだけ</b>: 位置・マスクの分解・文字の大きさは <see cref="TextRecognitionPresenter"/> が
+/// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさは <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形を塗り・文字を描くだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
+/// <b>画像の位置以外は覆わない</b>（全面を半透明で覆うと画像が灰色になる。 重ねるのは行の下地と文字だけ）。<br/>
 /// <b>文字は行の領域の内側へ描く</b>（認識した文字列の幅は元画像と一致しないため、はみ出す分は切る）。
 /// </remarks>
 internal sealed class TextRecognitionOverlay : Control
 {
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
-    private IBrush? _maskBrush;
     private IBrush? _lineBrush;
     private IBrush? _selectionBrush;
     private IBrush? _textBrush;
@@ -61,17 +61,9 @@ internal sealed class TextRecognitionOverlay : Control
     {
         base.Render(context);
 
-        if (_plan.MaskRects.IsDefaultOrEmpty && _plan.Lines.IsDefaultOrEmpty)
+        if (_plan.Lines.IsDefaultOrEmpty)
         {
             return;
-        }
-
-        if (_maskBrush is { } mask)
-        {
-            foreach (var rect in _plan.MaskRects)
-            {
-                context.FillRectangle(mask, ToRect(rect));
-            }
         }
 
         if (_lineBrush is { } line)
@@ -137,7 +129,6 @@ internal sealed class TextRecognitionOverlay : Control
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
-        _maskBrush = new SolidColorBrush(ToColor(_appearance.MaskColor));
         _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
         _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
         _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));

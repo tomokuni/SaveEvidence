@@ -5,33 +5,32 @@ using Xunit;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Tests;
 
-/// <summary>文字認識の重ね表示（マスクと文字）が実際に描かれることを検証する。</summary>
+/// <summary>文字認識の重ね表示（行の下地と文字）が実際に描かれることを検証する。</summary>
 /// <remarks>
 /// <b>描画計画の幾何だけでは足りない</b>: 計画が正しくても UI が矩形と文字を描かなければ利用者には見えない。
-/// GDI+ のビットマップへ描いて画素を読み、文字の位置の外がマスクで覆われ、文字の位置に文字が描かれることを確かめる。<br/>
+/// GDI+ のビットマップへ描いて画素を読み、<b>行の位置だけが塗られ、それ以外は透明のまま</b>であることと、
+/// 行の位置に文字が描かれることを確かめる。<br/>
 /// 描画は <see cref="Bitmap"/> と <c>Graphics.FromImage</c> だけで完結するため、ウィンドウを必要としない。
 /// </remarks>
 public class TextRecognitionOverlayTests
 {
-    /// <summary>文字の位置の外がマスク色で覆われ、文字の位置は行の下地で塗られることを検証する。</summary>
+    /// <summary>行の位置だけが下地で塗られ、それ以外は背景のままであることを検証する。</summary>
     [Fact]
-    public void 文字の位置の外をマスクで覆い行の下地を塗る()
+    public void 行の位置だけを塗りそれ以外は覆わない()
     {
         using var overlay = CreateOverlay(
             new TextRecognitionDrawPlan(
-                [new EsRect(0, 0, 100, 30), new EsRect(0, 50, 100, 50)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
                 [],
                 0));
 
         using var bitmap = Paint(overlay);
 
-        // マスクの画素は不透明の赤、行の下地は不透明の緑
-        var masked = bitmap.GetPixel(50, 10);
-        Assert.Equal(255, masked.A);
-        Assert.Equal(255, masked.R);
-        Assert.Equal(0, masked.G);
+        // 行の外は画像エリアの背景のまま（灰色の覆いを描かない）
+        var outside = bitmap.GetPixel(50, 10);
+        Assert.Equal(AppStyles.ImageAreaBackground.ToArgb(), outside.ToArgb());
 
+        // 行の下地は不透明の緑
         var line = bitmap.GetPixel(50, 40);
         Assert.Equal(255, line.A);
         Assert.Equal(255, line.G);
@@ -44,7 +43,6 @@ public class TextRecognitionOverlayTests
     {
         using var overlay = CreateOverlay(
             new TextRecognitionDrawPlan(
-                [new EsRect(0, 0, 200, 30)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 200, 40), "文字認識", 24)],
                 [],
                 0));
@@ -65,7 +63,7 @@ public class TextRecognitionOverlayTests
         Assert.True(hasInk, "行の位置に文字が描かれていない");
     }
 
-    /// <summary>テスト用の重ね表示を作る（マスクを赤・行の下地を緑にする）。</summary>
+    /// <summary>テスト用の重ね表示を作る（行の下地を緑にする）。</summary>
     /// <param name="plan">描画する計画。</param>
     /// <returns>重ね表示。 破棄は呼び出し側。</returns>
     private static TextRecognitionOverlay CreateOverlay(TextRecognitionDrawPlan plan)
@@ -73,7 +71,6 @@ public class TextRecognitionOverlayTests
         var overlay = new TextRecognitionOverlay();
         overlay.SetAppearance(TextRecognitionAppearance.Default with
         {
-            MaskColor = Color.FromArgb(255, 255, 0, 0),
             LineBackgroundColor = Color.FromArgb(255, 0, 255, 0),
             TextColor = Color.FromArgb(255, 0, 0, 0),
         });
@@ -87,9 +84,12 @@ public class TextRecognitionOverlayTests
     private static Bitmap Paint(TextRecognitionOverlay overlay)
     {
         const int size = 200;
-        var bitmap = new Bitmap(size, size);
+
+        // 透明で初期化する（行の外が本当に覆われていないことを確かめる）
+        var bitmap = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var graphics = Graphics.FromImage(bitmap))
         {
+            graphics.Clear(Color.Transparent);
             overlay.PaintTo(graphics, new Size(size, size), 1);
         }
 

@@ -53,7 +53,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | 一覧 | 保存フォルダ（サムネイル・表示モード・ソート・ごみ箱へ移動） | [Avalonia UI](src/App.AvaloniaUI/README.md) |
 | 外観 | テーマ（ライト / ダーク / システム）・選択枠 / 暗転 / ハンドル / ルーペ / ラベルの色と寸法 | [設定項目の対応表](src/App.AvaloniaUI/docs/SPEC_SettingTargetTable.md) |
 | タスク バー | 撮影時にタスク バーを隠す（ツールバーと設定ページで共通の設定） | 各 UI の README |
-| 文字認識（OCR） | 画像から日本語・英数字の文字を取り出し、認識した文字を画像の上の同じ位置へ重ねて表示する（文字の位置以外は半透明で覆う。 ローカルで動き、外部へ送信しない）。 **エンジンは自動（OneOCR → RapidOCR → Windows の OCR）と 3 つの個別指定から選べる**（設定 > 文字認識設定）。 結果はコピーでき、保存時に `<画像名>.ocr.json` へ残す | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
+| 文字認識（OCR） | 画像から日本語・英数字の文字を取り出し、認識した文字を画像の上の同じ位置へ重ねて表示する（**画像の位置以外は覆わない**。 ローカルで動き、外部へ送信しない）。 **エンジンは自動（OneOCR → RapidOCR → Windows の OCR）と 3 つの個別指定から選べる**（設定 > 文字認識設定）。 結果はコピーでき、保存時に `<画像名>.ocr.json` へ残す | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
 
 ## 3. システム要件
 

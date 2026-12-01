@@ -20,7 +20,7 @@ internal sealed partial class TextRecognitionOverlay : Canvas
 {
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
-    private SolidColorBrush _maskBrush = new(Colors.Transparent);
+
     private SolidColorBrush _lineBrush = new(Colors.Transparent);
     private SolidColorBrush _selectionBrush = new(Colors.Transparent);
     private SolidColorBrush _textBrush = new(Colors.Transparent);
@@ -59,7 +59,6 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
-        _maskBrush = new SolidColorBrush(ToColor(_appearance.MaskColor));
         _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
         _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
         _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));
@@ -70,11 +69,6 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     private void Rebuild()
     {
         Children.Clear();
-
-        foreach (var rect in _plan.MaskRects)
-        {
-            Children.Add(CreateRect(rect, fill: _maskBrush, stroke: null, thickness: 0));
-        }
 
         foreach (var line in _plan.Lines)
         {

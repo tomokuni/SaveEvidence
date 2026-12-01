@@ -10,16 +10,17 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Tests;
 
-/// <summary>文字認識の重ね表示（マスクと文字）が実際に描かれることを検証する。</summary>
+/// <summary>文字認識の重ね表示（行の下地と文字）が実際に描かれることを検証する。</summary>
 /// <remarks>
 /// <b>描画計画の幾何だけでは足りない</b>: 計画が正しくても UI が矩形と文字を描かなければ利用者には見えない。
-/// Skia のヘッドレス描画で画素を読み、文字の位置の外が覆われ、文字の位置に文字が描かれることを確かめる。
+/// Skia のヘッドレス描画で画素を読み、<b>行の位置だけが塗られ、それ以外は透明のまま</b>であることと、
+/// 行の位置に文字が描かれることを確かめる。
 /// </remarks>
 public sealed class TextRecognitionOverlayTests
 {
-    /// <summary>文字の位置の外がマスク色で覆われ、文字の位置は行の下地で塗られることを確認する。</summary>
+    /// <summary>行の位置だけが下地で塗られ、それ以外は覆われないことを確認する。</summary>
     [AvaloniaFact]
-    internal void Overlay_paints_mask_around_text()
+    internal void Overlay_paints_line_background_only()
     {
         const int size = 100;
         const int stride = size * 4;
@@ -29,11 +30,9 @@ public sealed class TextRecognitionOverlayTests
             Height = size,
             Appearance = TextRecognitionAppearance.Default with
             {
-                MaskColor = DrawingColor.FromArgb(255, 255, 0, 0),
                 LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new EsRect(0, 0, 100, 30), new EsRect(0, 50, 100, 50)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
                 [],
                 0),
@@ -50,11 +49,11 @@ public sealed class TextRecognitionOverlayTests
         {
             target.CopyPixels(new PixelRect(0, 0, size, size), buffer, stride * size, stride);
 
-            // BGRA（乗算済み）。 マスクの画素は不透明の赤、行の下地は不透明の緑
-            var masked = ReadPixel(buffer, stride, x: 50, y: 10);
-            Assert.True(masked.Alpha > 200, $"masked pixel alpha={masked.Alpha}");
-            Assert.True(masked.Red > 200, $"masked pixel red={masked.Red}");
+            // 行の外は透明のまま（画像を灰色にしない）
+            var outside = ReadPixel(buffer, stride, x: 50, y: 10);
+            Assert.Equal(0, outside.Alpha);
 
+            // 行の下地は不透明の緑
             var line = ReadPixel(buffer, stride, x: 50, y: 40);
             Assert.Equal(255, line.Alpha);
             Assert.True(line.Green > 200, $"line pixel green={line.Green}");
@@ -96,7 +95,7 @@ public sealed class TextRecognitionOverlayTests
         {
             Width = displayWidth,
             Height = displayHeight,
-            Appearance = presenter.Appearance with { MaskColor = DrawingColor.FromArgb(255, 0, 0, 255) },
+            Appearance = presenter.Appearance,
             Plan = plan,
         };
 
@@ -110,9 +109,9 @@ public sealed class TextRecognitionOverlayTests
         {
             target.CopyPixels(new PixelRect(0, 0, displayWidth, displayHeight), buffer, stride * displayHeight, stride);
 
-            // 行の無い場所（余白）は覆われる
-            Assert.True(ReadPixel(buffer, stride, 600, 20).Alpha > 200);
-            Assert.True(ReadPixel(buffer, stride, 20, 500).Alpha > 200);
+            // 行の無い場所（余白）は覆わない（透明のまま）
+            Assert.Equal(0, ReadPixel(buffer, stride, 600, 20).Alpha);
+            Assert.Equal(0, ReadPixel(buffer, stride, 20, 500).Alpha);
 
             // 行の位置には文字が描かれる（下地の白とは違う濃い画素が 1 つ以上ある）
             var hasInk = false;
@@ -162,7 +161,6 @@ public sealed class TextRecognitionOverlayTests
                 SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [],
                 [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14)],
                 [new EsRect(10, 0, 30, height)],
                 0),
