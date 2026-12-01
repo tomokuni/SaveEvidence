@@ -117,6 +117,9 @@ internal static class CapturePage
         canvas.Controls.Add(textOverlay);
         textOverlay.BringToFront();
 
+        // 文字の選択をドラッグで行っているかどうか
+        var isSelectingText = false;
+
         void UpdateTextRecognition()
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
@@ -127,8 +130,45 @@ internal static class CapturePage
 
             var rect = crop.ImageRectViewport();
             textOverlay.SetPlan(
-                textPresenter.ResolveDrawPlan(document, rect),
+                textPresenter.ResolveDrawPlan(document, rect, viewModel.TextRecognitionSelection),
                 rect);
+        }
+
+        // 文字の選択を開始する（文字の上を押したとき）
+        bool TryBeginTextSelection(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, rect, out var textPosition))
+            {
+                return false;
+            }
+
+            isSelectingText = true;
+            viewModel.BeginTextSelection(textPosition);
+            return true;
+        }
+
+        // 文字の選択を更新する（ドラッグ中）
+        void ExtendTextSelection(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (viewModel.TryHitTestRecognizedText(position, rect, out var textPosition))
+            {
+                viewModel.ExtendTextSelection(textPosition);
+            }
+        }
+
+        // 押した位置の語を選ぶ（ダブルクリック）
+        bool TrySelectTextWord(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, rect, out var textPosition))
+            {
+                return false;
+            }
+
+            viewModel.SelectWordAt(textPosition);
+            return true;
         }
 
         crop.ZoomChanged += (_, _) => UpdateTextRecognition();
@@ -144,7 +184,8 @@ internal static class CapturePage
             }
 
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
-                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal))
             {
                 UpdateTextRecognition();
             }
@@ -455,6 +496,21 @@ internal static class CapturePage
         {
             var position = new Point((int)e.X, (int)e.Y);
             var esPoint = new EsPoint(e.X, e.Y);
+            // 文字認識の結果を表示している間は、文字の上のドラッグを選択に使う（文字の無い場所は従来どおりパン）
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.DragStart when TryBeginTextSelection(esPoint):
+                    return;
+                case AnnotationPreviewGesture.DragMove when isSelectingText:
+                    ExtendTextSelection(esPoint);
+                    return;
+                case AnnotationPreviewGesture.DragEnd when isSelectingText:
+                    isSelectingText = false;
+                    return;
+                case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(esPoint):
+                    return;
+            }
+
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.Press:
@@ -885,6 +941,8 @@ internal static class CapturePage
             AddMenuItem(menuStrip, "切り出し", "Ctrl+R", ToggleCrop, AppIcon.Crop);
             AddMenuItem(menuStrip, "Text - 文字認識", "", () => _ = viewModel.RecognizeTextAsync(), AppIcon.TextRecognition);
             AddMenuItem(menuStrip, "Text - 認識した文字をコピー", "", () => _ = viewModel.CopyRecognizedTextAsync(), AppIcon.Copy);
+            AddMenuItem(menuStrip, "Text - 表としてコピー", "", () => _ = viewModel.CopyRecognizedTextTableAsync());
+            AddMenuItem(menuStrip, "Text - 1 行にまとめてコピー", "", () => _ = viewModel.CopyRecognizedTextSingleLineAsync());
             AddMenuItem(menuStrip, "Text - 重ね表示を終了", "", () => viewModel.CloseTextRecognitionCommand.Execute(null));
             AddMenuItem(menuStrip, "Crop - 自動切り出し", "", AutoCrop);
             menuStrip.Items.Add(new ToolStripSeparator());

@@ -868,6 +868,8 @@ internal static class CapturePage
         Add("Crop - 切り出し", toggleCrop, () => viewModel.CanCopy, "Ctrl+R", CaptureIconFiles.Crop);
         Add("Text - 文字認識", () => _ = viewModel.RecognizeTextAsync(), () => viewModel.CanRecognizeText, iconFile: CaptureIconFiles.TextRecognition);
         Add("Text - 認識した文字をコピー", () => _ = viewModel.CopyRecognizedTextAsync(), () => viewModel.HasTextRecognition, iconFile: CaptureIconFiles.Copy);
+        Add("Text - 表としてコピー", () => _ = viewModel.CopyRecognizedTextTableAsync(), () => viewModel.HasTextRecognition);
+        Add("Text - 1 行にまとめてコピー", () => _ = viewModel.CopyRecognizedTextSingleLineAsync(), () => viewModel.HasTextRecognition);
         Add("Text - 重ね表示を終了", () => viewModel.CloseTextRecognitionCommand.Execute(null), () => viewModel.IsTextRecognitionVisible);
         Add("Crop - 自動切り出し", () => viewModel.AutoCropWindowCommand.Execute(null), () => viewModel.CanCopy);
 
@@ -1109,6 +1111,9 @@ internal static class CapturePage
         var textRecognition = new TextRecognitionOverlay { Appearance = textPresenter.Appearance };
         host.Children(textRecognition);
 
+        // 文字の選択をドラッグで行っているかどうか
+        var isSelectingText = false;
+
         void UpdateTextRecognition()
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
@@ -1120,7 +1125,45 @@ internal static class CapturePage
             var rect = cropView.ImageRectViewport();
             textRecognition.Plan = textPresenter.ResolveDrawPlan(
                 document,
-                new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+                new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+                viewModel.TextRecognitionSelection);
+        }
+
+        // 文字の選択を開始する（文字の上を押したとき）
+        bool TryBeginTextSelection(EsPoint position)
+        {
+            var rect = cropView.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                return false;
+            }
+
+            isSelectingText = true;
+            viewModel.BeginTextSelection(textPosition);
+            return true;
+        }
+
+        // 文字の選択を更新する（ドラッグ中）
+        void ExtendTextSelection(EsPoint position)
+        {
+            var rect = cropView.ImageRectViewport();
+            if (viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                viewModel.ExtendTextSelection(textPosition);
+            }
+        }
+
+        // 押した位置の語を選ぶ（ダブルクリック）
+        bool TrySelectTextWord(EsPoint position)
+        {
+            var rect = cropView.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                return false;
+            }
+
+            viewModel.SelectWordAt(textPosition);
+            return true;
         }
 
         cropView.ViewportChanged += (_, _) => UpdateTextRecognition();
@@ -1141,6 +1184,7 @@ internal static class CapturePage
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.IsTextRecognitionVisible):
+                case nameof(MainViewModel.TextRecognitionSelection):
                     UpdateTextRecognition();
                     break;
             }
@@ -1349,6 +1393,22 @@ internal static class CapturePage
 
             // 外観フライアウトは独立したウィンドウなので、外側の押下でウィンドウが非アクティブになって閉じる
             var point = new EsPoint(e.X, e.Y);
+
+            // 文字認識の結果を表示している間は、文字の上のドラッグを選択に使う（文字の無い場所は従来どおりパン）
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.DragStart when TryBeginTextSelection(point):
+                    return;
+                case AnnotationPreviewGesture.DragMove when isSelectingText:
+                    ExtendTextSelection(point);
+                    return;
+                case AnnotationPreviewGesture.DragEnd when isSelectingText:
+                    isSelectingText = false;
+                    return;
+                case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(point):
+                    return;
+            }
+
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.DragStart:

@@ -166,6 +166,12 @@ internal sealed class TextRecognitionOverlay : Control
             return;
         }
 
+        using var selection = new DrawingBrush(_appearance.SelectionColor);
+        foreach (var rect in _plan.SelectionRects)
+        {
+            graphics.FillRectangle(selection, ToRectangleF(rect));
+        }
+
         using var background = new DrawingBrush(_appearance.LineBackgroundColor);
         using var text = new DrawingBrush(_appearance.TextColor);
         using var format = new DrawingStringFormat

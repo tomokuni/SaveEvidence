@@ -35,6 +35,7 @@ public sealed class TextRecognitionOverlayTests
             Plan = new TextRecognitionDrawPlan(
                 [new EsRect(0, 0, 100, 30), new EsRect(0, 50, 100, 50)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
+                [],
                 0),
         };
 
@@ -144,6 +145,50 @@ public sealed class TextRecognitionOverlayTests
         }
     }
 
+    /// <summary>選択した文字の範囲が選択色で覆われることを確認する（文字の下へ描く）。</summary>
+    [AvaloniaFact]
+    internal void Overlay_paints_selection_under_text()
+    {
+        const int width = 100;
+        const int height = 40;
+        const int stride = width * 4;
+        var overlay = new TextRecognitionOverlay
+        {
+            Width = width,
+            Height = height,
+            Appearance = TextRecognitionAppearance.Default with
+            {
+                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
+                SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
+            },
+            Plan = new TextRecognitionDrawPlan(
+                [],
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14)],
+                [new EsRect(10, 0, 30, height)],
+                0),
+        };
+
+        overlay.Measure(new Size(width, height));
+        overlay.Arrange(new Rect(0, 0, width, height));
+
+        using var target = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+        target.Render(overlay);
+        var buffer = Marshal.AllocHGlobal(stride * height);
+        try
+        {
+            target.CopyPixels(new PixelRect(0, 0, width, height), buffer, stride * height, stride);
+
+            // 選択の範囲は緑、外は白（行の下地）
+            var selected = ReadPixel(buffer, stride, 20, 20);
+            Assert.True(selected.Green > 200, $"selected pixel green={selected.Green}");
+            var plain = ReadPixel(buffer, stride, 70, 20);
+            Assert.True(plain.Red > 200 && plain.Green > 200, $"plain pixel={plain}");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
     /// <summary>画素を 1 つ読む（BGRA の並び）。</summary>
     /// <param name="buffer">画素の先頭。</param>
     /// <param name="stride">1 行のバイト数。</param>

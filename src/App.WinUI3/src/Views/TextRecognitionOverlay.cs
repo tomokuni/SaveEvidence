@@ -22,6 +22,7 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
     private SolidColorBrush _maskBrush = new(Colors.Transparent);
     private SolidColorBrush _lineBrush = new(Colors.Transparent);
+    private SolidColorBrush _selectionBrush = new(Colors.Transparent);
     private SolidColorBrush _textBrush = new(Colors.Transparent);
     private SolidColorBrush _borderBrush = new(Colors.Transparent);
 
@@ -60,6 +61,7 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     {
         _maskBrush = new SolidColorBrush(ToColor(_appearance.MaskColor));
         _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
+        _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
         _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));
         _borderBrush = new SolidColorBrush(ToColor(_appearance.BorderColor));
     }
@@ -74,6 +76,17 @@ internal sealed partial class TextRecognitionOverlay : Canvas
             Children.Add(CreateRect(rect, fill: _maskBrush, stroke: null, thickness: 0));
         }
 
+        foreach (var line in _plan.Lines)
+        {
+            Children.Add(CreateRect(line.Bounds, fill: _lineBrush, stroke: null, thickness: 0));
+        }
+
+        // 選択は行の下地の上・文字の下へ描く（文字を読みやすく保つ）
+        foreach (var selection in _plan.SelectionRects)
+        {
+            Children.Add(CreateRect(selection, fill: _selectionBrush, stroke: null, thickness: 0));
+        }
+
         if (_plan.BorderThickness > 0)
         {
             foreach (var line in _plan.Lines)
@@ -84,8 +97,6 @@ internal sealed partial class TextRecognitionOverlay : Canvas
 
         foreach (var line in _plan.Lines)
         {
-            Children.Add(CreateRect(line.Bounds, fill: _lineBrush, stroke: null, thickness: 0));
-
             if (string.IsNullOrEmpty(line.Text))
             {
                 continue;

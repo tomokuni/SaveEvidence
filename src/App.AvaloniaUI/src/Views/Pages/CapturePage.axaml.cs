@@ -91,6 +91,9 @@ public sealed partial class CapturePage : UserControl
     /// <summary>文字認識の重ね表示の描画計画を解決する（外観も保持する）。</summary>
     private readonly TextRecognitionPresenter _textRecognitionPresenter = new();
 
+    /// <summary>文字の選択をドラッグで行っているかどうか。</summary>
+    private bool _isSelectingText;
+
     // アプリケーションロガー
     private static readonly ILogger s_logger = AppLog.CreateLogger("CapturePage");
 
@@ -268,6 +271,7 @@ public sealed partial class CapturePage : UserControl
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.IsTextRecognitionVisible):
+                case nameof(MainViewModel.TextRecognitionSelection):
                     UpdateTextRecognitionOverlay();
                     break;
             }
@@ -467,9 +471,19 @@ public sealed partial class CapturePage : UserControl
                 e.Handled = true;
                 _ = _viewModel.SaveImageAsync();
                 break;
+            case Key.C when _viewModel.HasTextRecognition:
+                // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                e.Handled = true;
+                _ = _viewModel.CopyRecognizedTextAsync();
+                break;
             case Key.C: // Clipboard - コピー
                 e.Handled = true;
                 _ = _viewModel.CopyToClipboardAsync();
+                break;
+            case Key.A when _viewModel.IsTextRecognitionVisible:
+                // 重ね表示中の文字をすべて選ぶ
+                e.Handled = true;
+                _viewModel.SelectAllRecognizedText();
                 break;
             case Key.V: // Clipboard - 貼り付け
                 e.Handled = true;
@@ -606,7 +620,59 @@ public sealed partial class CapturePage : UserControl
         var rect = CropView.ImageRectViewport();
         TextRecognitionOverlay.Plan = _textRecognitionPresenter.ResolveDrawPlan(
             document,
-            new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+            _viewModel.TextRecognitionSelection);
+    }
+
+    /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>
+    /// <param name="position">表示座標の位置。</param>
+    /// <returns>文字の上だった場合は <see langword="true"/>（パンを行わない）。</returns>
+    private bool TryBeginTextSelection(Point position)
+    {
+        var rect = CropView.ImageRectViewport();
+        if (!_viewModel.TryHitTestRecognizedText(
+            new EsPoint(position.X, position.Y),
+            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+            out var textPosition))
+        {
+            return false;
+        }
+
+        _isSelectingText = true;
+        _viewModel.BeginTextSelection(textPosition);
+        return true;
+    }
+
+    /// <summary>文字の選択を更新する（ドラッグ中）。</summary>
+    /// <param name="position">表示座標の位置。</param>
+    private void ExtendTextSelection(Point position)
+    {
+        var rect = CropView.ImageRectViewport();
+        if (_viewModel.TryHitTestRecognizedText(
+            new EsPoint(position.X, position.Y),
+            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+            out var textPosition))
+        {
+            _viewModel.ExtendTextSelection(textPosition);
+        }
+    }
+
+    /// <summary>押した位置の語を選ぶ（ダブルクリック）。</summary>
+    /// <param name="position">表示座標の位置。</param>
+    /// <returns>文字の上だった場合は <see langword="true"/>。</returns>
+    private bool TrySelectTextWord(Point position)
+    {
+        var rect = CropView.ImageRectViewport();
+        if (!_viewModel.TryHitTestRecognizedText(
+            new EsPoint(position.X, position.Y),
+            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+            out var textPosition))
+        {
+            return false;
+        }
+
+        _viewModel.SelectWordAt(textPosition);
+        return true;
     }
 
     /// <summary>ツールバーの文字認識ボタンのクリック時に認識を開始する。</summary>
@@ -620,6 +686,14 @@ public sealed partial class CapturePage : UserControl
     /// <summary>認識した文字をクリップボードへコピーする。</summary>
     private async void OnTextRecognitionCopyClick(object? sender, RoutedEventArgs e)
         => await _viewModel.CopyRecognizedTextAsync();
+
+    /// <summary>認識した文字を表としてコピーする（タブ区切り）。</summary>
+    private async void OnTextRecognitionTableCopyClick(object? sender, RoutedEventArgs e)
+        => await _viewModel.CopyRecognizedTextTableAsync();
+
+    /// <summary>認識した文字を 1 行にまとめてコピーする。</summary>
+    private async void OnTextRecognitionSingleLineCopyClick(object? sender, RoutedEventArgs e)
+        => await _viewModel.CopyRecognizedTextSingleLineAsync();
 
     /// <summary>重ね表示を終了する（結果は保持する）。</summary>
     private void OnTextRecognitionHideMenuClick(object? sender, RoutedEventArgs e)
@@ -1355,6 +1429,22 @@ public sealed partial class CapturePage : UserControl
     private void ForwardAnnotationGesture(AnnotationPreviewGestureEventArgs e)
     {
         var position = new Point(e.X, e.Y);
+
+        // 文字認識の結果を表示している間は、文字の上のドラッグを選択に使う（文字の無い場所は従来どおりパン）
+        switch (e.Gesture)
+        {
+            case AnnotationPreviewGesture.DragStart when TryBeginTextSelection(position):
+                return;
+            case AnnotationPreviewGesture.DragMove when _isSelectingText:
+                ExtendTextSelection(position);
+                return;
+            case AnnotationPreviewGesture.DragEnd when _isSelectingText:
+                _isSelectingText = false;
+                return;
+            case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(position):
+                return;
+        }
+
         switch (e.Gesture)
         {
             case AnnotationPreviewGesture.DragStart:

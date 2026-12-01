@@ -21,6 +21,7 @@ public class TextRecognitionOverlayTests
             new TextRecognitionDrawPlan(
                 [new EsRect(0, 0, 100, 30), new EsRect(0, 50, 100, 50)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
+                [],
                 0));
 
         using var bitmap = Paint(overlay);
@@ -45,6 +46,7 @@ public class TextRecognitionOverlayTests
             new TextRecognitionDrawPlan(
                 [new EsRect(0, 0, 200, 30)],
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 200, 40), "文字認識", 24)],
+                [],
                 0));
 
         using var bitmap = Paint(overlay);

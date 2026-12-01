@@ -93,6 +93,14 @@
                                   Header="Text - 認識した文字をコピー"
                                   IsEnabled="{Binding HasTextRecognition}"
                                   Click="OnTextRecognitionCopyClick"/>
+                        <MenuItem x:Name="TextRecognitionTableMenuItem"
+                                  Header="Text - 表としてコピー"
+                                  IsEnabled="{Binding HasTextRecognition}"
+                                  Click="OnTextRecognitionTableCopyClick"/>
+                        <MenuItem x:Name="TextRecognitionSingleLineMenuItem"
+                                  Header="Text - 1 行にまとめてコピー"
+                                  IsEnabled="{Binding HasTextRecognition}"
+                                  Click="OnTextRecognitionSingleLineCopyClick"/>
                         <MenuItem x:Name="TextRecognitionHideMenuItem"
                                   Header="Text - 重ね表示を終了"
                                   IsEnabled="{Binding IsTextRecognitionVisible}"

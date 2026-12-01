@@ -584,6 +584,8 @@ internal static class CapturePage
         var crop = CreateMenuItem("Crop - 切り出し", "Ctrl+R", toggleCrop, CaptureIconFiles.Crop);
         var textRecognition = CreateMenuItem("Text - 文字認識", null, () => _ = viewModel.RecognizeTextAsync(), CaptureIconFiles.TextRecognition);
         var textRecognitionCopy = CreateMenuItem("Text - 認識した文字をコピー", null, () => _ = viewModel.CopyRecognizedTextAsync(), CaptureIconFiles.Copy);
+        var textRecognitionTable = CreateMenuItem("Text - 表としてコピー", null, () => _ = viewModel.CopyRecognizedTextTableAsync());
+        var textRecognitionSingleLine = CreateMenuItem("Text - 1 行にまとめてコピー", null, () => _ = viewModel.CopyRecognizedTextSingleLineAsync());
         var textRecognitionHide = CreateMenuItem("Text - 重ね表示を終了", null, () => viewModel.CloseTextRecognitionCommand.Execute(null));
         var autoCrop = CreateMenuItem("Crop - 自動切り出し", null, () => viewModel.AutoCropWindowCommand.Execute(null));
 
@@ -604,6 +606,8 @@ internal static class CapturePage
         flyout.Items.Add(crop);
         flyout.Items.Add(textRecognition);
         flyout.Items.Add(textRecognitionCopy);
+        flyout.Items.Add(textRecognitionTable);
+        flyout.Items.Add(textRecognitionSingleLine);
         flyout.Items.Add(textRecognitionHide);
         flyout.Items.Add(autoCrop);
 
@@ -618,6 +622,8 @@ internal static class CapturePage
             crop.IsEnabled = viewModel.HasPreviewImage;
             textRecognition.IsEnabled = viewModel.CanRecognizeText;
             textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
+            textRecognitionTable.IsEnabled = viewModel.HasTextRecognition;
+            textRecognitionSingleLine.IsEnabled = viewModel.HasTextRecognition;
             textRecognitionHide.IsEnabled = viewModel.IsTextRecognitionVisible;
             autoCrop.IsEnabled = viewModel.HasPreviewImage;
             deleteAnnotation.IsEnabled = annotation.Layer.Selected is not null;
@@ -785,6 +791,9 @@ internal static class CapturePage
 
         // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
         var textPresenter = new TextRecognitionPresenter();
+
+        // 文字の選択をドラッグで行っているかどうか（ページは静的メソッドで組み立てるためローカルに持つ）
+        var isSelectingText = false;
         var textOverlay = new TextRecognitionOverlay { Appearance = textPresenter.Appearance };
         host.Children.Add(textOverlay);
 
@@ -824,6 +833,22 @@ internal static class CapturePage
             }
 
             var position = new EsPoint(e.X, e.Y);
+
+            // 文字認識の結果を表示している間は、文字の上のドラッグを選択に使う（文字の無い場所は従来どおりパン）
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.DragStart when TryBeginTextSelection(position):
+                    return;
+                case AnnotationPreviewGesture.DragMove when isSelectingText:
+                    ExtendTextSelection(position);
+                    return;
+                case AnnotationPreviewGesture.DragEnd when isSelectingText:
+                    isSelectingText = false;
+                    return;
+                case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(position):
+                    return;
+            }
+
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.DragStart:
@@ -960,7 +985,45 @@ internal static class CapturePage
             var rect = crop.ImageRectViewport();
             textOverlay.Plan = textPresenter.ResolveDrawPlan(
                 document,
-                new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
+                new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
+                viewModel.TextRecognitionSelection);
+        }
+
+        // 文字の選択を開始する（文字の上を押したとき）。
+        bool TryBeginTextSelection(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                return false;
+            }
+
+            isSelectingText = true;
+            viewModel.BeginTextSelection(textPosition);
+            return true;
+        }
+
+        // 文字の選択を更新する（ドラッグ中）。
+        void ExtendTextSelection(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                viewModel.ExtendTextSelection(textPosition);
+            }
+        }
+
+        // 押した位置の語を選ぶ（ダブルクリック）。
+        bool TrySelectTextWord(EsPoint position)
+        {
+            var rect = crop.ImageRectViewport();
+            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            {
+                return false;
+            }
+
+            viewModel.SelectWordAt(textPosition);
+            return true;
         }
 
         crop.ViewportChanged += (_, _) => UpdateTextRecognition();
@@ -968,7 +1031,8 @@ internal static class CapturePage
         viewModel.PropertyChanged += (_, e) =>
         {
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
-                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+                || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal))
             {
                 UpdateTextRecognition();
             }

@@ -74,6 +74,11 @@ internal sealed class TextRecognitionOverlay : Control
                 context.FillRectangle(ToRect(rect), mask);
             }
 
+            var selection = ToColor(_appearance.SelectionColor);
+            foreach (var rect in _plan.SelectionRects)
+            {
+                context.FillRectangle(ToRect(rect), selection);
+            }
             var line = ToColor(_appearance.LineBackgroundColor);
             var text = ToColor(_appearance.TextColor);
             foreach (var item in _plan.Lines)

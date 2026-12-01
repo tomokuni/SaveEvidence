@@ -22,6 +22,7 @@ internal sealed class TextRecognitionOverlay : Control
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
     private IBrush? _maskBrush;
     private IBrush? _lineBrush;
+    private IBrush? _selectionBrush;
     private IBrush? _textBrush;
     private IBrush? _borderBrush;
 
@@ -81,6 +82,14 @@ internal sealed class TextRecognitionOverlay : Control
             }
         }
 
+        if (_selectionBrush is { } selection)
+        {
+            foreach (var rect in _plan.SelectionRects)
+            {
+                context.FillRectangle(selection, ToRect(rect));
+            }
+        }
+
         if (_borderBrush is { } border && _plan.BorderThickness > 0)
         {
             var pen = new AvPen(border, _plan.BorderThickness);
@@ -130,6 +139,7 @@ internal sealed class TextRecognitionOverlay : Control
     {
         _maskBrush = new SolidColorBrush(ToColor(_appearance.MaskColor));
         _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
+        _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
         _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));
         _borderBrush = new SolidColorBrush(ToColor(_appearance.BorderColor));
     }

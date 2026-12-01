@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EsUtil.Feature.TextRecognition;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Ocr;
@@ -31,6 +32,12 @@ public sealed partial class MainViewModel
     /// <summary>実行中の認識の取り消し（実行していない場合は null）。</summary>
     private CancellationTokenSource? _textRecognitionCancellation;
 
+    /// <summary>結果の文字の位置の地図（選択の判定に使う。 結果が無い場合は null）。</summary>
+    private TextRecognitionTextMap? _textRecognitionMap;
+
+    /// <summary>選択の起点（ドラッグ中の固定点。 選択していない場合は null）。</summary>
+    private TextRecognitionTextPosition? _textSelectionAnchor;
+
     /// <summary>文字認識の結果（未認識の場合は null）。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTextRecognition))]
@@ -46,6 +53,14 @@ public sealed partial class MainViewModel
     /// <summary>認識結果を画像へ重ねて表示するかどうか。</summary>
     [ObservableProperty]
     private bool _isTextRecognitionVisible;
+
+    /// <summary>重ね表示した文字の選択（選択していない場合は null）。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTextSelection))]
+    private TextRecognitionTextRange? _textRecognitionSelection;
+
+    /// <summary>文字を選択しているかどうか。</summary>
+    public bool HasTextSelection => TextRecognitionSelection is { IsEmpty: false };
 
     /// <summary>文字認識の結果があるかどうか。</summary>
     public bool HasTextRecognition => TextRecognitionDocument is not null;
@@ -108,7 +123,7 @@ public sealed partial class MainViewModel
 
         try
         {
-            var document = await _textRecognition.RecognizeAsync(image, cancellation.Token);
+            var document = await _textRecognition.RecognizeAsync(image, cancellationToken: cancellation.Token);
             if (cancellation.IsCancellationRequested || !ReferenceEquals(PreviewImage, image))
             {
                 return;
@@ -159,12 +174,161 @@ public sealed partial class MainViewModel
     [RelayCommand]
     public void CloseTextRecognition() => IsTextRecognitionVisible = false;
 
-    /// <summary>認識した文字列をクリップボードへコピーする。</summary>
+    /// <summary>認識した文字列（選択があればその範囲）をクリップボードへコピーする。</summary>
     /// <returns>コピーできたかどうか。</returns>
+    /// <remarks>
+    /// <b>選択を優先する</b>: 画像の上で文字を選んでいればその範囲だけを、選んでいなければ全体を取り出す
+    /// （Snipping Tool の「コピー」と同じ振る舞い）。<br/>
+    /// <b>全体は言語に応じた規則で組み立てる</b>（英語はエンジンの区切り、日本語は詰めて連結）。
+    /// </remarks>
     [RelayCommand]
     public Task<bool> CopyRecognizedTextAsync()
+        => CopyRecognizedTextCoreAsync(ResolveCopyText());
+
+    /// <summary>認識した文字列を改行を空白へ畳んでコピーする（1 行モード）。</summary>
+    /// <returns>コピーできたかどうか。</returns>
+    [RelayCommand]
+    public Task<bool> CopyRecognizedTextSingleLineAsync()
+        => CopyRecognizedTextCoreAsync(_textRecognition is not null && TextRecognitionDocument is { } singleDocument
+            ? TextRecognitionCore.FormatText(singleDocument, TextRecognitionMode.SingleLine)
+            : "");
+
+    /// <summary>認識した文字列を表としてコピーする（タブ区切り。 Excel へ貼れる）。</summary>
+    /// <returns>コピーできたかどうか。</returns>
+    [RelayCommand]
+    public Task<bool> CopyRecognizedTextTableAsync()
+        => CopyRecognizedTextCoreAsync(_textRecognition is not null && TextRecognitionDocument is { } tableDocument
+            ? TextRecognitionCore.FormatText(tableDocument, TextRecognitionMode.Table)
+            : "");
+
+    /// <summary>結果の文字の地図を作り直す（選択の判定に使う）。</summary>
+    /// <param name="value">結果（null の場合は地図を捨てる）。</param>
+    partial void OnTextRecognitionDocumentChanged(TextRecognitionDocument? value)
     {
-        var text = RecognizedText;
+        _textRecognitionMap = value is null ? null : new TextRecognitionTextMap(value);
+        TextRecognitionSelection = null;
+        _textSelectionAnchor = null;
+    }
+
+    /// <summary>選択の起点を決める（ドラッグの開始）。</summary>
+    /// <param name="position">起点の文字の間。</param>
+    public void BeginTextSelection(TextRecognitionTextPosition position)
+    {
+        _textSelectionAnchor = position;
+        TextRecognitionSelection = new TextRecognitionTextRange(position, position);
+    }
+
+    /// <summary>選択の終点を動かす（ドラッグ中）。</summary>
+    /// <param name="position">終点の文字の間。</param>
+    public void ExtendTextSelection(TextRecognitionTextPosition position)
+    {
+        TextRecognitionSelection = _textSelectionAnchor is { } anchor
+            ? new TextRecognitionTextRange(anchor, position)
+            : new TextRecognitionTextRange(position, position);
+    }
+
+    /// <summary>指定した位置の語を選ぶ（ダブルクリック）。</summary>
+    /// <param name="position">位置。</param>
+    public void SelectWordAt(TextRecognitionTextPosition position)
+    {
+        if (_textRecognitionMap is { } map)
+        {
+            TextRecognitionSelection = map.SelectWord(position);
+            _textSelectionAnchor = null;
+        }
+    }
+
+    /// <summary>認識した文字をすべて選ぶ。</summary>
+    public void SelectAllRecognizedText()
+    {
+        if (_textRecognitionMap is { } map)
+        {
+            TextRecognitionSelection = map.SelectAll();
+            _textSelectionAnchor = null;
+        }
+    }
+
+    /// <summary>選択を解除する。</summary>
+    public void ClearTextSelection()
+    {
+        TextRecognitionSelection = null;
+        _textSelectionAnchor = null;
+    }
+
+    /// <summary>表示座標の位置が認識した文字の上かを判定し、指している文字の間を返す。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（DIP）。</param>
+    /// <param name="position">指している文字の間（文字の上でない場合は既定値）。</param>
+    /// <returns>文字の上を指している場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>行の矩形の内側だけを「文字の上」とする</b>: 文字の無い余白を押したときは選択を始めず、
+    /// プレビューのパン（従来の操作）をそのまま行えるようにするため。<br/>
+    /// <b>表示座標から元画像の座標へ戻す</b>: 拡大していても同じ文字を指す。
+    /// </remarks>
+    public bool TryHitTestRecognizedText(
+        EsPoint displayPoint, EsRect imageDisplayRect, out TextRecognitionTextPosition position)
+    {
+        position = default;
+        if (!IsTextRecognitionVisible
+            || TextRecognitionDocument is not { } document
+            || imageDisplayRect.Width <= 0
+            || imageDisplayRect.Height <= 0
+            || displayPoint.X < imageDisplayRect.X
+            || displayPoint.Y < imageDisplayRect.Y
+            || displayPoint.X > imageDisplayRect.Right
+            || displayPoint.Y > imageDisplayRect.Bottom)
+        {
+            return false;
+        }
+
+        var x = (int)Math.Round((displayPoint.X - imageDisplayRect.X) * document.ImageWidth / imageDisplayRect.Width);
+        var y = (int)Math.Round((displayPoint.Y - imageDisplayRect.Y) * document.ImageHeight / imageDisplayRect.Height);
+        if (x < 0 || y < 0 || x >= document.ImageWidth || y >= document.ImageHeight)
+        {
+            return false;
+        }
+
+        foreach (var line in document.Lines)
+        {
+            var bounds = line.Bounds;
+            if (x < bounds.X || y < bounds.Y || x >= bounds.Right || y >= bounds.Bottom)
+            {
+                continue;
+            }
+
+            _textRecognitionMap ??= new TextRecognitionTextMap(document);
+            position = _textRecognitionMap.HitTest(new EsPointInt(x, y));
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>コピーする文字列を決める（選択があればその範囲、無ければ全体）。</summary>
+    /// <returns>コピーする文字列。</returns>
+    private string ResolveCopyText()
+    {
+        if (TextRecognitionDocument is not { } document)
+        {
+            return "";
+        }
+
+        if (TextRecognitionSelection is { IsEmpty: false } range)
+        {
+            _textRecognitionMap ??= new TextRecognitionTextMap(document);
+            return _textRecognitionMap.GetText(range);
+        }
+
+        return _textRecognition is not null
+            ? TextRecognitionCore.FormatText(document, TextRecognitionMode.Region)
+            : document.Text;
+    }
+
+    /// <summary>文字列をクリップボードへコピーし、結果をステータスへ反映する。</summary>
+    /// <param name="text">コピーする文字列。</param>
+    /// <returns>コピーできたかどうか。</returns>
+    private Task<bool> CopyRecognizedTextCoreAsync(string text)
+    {
         if (string.IsNullOrEmpty(text))
         {
             StatusMessage = StatusMessages.TextRecognitionCopyFailed();

@@ -122,6 +122,96 @@ public sealed class TextRecognitionTests
         }
     }
 
+    /// <summary>すべて選ぶと全行の文字がコピーされることを確認する。</summary>
+    [Fact]
+    internal async Task SelectAll_and_copy_writes_every_line()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 2)), clipboard);
+        await viewModel.RecognizeTextAsync();
+
+        viewModel.SelectAllRecognizedText();
+        Assert.True(viewModel.HasTextSelection);
+        await viewModel.CopyRecognizedTextAsync();
+
+        Assert.Equal("文字\r\n文字", clipboard.Text);
+    }
+
+    /// <summary>選択した範囲だけがコピーされることを確認する。</summary>
+    [Fact]
+    internal async Task Copy_writes_only_selected_characters()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 1)), clipboard);
+        await viewModel.RecognizeTextAsync();
+
+        viewModel.BeginTextSelection(new TextRecognitionTextPosition(0, 0));
+        viewModel.ExtendTextSelection(new TextRecognitionTextPosition(0, 1));
+        await viewModel.CopyRecognizedTextAsync();
+
+        Assert.Equal("文", clipboard.Text);
+    }
+
+    /// <summary>表としてコピーするとタブ区切りになることを確認する。</summary>
+    [Fact]
+    internal async Task CopyAsTable_writes_tab_separated_text()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 2)), clipboard);
+        await viewModel.RecognizeTextAsync();
+
+        await viewModel.CopyRecognizedTextTableAsync();
+
+        Assert.Equal("文字\r\n文字", clipboard.Text);
+    }
+
+    /// <summary>1 行にまとめてコピーすると改行が空白にならない（日本語は詰める）ことを確認する。</summary>
+    [Fact]
+    internal async Task CopyAsSingleLine_joins_lines()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 2)), clipboard);
+        await viewModel.RecognizeTextAsync();
+
+        await viewModel.CopyRecognizedTextSingleLineAsync();
+
+        Assert.Equal("文字文字", clipboard.Text);
+    }
+
+    /// <summary>文字の上を指したときだけ位置を返すことを確認する。</summary>
+    [Fact]
+    internal async Task TryHitTestRecognizedText_requires_text_line()
+    {
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 1)));
+        await viewModel.RecognizeTextAsync();
+
+        // 行の矩形の中央（表示は元画像と同じ 1:1）を指すと、その行の文字の間が返る
+        var line = viewModel.TextRecognitionDocument!.Lines[0].Bounds;
+        var center = new EsPoint(line.X + (line.Width / 2.0), line.Y + (line.Height / 2.0));
+        Assert.True(viewModel.TryHitTestRecognizedText(
+            center, new EsRect(0, 0, 10, 10), out var position));
+        Assert.Equal(0, position.Line);
+
+        // 文字の無い場所（行の下）は「文字の上」ではない
+        Assert.False(viewModel.TryHitTestRecognizedText(
+            new EsPoint(line.X + 1, line.Bottom + 5), new EsRect(0, 0, 10, 10), out _));
+    }
+
+    /// <summary>画像を差し替えると選択も消えることを確認する。</summary>
+    [Fact]
+    internal async Task Replacing_image_clears_selection()
+    {
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 1)));
+        await viewModel.RecognizeTextAsync();
+        viewModel.SelectAllRecognizedText();
+        Assert.True(viewModel.HasTextSelection);
+
+        using var next = CreateImage();
+        viewModel.SetPreviewImage(next);
+
+        Assert.False(viewModel.HasTextSelection);
+        Assert.Null(viewModel.TextRecognitionSelection);
+    }
     /// <summary>未保存の画像を認識してから初めて保存したときも、結果を JSON へ書くことを確認する。</summary>
     /// <remarks>
     /// 保存の途中では「保存済み」の印が付く前に結果を書こうとするため、<b>初回の保存だけ結果が残らなかった</b>。
