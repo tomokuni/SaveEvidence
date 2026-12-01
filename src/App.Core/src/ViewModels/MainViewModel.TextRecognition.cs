@@ -357,7 +357,7 @@ public sealed partial class MainViewModel
     /// <b>モデルが無いエンジンを選んだ場合</b>は「利用できない」として扱い、理由を設定画面とツールチップへ出す。
     /// </remarks>
     [ObservableProperty]
-    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.WindowsOcr;
+    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngines.Default;
 
     /// <summary>エンジンが変わったときに認識器を作り直す。</summary>
     /// <param name="value">新しいエンジン。</param>
