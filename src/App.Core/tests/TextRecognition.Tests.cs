@@ -289,6 +289,17 @@ public sealed class TextRecognitionTests
         Assert.NotEqual("", viewModel.TextRecognitionUnavailableReason);
     }
 
+    /// <summary>自動の優先順が OneOCR → RapidOCR → Windows の OCR であることを確認する。</summary>
+    /// <remarks>既定は「追加の配布物が要らないものから順に試す」である（Snipping Tool が入っていれば OneOCR）。</remarks>
+    [Fact]
+    internal void Fallback_order_is_oneocr_rapidocr_windows()
+    {
+        Assert.Equal(TextRecognitionEngine.Auto, TextRecognitionEngines.Default);
+        Assert.Equal(
+            [TextRecognitionEngine.OneOcr, TextRecognitionEngine.RapidOcr, TextRecognitionEngine.WindowsOcr],
+            TextRecognitionEngines.FallbackOrder);
+    }
+
     /// <summary>自動を選ぶと優先順（OneOCR → RapidOCR → Windows の OCR）の鎖になることを確認する。</summary>
     [Fact]
     internal void Auto_engine_uses_fallback_order()
