@@ -281,39 +281,13 @@ public sealed partial class MainViewModel
         EsPoint displayPoint, EsRect imageDisplayRect, out TextRecognitionTextPosition position)
     {
         position = default;
-        if (!IsTextRecognitionVisible
-            || TextRecognitionDocument is not { } document
-            || imageDisplayRect.Width <= 0
-            || imageDisplayRect.Height <= 0
-            || displayPoint.X < imageDisplayRect.X
-            || displayPoint.Y < imageDisplayRect.Y
-            || displayPoint.X > imageDisplayRect.Right
-            || displayPoint.Y > imageDisplayRect.Bottom)
+        if (!IsTextRecognitionVisible || TextRecognitionDocument is not { } document)
         {
             return false;
         }
 
-        var x = (int)Math.Round((displayPoint.X - imageDisplayRect.X) * document.ImageWidth / imageDisplayRect.Width);
-        var y = (int)Math.Round((displayPoint.Y - imageDisplayRect.Y) * document.ImageHeight / imageDisplayRect.Height);
-        if (x < 0 || y < 0 || x >= document.ImageWidth || y >= document.ImageHeight)
-        {
-            return false;
-        }
-
-        foreach (var line in document.Lines)
-        {
-            var bounds = line.Bounds;
-            if (x < bounds.X || y < bounds.Y || x >= bounds.Right || y >= bounds.Bottom)
-            {
-                continue;
-            }
-
-            _textRecognitionMap ??= new TextRecognitionTextMap(document);
-            position = _textRecognitionMap.HitTest(new EsPointInt(x, y));
-            return true;
-        }
-
-        return false;
+        // 行の内側かどうかと、表示座標から元画像の座標への写像は提示層が単一所有する
+        return TextRecognitionPresenter.TryHitTest(document, imageDisplayRect, displayPoint, out position);
     }
 
     /// <summary>コピーする文字列を決める（選択があればその範囲、無ければ全体）。</summary>
