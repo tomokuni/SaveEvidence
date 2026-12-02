@@ -73,7 +73,7 @@ internal static class CapturePage
         var crop = new CropViewControl
         {
             Dock = DockStyle.Fill,
-            Log = s_logger,
+            Logger = s_logger,
         };
 
         // 撮影の開始経路（ホットキー）も同じファサードを通す（撮影と切り出しの排他を 1 箇所で効かせる）

@@ -75,10 +75,10 @@ public sealed class ZoomViewControl : Control
     /// <summary>ズーム操作ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は出力なしとして扱う。</value>
     /// <remarks>null の吸収（<c>?? NullLogger.Instance</c>）は呼び出し側で行う（規則は .github/ログ規約.md が所有する）。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _session.Log;
-        set => _session.Log = value;
+        get => _session.Logger;
+        set => _session.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -178,7 +178,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(DisplaySize));
+            Logger.LogOperationError(ex, nameof(DisplaySize));
             throw;
         }
     }
@@ -194,7 +194,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ImageRectViewport));
+            Logger.LogOperationError(ex, nameof(ImageRectViewport));
             throw;
         }
     }
@@ -212,7 +212,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClientToDisplayedSource));
+            Logger.LogOperationError(ex, nameof(ClientToDisplayedSource));
             throw;
         }
     }
@@ -230,7 +230,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(DisplayedSourceToClient));
+            Logger.LogOperationError(ex, nameof(DisplayedSourceToClient));
             throw;
         }
     }
@@ -248,7 +248,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(PanByWheel));
+            Logger.LogOperationError(ex, nameof(PanByWheel));
             throw;
         }
     }
@@ -271,7 +271,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomIn));
+            Logger.LogOperationError(ex, nameof(ZoomIn));
             throw;
         }
     }
@@ -287,7 +287,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomOut));
+            Logger.LogOperationError(ex, nameof(ZoomOut));
             throw;
         }
     }
@@ -303,7 +303,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomFit));
+            Logger.LogOperationError(ex, nameof(ZoomFit));
             throw;
         }
     }

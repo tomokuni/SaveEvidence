@@ -36,7 +36,7 @@ internal static class AppLogging
     /// <exception cref="ArgumentNullException"><paramref name="assemblyName"/> が null の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="assemblyName"/> が空白の場合。</exception>
     /// <remarks>
-    /// <b>静的 <see cref="Log.Logger"/> も設定する</b>: グローバル例外ハンドラ（<c>Log.Fatal</c>）と
+    /// <b>静的 <see cref="Serilog.Log.Logger"/> も設定する</b>: グローバル例外ハンドラ（<c>Log.Fatal</c>）と
     /// <c>ILoggerFactory</c>（MEL ブリッジ）の両方が同じパイプラインを共有する必要がある。<br/>
     /// <b>本メソッドはプロセスで 1 回だけ呼ぶ</b>（複数回呼ぶとログが二重に出力される）。
     /// 各 UI の <c>AppLog</c> が静的フィールドの初期化で 1 回だけ呼ぶ。

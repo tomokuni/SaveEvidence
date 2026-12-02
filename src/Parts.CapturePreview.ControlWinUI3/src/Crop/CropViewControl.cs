@@ -175,10 +175,10 @@ public sealed partial class CropViewControl : Grid
 
     /// <summary>ズーム操作ログの出力先を取得または設定する（内包するズームビューへ伝搬する）。</summary>
     /// <value>ロガー。 null を設定した場合は出力なしとなる（null の吸収はコアが単一所有する）。</value>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _zoomView.Log;
-        set => _zoomView.Log = value;
+        get => _zoomView.Logger;
+        set => _zoomView.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -235,7 +235,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ImageRectViewport));
+            Logger.LogOperationError(ex, nameof(ImageRectViewport));
             throw;
         }
     }
@@ -250,7 +250,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomIn));
+            Logger.LogOperationError(ex, nameof(ZoomIn));
             throw;
         }
     }
@@ -265,7 +265,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomOut));
+            Logger.LogOperationError(ex, nameof(ZoomOut));
             throw;
         }
     }
@@ -299,7 +299,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ZoomFit));
+            Logger.LogOperationError(ex, nameof(ZoomFit));
             throw;
         }
     }
@@ -317,7 +317,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClientToSource));
+            Logger.LogOperationError(ex, nameof(ClientToSource));
             throw;
         }
     }
@@ -335,7 +335,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SourceToClient));
+            Logger.LogOperationError(ex, nameof(SourceToClient));
             throw;
         }
     }
@@ -353,7 +353,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(PanByWheel));
+            Logger.LogOperationError(ex, nameof(PanByWheel));
             throw;
         }
     }
@@ -443,7 +443,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection));
             throw;
         }
     }
@@ -458,7 +458,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -495,7 +495,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -510,7 +510,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee));
             throw;
         }
     }
@@ -557,7 +557,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(NotifyViewportChanged));
+            Logger.LogOperationError(ex, nameof(NotifyViewportChanged));
             throw;
         }
     }
@@ -572,7 +572,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -587,7 +587,7 @@ public sealed partial class CropViewControl : Grid
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }

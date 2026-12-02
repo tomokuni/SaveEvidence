@@ -323,12 +323,12 @@ public class CropViewControlTests
     {
         var control = CreateLaidOut();
 
-        Assert.Same(control.ZoomView.Log, control.Log);
+        Assert.Same(control.ZoomView.Logger, control.Logger);
 
         // null は NullLogger へフォールバックし、内包するズームビューと同一のインスタンスを共有する
-        control.Log = null!;
+        control.Logger = null!;
 
-        Assert.NotNull(control.Log);
-        Assert.Same(control.ZoomView.Log, control.Log);
+        Assert.NotNull(control.Logger);
+        Assert.Same(control.ZoomView.Logger, control.Logger);
     }
 }

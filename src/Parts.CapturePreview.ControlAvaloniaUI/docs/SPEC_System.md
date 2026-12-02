@@ -252,7 +252,7 @@ flowchart TB
   - 画像表示（画像ビューポート `ZoomViewControl`）・領域選択オーバーレイ（`SelectionOverlayControl`）・外部提供矩形（`Rects`）を 1 コントロールに統合する
   - 子要素の生成・重ね順・入力の転送（領域選択オーバーレイ上のホイールを画像ビューポートへ転送する）
   - `SourceToClient` / `ClientToSource`（対象 ↔ ビューポート。 画像表示矩形の原点基準）とコア確定値の描画先への写像
-- **公開メンバー**: `Source` / `Rects` / `SelectionMode` / `SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` / `Appearance` / `CenterAlign` / `ZoomPercent` / `CanZoomIn` / `CanZoomOut` / `HasSelection` / `SelectionSourceRect` / ラベルプロバイダ / `Log` / DPI スケーリング、メソッド `ZoomIn` / `ZoomOut` / `ZoomFit` / `SetSelection` / `ClearSelection` / `SetSelectionOverlayVisible` / `SetCoordTransform` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `SetLoupeSource` / `ClearLoupe` / `NotifyViewportChanged` / `ImageRectViewport` / `SourceToClient` / `ClientToSource`、イベント `ConfirmRequested` / `CancelRequested` / `ZoomChanged` / `ViewportChanged`
+- **公開メンバー**: `Source` / `Rects` / `SelectionMode` / `SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` / `Appearance` / `CenterAlign` / `ZoomPercent` / `CanZoomIn` / `CanZoomOut` / `HasSelection` / `SelectionSourceRect` / ラベルプロバイダ / `Logger` / DPI スケーリング、メソッド `ZoomIn` / `ZoomOut` / `ZoomFit` / `SetSelection` / `ClearSelection` / `SetSelectionOverlayVisible` / `SetCoordTransform` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `SetLoupeSource` / `ClearLoupe` / `NotifyViewportChanged` / `ImageRectViewport` / `SourceToClient` / `ClientToSource`、イベント `ConfirmRequested` / `CancelRequested` / `ZoomChanged` / `ViewportChanged`
 - **可視性**: public
 - **依存**: ZoomViewControl / SelectionOverlayControl（同一アセンブリ）/ Parts.CapturePreview.Core（`OverlayRect` / `OverlayRectLayout` / `OverlayRectFrame` / `OverlayRectRasterizer`）/ EsUtil.Ui.AvaloniaUI.Interop（色の相互変換）/ EsUtil.Platform.Core（画像型 / `ICoordTransform`）
 - **備考**: 画像表示・領域選択の状態と判断は内包コントロールとそのコアが単一所有し、本コントロールは配置・転送・写像のみを担う（自身は判断を持たない）
@@ -270,7 +270,7 @@ flowchart TB
   - ルーペ画像上の選択矩形破線の描画（`LoupeRendered` イベントで描画先を受け取り、コアの破線幾何を描く）
   - ルーペの拡大元（コアの画像 `EsReadOnlyBitmap`）と表示用の射影（`IImage`。 省略可）の受け取り（射影があれば切り出しの複製を作らずに描ける。 0 コピー）
   - **ルーペ中心の取り直し**: 選択矩形コントロールからの追従位置は、実カーソルから取り直した位置（`TryGetCurrentLoupePosition`）を優先して使う（**ポインター移動イベントの座標は入力へ積まれた分だけ古く、そのまま使うとルーペがカーソルより遅れて見える**。 取り直しの可否はコアが単一所有する）。 加えてルーペの `CenterPointProvider`（描画の直前の取り直し）を配線し、描画フレームの提示までに中心が進んでも表示位置と拡大画像が同じ中心で揃うようにする
-- **公開メンバー**: `Mode` / `Options` / `MarqueeAppearance` / `LoupeAppearance` / `HasSelection` / `SelectionSourceRect` / `HighlightSourceRect` / `ShowOuterMask` / `LoupeCenterPoint` / ラベルプロバイダ / `Log` / DPI スケーリング、メソッド `SetCoordTransform` / `SetSelection` / `ClearSelection` / `SetLoupeSource` / `SetLoupePosition` / `ClearLoupe` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `NotifyViewportChanged` / `RequestRedraw`、イベント `ConfirmRequested` / `CancelRequested` / `LoupePositionMoved` / `LoupeRendered`
+- **公開メンバー**: `Mode` / `Options` / `MarqueeAppearance` / `LoupeAppearance` / `HasSelection` / `SelectionSourceRect` / `HighlightSourceRect` / `ShowOuterMask` / `LoupeCenterPoint` / ラベルプロバイダ / `Logger` / DPI スケーリング、メソッド `SetCoordTransform` / `SetSelection` / `ClearSelection` / `SetLoupeSource` / `SetLoupePosition` / `ClearLoupe` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `NotifyViewportChanged` / `RequestRedraw`、イベント `ConfirmRequested` / `CancelRequested` / `LoupePositionMoved` / `LoupeRendered`
 - **可視性**: public（内包コントロールへの直接アクセスは internal）
 - **依存**: MarqueeControl / LoupeControl / Parts.CapturePreview.Core（`SelectionOverlayMode` / `SelectionOverlayState` / `SelectionOverlayOptions` / `SelectionOverlayState` / `SelectionOutlineRasterizer`）/ 提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）/ EsUtil.Platform.Core
 - **備考**: ホイール操作と表示の変化の追従は本コントロールの配線ではなく、ホストが担う（コントロール化を前提とした処理）
@@ -385,7 +385,7 @@ sequenceDiagram
 | `Debug` | `CapturePreviewLogMessage.LogCropCancelled` | Crop キャンセル（Esc・非アクティブ化・ウィンドウクローズ等） |
 | `Debug` | `CapturePreviewLogMessage.LogSettingApplied` | 設定の適用（変化時の 1 回のみ） |
 
-切り出しビューの画像ビューポート（`ZoomViewControl`）の操作ログは UI 非依存コア `Parts.CapturePreview.Core`（`CapturePreviewLogMessage`）が単一所有する（書式を両 UI で揃え、本 UI は定義を持たない）。 `ZoomViewControl.Log` へ注入された `ILogger` へ出力する（未設定時は `NullLogger`）。
+切り出しビューの画像ビューポート（`ZoomViewControl`）の操作ログは UI 非依存コア `Parts.CapturePreview.Core`（`CapturePreviewLogMessage`）が単一所有する（書式を両 UI で揃え、本 UI は定義を持たない）。 `ZoomViewControl.Logger` へ注入された `ILogger` へ出力する（未設定時は `NullLogger`）。
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |

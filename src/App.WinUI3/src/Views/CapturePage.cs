@@ -693,7 +693,7 @@ internal static class CapturePage
         // out パラメーターはラムダ・ローカル関数の内部で参照できないため、ローカル変数へコピーして使う
         var crop = new CropViewControl();
         cropView = crop;
-        crop.Log = s_logger;
+        crop.Logger = s_logger;
 
         // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を与える。
         // 色・太さ・表示可否は描画にだけ必要な設定であり、描画手順はコントロールが単一所有する

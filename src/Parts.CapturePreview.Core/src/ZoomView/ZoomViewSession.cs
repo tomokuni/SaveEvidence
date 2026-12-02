@@ -99,7 +99,7 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
     /// <summary>ロガーを取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は出力なしとして扱う。</value>
     /// <remarks>null の吸収（<c>?? NullLogger.Instance</c>）は呼び出し側で行う（規則は .github/ログ規約.md が所有する）。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log ?? NullLogger.Instance;
         set => _log = value;

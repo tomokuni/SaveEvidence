@@ -51,7 +51,7 @@
 | `ZoomPercent`（`double`） | 実効ズーム率（%）。 setter は 0 より大きい値のみ受け付ける（Fit へは `ZoomFit` を使う） |
 | `IsFit`（`bool`） | Fit 表示中かどうか（`ZoomPercent` は実効値のため 0 にならない） |
 | `CanZoomIn` / `CanZoomOut`（`bool`） | ズームの可否（画像未設定時は false） |
-| `Log`（`ILogger`） | ズーム操作ログの出力先。 null を設定した場合は出力なしとして扱う（null の吸収はコアが単一所有する） |
+| `Logger`（`ILogger`） | ズーム操作ログの出力先。 null を設定した場合は出力なしとして扱う（null の吸収はコアが単一所有する） |
 | `LogPrefix`（`string?`） | ログの接頭辞。 null または空白で既定値（`[CapturePreview]`）へ戻る |
 | `ZoomChanged`（イベント） | ズーム率・Fit 状態・ズーム可否の変更を通知する |
 | `ViewportChanged`（イベント） | パン・ズーム・表示サイズの変化を通知する（オーバーレイを追従させる） |
@@ -92,7 +92,7 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | `HighlightAppearance`（`MarqueeAppearance`） | 強調の外観（既定は `HighlightDefaultAppearance`） |
 | `HighlightDefaultAppearance`（static） | 強調の既定の外観（内側の塗りと枠線だけを描く） |
 | `ZoomView`（`ZoomViewControl`） | 内包するズーム ビューポート |
-| `Log` / `LogPrefix` | ログの出力先と接頭辞（内包するズームビューへ伝搬する） |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞（内包するズームビューへ伝搬する） |
 | `ZoomPercent` / `CanZoomIn` / `CanZoomOut` | ズーム率と可否（内包するズームビューへ委譲する） |
 | `SelectionMode`（`SelectionOverlayMode`） | 領域選択オーバーレイの動作モード。 既定は `Crop` |
 | `SelectionOverlayOptions`（`SelectionOverlayOptions`） | 領域選択の設定（単一値。 既定は `SelectionOverlayOptions.Default`） |
@@ -137,7 +137,7 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | `OperationTextProvider` / `InfoTextProvider` | 付加情報ラベルの文言プロバイダ（アプリ固有の文言はホストが与える） |
 | `SizeLabelOverrideProvider` / `SizeLabelDisplayScalingProvider` | サイズラベルの文言と表示スケーリング |
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | 環境値（DPI・マルチスクリーン） |
-| `Log` / `LogPrefix` | ログの出力先と接頭辞（内包するコントロールへ伝搬する） |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞（内包するコントロールへ伝搬する） |
 | `ConfirmRequested` / `CancelRequested` | 確定・キャンセルの要求 |
 | `LoupePositionMoved` | ルーペ中心の更新（対象座標。 ホストの追加制御用フック） |
 | `MarqueeRendered` | 選択矩形（暗転マスクを含む）の描画完了（描画のたびに発火する） |

@@ -128,7 +128,7 @@ session.Dispose();
 | `ZoomView` | `ZoomViewControl` | 内包する画像ビューポート |
 | `ZoomPercent` | `double` | 実効ズーム率（%）。 0 より大きい値のみ設定できる |
 | `CanZoomIn` / `CanZoomOut` | `bool` | ズーム可否（画像未設定時は false） |
-| `Log` | `ILogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
+| `Logger` | `ILogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
 | `SelectionMode` | `SelectionOverlayMode` | 領域選択の動作モード（基底は `Crop`） |
 | `SelectionOverlayOptions` | `SelectionOverlayOptions` | 領域選択の設定の単一値（コアの型） |
 | `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` | 提示層の外観 | 描画にだけ必要な外観（選択矩形・ルーペ） |
@@ -177,7 +177,7 @@ session.Dispose();
 | `LoupeCenterPoint` | ルーペ中心（対象座標） |
 | `OperationTextProvider` / `InfoTextProvider` / `SizeLabelOverrideProvider` | 操作ラベル（2 行目）・情報ラベル（3 行目）・サイズラベルの文言を描画時に生成するデリゲート（文言はホストが与える） |
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | DPI スケーリング（設定には含めない環境値） |
-| `Log` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
+| `Logger` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
 
 | メソッド | 説明 |
 | --- | --- |

@@ -153,7 +153,7 @@ public class ZoomViewControlTests
         var logger = new RecordingLogger();
         var (control, image) = CreateWithImage(200, 200, 100, 100);
         using var _ = image;
-        control.Log = logger;
+        control.Logger = logger;
 
         control.ZoomIn();
 

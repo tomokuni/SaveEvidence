@@ -192,7 +192,7 @@ public sealed partial class CapturePage : UserControl
         ApplyAnnotationSettings();
 
         // CropViewControl（自己完結型複合コントロール）にロガーを注入する
-        CropView.Log = s_logger;
+        CropView.Logger = s_logger;
 
         // Fit は影も含めて収める（画像の周囲に影を描くため、その分だけ内側へ収めた大きさで計算する）
         CropView.Appearance = CropView.Appearance with { FitInset = ShadowPlan.BlurRadius };

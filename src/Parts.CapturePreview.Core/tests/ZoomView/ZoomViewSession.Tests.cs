@@ -403,7 +403,7 @@ public class ZoomViewSessionTests
     {
         var session = CreateSession(new EsSize(100, 100), new EsSize(100, 100));
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
         session.SetZoom(ZoomOptions.Default.MaxZoom);
 
         var feedback = session.ZoomIn();
@@ -419,7 +419,7 @@ public class ZoomViewSessionTests
     {
         var session = CreateSession(new EsSize(200, 200), new EsSize(100, 100)); // Fit = 50%
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
 
         session.ZoomIn();
 
@@ -432,7 +432,7 @@ public class ZoomViewSessionTests
     {
         var session = CreateSession(new EsSize(1000, 1000), new EsSize(200, 200));
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
         session.SetZoom(100);
 
         session.ZoomByWheel(zoomIn: true, new EsPoint(100, 100));
@@ -781,6 +781,6 @@ public class ZoomViewSessionTests
         session.ZoomIn();
         session.ZoomOut();
 
-        Assert.NotNull(session.Log);
+        Assert.NotNull(session.Logger);
     }
 }

@@ -219,7 +219,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -234,7 +234,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -264,12 +264,12 @@ public sealed class SelectionOverlayControl : Panel
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -285,7 +285,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee));
             throw;
         }
     }
@@ -382,14 +382,14 @@ public sealed class SelectionOverlayControl : Panel
     /// <remarks>
     /// 内包コントロールの詳細ログ（ルーペの生成・更新・エラー、ドラッグ操作）をホストのログ基盤へ出力するために使用する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
+        get => _marquee.Logger;
         set
         {
             var logger = value ?? NullLogger.Instance;
-            _loupeControl.Log = logger;
-            _marquee.Log = logger;
+            _loupeControl.Logger = logger;
+            _marquee.Logger = logger;
         }
     }
 
@@ -477,7 +477,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(RequestRedraw));
             throw;
         }
     }

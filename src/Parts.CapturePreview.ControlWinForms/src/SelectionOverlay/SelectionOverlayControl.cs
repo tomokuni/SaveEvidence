@@ -337,14 +337,14 @@ public sealed class SelectionOverlayControl : Control
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> へフォールバックする（出力なし）。</value>
     /// <remarks>ドラッグ選択コントロールとルーペへ伝搬する（他の UI 版と同じ範囲）。</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
+        get => _marquee.Logger;
         set
         {
             var logger = value ?? NullLogger.Instance;
-            _marquee.Log = logger;
-            _loupe.Log = logger;
+            _marquee.Logger = logger;
+            _loupe.Logger = logger;
         }
     }
 
@@ -372,7 +372,7 @@ public sealed class SelectionOverlayControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -387,7 +387,7 @@ public sealed class SelectionOverlayControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -406,7 +406,7 @@ public sealed class SelectionOverlayControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee));
             throw;
         }
     }
@@ -437,12 +437,12 @@ public sealed class SelectionOverlayControl : Control
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -462,7 +462,7 @@ public sealed class SelectionOverlayControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetLoupePosition));
+            Logger.LogOperationError(ex, nameof(SetLoupePosition));
             throw;
         }
     }
@@ -506,7 +506,7 @@ public sealed class SelectionOverlayControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(RequestRedraw));
             throw;
         }
     }

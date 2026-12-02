@@ -1073,7 +1073,7 @@ internal static class CapturePage
         var cropView = crop;
 
         // ズーム操作ログは Avalonia 版と同じくズームビューへ注入する
-        cropView.Log = s_logger;
+        cropView.Logger = s_logger;
 
         var host = new Grid()
             .Columns("*")
