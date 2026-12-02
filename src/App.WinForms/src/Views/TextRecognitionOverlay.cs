@@ -3,23 +3,24 @@ using EsUtil.Feature.TextRecognition;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.SaveEvidence.App.WinForms.Services;
+using EsUtil.Ui.WinForms.Interop;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
-using DrawingRectangleF = System.Drawing.RectangleF;
 using DrawingStringAlignment = System.Drawing.StringAlignment;
 using DrawingStringFormat = System.Drawing.StringFormat;
 using DrawingStringTrimming = System.Drawing.StringTrimming;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
-/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（マスク・行の下地・文字）。</summary>
+/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・選択・枠線・文字）。</summary>
 /// <remarks>
 /// <b>画像も自分で描く</b>: WinForms のコントロールは下の兄弟コントロールと合成できないため、
 /// 半透明のマスクを重ねるには自分の面へ画像を描いてから塗る（注釈レイヤーと同じ手段）。<br/>
-/// <b>描画計画をそのまま写すだけ</b>: 位置・マスクの分解・文字の大きさは <see cref="TextRecognitionPresenter"/> が
-/// 単一所有する。 入力は受け取らない（<c>WS_EX_TRANSPARENT</c> で下のコントロールへ通す）。
+/// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
+/// 単一所有する。 入力は受け取らない（<c>WS_EX_TRANSPARENT</c> で下のコントロールへ通す）。<br/>
+/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする。 他の UI 版と同一の手順）。
 /// </remarks>
 internal sealed class TextRecognitionOverlay : Control
 {
@@ -65,7 +66,7 @@ internal sealed class TextRecognitionOverlay : Control
     public void SetSource(EsReadOnlyBitmap? source)
     {
         _image?.Dispose();
-        _image = source is null ? null : GdiBitmapInterop.ToDrawingBitmap(source);
+        _image = source is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(source);
         Invalidate();
     }
 
@@ -132,12 +133,10 @@ internal sealed class TextRecognitionOverlay : Control
 
             if (_image is { } image && _imageRect is { } area)
             {
-                graphics.DrawImage(
-                    image,
-                    new DrawingRectangleF((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height));
+                graphics.DrawImage(image, area.ToRectangleF());
             }
 
-            DrawLines(graphics);
+            DrawPlan(graphics);
         }
         finally
         {
@@ -145,22 +144,41 @@ internal sealed class TextRecognitionOverlay : Control
         }
     }
 
-    /// <summary>行の下地と文字を描く。</summary>
+    /// <summary>行の下地・選択・枠線・文字を描く。</summary>
     /// <param name="graphics">描画先（DIP）。</param>
-    private void DrawLines(Graphics graphics)
+    private void DrawPlan(Graphics graphics)
     {
         if (_plan.Lines.IsDefaultOrEmpty)
         {
             return;
         }
 
-        using var selection = new DrawingBrush(_appearance.SelectionColor);
-        foreach (var rect in _plan.SelectionRects)
+        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
+        using (var line = new DrawingBrush(_appearance.LineBackgroundColor))
         {
-            graphics.FillRectangle(selection, ToRectangleF(rect));
+            foreach (var item in _plan.Lines)
+            {
+                graphics.FillRectangle(line, item.Bounds.ToRectangleF());
+            }
         }
 
-        using var background = new DrawingBrush(_appearance.LineBackgroundColor);
+        using (var selection = new DrawingBrush(_appearance.SelectionColor))
+        {
+            foreach (var rect in _plan.SelectionRects)
+            {
+                graphics.FillRectangle(selection, rect.ToRectangleF());
+            }
+        }
+
+        if (_plan.BorderThickness > 0)
+        {
+            using var border = new Pen(_appearance.BorderColor, (float)_plan.BorderThickness);
+            foreach (var item in _plan.Lines)
+            {
+                graphics.DrawRectangle(border, item.Bounds.ToRectangleF());
+            }
+        }
+
         using var text = new DrawingBrush(_appearance.TextColor);
         using var format = new DrawingStringFormat
         {
@@ -170,22 +188,20 @@ internal sealed class TextRecognitionOverlay : Control
             LineAlignment = DrawingStringAlignment.Center,
         };
 
-        foreach (var line in _plan.Lines)
+        foreach (var item in _plan.Lines)
         {
-            var bounds = ToRectangleF(line.Bounds);
-            graphics.FillRectangle(background, bounds);
-
-            if (string.IsNullOrEmpty(line.Text))
+            if (string.IsNullOrEmpty(item.Text))
             {
                 continue;
             }
 
+            var bounds = item.Bounds.ToRectangleF();
             var clip = graphics.Clip;
             try
             {
                 // 行の領域の外へはみ出さない（認識した文字列の幅は元画像と一致しない）
                 graphics.SetClip(bounds);
-                graphics.DrawString(line.Text, GetFont(line.FontSize), text, bounds, format);
+                graphics.DrawString(item.Text, GetFont(item.FontSize), text, bounds, format);
             }
             finally
             {
@@ -230,10 +246,4 @@ internal sealed class TextRecognitionOverlay : Control
 
         base.Dispose(disposing);
     }
-
-    /// <summary>共通基盤の矩形を GDI+ の矩形へ写す。</summary>
-    /// <param name="rect">写す矩形。</param>
-    /// <returns>GDI+ の矩形。</returns>
-    private static DrawingRectangleF ToRectangleF(EsRect rect)
-        => new((float)rect.X, (float)rect.Y, (float)rect.Width, (float)rect.Height);
 }

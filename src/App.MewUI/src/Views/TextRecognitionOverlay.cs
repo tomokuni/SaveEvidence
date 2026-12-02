@@ -3,17 +3,15 @@ using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
 using EsUtil.Feature.TextRecognition;
-using EsUtil.Platform.Core.Geometry;
-using DrawingColor = System.Drawing.Color;
-using MewColor = Aprillz.MewUI.Color;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
-/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（マスク・行の下地・文字）。</summary>
+/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・選択・枠線・文字）。</summary>
 /// <remarks>
-/// <b>描画計画をそのまま写すだけ</b>: 位置・マスクの分解・文字の大きさは <see cref="TextRecognitionPresenter"/> が
+/// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形を塗り・文字を描くだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
-/// <b>文字は行の領域の内側へ描く</b>（認識した文字列の幅は元画像と一致しないため、はみ出す分は切る）。
+/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする。 他の UI 版と同一の手順）。
 /// </remarks>
 internal sealed class TextRecognitionOverlay : Control
 {
@@ -68,43 +66,52 @@ internal sealed class TextRecognitionOverlay : Control
         context.Translate(Bounds.X, Bounds.Y);
         try
         {
-            var selection = ToColor(_appearance.SelectionColor);
-            foreach (var rect in _plan.SelectionRects)
-            {
-                context.FillRectangle(ToRect(rect), selection);
-            }
-            var line = ToColor(_appearance.LineBackgroundColor);
-            var text = ToColor(_appearance.TextColor);
+            // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
+            var line = _appearance.LineBackgroundColor.ToMewUIColor();
+            var selection = _appearance.SelectionColor.ToMewUIColor();
+            var border = _appearance.BorderColor.ToMewUIColor();
+            var text = _appearance.TextColor.ToMewUIColor();
+
             foreach (var item in _plan.Lines)
             {
-                var bounds = ToRect(item.Bounds);
-                context.FillRectangle(bounds, line);
+                context.FillRectangle(item.Bounds.ToMewUIRect(), line);
+            }
 
+            foreach (var rect in _plan.SelectionRects)
+            {
+                context.FillRectangle(rect.ToMewUIRect(), selection);
+            }
+
+            if (_plan.BorderThickness > 0)
+            {
+                foreach (var item in _plan.Lines)
+                {
+                    context.DrawRectangle(item.Bounds.ToMewUIRect(), border, _plan.BorderThickness);
+                }
+            }
+
+            foreach (var item in _plan.Lines)
+            {
                 if (string.IsNullOrEmpty(item.Text))
                 {
                     continue;
                 }
 
+                var bounds = item.Bounds.ToMewUIRect();
+                var layout = ResolveLayout(context, item.Text, item.FontSize);
+                var options = new TextDrawOptions { Foreground = text };
+                // 行の高さに合わせて縦方向の中央へ寄せる（他の UI 版と同じ位置に重なる）
+                var top = bounds.Y + Math.Max(0, (bounds.Height - layout.MeasuredSize.Height) / 2);
+
                 context.Save();
                 context.IntersectClip(bounds);
                 try
                 {
-                    var layout = ResolveLayout(context, item.Text, item.FontSize);
-                    var options = new TextDrawOptions { Foreground = text };
-                    context.Text.Draw(layout, new Point(bounds.X, bounds.Y), in options);
+                    context.Text.Draw(layout, new Point(bounds.X, top), in options);
                 }
                 finally
                 {
                     context.Restore();
-                }
-            }
-
-            if (_plan.BorderThickness > 0)
-            {
-                var border = ToColor(_appearance.BorderColor);
-                foreach (var item in _plan.Lines)
-                {
-                    context.DrawRectangle(ToRect(item.Bounds), border, _plan.BorderThickness);
                 }
             }
         }
@@ -149,14 +156,4 @@ internal sealed class TextRecognitionOverlay : Control
         s_layouts[key] = layout;
         return layout;
     }
-
-    /// <summary>共通基盤の矩形を MewUI の矩形へ写す。</summary>
-    /// <param name="rect">写す矩形。</param>
-    /// <returns>MewUI の矩形。</returns>
-    private static Rect ToRect(EsRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
-
-    /// <summary>描画色を MewUI の色へ写す。</summary>
-    /// <param name="color">写す色。</param>
-    /// <returns>MewUI の色。</returns>
-    private static MewColor ToColor(DrawingColor color) => MewColor.FromArgb(color.A, color.R, color.G, color.B);
 }

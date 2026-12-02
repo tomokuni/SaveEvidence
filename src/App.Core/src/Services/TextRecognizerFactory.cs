@@ -4,6 +4,7 @@ using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.SaveEvidence.App.Core.Enums;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 
@@ -14,8 +15,9 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <b>自動は <see cref="OcrEngineChain"/></b>: OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試す
 /// （優先順は <see cref="TextRecognitionEngines.FallbackOrder"/> が単一所有する）。<br/>
 /// <b>RapidOCR のモデルはアプリのデータのフォルダーへ取得する</b>（配布物へ含めない。 取得は利用者の指示で行う）。
+/// <param name="logger">試行の記録に使うロガー。 null の場合は何も記録しない。</param>
 /// </remarks>
-internal sealed class TextRecognizerFactory : ITextRecognizerFactory
+internal sealed class TextRecognizerFactory(ILogger? logger = null) : ITextRecognizerFactory
 {
     /// <summary>RapidOCR のモデルと DLL を置くフォルダー（アプリのデータ）。</summary>
     private static readonly string s_rapidOcrRoot = Path.Combine(
@@ -35,16 +37,10 @@ internal sealed class TextRecognizerFactory : ITextRecognizerFactory
     private readonly Lazy<IOcrEngine> _oneOcr = new(() => new OneOcrEngine());
 
     /// <summary>RapidOCR の実装（初回に作る）。</summary>
-    private readonly Lazy<IOcrEngine> _rapidOcr;
+    private readonly Lazy<IOcrEngine> _rapidOcr = new(() => new RapidOcrTextRecognizer(s_rapidOcrOptions));
 
     /// <summary>Windows の OCR の実装（初回に作る）。</summary>
     private readonly Lazy<IOcrEngine> _windowsOcr = new(() => new WinOcrTextRecognizer());
-
-    /// <summary>エンジンごとの実装を作る。</summary>
-    public TextRecognizerFactory()
-    {
-        _rapidOcr = new Lazy<IOcrEngine>(() => new RapidOcrTextRecognizer(s_rapidOcrOptions));
-    }
 
     /// <inheritdoc />
     public IOcrEngine Create(TextRecognitionEngine engine) => engine switch
@@ -78,5 +74,5 @@ internal sealed class TextRecognizerFactory : ITextRecognizerFactory
     /// <summary>優先順に試す実装を作る。</summary>
     /// <returns>利用できるエンジンを順に試す文字認識器。</returns>
     private OcrEngineChain CreateAuto()
-        => new(TextRecognitionEngines.FallbackOrder.Select(Create));
+        => new(TextRecognitionEngines.FallbackOrder.Select(Create), logger);
 }

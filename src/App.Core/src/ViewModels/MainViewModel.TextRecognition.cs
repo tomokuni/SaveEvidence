@@ -522,10 +522,10 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var document = _textRecognition.TryLoadForImage(imagePath);
-        if (document is null || !IsSameSize(document, image))
+        if (!_textRecognition.TryLoadForImage(imagePath, out var document)
+            || !IsSameSize(document, image))
         {
-            // 別の大きさの画像の結果は重ねない（位置がずれる）
+            // 結果が無い・別の大きさの画像の結果は重ねない（後者は位置がずれる）
             return;
         }
 

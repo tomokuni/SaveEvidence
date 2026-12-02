@@ -2,20 +2,17 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Feature.TextRecognition;
-using EsUtil.Platform.Core.Geometry;
-using AvColor = Avalonia.Media.Color;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using AvPen = Avalonia.Media.Pen;
-using AvRect = Avalonia.Rect;
-using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Controls;
 
-/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・文字・選択）。</summary>
+/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・選択・枠線・文字）。</summary>
 /// <remarks>
-/// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさは <see cref="TextRecognitionPresenter"/> が
+/// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形を塗り・文字を描くだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
 /// <b>画像の位置以外は覆わない</b>（全面を半透明で覆うと画像が灰色になる。 重ねるのは行の下地と文字だけ）。<br/>
-/// <b>文字は行の領域の内側へ描く</b>（認識した文字列の幅は元画像と一致しないため、はみ出す分は切る）。
+/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする。 他の UI 版と同一の手順）。
 /// </remarks>
 internal sealed class TextRecognitionOverlay : Control
 {
@@ -59,6 +56,8 @@ internal sealed class TextRecognitionOverlay : Control
     /// <inheritdoc />
     public override void Render(DrawingContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
         base.Render(context);
 
         if (_plan.Lines.IsDefaultOrEmpty)
@@ -66,11 +65,12 @@ internal sealed class TextRecognitionOverlay : Control
             return;
         }
 
+        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         if (_lineBrush is { } line)
         {
             foreach (var text in _plan.Lines)
             {
-                context.FillRectangle(line, ToRect(text.Bounds));
+                context.FillRectangle(line, text.Bounds.ToAvaloniaRect());
             }
         }
 
@@ -78,7 +78,7 @@ internal sealed class TextRecognitionOverlay : Control
         {
             foreach (var rect in _plan.SelectionRects)
             {
-                context.FillRectangle(selection, ToRect(rect));
+                context.FillRectangle(selection, rect.ToAvaloniaRect());
             }
         }
 
@@ -87,7 +87,7 @@ internal sealed class TextRecognitionOverlay : Control
             var pen = new AvPen(border, _plan.BorderThickness);
             foreach (var text in _plan.Lines)
             {
-                context.DrawRectangle(null, pen, ToRect(text.Bounds));
+                context.DrawRectangle(null, pen, text.Bounds.ToAvaloniaRect());
             }
         }
 
@@ -119,7 +119,7 @@ internal sealed class TextRecognitionOverlay : Control
 
             // 行の高さに合わせて縦方向の中央へ寄せる
             var top = text.Bounds.Y + Math.Max(0, (text.Bounds.Height - formatted.Height) / 2);
-            using (context.PushClip(ToRect(text.Bounds)))
+            using (context.PushClip(text.Bounds.ToAvaloniaRect()))
             {
                 context.DrawText(formatted, new Avalonia.Point(text.Bounds.X, top));
             }
@@ -129,19 +129,9 @@ internal sealed class TextRecognitionOverlay : Control
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
-        _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
-        _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
-        _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));
-        _borderBrush = new SolidColorBrush(ToColor(_appearance.BorderColor));
+        _lineBrush = new SolidColorBrush(_appearance.LineBackgroundColor.ToAvaloniaColor());
+        _selectionBrush = new SolidColorBrush(_appearance.SelectionColor.ToAvaloniaColor());
+        _textBrush = new SolidColorBrush(_appearance.TextColor.ToAvaloniaColor());
+        _borderBrush = new SolidColorBrush(_appearance.BorderColor.ToAvaloniaColor());
     }
-
-    /// <summary>共通基盤の矩形を Avalonia の矩形へ写す。</summary>
-    /// <param name="rect">写す矩形。</param>
-    /// <returns>Avalonia の矩形。</returns>
-    private static AvRect ToRect(EsRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
-
-    /// <summary>描画色を Avalonia の色へ写す。</summary>
-    /// <param name="color">写す色。</param>
-    /// <returns>Avalonia の色。</returns>
-    private static AvColor ToColor(DrawingColor color) => AvColor.FromArgb(color.A, color.R, color.G, color.B);
 }

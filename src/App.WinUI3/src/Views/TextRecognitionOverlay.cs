@@ -1,20 +1,18 @@
 using EsUtil.Feature.TextRecognition;
-using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
-using Windows.UI;
-using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 
-/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（マスク・行の下地・文字）。</summary>
+/// <summary>文字認識（OCR）の結果を画像へ重ねる表示（行の下地・選択・枠線・文字）。</summary>
 /// <remarks>
-/// <b>XAML の図形と文字だけを使う</b>: 位置・マスクの分解・文字の大きさは <see cref="TextRecognitionPresenter"/> が
+/// <b>XAML の図形と文字だけを使う</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形と文字を並べるだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
-/// <b>文字は行の領域の内側へ描く</b>（認識した文字列の幅は元画像と一致しないため、はみ出す分は切る）。
+/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする。 他の UI 版と同一の手順）。
 /// </remarks>
 internal sealed partial class TextRecognitionOverlay : Canvas
 {
@@ -59,13 +57,14 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
-        _lineBrush = new SolidColorBrush(ToColor(_appearance.LineBackgroundColor));
-        _selectionBrush = new SolidColorBrush(ToColor(_appearance.SelectionColor));
-        _textBrush = new SolidColorBrush(ToColor(_appearance.TextColor));
-        _borderBrush = new SolidColorBrush(ToColor(_appearance.BorderColor));
+        _lineBrush = new SolidColorBrush(_appearance.LineBackgroundColor.ToWinUIColor());
+        _selectionBrush = new SolidColorBrush(_appearance.SelectionColor.ToWinUIColor());
+        _textBrush = new SolidColorBrush(_appearance.TextColor.ToWinUIColor());
+        _borderBrush = new SolidColorBrush(_appearance.BorderColor.ToWinUIColor());
     }
 
     /// <summary>計画の矩形と文字を要素として並べ直す。</summary>
+    /// <remarks>行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）。</remarks>
     private void Rebuild()
     {
         Children.Clear();
@@ -75,7 +74,6 @@ internal sealed partial class TextRecognitionOverlay : Canvas
             Children.Add(CreateRect(line.Bounds, fill: _lineBrush, stroke: null, thickness: 0));
         }
 
-        // 選択は行の下地の上・文字の下へ描く（文字を読みやすく保つ）
         foreach (var selection in _plan.SelectionRects)
         {
             Children.Add(CreateRect(selection, fill: _selectionBrush, stroke: null, thickness: 0));
@@ -106,9 +104,10 @@ internal sealed partial class TextRecognitionOverlay : Canvas
                 Width = Math.Max(0, line.Bounds.Width),
             };
 
-            // 行の高さに合わせて縦方向の中央へ寄せる
+            // 行の高さに合わせて縦方向の中央へ寄せる（実測した文字の高さを使う）
+            text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             SetLeft(text, line.Bounds.X);
-            SetTop(text, line.Bounds.Y + Math.Max(0, (line.Bounds.Height - (line.FontSize * 1.32)) / 2));
+            SetTop(text, line.Bounds.Y + Math.Max(0, (line.Bounds.Height - text.DesiredSize.Height) / 2));
             Children.Add(text);
         }
     }
@@ -119,7 +118,7 @@ internal sealed partial class TextRecognitionOverlay : Canvas
     /// <param name="stroke">枠線のブラシ（描かない場合は null）。</param>
     /// <param name="thickness">枠線の太さ（DIP）。</param>
     /// <returns>配置済みの矩形。</returns>
-    private static Rectangle CreateRect(EsRect rect, Brush? fill, Brush? stroke, double thickness)
+    private static Rectangle CreateRect(EsUtil.Platform.Core.Geometry.EsRect rect, Brush? fill, Brush? stroke, double thickness)
     {
         var shape = new Rectangle
         {
@@ -134,9 +133,4 @@ internal sealed partial class TextRecognitionOverlay : Canvas
         SetTop(shape, rect.Y);
         return shape;
     }
-
-    /// <summary>描画色を WinUI の色へ写す。</summary>
-    /// <param name="color">写す色。</param>
-    /// <returns>WinUI の色。</returns>
-    private static Color ToColor(DrawingColor color) => Color.FromArgb(color.A, color.R, color.G, color.B);
 }
