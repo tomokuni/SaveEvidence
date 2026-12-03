@@ -33,6 +33,7 @@
     <!-- WinForms 版 Interop（コア型 ⇔ GDI+ 型）と GDI+ の表示ビュー -->
     <PackageReference Include="EsUtil.Ui.WinForms.Interop" />
     <PackageReference Include="EsUtil.Ui.WinForms.Thumbnail" />
+    <PackageReference Include="EsUtil.Ui.WinForms.TextRecognition" />
   </ItemGroup>
 
   <ItemGroup>

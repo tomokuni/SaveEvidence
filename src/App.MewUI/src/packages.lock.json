@@ -250,6 +250,15 @@
           "EsUtil.Ui.MewUI.ColorSelector": "[0.10.0, )"
         }
       },
+      "esutil.ui.mewui.textrecognition": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.22.1, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.10.0, )"
+        }
+      },
       "esutil.ui.mewui.thumbnail": {
         "type": "Project",
         "dependencies": {

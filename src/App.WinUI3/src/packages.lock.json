@@ -348,6 +348,16 @@
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       },
+      "esutil.ui.winui3.textrecognition": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
       "esutil.ui.winui3.thumbnail": {
         "type": "Project",
         "dependencies": {

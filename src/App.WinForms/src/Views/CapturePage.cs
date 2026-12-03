@@ -4,6 +4,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Ui.WinForms.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
@@ -111,9 +112,14 @@ internal static class CapturePage
 
         // 文字認識（OCR）の重ね表示（注釈の手前・画像の上）。 画像ごと自分で描き、その上へ絞ったマスク・文字を重ねる
         var textPresenter = new TextRecognitionPresenter();
-        var textOverlay = new TextRecognitionOverlay();
-        textOverlay.SetAppearance(textPresenter.Appearance);
-        textOverlay.SetSource(viewModel.PreviewImage);
+        var textOverlay = new TextRecognitionOverlayControl
+        {
+            Dock = DockStyle.Fill,
+            Appearance = textPresenter.Appearance,
+            BackgroundColor = AppStyles.ImageAreaBackground,
+            BaseFont = AppStyles.UiFont,
+            Source = viewModel.PreviewImage,
+        };
         canvas.Controls.Add(textOverlay);
         textOverlay.BringToFront();
 
@@ -124,14 +130,14 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textOverlay.SetPlan(TextRecognitionDrawPlan.Empty, null);
+                textOverlay.Plan = TextRecognitionDrawPlan.Empty;
+                textOverlay.SourceBounds = null;
                 return;
             }
 
             var rect = crop.ImageRectViewport();
-            textOverlay.SetPlan(
-                textPresenter.ResolveDrawPlan(document, rect, viewModel.TextRecognitionSelection),
-                rect);
+            textOverlay.SourceBounds = rect;
+            textOverlay.Plan = textPresenter.ResolveDrawPlan(document, rect, viewModel.TextRecognitionSelection);
         }
 
         // 文字の選択を開始する（文字の上を押したとき）
@@ -180,7 +186,7 @@ internal static class CapturePage
         {
             if (string.Equals(e.PropertyName, nameof(MainViewModel.PreviewImage), StringComparison.Ordinal))
             {
-                textOverlay.SetSource(viewModel.PreviewImage);
+                textOverlay.Source = viewModel.PreviewImage;
             }
 
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)

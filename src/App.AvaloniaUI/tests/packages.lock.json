@@ -523,6 +523,15 @@
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )"
         }
       },
+      "esutil.ui.avaloniaui.textrecognition": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )"
+        }
+      },
       "esutil.ui.avaloniaui.thumbnail": {
         "type": "Project",
         "dependencies": {
@@ -569,6 +578,7 @@
           "EsUtil.Ui.AvaloniaUI.Annotation": "[0.10.0, )",
           "EsUtil.Ui.AvaloniaUI.ColorSelector": "[0.10.0, )",
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )",
+          "EsUtil.Ui.AvaloniaUI.TextRecognition": "[0.10.0, )",
           "EsUtil.Ui.AvaloniaUI.Thumbnail": "[0.10.0, )",
           "FluentAvaloniaUI": "[3.1.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.0, )",

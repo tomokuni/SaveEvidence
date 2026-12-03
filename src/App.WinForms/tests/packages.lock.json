@@ -311,6 +311,14 @@
           "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
         }
       },
+      "esutil.ui.winforms.textrecognition": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.10.0, )"
+        }
+      },
       "esutil.ui.winforms.thumbnail": {
         "type": "Project",
         "dependencies": {
@@ -351,6 +359,7 @@
           "App.Core": "[0.9.0, )",
           "EsUtil.Ui.WinForms.Annotation": "[0.10.0, )",
           "EsUtil.Ui.WinForms.Interop": "[0.10.0, )",
+          "EsUtil.Ui.WinForms.TextRecognition": "[0.10.0, )",
           "EsUtil.Ui.WinForms.Thumbnail": "[0.10.0, )",
           "Microsoft.Extensions.Logging": "[11.0.0, )",
           "Parts.CapturePreview.ControlWinForms": "[0.9.0, )",

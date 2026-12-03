@@ -162,6 +162,9 @@
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\ColorSelector\src\EsUtil.Ui.AvaloniaUI.ColorSelector.csproj">
       <PackageName>EsUtil.Ui.AvaloniaUI.ColorSelector</PackageName>
     </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\TextRecognition\src\EsUtil.Ui.AvaloniaUI.TextRecognition.csproj">
+      <PackageName>EsUtil.Ui.AvaloniaUI.TextRecognition</PackageName>
+    </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.AvaloniaUI\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj">
       <PackageName>EsUtil.Ui.AvaloniaUI.Interop</PackageName>
     </_SeEsUtilProject>
@@ -189,6 +192,9 @@
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Marquee\src\EsUtil.Ui.MewUI.Marquee.csproj">
       <PackageName>EsUtil.Ui.MewUI.Marquee</PackageName>
     </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\TextRecognition\src\EsUtil.Ui.MewUI.TextRecognition.csproj">
+      <PackageName>EsUtil.Ui.MewUI.TextRecognition</PackageName>
+    </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.MewUI\Thumbnail\src\EsUtil.Ui.MewUI.Thumbnail.csproj">
       <PackageName>EsUtil.Ui.MewUI.Thumbnail</PackageName>
     </_SeEsUtilProject>
@@ -203,6 +209,9 @@
     </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Marquee\src\EsUtil.Ui.WinForms.Marquee.csproj">
       <PackageName>EsUtil.Ui.WinForms.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\TextRecognition\src\EsUtil.Ui.WinForms.TextRecognition.csproj">
+      <PackageName>EsUtil.Ui.WinForms.TextRecognition</PackageName>
     </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinForms\Thumbnail\src\EsUtil.Ui.WinForms.Thumbnail.csproj">
       <PackageName>EsUtil.Ui.WinForms.Thumbnail</PackageName>
@@ -221,6 +230,9 @@
     </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Marquee\src\EsUtil.Ui.WinUI3.Marquee.csproj">
       <PackageName>EsUtil.Ui.WinUI3.Marquee</PackageName>
+    </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\TextRecognition\src\EsUtil.Ui.WinUI3.TextRecognition.csproj">
+      <PackageName>EsUtil.Ui.WinUI3.TextRecognition</PackageName>
     </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil.Ui.WinUI3\Thumbnail\src\EsUtil.Ui.WinUI3.Thumbnail.csproj">
       <PackageName>EsUtil.Ui.WinUI3.Thumbnail</PackageName>

@@ -74,6 +74,7 @@
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Interop" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.ColorSelector" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Thumbnail" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.TextRecognition" />
   </ItemGroup>
 
   <ItemGroup>
