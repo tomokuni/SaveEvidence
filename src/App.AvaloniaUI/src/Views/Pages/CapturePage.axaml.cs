@@ -599,6 +599,9 @@ public sealed partial class CapturePage : UserControl
         ToolTip.SetTip(TextRecognitionCopyButton, TextRecognitionTexts.CopyToolTip);
         TextRecognitionOverlay.Appearance = _textRecognitionPresenter.Appearance;
 
+        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
+        _viewModel.TextRecognitionMeasurer = TextRecognitionOverlay;
+
         _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 
         // ズーム・パン・ウィンドウの大きさが変わると画像の表示矩形も変わる
@@ -621,7 +624,8 @@ public sealed partial class CapturePage : UserControl
         TextRecognitionOverlay.Plan = _textRecognitionPresenter.ResolveDrawPlan(
             document,
             new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-            _viewModel.TextRecognitionSelection);
+            _viewModel.TextRecognitionSelection,
+            TextRecognitionOverlay);
     }
 
     /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>

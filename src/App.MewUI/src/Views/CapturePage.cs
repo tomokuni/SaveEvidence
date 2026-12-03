@@ -1112,6 +1112,9 @@ internal static class CapturePage
         var textRecognition = new TextRecognitionOverlayControl { Appearance = textPresenter.Appearance };
         host.Children(textRecognition);
 
+        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
+        viewModel.TextRecognitionMeasurer = textRecognition;
+
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
 
@@ -1127,7 +1130,8 @@ internal static class CapturePage
             textRecognition.Plan = textPresenter.ResolveDrawPlan(
                 document,
                 new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-                viewModel.TextRecognitionSelection);
+                viewModel.TextRecognitionSelection,
+                textRecognition);
         }
 
         // 文字の選択を開始する（文字の上を押したとき）

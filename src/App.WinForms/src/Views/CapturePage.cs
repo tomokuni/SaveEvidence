@@ -123,6 +123,9 @@ internal static class CapturePage
         canvas.Controls.Add(textOverlay);
         textOverlay.BringToFront();
 
+        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
+        viewModel.TextRecognitionMeasurer = textOverlay;
+
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
 
@@ -137,7 +140,7 @@ internal static class CapturePage
 
             var rect = crop.ImageRectViewport();
             textOverlay.SourceBounds = rect;
-            textOverlay.Plan = textPresenter.ResolveDrawPlan(document, rect, viewModel.TextRecognitionSelection);
+            textOverlay.Plan = textPresenter.ResolveDrawPlan(document, rect, viewModel.TextRecognitionSelection, textOverlay);
         }
 
         // 文字の選択を開始する（文字の上を押したとき）

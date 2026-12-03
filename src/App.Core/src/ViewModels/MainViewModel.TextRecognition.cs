@@ -50,6 +50,13 @@ public sealed partial class MainViewModel
     /// <summary>選択の起点（ドラッグ中の固定点。 選択していない場合は null）。</summary>
     private TextRecognitionTextPosition? _textSelectionAnchor;
 
+    /// <summary>重ねて描く文字の実寸を測る仕組み（UI が渡す。 未設定の場合は null）。</summary>
+    /// <remarks>
+    /// <b>文字の位置は UI のフォントで決まる</b>: 押した位置がどの文字かを判定するときも同じ実測を使わないと、
+    /// 重ねて表示した文字と選択の範囲がずれる（実測 2026-12-03）。
+    /// </remarks>
+    public ITextRecognitionTextMeasurer? TextRecognitionMeasurer { get; set; }
+
     /// <summary>文字認識の結果（未認識の場合は null）。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTextRecognition))]
@@ -286,8 +293,9 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        // 行の内側かどうかと、表示座標から元画像の座標への写像は提示層が単一所有する
-        return TextRecognitionPresenter.TryHitTest(document, imageDisplayRect, displayPoint, out position);
+        // 行の内側かどうかと文字の位置の判定は提示層が単一所有する（重ねて描く文字と同じ実測を渡す）
+        return TextRecognitionPresenter.TryHitTest(
+            document, imageDisplayRect, displayPoint, out position, TextRecognitionMeasurer);
     }
 
     /// <summary>コピーする文字列を決める（選択があればその範囲、無ければ全体）。</summary>
