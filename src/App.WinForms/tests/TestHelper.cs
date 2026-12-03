@@ -1,5 +1,6 @@
 using System.Drawing.Imaging;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Tests;
@@ -28,7 +29,7 @@ internal static class TestHelper
     public static EsReadOnlyBitmap CreateEsBitmap(int width, int height)
     {
         using var bitmap = CreateBitmap(width, height);
-        return EsUtil.SaveEvidence.App.WinForms.Services.GdiBitmapInterop.ToEsReadOnlyBitmap(bitmap);
+        return EsBitmapDrawingInterop.ToEsReadOnlyBitmap(bitmap);
     }
 
     /// <summary>画像ファイルを一時領域へ書き出す（拡張子が形式を決める）。</summary>

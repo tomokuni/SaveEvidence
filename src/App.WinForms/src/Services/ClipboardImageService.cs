@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingImage = System.Drawing.Image;
 
@@ -26,7 +27,7 @@ internal static class ClipboardImageService
     {
         ArgumentNullException.ThrowIfNull(image);
 
-        using var bitmap = GdiBitmapInterop.ToDrawingBitmap(image);
+        using var bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(image);
         Clipboard.SetDataObject(bitmap, copy: true);
         return Task.FromResult(true);
     }
@@ -49,6 +50,6 @@ internal static class ClipboardImageService
 
         // クリップボードが返す画像は形式が一定でないため、複製してから既定の形式へ揃える
         using var bitmap = new DrawingBitmap(image);
-        return Task.FromResult<EsBitmap?>(GdiBitmapInterop.ToEsBitmap(bitmap));
+        return Task.FromResult<EsBitmap?>(EsBitmapDrawingInterop.ToEsBitmap(bitmap));
     }
 }
