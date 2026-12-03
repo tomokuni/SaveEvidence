@@ -14,6 +14,7 @@
 
 ### 修正
 
+- **文字認識の重ね表示を再利用できるコントロールへ移しました**（4 つの UI 版）。 画像へ重ねる層は `EsUtil.Ui.AvaloniaUI.TextRecognition` / `EsUtil.Ui.MewUI.TextRecognition` / `EsUtil.Ui.WinUI3.TextRecognition` / `EsUtil.Ui.WinForms.TextRecognition` の `TextRecognitionOverlayControl` が持ち、アプリは描画計画と外観を渡すだけにしました（見え方・操作は変わりません）。 本リポジトリに重ね表示の実装は置きません。
 - **文字認識の認識率を上げる前処理を実測にもとづいて強化しました**（EsUtil）。 **RapidOCR の検出の入力の上限を 1280 ピクセルへ**上げ（4K の画面で 88〜89% → 95%）、**拡大したあとの輪郭の強調**を Windows の OCR で行います（13 ピクセルの文字で 76.5% → 82.6%。 OneOCR と RapidOCR は効果が無いため行いません）。 手元の実画面（11〜13 ピクセルの文字を含む 900x260 のキャプチャ）では 4 行すべてを正しく認識しました。
 - **文字認識の重ね表示で、認識した位置以外を半透明で覆うのを止めました**。 全面を覆うと画像が灰色になり、元の画像を確かめられないためです（重ねるのは行の下地と文字だけにします）。
 - **文字認識の重ね表示の描き方を 4 つの UI 版で揃えました**。 行の下地 → 選択 → 枠線 → 文字の順に描き、文字は行の矩形の内側で切って行の高さの中央へ寄せます（MewUI 版は上端へ寄っていたため、他の 3 つと位置がずれていました）。 画素・色・矩形の変換は各 UI の `EsUtil.Ui.<UI>.Interop` を使い、独自の変換を持ちません。 **GDI+ のビットマップ ↔ コアの画像の変換は EsUtil の `EsBitmapDrawingInterop` へ移しました**（`ToEsReadOnlyBitmap` / `ToEsBitmap` を追加。 アプリ側の `GdiBitmapInterop` は削除）。
