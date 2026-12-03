@@ -135,7 +135,6 @@ App.WinForms/
     │   ├── CaptureFlow.cs            # キャプチャの開始（多重起動の防止）
     │   ├── ClipboardImageService.cs  # クリップボードとの画像の受け渡し
     │   ├── EditHistory.cs            # 編集履歴（戻す / やり直し）の実行
-    │   ├── GdiBitmapInterop.cs       # GDI+ のビットマップ ⇔ コアの画像
     │   ├── SettingsColorMath.cs      # 設定の色文字列 ⇔ 色
     │   └── SettingsJsonContext.cs    # 設定の JSON ソース生成（トリミング / Native AOT 対応）
     └── Views/

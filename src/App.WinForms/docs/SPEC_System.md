@@ -102,7 +102,7 @@ flowchart TD
 
 | 境界 | 変換 |
 | --- | --- |
-| コアの画像（`EsReadOnlyBitmap` / `EsBitmap`）⇔ GDI+（`Bitmap`） | `GdiBitmapInterop`（BGRA8888・アルファ乗算済み ⇔ `Format32bppPArgb`。 行幅が異なるため行単位でコピーする） |
+| コアの画像（`EsReadOnlyBitmap` / `EsBitmap`）⇔ GDI+（`Bitmap`） | EsUtil の `EsUtil.Ui.WinForms.Interop.Imaging.EsBitmapDrawingInterop`（BGRA8888・アルファ乗算済み ⇔ `Format32bppPArgb`。 行幅が異なるため行単位でコピーする） |
 | 設定（`Settings`）→ 撮影設定（`CaptureSettings`） | `App.Core` の `CaptureSettingsMapper`（色は `#AARRGGBB` の文字列から `Color` へ） |
 | 設定の色文字列 ⇔ `Color` | `SettingsColorMath` |
 | キー（`EsKey` ⇔ `Keys`）・ウィンドウ状態（`EsWindowState` ⇔ `FormWindowState`）・コアの幾何 ⇔ GDI+ | `EsUtil.Ui.WinForms.Interop` |
@@ -131,7 +131,6 @@ flowchart LR
         ITL["ImageThumbnailLoader"]
         CSI["ClipboardImageService"]
         SCM["SettingsColorMath"]
-        GBI["GdiBitmapInterop"]
     end
 
     subgraph coreModels["App.Core の internal 型（単一所有・本プロジェクトは利用者）"]
@@ -204,7 +203,6 @@ flowchart LR
 | `ThumbnailGeneration` | 1 件分の縮小を背景で実行し、完成した画像を UI スレッドへ戻して項目へ反映する |
 | `ThumbnailListView` / `ThumbnailItem` | サムネイルを格子状に並べる一覧と 1 件分の項目（縦横比を保った表示・下揃えのファイル名・ホバーと選択の枠） |
 | `ClipboardImageService` | クリップボードとの画像の受け渡し（GDI+ へ複製して渡し、貼り付けは書き換え可能なコアの画像として返す） |
-| `GdiBitmapInterop` | GDI+ のビットマップとコアの画像の相互変換 |
 | `SettingsColorMath` / `SettingsJsonContext` | 色文字列の解析と整形（色ダイアログの往復に使う） / 設定の JSON ソース生成 |
 | `AppLog` | ログ定義（接頭辞 `[App.WinForms]` と Serilog のファイル出力） |
 
@@ -227,7 +225,6 @@ classDiagram
     class ThumbnailListView
     class ThumbnailItem
     class ClipboardImageService
-    class GdiBitmapInterop
     class SettingsColorMath
     class SettingsJsonContext
     class AppStyles
@@ -272,8 +269,6 @@ classDiagram
     ThumbnailGeneration --> ThumbnailItem : 反映
     ThumbnailListView --> ThumbnailItem : 並べる
     ImageThumbnailLoader --> CapacityLimitedCache : 結果の共有
-    ImageThumbnailLoader --> GdiBitmapInterop : 変換
-    ClipboardImageService --> GdiBitmapInterop : 変換
     SettingsPage --> SettingsColorMath : 色の変換
     UiFactory --> ToolButton : 生成
     UiFactory --> IconLoader : 描画
@@ -461,7 +456,6 @@ sequenceDiagram
 | `SettingsColorMath` | 8 桁 / 6 桁の解析、記号と空白の省略、不正値のフォールバック、整形 | 本プロジェクト |
 | `CaptureSettingsMapper`（`App.Core`） | 設定の写像、色の解析とフォールバック、描画スケールの写像 | 本プロジェクト（`App.Core.Tests` に同等のテストが無いため利用側で固定） |
 | `CapacityLimitedCache`（EsUtil.Platform.Core） | 同じキーでの再生成の防止、上限ちょうどの保持、上限超過時の破棄、容量 0 以下での直近 1 件の保持 | `App.Core.Tests` |
-| `GdiBitmapInterop` | 画素の並び、往復の一致、引数の検証 | 本プロジェクト |
 | `ImageThumbnailLoader` | 縮小の上限、等倍の維持、非画像・破損ファイルの扱い、結果の共有、拡大しないこと | 本プロジェクト |
 | `IconLoader` | 全アイコンの描画（サイズと不透明な画素）、色の反映、サイズの下限、ウィンドウ アイコンの生成 | 本プロジェクト |
 | `SvgPathData` | 絶対・相対コマンド、水平垂直、3 次ベジェ、指数表記、未対応コマンドと壊れたデータの扱い、塗りの規則 | 本プロジェクト |
