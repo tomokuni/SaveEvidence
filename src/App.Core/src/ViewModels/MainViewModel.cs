@@ -10,6 +10,7 @@ using EsUtil.Platform.Core.Palette;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.Parts.LineDetection;
 using Microsoft.Extensions.Logging;
@@ -143,18 +144,25 @@ public sealed partial class MainViewModel : ObservableObject
         ITextRecognizer? textRecognizer = null,
         ILogger? logger = null,
         IClipboardService? textClipboard = null,
-        ITextRecognizerFactory? textRecognizerFactory = null)
+        TextRecognizerFactory? textRecognizerFactory = null)
     {
         _settingsService = settingsService;
         _imageWriter = imageWriter;
         _textClipboard = textClipboard ?? new WinClipboard();
-        _textRecognizerFactory = textRecognizerFactory;
         _textRecognitionLogger = logger;
 
-        // 設定に保存されたエンジンで始める（工場が無い場合は注入された認識器だけを使う）
+        // エンジンの選択は EsUtil の TextRecognizerFactory が単一所有する（優先順・フォールバック・可用性）
+        _textRecognizerFactory = textRecognizerFactory;
         _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
-        _textRecognizerEngine = textRecognizerFactory?.Create(_textRecognitionEngine);
-        ApplyTextRecognizer(_textRecognizerEngine ?? textRecognizer);
+
+        // 工場が無い場合は注入された認識器だけを使う（テストと、OCR を持たないホスト向け）
+        if (_textRecognizerFactory is not null)
+        {
+            _textRecognizerFactory.Engine = _textRecognitionEngine;
+            _textRecognizerEngine = _textRecognizerFactory.Create();
+        }
+
+        ApplyTextRecognizer(textRecognizer ?? _textRecognizerEngine);
         UpdateRapidOcrAssetsText();
 
         var settings = _settingsService.Current;
@@ -400,7 +408,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// </remarks>
     public static IReadOnlyList<LogOutputLevel> LogOutputLevels => s_logOutputLevels;
 
-    private static readonly TextRecognitionEngine[] s_textRecognitionEngines = Enum.GetValues<TextRecognitionEngine>();
+    private static readonly TextRecognitionEngine[] s_textRecognitionEngines = [.. TextRecognitionEngines.All];
 
     private static readonly ThemeMode[] s_themeModes = Enum.GetValues<ThemeMode>();
 

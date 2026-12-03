@@ -1109,11 +1109,12 @@ internal static class CapturePage
 
         // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
         var textPresenter = new TextRecognitionPresenter();
-        var textRecognition = new TextRecognitionOverlayControl { Appearance = textPresenter.Appearance };
+        var textRecognition = new TextRecognitionControl { Appearance = textPresenter.Appearance };
         host.Children(textRecognition);
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textRecognition;
+        viewModel.RecognizeViaControl = ct => textRecognition.RecognizeAsync(ct);
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;

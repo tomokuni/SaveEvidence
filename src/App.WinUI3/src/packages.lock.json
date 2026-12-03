@@ -262,6 +262,8 @@
       "esutil.feature.textrecognition.core": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.10.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
           "EsUtil.Platform.Core": "[0.10.0, )"
         }
       },

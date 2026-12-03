@@ -7,7 +7,6 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Ocr;
-using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
 using Microsoft.Extensions.Logging;
 
@@ -30,7 +29,7 @@ public sealed partial class MainViewModel
     private TextRecognitionAvailability _textRecognitionAvailability = TextRecognitionAvailability.Unavailable();
 
     /// <summary>選んだエンジンの認識器を作る手段（注入されていない場合は切り替えない）。</summary>
-    private readonly ITextRecognizerFactory? _textRecognizerFactory;
+    private readonly TextRecognizerFactory? _textRecognizerFactory;
 
     /// <summary>現在のエンジンの実装（可用性を測り直すために保持する。 無い場合は null）。</summary>
     private IOcrEngine? _textRecognizerEngine;
@@ -108,6 +107,14 @@ public sealed partial class MainViewModel
     /// </remarks>
     public event EventHandler<TextRecognitionFailedEventArgs>? TextRecognitionFailed;
 
+    /// <summary>画面（UI 層）が設定する、コントロール経由の認識の入口を取得または設定する。</summary>
+    /// <value>null の場合は本クラスが直接コアを呼ぶ（テスト向け）。</value>
+    /// <remarks>
+    /// <b>認識の指示は UI コントロールを通す</b>: 画像の取得・前処理・エンジンの選択・結果の組み立ては
+    /// <c>EsUtil.Ui.&lt;UI&gt;.TextRecognition</c> のコントロールが持ち、本クラスは結果だけを受け取る。
+    /// </remarks>
+    public Func<CancellationToken, Task<TextRecognitionDocument?>>? RecognizeViaControl { get; set; }
+
     /// <summary>現在のプレビュー画像を文字認識する。</summary>
     /// <remarks>
     /// <b>結果がある場合は認識し直さない</b>: 同じ画像の結果を表示するだけにする（画像を差し替えると結果は消える）。<br/>
@@ -142,7 +149,9 @@ public sealed partial class MainViewModel
 
         try
         {
-            var document = await _textRecognition.RecognizeAsync(image, cancellationToken: cancellation.Token);
+            var document = RecognizeViaControl is { } viaControl
+                ? await viaControl(cancellation.Token)
+                : await _textRecognition.RecognizeAsync(image, cancellationToken: cancellation.Token);
             if (cancellation.IsCancellationRequested || !ReferenceEquals(PreviewImage, image))
             {
                 return;
@@ -337,13 +346,13 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>文字認識のエンジンを取得または設定する（設定へ保存し、認識器を作り直す）。</summary>
-    /// <value>既定は <see cref="TextRecognitionEngine.WindowsOcr"/>。</value>
+    /// <value>既定は <see cref="TextRecognitionEngine.Auto"/>（OneOCR → RapidOCR → Windows の OCR の順に試す）。</value>
     /// <remarks>
     /// <b>変更はすぐに効く</b>（結果と実行中の認識を捨て、選んだエンジンで認識器を作り直す）。<br/>
     /// <b>モデルが無いエンジンを選んだ場合</b>は「利用できない」として扱い、理由を設定画面とツールチップへ出す。
     /// </remarks>
     [ObservableProperty]
-    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngines.Default;
+    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.Auto;
 
     /// <summary>RapidOCR のモデルと DLL を取得中かどうか。</summary>
     [ObservableProperty]
@@ -375,7 +384,8 @@ public sealed partial class MainViewModel
         TextRecognitionDocument = null;
         IsTextRecognitionVisible = false;
 
-        var engine = _textRecognizerFactory.Create(value);
+        _textRecognizerFactory.Engine = value;
+        var engine = _textRecognizerFactory.Create();
         engine.RefreshAvailability();
         _textRecognizerEngine = engine;
         ApplyTextRecognizer(engine);

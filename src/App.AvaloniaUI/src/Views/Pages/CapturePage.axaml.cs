@@ -601,6 +601,7 @@ public sealed partial class CapturePage : UserControl
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         _viewModel.TextRecognitionMeasurer = TextRecognitionOverlay;
+        _viewModel.RecognizeViaControl = ct => TextRecognitionOverlay.RecognizeAsync(ct);
 
         _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 

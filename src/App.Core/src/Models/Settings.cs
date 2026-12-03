@@ -1,3 +1,4 @@
+using EsUtil.Feature.TextRecognition;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.StyledText;
@@ -8,7 +9,6 @@ using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.App.Core.Enums;
-using EsUtil.SaveEvidence.App.Core.Services;
 
 namespace EsUtil.SaveEvidence.App.Core.Models;
 
@@ -76,7 +76,7 @@ public sealed partial class Settings : ObservableObject
     /// <b>モデルを同梱した場合だけ RapidOCR を選べる</b>（無い場合は設定画面で選べない）。
     /// </remarks>
     [ObservableProperty]
-    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngines.Default;
+    private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.Auto;
 
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>

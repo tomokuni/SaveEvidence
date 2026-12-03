@@ -795,11 +795,12 @@ internal static class CapturePage
 
         // 文字の選択をドラッグで行っているかどうか（ページは静的メソッドで組み立てるためローカルに持つ）
         var isSelectingText = false;
-        var textOverlay = new TextRecognitionOverlayControl { Appearance = textPresenter.Appearance };
+        var textOverlay = new TextRecognitionControl { Appearance = textPresenter.Appearance };
         host.Children.Add(textOverlay);
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textOverlay;
+        viewModel.RecognizeViaControl = ct => textOverlay.RecognizeAsync(ct);
 
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ。
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う

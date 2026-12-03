@@ -1,3 +1,4 @@
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Models;
 using Xunit;
 
@@ -19,6 +20,6 @@ public class SettingsTests
     [Fact]
     public void 文字認識エンジンの既定は自動()
     {
-        Assert.Equal(Enums.TextRecognitionEngine.Auto, new Settings().TextRecognitionEngine);
+        Assert.Equal(TextRecognitionEngine.Auto, new Settings().TextRecognitionEngine);
     }
 }

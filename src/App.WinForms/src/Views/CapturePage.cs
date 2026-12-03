@@ -112,7 +112,7 @@ internal static class CapturePage
 
         // 文字認識（OCR）の重ね表示（注釈の手前・画像の上）。 画像ごと自分で描き、その上へ絞ったマスク・文字を重ねる
         var textPresenter = new TextRecognitionPresenter();
-        var textOverlay = new TextRecognitionOverlayControl
+        var textOverlay = new TextRecognitionControl
         {
             Dock = DockStyle.Fill,
             Appearance = textPresenter.Appearance,
@@ -125,6 +125,7 @@ internal static class CapturePage
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textOverlay;
+        viewModel.RecognizeViaControl = ct => textOverlay.RecognizeAsync(ct);
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;

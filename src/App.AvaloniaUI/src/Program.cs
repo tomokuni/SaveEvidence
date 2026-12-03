@@ -137,7 +137,7 @@ internal static class Program
 
         // 文字認識（OCR）と、認識した文字のクリップボードへの書き込み（Windows の実装を注入する）
         services.AddSingleton<ITextRecognizer>(_ => new WinOcrTextRecognizer());
-        services.AddSingleton<ITextRecognizerFactory, TextRecognizerFactory>();
+        services.AddSingleton(_ => new EsUtil.Feature.TextRecognition.TextRecognizerFactory(AppLog.CreateLogger("TextRecognizerFactory")));
         services.AddSingleton<IClipboardService>(_ => new WinClipboard());
         services.AddSingleton<Microsoft.Extensions.Logging.ILogger>(_ => AppLog.CreateLogger(nameof(MainViewModel)));
 
