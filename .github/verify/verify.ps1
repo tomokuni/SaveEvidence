@@ -77,8 +77,18 @@ $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repoRoot
 
+# MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 本リポジトリは隣の EsUtil のソースを ProjectReference でビルドするため、残留は両方の起動へ影響する。
+# 規則は EsUtil の .github/検証手順.md §14。
+$env:MSBUILDDISABLENODEREUSE = '1'
 
 . (Join-Path $PSScriptRoot '..\verify\VerifyCommon.ps1')
+
+# 同じソース（隣の EsUtil のソースを含む）を 2 つのプロセスが同時にビルドしないよう、ビルドを直列化する。
+# EsUtil 側の検証と同じ名前の Mutex を使うため、2 つのリポジトリの検証を同時に走らせても直列になる
+# （取得は VerifyCommon.ps1 の Enter-BuildLock）。
+$buildLock = Enter-BuildLock
 
 # 各節の所要時間を記録する（どこに時間を使っているかを出力に残し、最適化を推測でやらないため）。
 $scriptClock = [Diagnostics.Stopwatch]::StartNew()
@@ -214,10 +224,18 @@ if (-not $SkipBuild) {
     if ($FullBuild) { $buildArgs += '--no-incremental' }
     $buildArgs += $restoreArgs
     $build = Invoke-DotNet $buildArgs
+    # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
+    # 規則は EsUtil の .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+    $retriedBuild = $false
+    if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
+        $build = Invoke-DotNet $buildArgs
+        $retriedBuild = $true
+    }
+
     $buildText = $build.Text
     $buildWarnings = ([regex]::Matches($buildText, 'warning ')).Count
     $buildErrors = ([regex]::Matches($buildText, ': error ')).Count
-    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $build.ExitCode -eq 0) "警告 $buildWarnings / エラー $buildErrors / 終了コード $($build.ExitCode)"
+    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $build.ExitCode -eq 0) ("警告 $buildWarnings / エラー $buildErrors / 終了コード $($build.ExitCode)" + $(if ($retriedBuild) { ' / ファイル ロックで 1 回やり直した' } else { '' }))
     if ($buildWarnings -gt 0 -or $buildErrors -gt 0) {
         $buildText -split "`r?`n" | Where-Object { $_ -match 'warning |: error ' } | Select-Object -First 20 | ForEach-Object { "      $($_.Trim())" }
     }
@@ -655,6 +673,7 @@ else {
 # ============================================================
 # 要約
 # ============================================================
+Exit-BuildLock $buildLock
 $failed = @($script:Results | Where-Object { $_.Kind -eq 'Check' -and -not $_.Ok })
 Write-Output ''
 Write-Output '===== 検証の要約 ====='
