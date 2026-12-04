@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;

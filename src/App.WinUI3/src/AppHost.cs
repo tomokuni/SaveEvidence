@@ -63,7 +63,7 @@ internal static class AppHost
         collection.AddSingleton<ISettingsService>(_ => new SettingsService(AppJsonContext.Default));
         collection.AddSingleton<IImageWriter, EsBitmapImageWriter>();
         collection.AddSingleton<EsUtil.Platform.Core.Ocr.ITextRecognizer>(_ => new EsUtil.Platform.Core.Native.Win.WinOcrTextRecognizer());
-        collection.AddSingleton(_ => new EsUtil.Feature.TextRecognition.TextRecognizerFactory(AppLog.CreateLogger("TextRecognizerFactory")));
+        collection.AddSingleton(_ => new EsUtil.Feature.TextRecognition.Engines.TextRecognizerFactory(AppLog.CreateLogger("TextRecognizerFactory")));
         collection.AddSingleton<EsUtil.Platform.Core.Native.IClipboardService>(_ => new EsUtil.Platform.Core.Native.Win.WinClipboard());
         collection.AddSingleton<Microsoft.Extensions.Logging.ILogger>(_ => AppLog.CreateLogger(nameof(MainViewModel)));
         collection.AddSingleton<MainViewModel>();

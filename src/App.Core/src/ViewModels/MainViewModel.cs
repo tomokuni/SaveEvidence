@@ -11,6 +11,7 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.Parts.LineDetection;
 using Microsoft.Extensions.Logging;

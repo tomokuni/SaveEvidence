@@ -150,6 +150,9 @@
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.Core\src\EsUtil.Feature.TextRecognition.Core.csproj">
       <PackageName>EsUtil.Feature.TextRecognition.Core</PackageName>
     </_SeEsUtilProject>
+    <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.Engines\src\EsUtil.Feature.TextRecognition.Engines.csproj">
+      <PackageName>EsUtil.Feature.TextRecognition.Engines</PackageName>
+    </_SeEsUtilProject>
     <_SeEsUtilProject Include="$(EsUtilRepoRoot)\EsUtil\Feature.TextRecognition.OneOcr\src\EsUtil.Feature.TextRecognition.OneOcr.csproj">
       <PackageName>EsUtil.Feature.TextRecognition.OneOcr</PackageName>
     </_SeEsUtilProject>

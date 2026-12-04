@@ -69,7 +69,7 @@ internal static class Program
             new WinOcrTextRecognizer(),
             AppLog.CreateLogger(nameof(MainViewModel)),
             new WinClipboard(),
-            new EsUtil.Feature.TextRecognition.TextRecognizerFactory(AppLog.CreateLogger("TextRecognizerFactory")));
+            new EsUtil.Feature.TextRecognition.Engines.TextRecognizerFactory(AppLog.CreateLogger("TextRecognizerFactory")));
 
         // Undo / Redo 履歴はキャプチャページと 履歴で共有する（画像編集の直前に現在の画像を積む）
         var undoStack = new UndoHistory();
