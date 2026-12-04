@@ -1108,13 +1108,14 @@ internal static class CapturePage
         }
 
         // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
-        var textPresenter = new TextRecognitionPresenter();
-        var textRecognition = new TextRecognitionControl { Appearance = textPresenter.Appearance };
+        var textRecognition = new TextRecognitionControl();
         host.Children(textRecognition);
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textRecognition;
         viewModel.RecognizeViaControl = ct => textRecognition.RecognizeAsync(ct);
+        textRecognition.Changed += (_, _) =>
+            viewModel.TextRecognitionSelection = textRecognition.Selection;
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
@@ -1123,53 +1124,39 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textRecognition.Plan = TextRecognitionDrawPlan.Empty;
+                textRecognition.Presentation.Clear();
                 return;
             }
 
             var rect = cropView.ImageRectViewport();
-            textRecognition.Plan = textPresenter.ResolveDrawPlan(
-                document,
-                new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-                viewModel.TextRecognitionSelection,
-                textRecognition);
+            var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
+            textRecognition.Presentation.SetDocument(document);
+            textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
+            textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）
         bool TryBeginTextSelection(EsPoint position)
         {
-            var rect = cropView.ImageRectViewport();
-            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
+            if (!textRecognition.BeginSelection(position))
             {
                 return false;
             }
 
             isSelectingText = true;
-            viewModel.BeginTextSelection(textPosition);
             return true;
         }
 
         // 文字の選択を更新する（ドラッグ中）
         void ExtendTextSelection(EsPoint position)
         {
-            var rect = cropView.ImageRectViewport();
-            if (viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
-            {
-                viewModel.ExtendTextSelection(textPosition);
-            }
+            textRecognition.ExtendSelection(position);
         }
 
         // 押した位置の語を選ぶ（ダブルクリック）
         bool TrySelectTextWord(EsPoint position)
         {
-            var rect = cropView.ImageRectViewport();
-            if (!viewModel.TryHitTestRecognizedText(position, new EsRect(rect.X, rect.Y, rect.Width, rect.Height), out var textPosition))
-            {
-                return false;
-            }
-
-            viewModel.SelectWordAt(textPosition);
-            return true;
+            return textRecognition.SelectWordAt(position);
         }
 
         cropView.ViewportChanged += (_, _) => UpdateTextRecognition();

@@ -44,18 +44,23 @@ public sealed partial class MainViewModel
     /// <summary>実行中の認識の取り消し（実行していない場合は null）。</summary>
     private CancellationTokenSource? _textRecognitionCancellation;
 
-    /// <summary>結果の文字の位置の地図（選択の判定に使う。 結果が無い場合は null）。</summary>
-    private TextRecognitionTextMap? _textRecognitionMap;
-
-    /// <summary>選択の起点（ドラッグ中の固定点。 選択していない場合は null）。</summary>
-    private TextRecognitionTextPosition? _textSelectionAnchor;
+    /// <summary>重ね表示・文字選択・コピー範囲を解決する EsUtil の提示層。</summary>
+    private readonly TextRecognitionPresenter _textRecognitionPresenter = new();
 
     /// <summary>重ねて描く文字の実寸を測る仕組み（UI が渡す。 未設定の場合は null）。</summary>
     /// <remarks>
     /// <b>文字の位置は UI のフォントで決まる</b>: 押した位置がどの文字かを判定するときも同じ実測を使わないと、
     /// 重ねて表示した文字と選択の範囲がずれる（実測 2026-12-03）。
     /// </remarks>
-    public ITextRecognitionTextMeasurer? TextRecognitionMeasurer { get; set; }
+    public ITextRecognitionTextMeasurer? TextRecognitionMeasurer
+    {
+        get => field;
+        set
+        {
+            field = value;
+            _textRecognitionPresenter.Measurer = value;
+        }
+    }
 
     /// <summary>文字認識の結果（未認識の場合は null）。</summary>
     [ObservableProperty]
@@ -234,54 +239,55 @@ public sealed partial class MainViewModel
     /// <param name="value">結果（null の場合は地図を捨てる）。</param>
     partial void OnTextRecognitionDocumentChanged(TextRecognitionDocument? value)
     {
-        _textRecognitionMap = value is null ? null : new TextRecognitionTextMap(value);
+        _textRecognitionPresenter.SetDocument(value);
         TextRecognitionSelection = null;
-        _textSelectionAnchor = null;
+    }
+
+    /// <summary>選択の範囲が変わったときに提示層へ反映する。</summary>
+    /// <param name="value">新しい選択範囲。</param>
+    partial void OnTextRecognitionSelectionChanged(TextRecognitionTextRange? value)
+    {
+        _textRecognitionPresenter.Selection = value;
     }
 
     /// <summary>選択の起点を決める（ドラッグの開始）。</summary>
     /// <param name="position">起点の文字の間。</param>
     public void BeginTextSelection(TextRecognitionTextPosition position)
     {
-        _textSelectionAnchor = position;
-        TextRecognitionSelection = new TextRecognitionTextRange(position, position);
+        _textRecognitionPresenter.BeginSelection(position);
+        TextRecognitionSelection = _textRecognitionPresenter.Selection;
     }
 
     /// <summary>選択の終点を動かす（ドラッグ中）。</summary>
     /// <param name="position">終点の文字の間。</param>
     public void ExtendTextSelection(TextRecognitionTextPosition position)
     {
-        TextRecognitionSelection = _textSelectionAnchor is { } anchor
-            ? new TextRecognitionTextRange(anchor, position)
-            : new TextRecognitionTextRange(position, position);
+        _textRecognitionPresenter.ExtendSelection(position);
+        TextRecognitionSelection = _textRecognitionPresenter.Selection;
     }
 
     /// <summary>指定した位置の語を選ぶ（ダブルクリック）。</summary>
     /// <param name="position">位置。</param>
     public void SelectWordAt(TextRecognitionTextPosition position)
     {
-        if (_textRecognitionMap is { } map)
+        if (_textRecognitionPresenter.SelectWord(position))
         {
-            TextRecognitionSelection = map.SelectWord(position);
-            _textSelectionAnchor = null;
+            TextRecognitionSelection = _textRecognitionPresenter.Selection;
         }
     }
 
     /// <summary>認識した文字をすべて選ぶ。</summary>
     public void SelectAllRecognizedText()
     {
-        if (_textRecognitionMap is { } map)
-        {
-            TextRecognitionSelection = map.SelectAll();
-            _textSelectionAnchor = null;
-        }
+        _textRecognitionPresenter.SelectAll();
+        TextRecognitionSelection = _textRecognitionPresenter.Selection;
     }
 
     /// <summary>選択を解除する。</summary>
     public void ClearTextSelection()
     {
-        TextRecognitionSelection = null;
-        _textSelectionAnchor = null;
+        _textRecognitionPresenter.ClearSelection();
+        TextRecognitionSelection = _textRecognitionPresenter.Selection;
     }
 
     /// <summary>表示座標の位置が認識した文字の上かを判定し、指している文字の間を返す。</summary>
@@ -297,35 +303,22 @@ public sealed partial class MainViewModel
     public bool TryHitTestRecognizedText(
         EsPoint displayPoint, EsRect imageDisplayRect, out TextRecognitionTextPosition position)
     {
-        position = default;
         if (!IsTextRecognitionVisible || TextRecognitionDocument is not { } document)
         {
+            position = default;
             return false;
         }
 
-        // 行の内側かどうかと文字の位置の判定は提示層が単一所有する（重ねて描く文字と同じ実測を渡す）
-        return TextRecognitionPresenter.TryHitTest(
-            document, imageDisplayRect, displayPoint, out position, TextRecognitionMeasurer);
+        _textRecognitionPresenter.ImageDisplayRect = imageDisplayRect;
+        _textRecognitionPresenter.Measurer = TextRecognitionMeasurer;
+        return _textRecognitionPresenter.TryHitTest(displayPoint, out position);
     }
 
     /// <summary>コピーする文字列を決める（選択があればその範囲、無ければ全体）。</summary>
     /// <returns>コピーする文字列。</returns>
     private string ResolveCopyText()
     {
-        if (TextRecognitionDocument is not { } document)
-        {
-            return "";
-        }
-
-        if (TextRecognitionSelection is { IsEmpty: false } range)
-        {
-            _textRecognitionMap ??= new TextRecognitionTextMap(document);
-            return _textRecognitionMap.GetText(range);
-        }
-
-        return _textRecognition is not null
-            ? TextRecognitionCore.FormatText(document, TextRecognitionMode.Region)
-            : document.Text;
+        return _textRecognitionPresenter.GetText();
     }
 
     /// <summary>文字列をクリップボードへコピーし、結果をステータスへ反映する。</summary>

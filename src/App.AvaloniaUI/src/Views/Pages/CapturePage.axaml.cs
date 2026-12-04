@@ -88,9 +88,6 @@ public sealed partial class CapturePage : UserControl
     /// </remarks>
     private TopLevel? _shortcutTopLevel;
 
-    /// <summary>文字認識の重ね表示の描画計画を解決する（外観も保持する）。</summary>
-    private readonly TextRecognitionPresenter _textRecognitionPresenter = new();
-
     /// <summary>文字の選択をドラッグで行っているかどうか。</summary>
     private bool _isSelectingText;
 
@@ -597,11 +594,11 @@ public sealed partial class CapturePage : UserControl
             TextRecognitionButton,
             _viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip);
         ToolTip.SetTip(TextRecognitionCopyButton, TextRecognitionTexts.CopyToolTip);
-        TextRecognitionOverlay.Appearance = _textRecognitionPresenter.Appearance;
-
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         _viewModel.TextRecognitionMeasurer = TextRecognitionOverlay;
         _viewModel.RecognizeViaControl = ct => TextRecognitionOverlay.RecognizeAsync(ct);
+        TextRecognitionOverlay.Changed += (_, _) =>
+            _viewModel.TextRecognitionSelection = TextRecognitionOverlay.Selection;
 
         _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 
@@ -617,16 +614,15 @@ public sealed partial class CapturePage : UserControl
     {
         if (!_viewModel.IsTextRecognitionVisible || _viewModel.TextRecognitionDocument is not { } document)
         {
-            TextRecognitionOverlay.Plan = TextRecognitionDrawPlan.Empty;
+            TextRecognitionOverlay.Presentation.Clear();
             return;
         }
 
         var rect = CropView.ImageRectViewport();
-        TextRecognitionOverlay.Plan = _textRecognitionPresenter.ResolveDrawPlan(
-            document,
-            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-            _viewModel.TextRecognitionSelection,
-            TextRecognitionOverlay);
+        var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
+        TextRecognitionOverlay.Presentation.SetDocument(document);
+        TextRecognitionOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
+        TextRecognitionOverlay.Presentation.Selection = _viewModel.TextRecognitionSelection;
     }
 
     /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>
@@ -634,17 +630,12 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>（パンを行わない）。</returns>
     private bool TryBeginTextSelection(Point position)
     {
-        var rect = CropView.ImageRectViewport();
-        if (!_viewModel.TryHitTestRecognizedText(
-            new EsPoint(position.X, position.Y),
-            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-            out var textPosition))
+        if (!TextRecognitionOverlay.BeginSelection(new EsPoint(position.X, position.Y)))
         {
             return false;
         }
 
         _isSelectingText = true;
-        _viewModel.BeginTextSelection(textPosition);
         return true;
     }
 
@@ -652,14 +643,7 @@ public sealed partial class CapturePage : UserControl
     /// <param name="position">表示座標の位置。</param>
     private void ExtendTextSelection(Point position)
     {
-        var rect = CropView.ImageRectViewport();
-        if (_viewModel.TryHitTestRecognizedText(
-            new EsPoint(position.X, position.Y),
-            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-            out var textPosition))
-        {
-            _viewModel.ExtendTextSelection(textPosition);
-        }
+        TextRecognitionOverlay.ExtendSelection(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>押した位置の語を選ぶ（ダブルクリック）。</summary>
@@ -667,17 +651,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>。</returns>
     private bool TrySelectTextWord(Point position)
     {
-        var rect = CropView.ImageRectViewport();
-        if (!_viewModel.TryHitTestRecognizedText(
-            new EsPoint(position.X, position.Y),
-            new EsRect(rect.X, rect.Y, rect.Width, rect.Height),
-            out var textPosition))
-        {
-            return false;
-        }
-
-        _viewModel.SelectWordAt(textPosition);
-        return true;
+        return TextRecognitionOverlay.SelectWordAt(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>ツールバーの文字認識ボタンのクリック時に認識を開始する。</summary>
