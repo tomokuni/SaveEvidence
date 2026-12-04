@@ -14,6 +14,7 @@
 
 ### 修正
 
+- **検証のビルド直列化が子プロセスで止まる不具合を直しました**（`verify.ps1` → `verifyPackaging.ps1` → `pack.ps1` が同じ鍵を待ち合い、3600 秒待って止まっていました）。 取得したプロセスは環境変数 `ESUTIL_BUILD_LOCK_HELD` を立て、子プロセスは取り直しません（EsUtil と同じ実装）。
 - **文字認識の重ね表示で、選択の範囲が重ねた文字とずれる不具合を直しました**（4 つの UI 版）。 文字の字幅は UI のフォントで決まるため、**文字の実寸を UI のコントロールで測り、描き始めの位置・選択の範囲・押した位置の判定をすべて同じ実測から解決**します（以前は認識した矩形のまま選択を描いていたため、右へ行くほど文字と枠がずれていました）。 実測は文字列と大きさごとに覚えます。
 - **文字認識のエンジン選択と OCR の実行を EsUtil へ移しました**（破壊的変更）。 エンジンの指定（既定は自動 = OneOCR → RapidOCR → Windows の OCR の順に試す）・実使用エンジンの取得・フォールバック・RapidOCR の取得先は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`（`ITextRecognizerFactory` の実装）が単一所有し、画像の読み込みから認識・重ね表示・選択・文字列の取得までは `EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionControl` が行います。 アプリ側の `TextRecognizerFactory` / `TextRecognitionEngines` / `TextRecognitionEngine`（列挙）は削除しました。 認識の指示はコントロール（`RecognizeAsync`）を通します。 **EsUtil のファサード再編**（`TextRecognitionSession` の廃止、エンジンの生成を `EsUtil.Feature.TextRecognition.Engines` へ分離）に追随しました。 これにより **Windows の OCR だけを使う利用者へ ONNX Runtime が配布されません**（本アプリは 3 エンジンを使うため Engines を参照します）。
 - **設定画面のエンジン選択の型指定を修復しました**（AvaloniaUI 版）。 列挙が EsUtil へ移った後に XAML の `x:DataType` が旧名前空間を指したままでした（増分ビルドでは隠れていました）。
