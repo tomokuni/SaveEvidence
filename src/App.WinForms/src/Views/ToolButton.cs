@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
 
@@ -162,7 +163,7 @@ internal sealed class ToolButton : Button
             return;
         }
 
-        var scaling = DeviceDpi / 96.0;
+        var scaling = DpiScaler.ToScaling(DeviceDpi);
         var width = Math.Max(1, (int)Math.Round(MarkWidth * scaling));
         var height = (int)Math.Round(MarkHeight * scaling);
         var left = (int)Math.Round(MarkLeft * scaling);
@@ -198,7 +199,7 @@ internal sealed class ToolButton : Button
             return;
         }
 
-        var size = Math.Max(12, (int)Math.Round(BaseIconSize * DeviceDpi / 96.0));
+        var size = Math.Max(12, (int)Math.Round(BaseIconSize * DpiScaler.ToScaling(DeviceDpi)));
         var color = Enabled ? AppStyles.Foreground : AppStyles.Border;
         Image = IconLoader.Create(icon, size, color);
         previous?.Dispose();
@@ -270,7 +271,7 @@ internal sealed class ToolButton : Button
             return;
         }
 
-        var radius = Math.Max(1, (int)Math.Round(ToolbarMetrics.CornerRadius * DeviceDpi / 96.0));
+        var radius = Math.Max(1, (int)Math.Round(ToolbarMetrics.CornerRadius * DpiScaler.ToScaling(DeviceDpi)));
         var diameter = Math.Min(radius * 2, Math.Min(Width, Height));
         using var path = new GraphicsPath();
         path.AddArc(0, 0, diameter, diameter, 180, 90);

@@ -2,6 +2,7 @@ using MewUIColor = Aprillz.MewUI.Color;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Capture;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Icons;
@@ -1602,7 +1603,7 @@ internal static class CapturePage
     /// 実際と違う大きさで見える。 実測 2026-10-24）。
     /// </remarks>
     private static double ResolveRenderScaling(FrameworkElement element)
-        => EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(element.GetDpi() / 96.0);
+        => DpiScaler.NormalizeScaling(DpiScaler.ToScaling(element.GetDpi()));
     /// <summary>撮影結果をプレビューへ反映する（CaptureCompleted イベントのハンドラ）。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（画像の所有者）。</param>

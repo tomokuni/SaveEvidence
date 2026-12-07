@@ -679,7 +679,7 @@ internal static class CapturePage
             try
             {
                 captureSession.AppearanceSettings =
-                    CaptureSettingsMapper.From(settingsService.Current, owner.DeviceDpi / 96.0);
+                    CaptureSettingsMapper.From(settingsService.Current, DpiScaler.ToScaling(owner.DeviceDpi));
                 ApplyCaptureSource(captureSession, settingsService.Current);
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
@@ -1194,7 +1194,7 @@ internal static class CapturePage
         var item = new ToolStripMenuItem(text);
         if (icon is { } appIcon)
         {
-            var size = Math.Max(1, (int)Math.Round(ToolbarMetrics.IconSize * menu.DeviceDpi / 96.0));
+            var size = Math.Max(1, (int)Math.Round(ToolbarMetrics.IconSize * DpiScaler.ToScaling(menu.DeviceDpi)));
             var image = IconLoader.Create(appIcon, size, AppStyles.Foreground);
             item.Image = image;
             menu.Disposed += (_, _) => image.Dispose();

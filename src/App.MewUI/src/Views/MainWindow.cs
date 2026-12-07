@@ -553,7 +553,7 @@ internal sealed partial class MainWindow
             ApplyInitialOuterSize(window, settingsService);
             // 描画の不具合はアプリの値ではなく環境（OS・GPU・倍率）で決まることがある。
             // 倍率が確定する最初の描画後に 1 度だけ残す（次回からログだけで切り分けられる）
-            s_logger.LogEnvironment(DpiScaler.NormalizeScaling(window.GetDpi() / 96.0));
+            s_logger.LogEnvironment(DpiScaler.NormalizeScaling(DpiScaler.ToScaling(window.GetDpi())));
             WarmUpPages();
         };
 
@@ -817,7 +817,7 @@ internal sealed partial class MainWindow
         }
 
         var bounds = settingsService.Current.MainWindowBounds!.Value;
-        var scale = DpiScaler.NormalizeScaling(DpiHelper.GetDpiForPoint(new Point(bounds.X, bounds.Y)) / 96.0);
+        var scale = DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(new Point(bounds.X, bounds.Y))));
         var position = EsWindowPlacementMath.ToDipPoint(new EsPointInt(bounds.X, bounds.Y), scale);
         window.StartManualPosition(position.X, position.Y);
     }
@@ -859,7 +859,7 @@ internal sealed partial class MainWindow
         var scaling = DpiScaler.NormalizeScaling(DpiHelper.GetScaleFactor(hwnd));
         var bounds = settingsService.Current.MainWindowBounds;
         var savedScale = EsWindowPlacementMath.IsUsable(bounds)
-            ? DpiScaler.NormalizeScaling(DpiHelper.GetDpiForPoint(new Point(bounds!.Value.X, bounds.Value.Y)) / 96.0)
+            ? DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(new Point(bounds!.Value.X, bounds.Value.Y))))
             : scaling;
         var outerWidth = EsWindowPlacementMath.IsUsable(bounds)
             ? EsWindowPlacementMath.ToDipLength(bounds!.Value.Width, savedScale)
