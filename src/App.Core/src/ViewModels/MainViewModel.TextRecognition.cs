@@ -303,7 +303,7 @@ public sealed partial class MainViewModel
     public bool TryHitTestRecognizedText(
         EsPoint displayPoint, EsRect imageDisplayRect, out TextRecognitionTextPosition position)
     {
-        if (!IsTextRecognitionVisible || TextRecognitionDocument is not { } document)
+        if (!IsTextRecognitionVisible || TextRecognitionDocument is null)
         {
             position = default;
             return false;

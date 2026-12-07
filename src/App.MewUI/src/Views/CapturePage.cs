@@ -14,7 +14,6 @@ using EsUtil.SaveEvidence.App.MewUI.Services;
 using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
-using EsUtil.Feature.TextRecognition;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
