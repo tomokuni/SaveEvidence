@@ -59,7 +59,6 @@ flowchart TD
         Services["Services（キャプチャ開始・履歴・サムネイル・色・JSON）"]
         Logging["AppLog.cs"]
         Icons["IconLoader.cs"]
-    Svg["SvgPathData.cs"]
     end
 
     subgraph capture["撮影スタック"]
@@ -458,7 +457,6 @@ sequenceDiagram
 | `CapacityLimitedCache`（EsUtil.Platform.Core） | 同じキーでの再生成の防止、上限ちょうどの保持、上限超過時の破棄、容量 0 以下での直近 1 件の保持 | `App.Core.Tests` |
 | `ImageThumbnailLoader` | 縮小の上限、等倍の維持、非画像・破損ファイルの扱い、結果の共有、拡大しないこと | 本プロジェクト |
 | `IconLoader` | 全アイコンの描画（サイズと不透明な画素）、色の反映、サイズの下限、ウィンドウ アイコンの生成 | 本プロジェクト |
-| `SvgPathData` | 絶対・相対コマンド、水平垂直、3 次ベジェ、指数表記、未対応コマンドと壊れたデータの扱い、塗りの規則 | 本プロジェクト |
 | `AppLog` | 生成コードの両パス（有効 / 無効）と出力書式・接頭辞 | 本プロジェクト |
 | `SettingsPage` | ホットキーの整形（未設定・修飾キー） | 本プロジェクト |
 | `ThumbnailScheduler`（`App.Core`） | 優先度順の実行、上方優先、優先度の変更、中断（未実行の破棄・実行中への伝達）、表示中の並列実行、失敗時の継続、破棄後の受付拒否 | `App.Core.Tests` |

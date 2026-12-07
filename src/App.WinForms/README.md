@@ -127,8 +127,7 @@ App.WinForms/
     ├── AppServices.cs       # 共有するコアオブジェクトの束（ViewModel / 設定 / 履歴 / 一覧の状態）
     ├── Icons/
     │   ├── AppIcon.cs            # 表示するアイコンの種類
-    │   ├── IconLoader.cs         # 共有 SVG の読み込みと GDI+ のビットマップへの描画
-    │   └── SvgPathData.cs        # SVG のパス データ（d 属性）→ GDI+ のパス
+    │   └── IconLoader.cs         # 共有 SVG の読み込みと GDI+ のビットマップへの描画
     ├── Logging/
     │   └── AppLog.cs             # ログ定義（接頭辞 [App.WinForms]・Serilog のファイル出力）
     ├── Services/
