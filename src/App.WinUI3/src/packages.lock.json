@@ -222,12 +222,12 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.Engines": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.Engines": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
           "Parts.LineDetection": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
@@ -238,60 +238,60 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.StyledText.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.engines": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.oneocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.rapidocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
         }
       },
       "esutil.feature.thumbnail.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.platform.core": {
@@ -300,12 +300,12 @@
       "esutil.ui.winui3.annotation": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Annotation.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.ColorSelector": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.StyledText": "[0.10.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.11.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.ColorSelector": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.StyledText": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )",
           "System.Drawing.Common": "[10.0.0, )"
@@ -314,7 +314,7 @@
       "esutil.ui.winui3.colorselector": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -322,7 +322,7 @@
       "esutil.ui.winui3.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -330,9 +330,9 @@
       "esutil.ui.winui3.loupe": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -340,9 +340,9 @@
       "esutil.ui.winui3.marquee": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -350,10 +350,10 @@
       "esutil.ui.winui3.styledtext": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.ColorSelector": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.ColorSelector": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -361,9 +361,9 @@
       "esutil.ui.winui3.textrecognition": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -371,9 +371,9 @@
       "esutil.ui.winui3.thumbnail": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Thumbnail.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
+          "EsUtil.Feature.Thumbnail.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -381,10 +381,10 @@
       "parts.capturepreview.controlwinui3": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Loupe": "[0.10.0, )",
-          "EsUtil.Ui.WinUI3.Marquee": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Loupe": "[0.11.0, )",
+          "EsUtil.Ui.WinUI3.Marquee": "[0.11.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.6.5, )",
           "Parts.CapturePreview.Core": "[0.9.0, )"
@@ -393,15 +393,15 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }

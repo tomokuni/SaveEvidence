@@ -231,13 +231,13 @@
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.platform.core": {
@@ -247,49 +247,49 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.6, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.ui.avaloniaui.loupe": {
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.6, )",
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.11.0, )"
         }
       },
       "esutil.ui.avaloniaui.marquee": {
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.6, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )"
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.11.0, )"
         }
       },
       "parts.capturepreview.controlavaloniaui": {
         "type": "Project",
         "dependencies": {
           "Avalonia.Desktop": "[12.1.6, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.10.0, )",
-          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.10.0, )",
-          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.10.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.11.0, )",
+          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.11.0, )",
+          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.11.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }

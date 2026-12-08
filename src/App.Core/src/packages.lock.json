@@ -75,53 +75,53 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.StyledText.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.engines": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.10.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.11.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.oneocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "esutil.feature.textrecognition.rapidocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
         }
       },
@@ -131,15 +131,15 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
       "parts.linedetection": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.10.0, )",
+          "EsUtil.Platform.Core": "[0.11.0, )",
           "OpenCvSharp5": "[5.0.0.20261109, )",
           "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
         }
