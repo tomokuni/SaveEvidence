@@ -5,35 +5,39 @@
       "label": "ビルド（全体・並列）",
       "detail": "ソリューション全体を MSBuild の並列ビルドでビルドする（端末では色付きの出力と工程ごとの所要時間が出る）",
       "type": "shell",
-      "command": "dotnet build SaveEvidence.slnx",
+      "command": "dotnet build SaveEvidence.slnx --nologo -nodeReuse:false",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（App.AvaloniaUI）",
+      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
       "type": "shell",
-      "command": "dotnet build src/App.AvaloniaUI/src/App.AvaloniaUI.csproj",
+      "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui AvaloniaUI",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（App.MewUI）",
+      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
       "type": "shell",
-      "command": "dotnet build src/App.MewUI/src/App.MewUI.csproj",
+      "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui MewUI",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（App.WinForms）",
+      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
       "type": "shell",
-      "command": "dotnet build src/App.WinForms/src/App.WinForms.csproj",
+      "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui WinForms",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（App.WinUI3）",
+      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
       "type": "shell",
-      "command": "dotnet build src/App.WinUI3/src/App.WinUI3.csproj",
+      "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui WinUI3",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
@@ -99,21 +103,21 @@
     {
       "label": "テスト実行（全プロジェクト）",
       "type": "shell",
-      "command": "dotnet test SaveEvidence.slnx",
+      "command": "dotnet test SaveEvidence.slnx --nologo -nodeReuse:false",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（App.AvaloniaUI.Tests）",
       "type": "shell",
-      "command": "dotnet test src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj",
+      "command": "dotnet test src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj --nologo -nodeReuse:false",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（フィルタ指定）",
       "type": "shell",
-      "command": "dotnet test src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj --filter ${input:testFilter}",
+      "command": "dotnet test src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj --filter ${input:testFilter} --nologo -nodeReuse:false",
       "group": "test",
       "problemMatcher": []
     }
