@@ -259,6 +259,20 @@ try {
                     $publishText -split "`r?`n" | Where-Object { $_ -match 'error|ERROR' } | Select-Object -First 5 | ForEach-Object { "      $($_.Trim())" }
                     continue
                 }
+
+                # 選ばれた方式が期待した出力フォルダーと一致することを確かめる（検証手順 §18）。
+                # 方式が落ちても前回の出力フォルダーが残っていれば旧成果物を検査してしまうため、
+                # publish スクリプトが報告した `[INFO] Mode` とフォルダー名の接尾辞を照合する。
+                # 1 つの UI が複数の形態を作る（WinUI 3）場合は、形態ごとに 1 行ずつ報告される。
+                $modes = @([regex]::Matches($publishText, '(?m)^\[INFO\] Mode\s*:\s*(\S+)\s*$') | ForEach-Object { $_.Groups[1].Value })
+                $unexpected = @($outputs | Where-Object {
+                        $expected = $_.output
+                        @($modes | Where-Object { $expected.EndsWith("-$_", [StringComparison]::Ordinal) }).Count -eq 0
+                    })
+                if ($modes.Count -gt 0 -and $unexpected.Count -gt 0) {
+                    Add-Result "$($target.name) 発行方式" $false ("選ばれた方式: {0} / 期待する出力: {1}" -f ($modes -join ', '), (($unexpected | ForEach-Object { $_.output }) -join ', '))
+                    continue
+                }
                 New-Item -ItemType Directory -Path $fingerprintDir -Force | Out-Null
                 [IO.File]::WriteAllText($fingerprintPath, $fingerprint, $enc)
             }

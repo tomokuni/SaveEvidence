@@ -254,4 +254,21 @@
     <ProjectReference Include="@(_SeEsUtilProject)" />
   </ItemGroup>
 
+  <!-- ============================================================
+       配布物から外すファイル（実行時に読み込まれないもの）。
+       規則の所有者は .github/ビルド設定規約.md §5。
+
+       ONNX Runtime（RapidOCR）が同封するインポート ライブラリ（.lib）はリンク時のみで、
+       実行時には読み込まれない。 単一ファイルの発行では、バンドラーが未知の拡張子として
+       除外する一方、SDK の事前計算は IncludeNativeLibrariesForSelfExtract=true のとき
+       同梱対象へ含めるため食い違い、-warnaserror で NETSDK1236 になって単一ファイルの
+       発行が失敗する（実測 2026-12-08: WinForms の single が失敗して exe 方式へ落ち、
+       古い -single の出力が検査されていた）。
+       ============================================================ -->
+  <Target Name="RemoveNativeImportLibrariesFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

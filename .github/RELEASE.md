@@ -300,7 +300,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
 - **publish のプロパティは `.csproj` のカスタム名（`SaveEvidencePublishAot` など）で門を作り、publish のスクリプトがそれを渡します**。 `-p:PublishAot=true` / `-p:PublishSingleFile=true` を**コマンドラインで直接渡すと参照プロジェクトへ伝播**し、ライブラリの構成まで変わるためです（実測 2026-10-16）。 `buildScript/publish_ui.bat` の `SE_AOT_ARGS` / `SE_SINGLE_ARGS` で差し替えます。
 - **WinUI 3 は WinUI 3 のライブラリを RID 付きで直接ビルドしてから publish します**（`buildScript/publish_WinUI3.bat`）。 RID が参照プロジェクトへ伝播しないため、アプリの publish だけでは `<TFM>\<RID>\` の `.pri` が揃わず `PRI175` / `PRI252` で失敗します。
 - **配布物は exe 1 個であることを検査します**（AOT のフォルダー配布でも exe は 1 個）（`.github/verify/verifyPublish.ps1`）。 Windows App SDK が再起動 API 用に同封する `RestartAgent.exe` は配置しません（本アプリは再起動 API を使わない。 除いても起動と終了が正常であることを実測済み）。
-- **配布物から落としてよいのは `*.pdb` と `RestartAgent.exe`、および `TrimWinUI3PublishNoise`（WinUI 3）が外すファイルだけ**です。 それ以外は拡張子で選別せずにすべて配置します（WinUI 3 の配布物は `.pri` / `.mui` を必要とし、`.pri` を落とすと起動せず、`.mui` を落とすと終了時に `0xC000027B` で落ちます。 実測 2026-10-20）。
+- **配布物から落としてよいのは `*.pdb` と `RestartAgent.exe`、ONNX Runtime のインポート ライブラリ（`*.lib`）、および `TrimWinUI3PublishNoise`（WinUI 3）が外すファイルだけ**です。 それ以外は拡張子で選別せずにすべて配置します（WinUI 3 の配布物は `.pri` / `.mui` を必要とし、`.pri` を落とすと起動せず、`.mui` を落とすと終了時に `0xC000027B` で落ちます。 実測 2026-10-20）。 `.lib` はリンク時のみで実行時に読み込まれず、単一ファイルの発行では `NETSDK1236` の原因になります（実測 2026-12-08。 除去は [`../Directory.Build.targets`](../Directory.Build.targets) の `RemoveNativeImportLibrariesFromPublish`）。
 - **WinUI 3 版は ML（ONNX Runtime・DirectML）・Windows AI のネイティブ実体を配布物から除きます**（フレームワーク依存の publish ではパッケージの資産としてそのまま出るため、`src/App.WinUI3/src/App.WinUI3.csproj` の `TrimWinUI3PublishNoise` が外します。 規則は [`ビルド設定規約.md`](ビルド設定規約.md) §5）。 本アプリはこれらの API を呼びません（ソース参照 0 件）。
 
 **すべて zip で配布します。** `uis[].zip` が `true` の UI は、publish 後に配布物を zip 化してから保管します
