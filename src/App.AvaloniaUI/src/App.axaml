@@ -95,6 +95,27 @@
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
+        <!-- 押すたびに状態が変わるアイコン ボタン（文字認識の重ね表示）。 選択中（selected）は
+             アクセント色の面で塗り、アイコンの色を反転する（押して選ばれていることが分かるようにする）。
+             選択中はマウスを重ねても押してもアクセント色を保つ（選択が外れたように見せない）。 -->
+        <Style Selector="Button.toolbar-icon.selected /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected:pointerover /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected:pressed /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource ToolbarButtonCheckedForegroundBrush}"/>
+        </Style>
         <Style Selector="ToggleButton.toolbar /template/ Border">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>

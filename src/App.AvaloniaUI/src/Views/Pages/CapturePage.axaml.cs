@@ -253,6 +253,8 @@ public sealed partial class CapturePage : UserControl
                     previousSource = _cropViewSource;
                     _cropViewSource = _viewModel.PreviewImage is { } read ? new EsBitmapAdapter(read) : null;
                     CropView.Source = _cropViewSource;
+                    // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
+                    TextRecognitionOverlay.Source = _viewModel.PreviewImage;
                     previousSource?.Dispose();
                     OnPreviewImageChanged();
                     break;
@@ -267,8 +269,12 @@ public sealed partial class CapturePage : UserControl
                     UpdateAutoCropOverlay();
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
-                case nameof(MainViewModel.IsTextRecognitionVisible):
                 case nameof(MainViewModel.TextRecognitionSelection):
+                    UpdateTextRecognitionOverlay();
+                    break;
+                case nameof(MainViewModel.IsTextRecognitionVisible):
+                    // ツールバーのボタンの選択表示（重ね表示中と分かる見た目）も切り替える
+                    UpdateTextRecognitionButton();
                     UpdateTextRecognitionOverlay();
                     break;
             }
@@ -594,9 +600,17 @@ public sealed partial class CapturePage : UserControl
             TextRecognitionButton,
             _viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip);
         ToolTip.SetTip(TextRecognitionCopyButton, TextRecognitionTexts.CopyToolTip);
+
+        // 認識する画像とエンジンを選ぶ仕組みを渡す（渡さないと RecognizeAsync が例外になる）。
+        // エンジンの選択は本アプリの MainViewModel と同じインスタンスを使う（設定の変更を反映するため）
+        TextRecognitionOverlay.Factory = _viewModel.TextRecognizerFactory;
+        TextRecognitionOverlay.Source = _viewModel.PreviewImage;
+
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         _viewModel.TextRecognitionMeasurer = TextRecognitionOverlay;
-        _viewModel.RecognizeViaControl = ct => TextRecognitionOverlay.RecognizeAsync(ct);
+        _viewModel.RecognizeViaControl = _viewModel.TextRecognizerFactory is null
+            ? null
+            : ct => TextRecognitionOverlay.RecognizeAsync(ct);
         TextRecognitionOverlay.Changed += (_, _) =>
             _viewModel.TextRecognitionSelection = TextRecognitionOverlay.Selection;
 
@@ -606,7 +620,21 @@ public sealed partial class CapturePage : UserControl
         CropView.ViewportChanged += (_, _) => UpdateTextRecognitionOverlay();
         CropView.ZoomChanged += (_, _) => UpdateTextRecognitionOverlay();
         CropView.SizeChanged += (_, _) => UpdateTextRecognitionOverlay();
+        UpdateTextRecognitionButton();
         UpdateTextRecognitionOverlay();
+    }
+
+    /// <summary>ツールバーの文字認識ボタンの選択表示を重ね表示の状態へ合わせる。</summary>
+    private void UpdateTextRecognitionButton()
+    {
+        if (_viewModel.IsTextRecognitionVisible)
+        {
+            TextRecognitionButton.Classes.Add("selected");
+        }
+        else
+        {
+            TextRecognitionButton.Classes.Remove("selected");
+        }
     }
 
     /// <summary>文字認識の重ね表示を現在の画像の表示矩形へ合わせる。</summary>
@@ -620,7 +648,13 @@ public sealed partial class CapturePage : UserControl
 
         var rect = CropView.ImageRectViewport();
         var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
-        TextRecognitionOverlay.Presentation.SetDocument(document);
+        // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
+        // 結果が差し替わったときだけ設定する
+        if (!ReferenceEquals(TextRecognitionOverlay.Document, document))
+        {
+            TextRecognitionOverlay.Presentation.SetDocument(document);
+        }
+
         TextRecognitionOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
         TextRecognitionOverlay.Presentation.Selection = _viewModel.TextRecognitionSelection;
     }
@@ -654,9 +688,10 @@ public sealed partial class CapturePage : UserControl
         return TextRecognitionOverlay.SelectWordAt(new EsPoint(position.X, position.Y));
     }
 
-    /// <summary>ツールバーの文字認識ボタンのクリック時に認識を開始する。</summary>
+    /// <summary>ツールバーの文字認識ボタンのクリック時に認識の開始と重ね表示の切り替えを行う。</summary>
+    /// <remarks>重ね表示中に押すと隠し、隠れている間に押すと（結果があれば認識し直さずに）表示する。</remarks>
     private void OnTextRecognitionButtonClick(object? sender, RoutedEventArgs e)
-        => _ = _viewModel.RecognizeTextAsync();
+        => _ = _viewModel.ToggleTextRecognitionAsync();
 
     /// <summary>メニューの文字認識のクリック時に認識を開始する。</summary>
     private void OnTextRecognitionMenuClick(object? sender, RoutedEventArgs e)

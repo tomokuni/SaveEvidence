@@ -343,8 +343,9 @@ internal static class CapturePage
         var textRecognition = CreateIconButton(
             CaptureIconFiles.TextRecognition,
             viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
-            () => _ = viewModel.RecognizeTextAsync(),
-            AppStyles.ToolbarIconSize);
+            () => _ = viewModel.ToggleTextRecognitionAsync(),
+            AppStyles.ToolbarIconSize,
+            out var textRecognitionIcon);
         var textRecognitionCopy = CreateIconButton(
             CaptureIconFiles.Copy,
             TextRecognitionTexts.CopyToolTip,
@@ -427,8 +428,14 @@ internal static class CapturePage
         {
             ApplySaveEnabled();
             crop.IsEnabled = viewModel.HasPreviewImage;
-            textRecognition.IsEnabled = viewModel.CanRecognizeText;
+            textRecognition.IsEnabled = viewModel.CanToggleTextRecognition;
             textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
+
+            // 重ね表示の切り替え（ツールバーのボタンの選択表示）に追従する
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+            {
+                ApplyTextRecognitionState();
+            }
 
             if (!string.Equals(e.PropertyName, nameof(MainViewModel.FileNameTemplateText), StringComparison.Ordinal))
             {
@@ -444,8 +451,22 @@ internal static class CapturePage
 
         ApplySaveEnabled();
         crop.IsEnabled = viewModel.HasPreviewImage;
-        textRecognition.IsEnabled = viewModel.CanRecognizeText;
         textRecognitionCopy.IsEnabled = viewModel.HasTextRecognition;
+        ApplyTextRecognitionState();
+
+        // 重ね表示中は選択中と分かる見た目にする（面をアクセント色にし、アイコンの色を反転する）。
+        // テーマが変わったらアイコンの色を描き直す（CreateIconButton の購読より後に登録する）
+        void ApplyTextRecognitionState()
+        {
+            var visible = viewModel.IsTextRecognitionVisible;
+            textRecognition.IsEnabled = viewModel.CanToggleTextRecognition;
+            textRecognitionIcon.Source = IconLoader.LoadImage(
+                CaptureIconFiles.TextRecognition,
+                AppStyles.IconRasterSize,
+                visible ? AppPalette.ButtonCheckedForeground(AppStyles.IsDarkTheme) : IconLoader.ForegroundColor());
+            ApplyIconButtonColors(textRecognition, selected: visible);
+        }
+        AppStyles.ThemeChanged += (_, _) => ApplyTextRecognitionState();
 
         // 上書き確認で使う保存先をツールチップへ反映する
         UpdateSaveToolTip(save, viewModel);
@@ -757,12 +778,33 @@ internal static class CapturePage
             crop.HighlightSourceRect = hovered?.ToEsRect();
         }
 
+        var host = new Grid { Background = new SolidColorBrush(Colors.Transparent) };
+        host.Children.Add(crop);
+
+        // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
+        // 文字の選択をドラッグで行っているかどうか（ページは静的メソッドで組み立てるためローカルに持つ）
+        var isSelectingText = false;
+        // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
+        var textOverlay = new TextRecognitionControl(viewModel.TextRecognizerFactory);
+        host.Children.Add(textOverlay);
+        textOverlay.Source = viewModel.PreviewImage;
+
+        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
+        viewModel.TextRecognitionMeasurer = textOverlay;
+        viewModel.RecognizeViaControl = viewModel.TextRecognizerFactory is null
+            ? null
+            : ct => textOverlay.RecognizeAsync(ct);
+        textOverlay.Changed += (_, _) =>
+            viewModel.TextRecognitionSelection = textOverlay.Selection;
+
         viewModel.PropertyChanged += (_, e) =>
         {
             switch (e.PropertyName)
             {
                 case nameof(MainViewModel.PreviewImage):
                     crop.Source = viewModel.PreviewImage;
+                    // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
+                    textOverlay.Source = viewModel.PreviewImage;
                     break;
                 case nameof(MainViewModel.IsAutoCropActive):
                 case nameof(MainViewModel.DetectedRects):
@@ -774,10 +816,6 @@ internal static class CapturePage
             }
         };
 
-        crop.Source = viewModel.PreviewImage;
-        SyncRects();
-        crop.CenterAlign = settings.CenterAlign;
-
         // カーソル移動はヒットテスト対象の要素（ズーム ビュー）だけが受け取るため、ズーム ビューへ購読する。
         // ズーム ビューはプレビュー領域全体を占めるため、座標系は切り出しビューと一致する
         var zoomView = crop.ZoomView;
@@ -786,20 +824,9 @@ internal static class CapturePage
         // ポインタの移動・退出・ダブルクリックは注釈レイヤーが受け取って PreviewGestureRequested で通知する
         // （注釈レイヤーがプレビュー領域の入力の所有者である）。
 
-        var host = new Grid { Background = new SolidColorBrush(Colors.Transparent) };
-        host.Children.Add(crop);
-
-        // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
-        // 文字の選択をドラッグで行っているかどうか（ページは静的メソッドで組み立てるためローカルに持つ）
-        var isSelectingText = false;
-        var textOverlay = new TextRecognitionControl();
-        host.Children.Add(textOverlay);
-
-        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
-        viewModel.TextRecognitionMeasurer = textOverlay;
-        viewModel.RecognizeViaControl = ct => textOverlay.RecognizeAsync(ct);
-        textOverlay.Changed += (_, _) =>
-            viewModel.TextRecognitionSelection = textOverlay.Selection;
+        crop.Source = viewModel.PreviewImage;
+        SyncRects();
+        crop.CenterAlign = settings.CenterAlign;
 
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ。
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
@@ -988,7 +1015,13 @@ internal static class CapturePage
 
             var rect = crop.ImageRectViewport();
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
-            textOverlay.Presentation.SetDocument(document);
+            // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
+            // 結果が差し替わったときだけ設定する
+            if (!ReferenceEquals(textOverlay.Document, document))
+            {
+                textOverlay.Presentation.SetDocument(document);
+            }
+
             textOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
             textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
         }
@@ -1545,24 +1578,42 @@ internal static class CapturePage
 
     /// <summary>アイコン ボタンの背景色と角丸を 4 UI 版で共通の値に揃える。</summary>
     /// <param name="button">対象のボタン。</param>
+    /// <param name="selected">選択中の見た目（アクセント色の面）にする場合 true。</param>
     /// <remarks>
     /// WinUI 3 の標準ボタンは通常時にも下地を塗るため、通常時は透明・ホバーで薄いグレー・押下で濃いグレーに<br/>
     /// 上書きする（値は <see cref="AppPalette.ToolbarButtonBackground"/>（App.Core）が単一所有する）。<br/>
+    /// 選択中はアクセント色で塗り、マウスを重ねても押しても選択色を保つ（選択が外れたように見せない）。<br/>
     /// 上書きはコントロールの <c>Resources</c> へ入れる（テーマ リソースの解決より優先される）。
     /// </remarks>
-    private static void ApplyIconButtonColors(Button button)
+    private static void ApplyIconButtonColors(Button button, bool selected = false)
     {
         var isDark = AppStyles.IsDarkTheme;
         var transparent = new SolidColorBrush(Colors.Transparent);
 
-        button.Resources["ButtonBackground"] = transparent;
         button.Resources["ButtonBorderBrush"] = transparent;
         button.Resources["ButtonBorderBrushPointerOver"] = transparent;
         button.Resources["ButtonBorderBrushPressed"] = transparent;
-        button.Resources["ButtonBackgroundPointerOver"] = new SolidColorBrush(
-            AppStyles.ToColor(AppPalette.ToolbarButtonBackground(isDark, isPressed: false)));
-        button.Resources["ButtonBackgroundPressed"] = new SolidColorBrush(
-            AppStyles.ToColor(AppPalette.ToolbarButtonBackground(isDark, isPressed: true)));
+        if (selected)
+        {
+            var face = new SolidColorBrush(AppStyles.ToColor(AppPalette.ButtonCheckedFace(isDark)));
+            button.Resources["ButtonBackground"] = face;
+            button.Resources["ButtonBackgroundPointerOver"] = face;
+            button.Resources["ButtonBackgroundPressed"] = face;
+
+            // 作成時ではなく実行中に切り替わるため、ローカル値でも塗る
+            // （リソースの差し替えだけでは、既に適用済みの面が描き直されないことがある）
+            button.Background = face;
+        }
+        else
+        {
+            button.Resources["ButtonBackground"] = transparent;
+            button.Resources["ButtonBackgroundPointerOver"] = new SolidColorBrush(
+                AppStyles.ToColor(AppPalette.ToolbarButtonBackground(isDark, isPressed: false)));
+            button.Resources["ButtonBackgroundPressed"] = new SolidColorBrush(
+                AppStyles.ToColor(AppPalette.ToolbarButtonBackground(isDark, isPressed: true)));
+            button.Background = transparent;
+        }
+
         button.CornerRadius = new CornerRadius(AppPalette.ToolbarButtonCornerRadius);
     }
 

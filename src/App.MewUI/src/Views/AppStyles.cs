@@ -124,6 +124,13 @@ internal static class AppStyles
     /// <summary>ツールバーの枠なしアイコン ボタンのスタイル名。</summary>
     public const string ToolbarIconButton = "toolbar-icon-button";
 
+    /// <summary>ツールバーの枠なしアイコン ボタン（選択中）のスタイル名。</summary>
+    /// <remarks>
+    /// 押すたびに状態が変わるアイコン ボタン（文字認識の重ね表示）が選択中に使う。<br/>
+    /// 選択中はアクセント色で塗り、マウスを重ねても押しても選択色を保つ。
+    /// </remarks>
+    public const string ToolbarIconButtonSelected = "toolbar-icon-button-selected";
+
     /// <summary>ツールバーのトグル ボタン（表示モード・並べ替え）のスタイル名。</summary>
     public const string ToolbarToggle = "toolbar-toggle";
 
@@ -332,6 +339,7 @@ internal static class AppStyles
         sheet.Define(NavItemSelected, () => NavItemStyle(s_navSelectedLight, s_navSelectedDark, t => t.IsDark ? s_navSelectedDark : s_navSelectedLight));
         sheet.Define(ToolbarButton, () => Filled());
         sheet.Define(ToolbarIconButton, () => Flat(s_hoverLight, s_hoverDark));
+        sheet.Define(ToolbarIconButtonSelected, () => FlatSelected());
         sheet.Define(ToolbarToggle, () => FilledToggle());
         sheet.Define(ToolbarButtonPressed, () => Filled(pressed: true));
         sheet.Define(ToolbarIconButtonPressed, () => FlatPressed());
@@ -482,6 +490,14 @@ internal static class AppStyles
     public static MewUIColor CurrentLinkForeground
         => ToColor(AppPalette.Link(IconLoader.IsDarkTheme()));
 
+    /// <summary>選択中の面に載せるアイコンの色を取得する（現在のテーマ）。</summary>
+    /// <remarks>
+    /// アイコンは画像として描くためスタイルの文字色に追従しない。 選択中は面のアクセント色に合わせて<br/>
+    /// 明色テーマは白・暗色テーマは黒で描き直す（色は <see cref="AppPalette"/> が単一所有する）。
+    /// </remarks>
+    public static MewUIColor CurrentCheckedButtonForeground
+        => ToColor(AppPalette.ButtonCheckedForeground(IconLoader.IsDarkTheme()));
+
     /// <summary>プルダウン（メニュー）の背景色を取得する。</summary>
     /// <param name="theme">現在のテーマ。</param>
     /// <returns>メニューの背景色。</returns>
@@ -566,6 +582,23 @@ internal static class AppStyles
             Setters =
             [
                 Setter.Create(Control.BackgroundProperty, t => t.IsDark ? s_pressedDark : s_pressedLight),
+                Setter.Create(Control.BorderThicknessProperty, 0.0),
+                Setter.Create(Control.CornerRadiusProperty, AppPalette.ToolbarButtonCornerRadius),
+            ],
+        };
+
+    /// <summary>枠線なしで選択中の色を表示するボタンのスタイルを生成する。</summary>
+    /// <returns>生成したスタイル。</returns>
+    /// <remarks>
+    /// 選択中はアクセント色の面で塗る（<see cref="FilledToggle"/> の選択中と同じ色）。<br/>
+    /// ホバー・押下は選択色に重ねない（選択が外れたように見せない）。
+    /// </remarks>
+    private static Style FlatSelected()
+        => new(typeof(Button))
+        {
+            Setters =
+            [
+                Setter.Create(Control.BackgroundProperty, t => t.IsDark ? s_checkedFaceDark : s_checkedFaceLight),
                 Setter.Create(Control.BorderThicknessProperty, 0.0),
                 Setter.Create(Control.CornerRadiusProperty, AppPalette.ToolbarButtonCornerRadius),
             ],

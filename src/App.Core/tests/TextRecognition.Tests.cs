@@ -60,6 +60,33 @@ public sealed class TextRecognitionTests
         Assert.Equal(StatusMessages.TextRecognitionNoText(), viewModel.StatusMessage);
     }
 
+    /// <summary>同じボタンの操作で重ね表示を隠し、もう一度押すと認識し直さずに表示することを確認する。</summary>
+    [Fact]
+    internal async Task ToggleTextRecognition_hides_and_shows_without_recognizing_again()
+    {
+        var recognizer = new FakeRecognizer(CreateResult(lineCount: 1));
+        var viewModel = CreateViewModel(recognizer);
+        var raised = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        await viewModel.ToggleTextRecognitionAsync();
+
+        Assert.True(viewModel.IsTextRecognitionVisible);
+        Assert.Equal(1, recognizer.RecognizeCount);
+
+        // 隠しても結果は捨てない（次に押したときに認識し直さない）
+        await viewModel.ToggleTextRecognitionAsync();
+
+        Assert.False(viewModel.IsTextRecognitionVisible);
+        Assert.NotNull(viewModel.TextRecognitionDocument);
+        Assert.Contains(nameof(MainViewModel.IsTextRecognitionVisible), raised);
+
+        await viewModel.ToggleTextRecognitionAsync();
+
+        Assert.True(viewModel.IsTextRecognitionVisible);
+        Assert.Equal(1, recognizer.RecognizeCount);
+    }
+
     /// <summary>認識した文字をクリップボードへコピーすることを確認する。</summary>
     [Fact]
     internal async Task CopyRecognizedText_writes_clipboard()
@@ -287,6 +314,9 @@ public sealed class TextRecognitionTests
     /// <param name="result">返す結果。</param>
     private sealed class FakeRecognizer(TextRecognitionResult? result) : ITextRecognizer
     {
+        /// <summary>認識を実行した回数（認識し直していないことの確認に使う）。</summary>
+        public int RecognizeCount { get; private set; }
+
         /// <inheritdoc />
         public string EngineName => "test";
 
@@ -302,7 +332,10 @@ public sealed class TextRecognitionTests
             EsReadOnlyBitmap image,
             TextRecognitionLanguage language,
             CancellationToken cancellationToken = default)
-            => Task.FromResult(result);
+        {
+            RecognizeCount++;
+            return Task.FromResult(result);
+        }
     }
 
     /// <summary>テスト用のエンジン（決まった結果を返す）。</summary>

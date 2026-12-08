@@ -72,6 +72,11 @@ internal sealed class ToolButton : Button
 
     /// <summary>選択状態かどうかを取得または設定する。</summary>
     /// <value>true の場合は選択中の背景色で描く。</value>
+    /// <remarks>
+    /// 一覧の表示モードのように「いずれか 1 つが選ばれている」ボタンと、文字認識の重ね表示のように<br/>
+    /// 押すたびに状態が変わるボタンの両方が使う。 枠なしのボタン（<see cref="IsBorderless"/>）でも<br/>
+    /// 選択中はアクセント色の面で塗り、アイコンの色を反転する。
+    /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsSelected
     {
@@ -200,7 +205,9 @@ internal sealed class ToolButton : Button
         }
 
         var size = Math.Max(12, (int)Math.Round(BaseIconSize * DpiScaler.ToScaling(DeviceDpi)));
-        var color = Enabled ? AppStyles.Foreground : AppStyles.Border;
+        var color = !Enabled
+            ? AppStyles.Border
+            : _isSelected ? AppStyles.SelectedButtonForeground : AppStyles.Foreground;
         Image = IconLoader.Create(icon, size, color);
         previous?.Dispose();
     }
@@ -213,12 +220,14 @@ internal sealed class ToolButton : Button
             ApplyToolbarRegion();
             if (_isBorderless)
             {
-                BackColor = AppStyles.BarBackground;
-                ForeColor = AppStyles.Foreground;
+                // 選択中はアクセント色の面で塗り、アイコンの色を反転する（選択したことが分かるようにする）。
+                // 選択中はマウスを重ねても押しても選択色を保つ
+                BackColor = _isSelected ? AppStyles.SelectedButtonFace : AppStyles.BarBackground;
+                ForeColor = _isSelected ? AppStyles.SelectedButtonForeground : AppStyles.Foreground;
                 FlatAppearance.BorderSize = 0;
-                FlatAppearance.BorderColor = AppStyles.BarBackground;
-                FlatAppearance.MouseOverBackColor = AppStyles.ButtonHover;
-                FlatAppearance.MouseDownBackColor = AppStyles.ButtonPressed;
+                FlatAppearance.BorderColor = BackColor;
+                FlatAppearance.MouseOverBackColor = _isSelected ? AppStyles.SelectedButtonFace : AppStyles.ButtonHover;
+                FlatAppearance.MouseDownBackColor = _isSelected ? AppStyles.SelectedButtonFace : AppStyles.ButtonPressed;
                 RefreshIcon();
                 return;
             }

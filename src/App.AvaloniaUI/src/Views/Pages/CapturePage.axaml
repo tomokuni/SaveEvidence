@@ -171,8 +171,9 @@
             <Button x:Name="CropButton" Classes="toolbar toolbar-icon" ToolTip.Tip="切り出し（切出しモード開始/終了）" IsEnabled="{Binding CanCopy}" Click="OnCropButtonClick" Margin="1" VerticalAlignment="Center">
                 <PathIcon x:Name="CropIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
             </Button>
-            <!-- 文字認識（OCR）。 結果はプレビュー（画像）へ重ねて描き、認識した文字をその場に表示する -->
-            <Button x:Name="TextRecognitionButton" Classes="toolbar toolbar-icon" IsEnabled="{Binding CanRecognizeText}" Click="OnTextRecognitionButtonClick" Margin="1" VerticalAlignment="Center">
+            <!-- 文字認識（OCR）。 結果はプレビュー（画像）へ重ねて描き、認識した文字をその場に表示する。
+                 重ね表示中は選択中と分かる見た目（selected クラス）にし、押すたびに表示と非表示を切り替える -->
+            <Button x:Name="TextRecognitionButton" Classes="toolbar toolbar-icon" IsEnabled="{Binding CanToggleTextRecognition}" Click="OnTextRecognitionButtonClick" Margin="1" VerticalAlignment="Center">
                 <PathIcon x:Name="TextRecognitionIcon" Width="{DynamicResource ToolbarIconSize}" Height="{DynamicResource ToolbarIconSize}"/>
             </Button>
             <!-- 認識した文字のコピー（結果があるときだけ押せる） -->

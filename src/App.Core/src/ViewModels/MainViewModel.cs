@@ -186,6 +186,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanCopy))]
     [NotifyPropertyChangedFor(nameof(CanSave))]
     [NotifyPropertyChangedFor(nameof(CanRecognizeText))]
+    [NotifyPropertyChangedFor(nameof(CanToggleTextRecognition))]
     [NotifyPropertyChangedFor(nameof(SavedFileName))]
     [NotifyPropertyChangedFor(nameof(ImageSizeDisplayText))]
     private EsReadOnlyBitmap? _previewImage;

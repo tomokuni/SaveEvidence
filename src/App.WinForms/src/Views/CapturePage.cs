@@ -110,7 +110,8 @@ internal static class CapturePage
         annotation.BringToFront();
 
         // 文字認識（OCR）の重ね表示（注釈の手前・画像の上）。 画像ごと自分で描き、その上へ絞ったマスク・文字を重ねる
-        var textOverlay = new TextRecognitionControl
+        // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
+        var textOverlay = new TextRecognitionControl(viewModel.TextRecognizerFactory)
         {
             Dock = DockStyle.Fill,
             BackgroundColor = AppStyles.ImageAreaBackground,
@@ -122,7 +123,9 @@ internal static class CapturePage
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textOverlay;
-        viewModel.RecognizeViaControl = ct => textOverlay.RecognizeAsync(ct);
+        viewModel.RecognizeViaControl = viewModel.TextRecognizerFactory is null
+            ? null
+            : ct => textOverlay.RecognizeAsync(ct);
         textOverlay.Changed += (_, _) =>
             viewModel.TextRecognitionSelection = textOverlay.Selection;
 
@@ -139,7 +142,13 @@ internal static class CapturePage
             }
 
             var rect = crop.ImageRectViewport();
-            textOverlay.Presentation.SetDocument(document);
+            // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
+            // 結果が差し替わったときだけ設定する
+            if (!ReferenceEquals(textOverlay.Document, document))
+            {
+                textOverlay.Presentation.SetDocument(document);
+            }
+
             textOverlay.Presentation.ImageDisplayRect = rect;
             textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
             textOverlay.ImageDisplayRect = rect;
@@ -379,12 +388,15 @@ internal static class CapturePage
         toolbar.Controls.Add(UiFactory.CreateSeparator());
         toolbar.Controls.Add(UiFactory.CreateToolButton(
             AppIcon.Crop, "切り出し（開始 / 確定 / キャンセル）", ToggleCrop, isBorderless: true));
+        // 文字認識（OCR）。 結果は画像へ重ねて描き、認識した文字をその場に表示する。
+        // 重ね表示中は選択中と分かる見た目にし、押すたびに表示と非表示を切り替える
         var textRecognitionButton = UiFactory.CreateToolButton(
             AppIcon.TextRecognition,
             viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
-            () => _ = viewModel.RecognizeTextAsync(),
+            () => _ = viewModel.ToggleTextRecognitionAsync(),
             isBorderless: true);
-        textRecognitionButton.Enabled = viewModel.CanRecognizeText;
+        textRecognitionButton.Enabled = viewModel.CanToggleTextRecognition;
+        textRecognitionButton.IsSelected = viewModel.IsTextRecognitionVisible;
         toolbar.Controls.Add(textRecognitionButton);
 
         // 認識した文字のコピー（結果があるときだけ押せる）
@@ -398,7 +410,8 @@ internal static class CapturePage
 
         viewModel.PropertyChanged += (_, _) =>
         {
-            textRecognitionButton.Enabled = viewModel.CanRecognizeText;
+            textRecognitionButton.Enabled = viewModel.CanToggleTextRecognition;
+            textRecognitionButton.IsSelected = viewModel.IsTextRecognitionVisible;
             textRecognitionCopyButton.Enabled = viewModel.HasTextRecognition;
         };
 

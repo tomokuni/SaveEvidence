@@ -72,10 +72,12 @@ public sealed partial class MainViewModel
     /// <summary>認識を実行中かどうか。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRecognizeText))]
+    [NotifyPropertyChangedFor(nameof(CanToggleTextRecognition))]
     private bool _isTextRecognizing;
 
     /// <summary>認識結果を画像へ重ねて表示するかどうか。</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanToggleTextRecognition))]
     private bool _isTextRecognitionVisible;
 
     /// <summary>重ね表示した文字の選択（選択していない場合は null）。</summary>
@@ -107,11 +109,27 @@ public sealed partial class MainViewModel
     /// <value>画像がある・OCR の言語がある・実行中でない場合に <see langword="true"/>。</value>
     public bool CanRecognizeText => PreviewImage is not null && IsTextRecognitionAvailable && !IsTextRecognizing;
 
+    /// <summary>ツールバーの文字認識ボタンを押せるかどうか。</summary>
+    /// <value>重ね表示中（隠す操作）か、認識を実行できる場合に <see langword="true"/>。</value>
+    /// <remarks>
+    /// <b>重ね表示中は常に押せる</b>: 認識できない状態で読み込んだ結果も、ボタンで隠せるようにするため
+    /// （<see cref="CanRecognizeText"/> だけではボタンが無効のままになる）。
+    /// </remarks>
+    public bool CanToggleTextRecognition => IsTextRecognitionVisible || CanRecognizeText;
+
     /// <summary>文字認識（OCR）の操作が失敗したときに発生する。</summary>
     /// <remarks>
     /// 認識の失敗と結果の保存の失敗を通知する（アプリは処理を続ける）。 記録（ログ）はホスト（アプリ）が行う。
     /// </remarks>
     public event EventHandler<TextRecognitionFailedEventArgs>? TextRecognitionFailed;
+
+    /// <summary>文字認識のコントロールへ渡す、エンジンを選ぶ仕組みを取得する。</summary>
+    /// <value>null の場合はコントロール経由の認識を行わない（本クラスが直接コアを呼ぶ）。</value>
+    /// <remarks>
+    /// <b>本クラスと同じインスタンスを渡す</b>: 設定でエンジンを変えると本クラスが <c>Engine</c> を書き換えるため、
+    /// 別のインスタンスを渡すと選んだエンジンが効かない（各 UI 版はコントロールの <c>Factory</c> へ渡す）。
+    /// </remarks>
+    public TextRecognizerFactory? TextRecognizerFactory => _textRecognizerFactory;
 
     /// <summary>画面（UI 層）が設定する、コントロール経由の認識の入口を取得または設定する。</summary>
     /// <value>null の場合は本クラスが直接コアを呼ぶ（テスト向け）。</value>
@@ -207,6 +225,23 @@ public sealed partial class MainViewModel
     /// <summary>認識結果の重ね表示を閉じる（結果は保持する）。</summary>
     [RelayCommand]
     public void CloseTextRecognition() => IsTextRecognitionVisible = false;
+
+    /// <summary>ツールバーの文字認識ボタンの操作（重ね表示中は隠し、隠れている間は表示する）。</summary>
+    /// <remarks>
+    /// <b>結果があれば認識し直さない</b>（<see cref="RecognizeTextAsync"/> が同じ画像の結果を再表示する）。<br/>
+    /// <b>結果が無ければ認識する</b>（初回の押下）。 ボタンの選択表示は <see cref="IsTextRecognitionVisible"/> に従う。
+    /// </remarks>
+    [RelayCommand]
+    public async Task ToggleTextRecognitionAsync()
+    {
+        if (IsTextRecognitionVisible)
+        {
+            CloseTextRecognition();
+            return;
+        }
+
+        await RecognizeTextAsync();
+    }
 
     /// <summary>認識した文字列（選択があればその範囲）をクリップボードへコピーする。</summary>
     /// <returns>コピーできたかどうか。</returns>
@@ -452,6 +487,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsTextRecognitionAvailable));
         OnPropertyChanged(nameof(TextRecognitionUnavailableReason));
         OnPropertyChanged(nameof(CanRecognizeText));
+        OnPropertyChanged(nameof(CanToggleTextRecognition));
         OnPropertyChanged(nameof(CanDownloadRapidOcrAssets));
     }
 

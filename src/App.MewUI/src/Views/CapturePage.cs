@@ -151,7 +151,7 @@ internal static class CapturePage
         var hasImage = new ObservableValue<bool>(viewModel.HasPreviewImage);
         var canSave = new ObservableValue<bool>(viewModel.CanSave);
         var canCopy = new ObservableValue<bool>(viewModel.CanCopy);
-        var canRecognizeText = new ObservableValue<bool>(viewModel.CanRecognizeText);
+        var canToggleTextRecognition = new ObservableValue<bool>(viewModel.CanToggleTextRecognition);
         var hasTextRecognition = new ObservableValue<bool>(viewModel.HasTextRecognition);
 
         // 保存アイコンは可否に応じて色を差し替える（生成はツールバーの組み立て時）
@@ -183,8 +183,8 @@ internal static class CapturePage
                 case nameof(MainViewModel.CanCopy):
                     canCopy.Value = viewModel.CanCopy;
                     break;
-                case nameof(MainViewModel.CanRecognizeText):
-                    canRecognizeText.Value = viewModel.CanRecognizeText;
+                case nameof(MainViewModel.CanToggleTextRecognition):
+                    canToggleTextRecognition.Value = viewModel.CanToggleTextRecognition;
                     break;
                 case nameof(MainViewModel.HasTextRecognition):
                     hasTextRecognition.Value = viewModel.HasTextRecognition;
@@ -329,13 +329,37 @@ internal static class CapturePage
         var cropButton = IconButton(CaptureIconFiles.Crop, "切り出し（切出しモード開始/終了）", ToggleCrop, iconImages);
         cropButton.BindIsEnabled(hasImage);
 
-        // 文字認識（OCR）。 結果は画像へ重ねて描き、認識した文字をその場に表示する
+        // 文字認識（OCR）。 結果は画像へ重ねて描き、認識した文字をその場に表示する。
+        // 重ね表示中は選択中と分かる見た目にし、押すたびに表示と非表示を切り替える
         var textRecognitionButton = IconButton(
             CaptureIconFiles.TextRecognition,
             viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
-            () => _ = viewModel.RecognizeTextAsync(),
-            iconImages);
-        textRecognitionButton.BindIsEnabled(canRecognizeText);
+            () => _ = viewModel.ToggleTextRecognitionAsync(),
+            iconImages,
+            isSelected: () => viewModel.IsTextRecognitionVisible);
+        textRecognitionButton.BindIsEnabled(canToggleTextRecognition);
+        var textRecognitionIcon = iconImages[^1];
+
+        // 重ね表示の状態をツールバーのボタンへ反映する（選択中の面と、その上で読めるアイコンの色）
+        void ApplyTextRecognitionSelection()
+        {
+            var selected = viewModel.IsTextRecognitionVisible;
+            textRecognitionButton.StyleName = selected
+                ? AppStyles.ToolbarIconButtonSelected
+                : AppStyles.ToolbarIconButton;
+            textRecognitionIcon.Image.Source = IconLoader.LoadImage(
+                textRecognitionIcon.File,
+                IconRasterSize,
+                selected ? AppStyles.CurrentCheckedButtonForeground : IconLoader.ForegroundColor());
+        }
+
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+            {
+                ApplyTextRecognitionSelection();
+            }
+        };
 
         // 認識した文字のコピー（結果があるときだけ押せる）
         var textRecognitionCopyButton = IconButton(
@@ -672,9 +696,15 @@ internal static class CapturePage
         AppStyles.ThemeChanged += (_, _) =>
         {
             RefreshIcons(iconImages);
+
             // 保存アイコンは可否に応じた色を持つため、描き直した後に上書きする
             ApplySaveIcon();
+
+            // 文字認識のボタンも選択状態に応じた色を持つため、描き直した後に上書きする
+            ApplyTextRecognitionSelection();
         };
+
+        ApplyTextRecognitionSelection();
 
         return new PageContent(
             root,
@@ -901,8 +931,14 @@ internal static class CapturePage
     /// <param name="toolTip">ツールヒント文字列。</param>
     /// <param name="onClick">クリック時の処理。</param>
     /// <param name="icons">生成したアイコン画像の登録先（テーマ変更時の描き直しに使う）。</param>
+    /// <param name="isSelected">選択中の見た目にするかどうか（省略時は常に通常の見た目）。</param>
     /// <returns>アイコンだけを表示するボタン。</returns>
-    private static Button IconButton(string icon, string toolTip, Action onClick, List<IconImage> icons)
+    /// <remarks>
+    /// 選択中はホバー・押下の背景に重ねない（選択色を保つ）。 MewUI はツールヒントを閉じる際に<br/>
+    /// 押下状態を失うため、押下は状態ではなくスタイル名の差し替えで表す（<see cref="ClickableToolTip"/> 参照）。
+    /// </remarks>
+    private static Button IconButton(
+        string icon, string toolTip, Action onClick, List<IconImage> icons, Func<bool>? isSelected = null)
     {
         var image = new Image
         {
@@ -926,18 +962,21 @@ internal static class CapturePage
         button.Cursor(CursorType.Hand);
         button.WithToolTip(toolTip, onClick);
 
-        // 押している間は背景を濃くする（ホバーより濃い）。
-        // MewUI はツールヒントを閉じる際に押下状態を失うため（ClickableToolTip のコメント参照）、
-        // 状態ではなくスタイル名の差し替えで表す。
+        // 押している間は背景を濃くする（ホバーより濃い）。 選択中は押しても選択色を保つ
         button.MouseDown += e =>
         {
-            if (e.Button == MouseButton.Left)
+            if (e.Button == MouseButton.Left && isSelected?.Invoke() != true)
             {
                 button.StyleName = AppStyles.ToolbarIconButtonPressed;
             }
         };
-        button.MouseUp += _ => button.StyleName = AppStyles.ToolbarIconButton;
-        button.MouseLeave += () => button.StyleName = AppStyles.ToolbarIconButton;
+        button.MouseUp += _ => RestoreIdleStyle();
+        button.MouseLeave += RestoreIdleStyle;
+
+        void RestoreIdleStyle()
+            => button.StyleName = isSelected?.Invoke() == true
+                ? AppStyles.ToolbarIconButtonSelected
+                : AppStyles.ToolbarIconButton;
 
         return button;
     }
@@ -1108,12 +1147,16 @@ internal static class CapturePage
         }
 
         // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
-        var textRecognition = new TextRecognitionControl();
+        // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
+        var textRecognition = new TextRecognitionControl(viewModel.TextRecognizerFactory);
         host.Children(textRecognition);
+        textRecognition.Source = viewModel.PreviewImage;
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
         viewModel.TextRecognitionMeasurer = textRecognition;
-        viewModel.RecognizeViaControl = ct => textRecognition.RecognizeAsync(ct);
+        viewModel.RecognizeViaControl = viewModel.TextRecognizerFactory is null
+            ? null
+            : ct => textRecognition.RecognizeAsync(ct);
         textRecognition.Changed += (_, _) =>
             viewModel.TextRecognitionSelection = textRecognition.Selection;
 
@@ -1130,7 +1173,13 @@ internal static class CapturePage
 
             var rect = cropView.ImageRectViewport();
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
-            textRecognition.Presentation.SetDocument(document);
+            // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
+            // 結果が差し替わったときだけ設定する
+            if (!ReferenceEquals(textRecognition.Document, document))
+            {
+                textRecognition.Presentation.SetDocument(document);
+            }
+
             textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
             textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
         }
@@ -1169,6 +1218,8 @@ internal static class CapturePage
             {
                 case nameof(MainViewModel.PreviewImage):
                     cropView.Source = viewModel.PreviewImage;
+                    // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
+                    textRecognition.Source = viewModel.PreviewImage;
                     break;
                 case nameof(MainViewModel.IsAutoCropActive):
                 case nameof(MainViewModel.DetectedRects):
