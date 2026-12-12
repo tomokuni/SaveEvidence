@@ -57,7 +57,16 @@ public sealed class SettingsService : ISettingsService
         _jsonOptions = CreateJsonOptions(context);
         _jsonOptions.MakeReadOnly();
         _settingsTypeInfo = _jsonOptions.GetTypeInfo<Settings>();
+        var isFirstRun = !File.Exists(s_settingsFilePath);
         _current = LoadInternal();
+
+        // 設定ファイルが無ければ既定値で作る（起動しただけでファイルができる）。
+        // 初回起動から全項目を見せられるようにし、利用者が値を探して手で作る必要を無くす。
+        // 読めない既存ファイルは上書きしない（一時的な読み取り失敗で利用者の設定を失わないため）
+        if (isFirstRun)
+        {
+            Save();
+        }
     }
 
     /// <summary>現在の設定オブジェクトを取得する。</summary>

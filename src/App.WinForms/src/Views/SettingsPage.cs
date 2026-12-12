@@ -80,7 +80,6 @@ internal static class SettingsPage
 
         // 本 UI 版はダークテーマを使用しないため、テーマの選択は表示しない（設定ファイルの値も反映しない）
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
-        stack.Controls.Add(BuildFolderAliasSection(settingsService));
         stack.Controls.Add(BuildImageSection(settingsService));
         stack.Controls.Add(BuildTextRecognitionSection(services));
         stack.Controls.Add(BuildCaptureSection(services));
@@ -207,6 +206,7 @@ internal static class SettingsPage
             Margin = new Padding(0, 0, 0, 4),
         };
         section.Body.Controls.Add(hint);
+        section.Body.Controls.Add(BuildFolderAliasAccordion(settingsService));
 
         void LayoutRow()
         {
@@ -243,42 +243,83 @@ internal static class SettingsPage
         return section;
     }
 
-    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のセクションを生成する。</summary>
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のアコーディオンを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>見出し（開閉）と表を縦に並べた要素。</returns>
     /// <remarks>
-    /// <b>表</b>: 名前・別名（カンマ区切り）・展開先をセルで直接編集する（削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>初期表示は閉じる</b>（表が長いため、保存設定の他の項目を隠さない）。 見出しのボタンで開閉する
+    /// （WinForms にアコーディオンが無いため、表を入れたパネルの可視性を切り替える）。<br/>
+    /// <b>表</b>: 名前（別名はカンマ区切り。 先頭が名前）と展開先をセルで直接編集する
+    /// （削除は行のボタン、追加は下のボタン）。<br/>
     /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
     /// セルの書き換えは項目の変更通知で保存する。<br/>
     /// <b>幅</b>: 列の幅は固定にする（セクションの幅はページが決めるため、追従させると入力中に列が動く）。
     /// </remarks>
-    private static Control BuildFolderAliasSection(ISettingsService settingsService)
+    private static Control BuildFolderAliasAccordion(ISettingsService settingsService)
     {
-        var section = CreateSection("フォルダの別名");
         var aliases = settingsService.Current.FolderAliases;
+
+        var toggle = new Button
+        {
+            Text = "▶ フォルダの別名",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            Font = AppStyles.SettingsHintFont,
+            ForeColor = AppStyles.Foreground,
+            BackColor = AppStyles.PageBackground,
+            Margin = new Padding(0, 4, 0, 2),
+            TabStop = false,
+        };
+        toggle.FlatAppearance.BorderSize = 0;
+
+        var content = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Visible = false,
+            Margin = new Padding(0),
+            Padding = new Padding(0),
+        };
+
+        var accordion = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Margin = new Padding(0),
+            Padding = new Padding(0),
+        };
+        accordion.Controls.Add(toggle);
+        accordion.Controls.Add(content);
+        toggle.Click += (_, _) =>
+        {
+            content.Visible = !content.Visible;
+            toggle.Text = content.Visible ? "▼ フォルダの別名" : "▶ フォルダの別名";
+        };
 
         var table = new TableLayoutPanel
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 4,
+            ColumnCount = 3,
             RowCount = 1,
             Margin = new Padding(0, 2, 0, 2),
             Padding = new Padding(0),
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
 
         // ヘッダー（列の意味）を表の 1 行目へ置く
         void AddHeader()
         {
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            table.Controls.Add(CreateColumnHeader("名前"), 0, 0);
-            table.Controls.Add(CreateColumnHeader("別名（カンマ区切り）"), 1, 0);
-            table.Controls.Add(CreateColumnHeader("展開先"), 2, 0);
-            table.Controls.Add(CreateColumnHeader("削除"), 3, 0);
+            table.Controls.Add(CreateColumnHeader("名前（別名はカンマ区切り）"), 0, 0);
+            table.Controls.Add(CreateColumnHeader("展開先"), 1, 0);
+            table.Controls.Add(CreateColumnHeader("削除"), 2, 0);
         }
 
         // 表を組み直す（行数は一覧の件数 + ヘッダー）
@@ -296,10 +337,8 @@ internal static class SettingsPage
                 foreach (var alias in aliases.ToList())
                 {
                     table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                    var name = CreateAliasTextBox(alias.Name);
-                    name.TextChanged += (_, _) => alias.Name = name.Text;
-                    var aliasText = CreateAliasTextBox(alias.AliasesText);
-                    aliasText.TextChanged += (_, _) => alias.AliasesText = aliasText.Text;
+                    var names = CreateAliasTextBox(alias.NamesText);
+                    names.TextChanged += (_, _) => alias.NamesText = names.Text;
                     var target = CreateAliasTextBox(alias.Target);
                     target.TextChanged += (_, _) => alias.Target = target.Text;
 
@@ -316,10 +355,9 @@ internal static class SettingsPage
                     };
                     remove.Click += (_, _) => aliases.Remove(alias);
 
-                    table.Controls.Add(name, 0, row);
-                    table.Controls.Add(aliasText, 1, row);
-                    table.Controls.Add(target, 2, row);
-                    table.Controls.Add(remove, 3, row);
+                    table.Controls.Add(names, 0, row);
+                    table.Controls.Add(target, 1, row);
+                    table.Controls.Add(remove, 2, row);
                     row++;
                 }
             }
@@ -329,7 +367,7 @@ internal static class SettingsPage
             }
         }
 
-        section.Body.Controls.Add(table);
+        content.Controls.Add(table);
 
         var add = new Button
         {
@@ -342,11 +380,11 @@ internal static class SettingsPage
             TabStop = false,
         };
         add.Click += (_, _) => aliases.Add(new FolderAlias("", ""));
-        section.Body.Controls.Add(add);
+        content.Controls.Add(add);
 
         // 使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する）。
         // 幅を区切って折り返す（AutoSize のままでは 1 行で伸び、ページの横幅を押し広げる）
-        section.Body.Controls.Add(new Label
+        content.Controls.Add(new Label
         {
             Text = SettingsMetrics.FolderAliasHint,
             AutoSize = true,
@@ -361,7 +399,7 @@ internal static class SettingsPage
         aliases.Changed += (_, _) => settingsService.Save();
         Rebuild();
 
-        return section;
+        return accordion;
     }
 
     /// <summary>別名の表の見出しを作る。</summary>

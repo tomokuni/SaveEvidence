@@ -48,6 +48,36 @@ public sealed partial class FolderAlias : ObservableObject
 
             Aliases = parsed;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(NamesText));
+        }
+    }
+
+    /// <summary>名前と別名を 1 行の文字列（カンマ区切り。 先頭が名前）で取得または設定する。</summary>
+    /// <value>空文字を設定した場合は名前も別名も空になる。 空の項目と重複は捨てる。</value>
+    /// <remarks>
+    /// <b>設定ページの表は 1 つのセルで編集する</b>: 名前と別名はどちらも <c>{...}</c> で書ける同じ種類の名前であり、
+    /// 別々の欄に分けると「どちらに書くか」を利用者が決める必要がある。 先頭を名前（表の見出しに出す表記）、
+    /// 残りを別名として扱う（設定ファイルの <see cref="Name"/> / <see cref="Aliases"/> は従来どおり分けて保存する）。
+    /// </remarks>
+    [JsonIgnore]
+    public string NamesText
+    {
+        get => string.Join(", ", EnumerateNames());
+        set
+        {
+            var parsed = ParseAliases(value);
+            var name = parsed.Count > 0 ? parsed[0] : "";
+            var aliases = parsed.Count > 1 ? parsed[1..] : [];
+            if (string.Equals(Name, name, StringComparison.Ordinal)
+                && Aliases.SequenceEqual(aliases, StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            Name = name;
+            Aliases = aliases;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(AliasesText));
         }
     }
 

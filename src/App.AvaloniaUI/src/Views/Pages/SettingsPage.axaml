@@ -90,49 +90,50 @@
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
 
                         <!-- フォルダの別名（保存先フォルダで {名前} / {別名} として使える表記と展開先）。
-                             表のセルで直接編集する（追加・削除は下のボタン）。
+                             初期表示は閉じる（開閉できるアコーディオン。 表が長いため、保存設定の他の項目を隠さない）。
+                             1 つのセルで名前と別名をカンマ区切りで編集する（先頭が名前。 どちらも {...} で書ける同じ種類の名前）。
                              列の幅は固定にする（画面幅いっぱいに広げると、入力のたびに列が動くため） -->
-                        <TextBlock Text="フォルダの別名"
-                                   FontWeight="Bold"
-                                   Margin="0,10,0,4"/>
-                        <Grid ColumnDefinitions="200,200,320,Auto" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Text="名前" FontSize="11"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                            <TextBlock Grid.Column="1" Text="別名（カンマ区切り）" FontSize="11"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                            <TextBlock Grid.Column="2" Text="展開先" FontSize="11"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                            <TextBlock Grid.Column="3" Text="削除" Width="52" FontSize="11"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Settings.FolderAliases}" Margin="0,2,0,0"
-                                      HorizontalAlignment="Left">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="models:FolderAlias">
-                                    <Grid ColumnDefinitions="200,200,320,Auto" ColumnSpacing="4" Margin="0,0,0,3">
-                                        <TextBox Grid.Column="0" Text="{Binding Name}" FontSize="11"
-                                                 VerticalContentAlignment="Center"/>
-                                        <TextBox Grid.Column="1" Text="{Binding AliasesText}" FontSize="11"
-                                                 VerticalContentAlignment="Center"/>
-                                        <TextBox Grid.Column="2" Text="{Binding Target}" FontSize="11"
-                                                 VerticalContentAlignment="Center"/>
-                                        <Button Grid.Column="3" Content="削除" Width="52" Margin="1"
-                                                Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Button Content="追加" HorizontalAlignment="Left" Margin="1,2,0,0"
-                                Classes="toolbar" Click="OnAddFolderAliasClick"/>
-                        <!-- 別名の使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する。
-                             {名前} がマークアップ拡張と衝突するため、Text はコードビハインドで設定する） -->
-                        <TextBlock x:Name="FolderAliasHint"
-                                   FontSize="11"
-                                   Margin="0,3,0,0"
-                                   MaxWidth="640"
-                                   HorizontalAlignment="Left"
-                                   TextWrapping="Wrap"
-                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                        <Expander Header="フォルダの別名"
+                                  IsExpanded="False"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,10,0,0">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="320,320,Auto" ColumnSpacing="4" Margin="0,2,0,0">
+                                    <TextBlock Grid.Column="0" Text="名前（別名はカンマ区切り）" FontSize="11"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="展開先" FontSize="11"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="削除" Width="52" FontSize="11"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Settings.FolderAliases}" Margin="0,2,0,0"
+                                              HorizontalAlignment="Left">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:FolderAlias">
+                                            <Grid ColumnDefinitions="320,320,Auto" ColumnSpacing="4" Margin="0,0,0,3">
+                                                <TextBox Grid.Column="0" Text="{Binding NamesText}" FontSize="11"
+                                                         VerticalContentAlignment="Center"/>
+                                                <TextBox Grid.Column="1" Text="{Binding Target}" FontSize="11"
+                                                         VerticalContentAlignment="Center"/>
+                                                <Button Grid.Column="2" Content="削除" Width="52" Margin="1"
+                                                        Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="追加" HorizontalAlignment="Left" Margin="1,2,0,0"
+                                        Classes="toolbar" Click="OnAddFolderAliasClick"/>
+                                <!-- 別名の使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する。
+                                     {名前} がマークアップ拡張と衝突するため、Text はコードビハインドで設定する） -->
+                                <TextBlock x:Name="FolderAliasHint"
+                                           FontSize="11"
+                                           Margin="0,3,0,0"
+                                           MaxWidth="640"
+                                           HorizontalAlignment="Left"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+                        </Expander>
                     </StackPanel>
                 </Border>
 

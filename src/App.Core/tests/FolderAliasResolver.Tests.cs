@@ -160,6 +160,17 @@ public class FolderAliasResolverTests
     }
 
     [Fact]
+    internal void 名前と別名の1行表記は先頭を名前として往復する()
+    {
+        var alias = new FolderAlias { Target = "MyPictures", NamesText = "My Pictures, MyPictures, my pictures" };
+
+        Assert.Equal("My Pictures", alias.Name);
+        // 大文字小文字を区別しない重複（my pictures）は捨てる
+        Assert.Equal(["MyPictures"], alias.Aliases.AsEnumerable());
+        Assert.Equal("My Pictures, MyPictures", alias.NamesText);
+    }
+
+    [Fact]
     internal void 別名を変えると保存先の解決結果を通知する()
     {
         var settings = new MockSettingsService();

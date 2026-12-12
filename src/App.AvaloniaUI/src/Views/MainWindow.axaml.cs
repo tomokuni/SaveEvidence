@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
@@ -100,7 +101,8 @@ public sealed partial class MainWindow : Window
         // 設定変更を CaptureSessionControl へ即時反映する（MVVM 的: 設定画面での変更がセッション開始を待たずに反映される）。
         // CaptureSessionControl.AppearanceSettings 側で同一値の再設定はスキップされるため、無駄な更新は発生しない。
         // 例外が発生しても UI を壊さないよう try-catch で保護し、ログに記録する。
-        _settingsService.Current.PropertyChanged += (_, e) => TryApplyCaptureSessionSettings(e.PropertyName ?? "<null>");
+        // 購読は終了時に解除する（破棄したセッションへ書き込むと ObjectDisposedException をログへ出してしまう）
+        _settingsService.Current.PropertyChanged += OnSettingsPropertyChanged;
         // 起動時の初期設定を反映する
         ApplyCaptureSessionSettings();
 
@@ -641,6 +643,9 @@ public sealed partial class MainWindow : Window
 
     private void OnMainWindowClosing(object? sender, WindowClosingEventArgs e)
     {
+        // 破棄したセッションへ書き込まないよう、先に設定の購読を解除する
+        // （閉じる処理の途中で設定が変わり、ObjectDisposedException が記録されていた）
+        _settingsService.Current.PropertyChanged -= OnSettingsPropertyChanged;
         SaveWindowBounds();
         if (_hotKeyService is not null)
         {
@@ -879,6 +884,12 @@ public sealed partial class MainWindow : Window
         _captureSessionControl.CaptureMethod = CaptureSettingsMapper.ToCaptureMethod(_settingsService.Current);
         _captureSessionControl.ShouldHideCaptureBorder = _settingsService.Current.HideCaptureBorder;
     }
+
+    /// <summary>設定が変わったときに <see cref="CaptureSessionControl"/> へ反映する（例外は記録して続行する）。</summary>
+    /// <param name="sender">設定。</param>
+    /// <param name="e">変更の内容。</param>
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        => TryApplyCaptureSessionSettings(e.PropertyName ?? "<null>");
 
     /// <summary>CaptureSessionControl 設定の反映を例外保護付きで行う（失敗時はログに記録）。</summary>
     /// <param name="propertyName">変更の契機となったプロパティ名（ログ用）。</param>

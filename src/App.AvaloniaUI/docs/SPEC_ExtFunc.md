@@ -251,7 +251,7 @@
 
 設定画面「保存設定」の保存先フォルダには、**別名 `{名前}`** を使用できます（例: `{MyPictures}`）。
 
-- 一覧と展開先は設定ページの「フォルダの別名」の表（名前・別名・展開先）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）
+- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 1 つのセルへ名前と別名をカンマ区切りで書く（先頭が名前））と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）
 - `{MyPictures}` / `{My Pictures}` のように**名前と別名のどちらでも**書ける。 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
 - 展開先には `Environment.SpecialFolder` 名（`MyPictures` など）・既知フォルダ名（`Downloads` / `OneDrive`。 別のドライブへ移動できる）・環境変数入りのパス（`%PUBLIC%\Documents`）・名前 + サブフォルダ（`MyPictures\Screenshots`）を書ける
 - パスの一部に含められる（例: `{MyPictures}\SaveEvidence`）

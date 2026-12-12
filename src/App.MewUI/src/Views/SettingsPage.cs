@@ -72,11 +72,8 @@ internal static class SettingsPage
     /// <summary>数値入力の幅（DIP）。</summary>
     private const double NumberWidth = 110;
 
-    /// <summary>別名の表の「名前」列の幅（DIP）。</summary>
-    private const double NameColumnWidth = 200;
-
-    /// <summary>別名の表の「別名」列の幅（DIP）。</summary>
-    private const double AliasesColumnWidth = 200;
+    /// <summary>別名の表の「名前（別名はカンマ区切り）」列の幅（DIP）。</summary>
+    private const double NamesColumnWidth = 320;
 
     /// <summary>別名の表の「展開先」列の幅（DIP）。</summary>
     private const double TargetColumnWidth = 320;
@@ -111,7 +108,6 @@ internal static class SettingsPage
             .Children(
                 BuildThemeSection(settings),
                 BuildSaveSection(services),
-                BuildFolderAliasSection(services),
                 BuildImageSection(settings),
                 BuildTextRecognitionSection(services.Main),
                 BuildCaptureSection(settings, services.Main),
@@ -201,18 +197,21 @@ internal static class SettingsPage
             "保存設定",
             pathRow,
             Row("", new Label().Text(SettingsMetrics.SaveFolderHint).FontSize(SettingsMetrics.HintFontSize)),
-            Row("", new Label().BindText(validationText).FontSize(SettingsMetrics.HintFontSize)));
+            Row("", new Label().BindText(validationText).FontSize(SettingsMetrics.HintFontSize)),
+            BuildFolderAliasExpander(services));
     }
 
-    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のセクションを構築する。</summary>
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のアコーディオンを構築する。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
-    /// <returns>セクションの要素。</returns>
+    /// <returns>アコーディオンの要素。</returns>
     /// <remarks>
-    /// <b>表</b>: 名前・別名（カンマ区切り）・展開先をセルで直接編集する（削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>初期表示は閉じる</b>（表が長いため、保存設定の他の項目を隠さない）。<br/>
+    /// <b>表</b>: 名前（別名はカンマ区切り。 先頭が名前）と展開先をセルで直接編集する
+    /// （削除は行のボタン、追加は下のボタン）。<br/>
     /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
     /// セルの書き換えは項目の変更通知で保存する。
     /// </remarks>
-    private static Element BuildFolderAliasSection(AppServices services)
+    private static Element BuildFolderAliasExpander(AppServices services)
     {
         var settingsService = services.Settings;
         var aliases = settingsService.Current.FolderAliases;
@@ -235,8 +234,7 @@ internal static class SettingsPage
         {
             table.Clear();
             table.Children(CreateRow(
-                CellLabel("名前", NameColumnWidth),
-                CellLabel("別名（カンマ区切り）", AliasesColumnWidth),
+                CellLabel("名前（別名はカンマ区切り）", NamesColumnWidth),
                 CellLabel("展開先", TargetColumnWidth),
                 CellLabel("削除", RemoveColumnWidth)));
 
@@ -249,8 +247,7 @@ internal static class SettingsPage
                     .OnClick(() => aliases.Remove(alias));
 
                 table.Children(CreateRow(
-                    Cell(alias.Name, NameColumnWidth, text => alias.Name = text),
-                    Cell(alias.AliasesText, AliasesColumnWidth, text => alias.AliasesText = text),
+                    Cell(alias.NamesText, NamesColumnWidth, text => alias.NamesText = text),
                     Cell(alias.Target, TargetColumnWidth, text => alias.Target = text),
                     remove));
             }
@@ -273,11 +270,13 @@ internal static class SettingsPage
         aliases.Changed += (_, _) => settingsService.Save();
         Rebuild();
 
-        return Section(
-            "フォルダの別名",
-            table,
-            add,
-            Row("", hint));
+        return new Expander
+        {
+            Header = new Label().Text("フォルダの別名").FontSize(SettingsMetrics.FontSize).Bold(),
+            IsExpanded = false,
+            Margin = new Thickness(0, 8, 0, 0),
+            Content = new StackPanel().Vertical().Spacing(3).Children(table, add, hint),
+        };
     }
 
     /// <summary>画像設定のセクションを構築する。</summary>

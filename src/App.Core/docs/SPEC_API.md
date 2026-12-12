@@ -121,6 +121,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `Save()` | 設定をファイルへ保存する（前回保存時と同一の JSON なら書き込まない） |
 
 - 排他制御（`Lock`）によりスレッドセーフな読み書きを保証します。
+- **設定ファイルが無い場合は起動時に既定値で作成します**（初回起動から全項目がファイルに揃う）。 読めない既存ファイルは上書きしません（一時的な読み取り失敗で利用者の設定を失わないため）。
 - 読み込みの失敗は握りつぶし、既定値で続行します（設定ファイル破損で起動できなくならないようにするため）。
 - **書き込みの失敗は `SaveFailed` で通知します**（例外にしない）。 記録（ログ）はホスト（アプリ）が行います（[`.github/例外処理規約.md`](../../../.github/例外処理規約.md) §4）。 イベントは排他制御の外で発火するため、ハンドラーから `Save()` を呼んでもデッドロックしません。
 - `SaveFailedEventArgs` は `Error`（例外）と `FilePath`（保存しようとしたパス）を持ちます。 設定と画像の保存が同じ型を使います。
@@ -732,7 +733,8 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | --- | --- | --- |
 | `FolderAlias.Name` / `FolderAlias.Target` | `string` | 名前と展開先（`Environment.SpecialFolder` 名・既知フォルダ名・環境変数入りのパス。 §42） |
 | `FolderAlias.Aliases` | `IList<string>` | 別名（`Name` 以外に `{...}` で使える表記）。 設定ファイルでは配列として保存する |
-| `FolderAlias.AliasesText` | `string` | 別名を 1 行（カンマ区切り）で読み書きする表記（設定ページの表のセル用。 JSON へは保存しない） |
+| `FolderAlias.AliasesText` | `string` | 別名を 1 行（カンマ区切り）で読み書きする表記（JSON へは保存しない） |
+| `FolderAlias.NamesText` | `string` | 名前と別名を 1 行（カンマ区切り。 **先頭が名前**）で読み書きする表記（設定ページの表のセル用。 JSON へは保存しない） |
 | `FolderAliasCollection.Changed` | `event` | 項目の追加・削除と**項目の内容の変更**を 1 つにまとめた通知（表のセルの書き換えは `ObservableCollection` の変更通知に出ないため） |
 | `FolderAliasDefaults.Entries` | `IReadOnlyList<FolderAlias>` | 既定の 18 件（共有。 変更しないこと） |
 | `FolderAliasDefaults.Create()` | `FolderAliasCollection` | 既定の 18 件を複製した新しい一覧（設定の初期値） |
