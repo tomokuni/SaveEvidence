@@ -410,7 +410,6 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
           "EsUtil.Platform.Core": "[0.11.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
-          "Parts.LineDetection": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )"
@@ -569,14 +568,6 @@
           "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
-      "parts.linedetection": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "OpenCvSharp5": "[5.0.0.20261109, )",
-          "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
-        }
-      },
       "SaveEvidence.AvaloniaUI": {
         "type": "Project",
         "dependencies": {
@@ -684,18 +675,6 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection": "11.0.0"
         }
-      },
-      "OpenCvSharp5": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "tzeUegRQDXivBHq23f1zdtOYY/lZndPZ9EO89sBUTU+DyoulNCcbhMVQZIaTidfaQwDKxQpu6ekA3KMwetj+fA=="
-      },
-      "OpenCvSharp5.runtime.win.slim": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "nPE5HxAukKaWisVv7kl8ovLCDpQvCBnWtHN67gDr9ZfsS8ziYhHtNGncUZrcn1mlnjM8ZJT3GQCBXwGVl3alQw=="
       },
       "Serilog": {
         "type": "CentralTransitive",

@@ -7,7 +7,7 @@
 ![WinUI3](https://img.shields.io/badge/UI-WinUI%203-0078D4)
 ![License](https://img.shields.io/badge/License-MIT-3DA639)
 
-SaveEvidence の **WinUI 3 版ホストアプリ**です。 UI 非依存のコア（`App.Core` / `EsUtil.Platform.Core` / `Parts.LineDetection`）を
+SaveEvidence の **WinUI 3 版ホストアプリ**です。 UI 非依存のコア（`App.Core` / `EsUtil.Platform.Core` / `Parts.CapturePreview.Core`）を
 そのまま使い、UI 層だけを WinUI 3（`Microsoft.WindowsAppSDK`）で実装します。
 
 > **現状**: キャプチャ / 保存フォルダ / 履歴 / 設定の 4 ページと、撮影（スクリーン / ウィンドウ / 範囲）・
@@ -122,7 +122,7 @@ Single 版では `before` / `after` が `(なし)` のままです（同梱し�
 | 機能 | 内容 |
 | --- | --- |
 | 撮影 | スクリーン選択 / ウィンドウ選択 / 範囲選択（撮影スタック `Parts.CapturePreview.ControlWinUI3` へ委譲） |
-| プレビュー | ズーム・パン・Fit 表示、カーソル座標の表示、自動切り出しの検出矩形の表示 |
+| プレビュー | ズーム・パン・Fit 表示、カーソル座標の表示 |
 | ショートカット | 保存 `Ctrl+S` / コピー `Ctrl+C` / 貼り付け `Ctrl+V` / 切り出し `Ctrl+R`（メニューを開かずに効く） |
 | 切り出し | プレビューのドラッグで切り出し（`Ctrl+R` / ツールバー / メニュー） |
 | クリップボード | プレビューのコピーと、クリップボードからの貼り付け |

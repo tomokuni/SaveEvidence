@@ -48,7 +48,6 @@ Windows デスクトップ上の画面をキャプチャし、プレビュー・
 
 - **キャプチャ**: 全画面（`ScreenSelect`）/ ウィンドウ選択（`WindowSelect`）/ 範囲選択（`AreaSelect`）の 3 モード
 - **切出し（Crop）**: プレビュー画像上の選択矩形で元画像から切り出し
-- **自動切り出し（LineDetection）**: ウィンドウ矩形を検出して自動切り出し（検出結果を画像上に水色の実線枠で表示・ホバー中は「赤枠 + 半透明の赤塗り」・矩形内のダブルクリックで確定・矩形外のダブルクリックまたは Escape でキャンセル。 ホバー中もホイール・ドラッグでズーム・パンできる）
 - **ズーム・パン**: Fit 表示・固定倍率（10〜500%）・パン・マウスホイールズーム（`CropViewControl` が内包する `ZoomViewControl` に委譲）
 - **注釈**: 枠線・吹き出しの追加・移動・サイズ変更・本文のその場編集（文字単位の書式）・削除（メニューの「Annotation - 選択中の削除」または `Delete` キー）・元に戻す / やり直す。 保存時に元画像へ加えて `*.annotations.json` と `*.annotated.*` を書き出す
 - **保存**: ファイル名テンプレート（日時プレースホルダ・オートインクリメント）・上書き確認。 画像が変わっていない間・起動直後の初期画像・テンプレートが無効な間は保存できない（ボタンとメニューを無効表示）
@@ -88,8 +87,7 @@ buildScript\publish_AvaloniaUI.bat
 
 - 出力: `publish/avaloniaui-win-x64-aot`（`SaveEvidence.AvaloniaUI.exe` + ネイティブ DLL）
 
-- ネイティブ DLL は `libSkiaSharp.dll` / `av_libglesv2.dll` / `libHarfBuzzSharp.dll` / `OpenCvSharpExtern.dll` です。
-- OpenCV のネイティブは縮小構成（`OpenCvSharp5.runtime.win.slim`）のため、動画入出力（`videoio`）と FFmpeg（`opencv_videoio_ffmpeg500_64.dll`）を同梱しません（本アプリは動画を扱わない）。
+- ネイティブ DLL は `libSkiaSharp.dll` / `av_libglesv2.dll` / `libHarfBuzzSharp.dll` です。
 - **設定の JSON はソース生成コンテキスト（`SettingsJsonContext`）を `SettingsService` へ注入しています。 **
   反射ベースのシリアル化は AOT / トリミングで公開プロパティが削除され、終了時に**設定が空（`{}`）になって全損します**（実測）。
   設定項目を追加するときは `Settings` を変更すれば自動で追従しますが、`SettingsJsonContext` を消したり別経路で `SettingsService` を生成しないでください。
@@ -179,7 +177,7 @@ buildScript\publish_AvaloniaUI.bat
 | `Ctrl+=` / `Ctrl+Add` | ズームイン |
 | `Ctrl+-` / `Ctrl+Subtract` | ズームアウト |
 
-ファイル名テンプレートの入力中でも保存（`Ctrl+S`）は効きます（コピー・貼り付けは入力中の文字編集を優先します）。 自動切り出し中は `Escape` でキャンセルできます（切り出しモードと同じ操作）。
+ファイル名テンプレートの入力中でも保存（`Ctrl+S`）は効きます（コピー・貼り付けは入力中の文字編集を優先します）。
 
 ## 10. 保存フォルダ
 
@@ -229,7 +227,6 @@ buildScript\publish_AvaloniaUI.bat
 | `Parts.CapturePreview.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CropViewControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
 | `EsUtil.Ui.AvaloniaUI.ColorSelector` | 色選択コントロール（設定画面の色入力。 EsUtil のパッケージ） |
 | `EsUtil.Ui.AvaloniaUI.Interop` | プラットフォーム抽象（キャプチャ・要素検出・ウィンドウ操作・ホットキー） |
-| `LineDetection` | ウィンドウ矩形検出（`LogicLineDetector`。 自動切り出し用） |
 
 ## 15. ドキュメント
 

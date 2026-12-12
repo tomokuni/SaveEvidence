@@ -86,7 +86,6 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
           "EsUtil.Platform.Core": "[0.11.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
-          "Parts.LineDetection": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )"
@@ -228,14 +227,6 @@
           "EsUtil.Platform.Core": "[0.11.0, )"
         }
       },
-      "parts.linedetection": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "OpenCvSharp5": "[5.0.0.20261109, )",
-          "OpenCvSharp5.runtime.win.slim": "[5.0.0.20261109, )"
-        }
-      },
       "CommunityToolkit.Mvvm": {
         "type": "CentralTransitive",
         "requested": "[8.4.2, )",
@@ -247,18 +238,6 @@
         "requested": "[11.0.0, )",
         "resolved": "11.0.0",
         "contentHash": "KygQMITBDDPXw7+AAgdwQvVAaTXuDsc1iCAuvhO73ERxKX+d92cdbgZmpoYF7DIUq2hfs/yO2KD87uIreRy3MA=="
-      },
-      "OpenCvSharp5": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "tzeUegRQDXivBHq23f1zdtOYY/lZndPZ9EO89sBUTU+DyoulNCcbhMVQZIaTidfaQwDKxQpu6ekA3KMwetj+fA=="
-      },
-      "OpenCvSharp5.runtime.win.slim": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0.20261109, )",
-        "resolved": "5.0.0.20261109",
-        "contentHash": "nPE5HxAukKaWisVv7kl8ovLCDpQvCBnWtHN67gDr9ZfsS8ziYhHtNGncUZrcn1mlnjM8ZJT3GQCBXwGVl3alQw=="
       }
     }
   }

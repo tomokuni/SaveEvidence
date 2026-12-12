@@ -14,7 +14,6 @@ using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
 using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
@@ -37,9 +36,6 @@ internal static class CapturePage
 {
     /// <summary>ロガー（Avalonia 版と同じ書式のログへ出力する。 ファイルは UI 版ごとに分かれる）。</summary>
     private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(CapturePage));
-
-    /// <summary>自動切り出しの検出矩形の枠線の太さ（DIP。 Avalonia 版と同じ）。</summary>
-    private const double AutoCropBorderThickness = 2;
 
     /// <summary>ツールバーのアイコンの一辺（DIP）。</summary>
     private const double IconSize = ToolbarMetrics.IconSize;
@@ -81,15 +77,6 @@ internal static class CapturePage
 
     /// <summary>テキストボックスをこれ以上狭くしない幅（DIP。 狭すぎると入力できないため折り返しを選ぶ）。</summary>
     private const double TemplateCompactWidth = 48;
-
-    /// <summary>自動切り出しの検出矩形の枠線色（水色・不透明。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropBorder = System.Drawing.Color.FromArgb(255, 0, 191, 255);
-
-    /// <summary>自動切り出しの検出矩形の枠線色（ホバー中・赤・不透明。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropHoverBorder = System.Drawing.Color.FromArgb(255, 255, 59, 48);
-
-    /// <summary>自動切り出しの検出矩形の塗り色（ホバー中・赤 16%。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropHoverFill = System.Drawing.Color.FromArgb(40, 255, 59, 48);
 
     /// <summary>ページの内容を生成する。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
@@ -902,7 +889,6 @@ internal static class CapturePage
         Add("Text - 表としてコピー", () => _ = viewModel.CopyRecognizedTextTableAsync(), () => viewModel.HasTextRecognition);
         Add("Text - 1 行にまとめてコピー", () => _ = viewModel.CopyRecognizedTextSingleLineAsync(), () => viewModel.HasTextRecognition);
         Add("Text - 重ね表示を終了", () => viewModel.CloseTextRecognitionCommand.Execute(null), () => viewModel.IsTextRecognitionVisible);
-        Add("Crop - 自動切り出し", () => viewModel.AutoCropWindowCommand.Execute(null), () => viewModel.CanCopy);
 
         // 可否（保存済み・画像の有無・テンプレートの妥当性）に追従させる
         void RefreshEnabled()
@@ -1095,8 +1081,7 @@ internal static class CapturePage
     /// <param name="annotation">生成した注釈エディター（保存・追加メニューから操作する）。</param>
     /// <returns>プレビューと切り出しを重ねた要素。</returns>
     /// <remarks>
-    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包し、矩形オーバーレイを重ねる）。<br/>
-    /// 自動切り出しの検出矩形（<c>DetectedRects</c>）をオーバーレイとして表示する。<br/>
+    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包する）。<br/>
     /// ルーペは切り出しセッションが所有し、<b>切り出し中のみ</b>カーソルへ追従する（Avalonia 版と同じ）。<br/>
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
@@ -1119,32 +1104,6 @@ internal static class CapturePage
             .Columns("*")
             .Rows("*");
         host.Children(cropView);
-
-        // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を CropView へ与える。
-        // 色・枠線の太さ・表示可否は描画にだけ必要な設定であり、強調の描画手順は CropViewControl（Parts）が単一所有する。
-        // 枠線は外枠（注目矩形の辺）で描く（提示層の外観は内側だけの枠線を持たない）。
-        cropView.HighlightAppearance = CropViewControl.HighlightDefaultAppearance with
-        {
-            InnerMaskColor = s_autoCropHoverFill,
-            BorderColor = s_autoCropHoverBorder,
-            BorderThickness = AutoCropBorderThickness,
-            ShowBorder = true,
-        };
-
-        // 自動切り出しの検出矩形をオーバーレイへ変換する（画像座標 → 対象座標）。
-        // ホバー中の 1 件は CropView 側から外し、CropView の強調（枠線 + 半透明の塗り）で強調する
-        // （両 UI で同じ見た目にするため、塗りも描く）。 DIP 座標への変換は CropView が単一所有する。
-        void SyncRects()
-        {
-            var hovered = viewModel.IsAutoCropActive ? viewModel.HoveredRect : null;
-            cropView.Rects = [.. viewModel.DetectedRects
-                .Where(r => r != hovered)
-                .Select(r => new OverlayRect(
-                    new EsRect(r.X, r.Y, r.Width, r.Height), OverlayLineStyle.Solid,
-                    s_autoCropBorder, System.Drawing.Color.Transparent, AutoCropBorderThickness))];
-
-            cropView.HighlightSourceRect = hovered?.ToEsRect();
-        }
 
         // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
         // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
@@ -1221,11 +1180,6 @@ internal static class CapturePage
                     // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
                     textRecognition.Source = viewModel.PreviewImage;
                     break;
-                case nameof(MainViewModel.IsAutoCropActive):
-                case nameof(MainViewModel.DetectedRects):
-                case nameof(MainViewModel.HoveredRect):
-                    SyncRects();
-                    break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.IsTextRecognitionVisible):
                 case nameof(MainViewModel.TextRecognitionSelection):
@@ -1235,7 +1189,6 @@ internal static class CapturePage
         };
 
         cropView.Source = viewModel.PreviewImage;
-        SyncRects();
         ApplyPreviewBackground(cropView);
         cropView.CenterAlign = settings.CenterAlign;
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文のその場編集と書式バーをまとめて持つ。
@@ -1473,14 +1426,6 @@ internal static class CapturePage
                     break;
                 case AnnotationPreviewGesture.Leave:
                     viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-                    viewModel.HoveredRect = null;
-                    break;
-                case AnnotationPreviewGesture.DoubleClick:
-                    if (viewModel.IsAutoCropActive)
-                    {
-                        ConfirmAutoCropAt(point.X, point.Y);
-                    }
-
                     break;
             }
         }
@@ -1489,28 +1434,6 @@ internal static class CapturePage
         {
             var point = new EsPoint(x, y);
             UpdatePointerText(viewModel, zoomView, point);
-
-            // 自動切り出し中はホバー中の矩形を更新する（Avalonia 版と同じ判定）
-            if (viewModel.IsAutoCropActive)
-            {
-                var hovered = FindAutoCropHit(viewModel, zoomView, point);
-                if (viewModel.HoveredRect != hovered)
-                {
-                    viewModel.HoveredRect = hovered;
-                }
-            }
-        }
-
-        void ConfirmAutoCropAt(double x, double y)
-        {
-            if (FindAutoCropHit(viewModel, zoomView, new EsPoint(x, y)) is { } hit)
-            {
-                viewModel.ConfirmAutoCropCommand.Execute(hit);
-                return;
-            }
-
-            // 領域外のダブルクリックはキャンセル（切り出しモードの「矩形外クリック: キャンセル」と同じ）
-            viewModel.CancelAutoCropCommand.Execute(null);
         }
         // 中央寄せを変えたときにプレビューへ即時反映する
         settings.PropertyChanged += (_, e) =>
@@ -1835,39 +1758,6 @@ internal static class CapturePage
         var offsetX = view.Bounds.X - target.Bounds.X;
         var offsetY = view.Bounds.Y - target.Bounds.Y;
         return new EsRect(rect.X + offsetX, rect.Y + offsetY, rect.Width, rect.Height);
-    }
-
-    /// <summary>プレビュー上のカーソル位置にある自動切り出しの矩形（面積が最小のもの）を求める。</summary>
-    /// <param name="viewModel">アプリのメイン ViewModel（検出矩形の保持元）。</param>
-    /// <param name="view">プレビュー（座標変換と画像矩形の取得元）。</param>
-    /// <param name="cursorDip">カーソル位置（プレビューのローカル DIP）。</param>
-    /// <returns>カーソル位置を含む矩形（面積が最小）。 画像外・矩形なしの場合は null。</returns>
-    /// <remarks>
-    /// 1. 画像が無い場合は null を返す。<br/>
-    /// 2. カーソルが画像の表示矩形の外にある場合は null を返す（画像外の余白を座標として扱わない）。<br/>
-    /// 3. 表示座標を対象座標（元画像ピクセル）へ変換し、<see cref="MainViewModel.HitDetectedRect"/> へ委譲する<br/>
-    ///    （矩形の判定はコアが単一所有する）。
-    /// </remarks>
-    private static EsRectInt? FindAutoCropHit(MainViewModel viewModel, ZoomViewControl view, EsPoint cursorDip)
-    {
-        if (viewModel.PreviewImage is not { } image)
-        {
-            return null;
-        }
-
-        // 画像の表示矩形（ビューポート座標）で内外を判定する
-        var imageRect = view.ImageRectViewport();
-        var localX = cursorDip.X - imageRect.X;
-        var localY = cursorDip.Y - imageRect.Y;
-        if (localX < 0 || localY < 0 || localX >= imageRect.Width || localY >= imageRect.Height)
-        {
-            return null;
-        }
-
-        var content = view.ClientToDisplayedSource(cursorDip);
-        return viewModel.HitDetectedRect(
-            Math.Clamp(content.X, 0, image.Width - 1),
-            Math.Clamp(content.Y, 0, image.Height - 1));
     }
 
     /// <summary>プレビューの下地色（画像領域の背景色）を反映する。</summary>

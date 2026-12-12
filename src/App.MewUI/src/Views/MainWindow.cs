@@ -385,18 +385,9 @@ internal sealed partial class MainWindow
         RestoreWindowState(window, settingsService);
         ApplyNavigationLayout();
 
-        // 自動切り出し中は Escape でキャンセルする（切り出しモードと同じ操作）。
-        // 自動切り出しはオーバーレイコントロールを持たない（ViewModel の状態で表示する）ため、
-        // ページ側でキーを受けられず、ウィンドウのトンネル段階で処理する。
-        // ページ固有のショートカット（切り出しの Ctrl+R 等）もここから表示中のページへ転送する。
+        // ページ固有のショートカット（切り出しの Ctrl+R 等）はここから表示中のページへ転送する。
         window.PreviewKeyDown += e =>
         {
-            if (e.Key == Key.Escape && viewModel.IsAutoCropActive)
-            {
-                viewModel.CancelAutoCropCommand.Execute(null);
-                e.Handled = true;
-                return;
-            }
 
             // 表示中のページにのみ転送する（非表示のページのショートカットを発火させない）
             if (selectedIndex >= 0 && pages[selectedIndex] is { OnKeyDown: { } onKeyDown })

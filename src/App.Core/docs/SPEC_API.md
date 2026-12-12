@@ -278,9 +278,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `PreviewImage` | `EsReadOnlyBitmap?` | プレビュー画像（所有権は本 ViewModel。 差し替え時に旧画像を破棄。 表示・保存・切り出し・検出は**読むだけ**であり、編集は新しい画像を作るため読み取り専用の型で保持する） |
 | `Settings` | `Settings` | 設定オブジェクト（`ISettingsService.Current`） |
 | `HasPreviewImage` / `CanCopy` / `CanSave` / `CanPaste` | `bool` | 各操作の可否（コマンドの `CanExecute`） |
-| `DetectedRects` | `IReadOnlyList<EsRectInt>` | 自動切り出しで検出した矩形候補群（画像座標・面積昇順・最大 256 件） |
 | `HoveredRect` | `EsRectInt?` | ホバー中の矩形（面積最小） |
-| `IsAutoCropActive` | `bool` | 自動切り出しモード中かどうか |
 | `StatusMessage` / `ZoomDisplayText` / `PointerDisplayText` | `string` | 画面表示用テキスト |
 | `IsSaved` / `SavedFileName` | `bool` / `string` | 保存済み状態と保存したファイル名（保存状態の専用ラベルは持たない。 保存のたびに通知する） |
 | `HasPendingAnnotationSave` | `bool` | 保存していない注釈の変更があるか（true の間は保存済みでも `CanSave` が true。 注釈を持つ UI が更新する） |
@@ -333,8 +331,6 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `AutoSaveSkipped(string fileName)` | 自動保存の中止（同名のファイルがある。 確認せずに上書きしない） | `自動保存しませんでした（同名のファイルがあります: …）。` |
 | `SaveFailed()` | 保存の失敗（例外） | `保存できませんでした（保存先フォルダを確認してください）。` |
 | `SaveUnavailable(bool hasInvalidTemplate, string? validationMessage)` | 保存を実行できない状態（UI がボタンを無効にする代わりに出す） | `保存できる状態ではありません（…）` |
-| `AutoCropDetected(int count)` / `AutoCropNotFound()` | 自動切り出しの検出結果 | `自動切り出し: 3 個のウィンドウを検出しました。…` |
-| `AutoCropCanceled()` | 自動切り出しのキャンセル（**実行中だった場合のみ**） | `自動切り出しをキャンセルしました。` |
 
 ### 17.1 通知と画像の差し替えの順序
 
@@ -588,7 +584,6 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | 依存 | 用途 |
 | --- | --- |
 | `EsUtil.Platform.Core`（`EsUtil.Platform.Core.*`） | コアの画像（保持・切出し）・`EsRectInt` / `EsPoint`（座標）・`HotKeySetting` / `HotKeyModifiers` / `EsKey`（ホットキー解析）・`EsWindowState`（設定モデル）・`CaptureType`（キャプチャ種別） |
-| `LineDetection`（`EsUtil.SaveEvidence.Parts.LineDetection`） | 窓枠の自動検出（`LogicLineDetector`）と矩形復元（`LineRectangleReconstructor`） |
 | `CommunityToolkit.Mvvm` | `ObservableObject` / `[RelayCommand]` / `[ObservableProperty]` |
 
 UI フレームワーク（Avalonia / MewUI）への依存はありません。

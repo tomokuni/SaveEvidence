@@ -25,7 +25,7 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `ViewModels.ViewModeDisplay` | `internal` | 表示モード（特大 / 大 / 中）の表示文字列変換 |
 | `ViewModels.FolderViewViewModel` | `public` | 保存フォルダの表示モード・ソート状態 |
 | `ViewModels.UndoViewModel` | `public` | 履歴の表示モード状態 |
-| `ViewModels.MainViewModel` | `public` | メイン画面の状態（プレビュー画像・ズーム表示・保存・自動切り出し）。 UI 依存はコールバック（クリップボード / 上書き確認）で注入する |
+| `ViewModels.MainViewModel` | `public` | メイン画面の状態（プレビュー画像・ズーム表示・保存）。 UI 依存はコールバック（クリップボード / 上書き確認）で注入する |
 | `Services.EditHistory` | `internal` | 履歴（`UndoHistory`）から画像を取り出してプレビューへ差し替える Undo / Redo の手順 |
 | `Services.AppServices` | `internal` | アプリ全体で共有するコア オブジェクトの束（メイン VM・設定・履歴・保存フォルダ・履歴）。 **4 つの UI 版で共通** |
 | `Services.StatusBarFieldWidths` | `public` | ステータス バーの固定幅の項目（マウスポインタ位置・画像サイズ）の寸法と右側の空き |
@@ -63,7 +63,6 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 App.AvaloniaUI（Avalonia 実装） / App.MewUI
   └──> App.Core（本プロジェクト）
          ├──> EsUtil.Platform.Core（画像コンテナ・コア型）
-         └──> LineDetection（窓枠検出。UI 非依存）
 ```
 
 UI フレームワークへ依存しません。 外部依存は MVVM の `CommunityToolkit.Mvvm`（UI フレームワーク非依存）と、

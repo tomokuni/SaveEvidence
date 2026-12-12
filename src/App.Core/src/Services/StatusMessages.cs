@@ -62,20 +62,6 @@ public static class StatusMessages
             ? $"ファイル名テンプレートが無効です: {validationMessage}"
             : "保存できる状態ではありません（画像が無い・初期画像・保存済み（画像が変わっていない）・保存先が不正）。";
 
-    /// <summary>自動切り出しで矩形を検出したことを通知する文言を取得する。</summary>
-    /// <param name="count">検出した矩形の数。</param>
-    /// <returns>通知の文言。</returns>
-    public static string AutoCropDetected(int count)
-        => $"自動切り出し: {count} 個のウィンドウを検出しました。ダブルクリックで確定してください。";
-
-    /// <summary>自動切り出しで矩形を検出できなかったことを通知する文言を取得する。</summary>
-    /// <returns>通知の文言。</returns>
-    public static string AutoCropNotFound() => "自動切り出し: ウィンドウを検出できませんでした。";
-
-    /// <summary>自動切り出しをキャンセルしたことを通知する文言を取得する。</summary>
-    /// <returns>通知の文言。</returns>
-    public static string AutoCropCanceled() => "自動切り出しをキャンセルしました。";
-
     /// <summary>注釈を削除したことを通知する文言を取得する。</summary>
     /// <returns>通知の文言。</returns>
     /// <remarks>

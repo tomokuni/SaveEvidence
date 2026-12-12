@@ -13,7 +13,6 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Feature.TextRecognition;
 using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.SaveEvidence.App.Core.Services;
-using EsUtil.SaveEvidence.Parts.LineDetection;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -258,19 +257,6 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasSelection;
 
-    /// <summary>自動切り出しモード中かどうか（検出した矩形を表示中）。</summary>
-    [ObservableProperty]
-    private bool _isAutoCropActive;
-
-    /// <summary>自動切り出しで検出された矩形候補群（画像座標 <see cref="EsRectInt"/>・閉区間・面積昇順）。</summary>
-    /// <value>4 辺が矩形を構成する候補のみ。 座標の重複は統合し、最大 256 件に制限される。</value>
-    [ObservableProperty]
-    private IReadOnlyList<EsRectInt> _detectedRects = [];
-
-    /// <summary>現在ホバー中の矩形（複数矩形内にある場合は最も面積の小さいもの）。 なければ null。</summary>
-    [ObservableProperty]
-    private EsRectInt? _hoveredRect;
-
     /// <summary>ステータスメッセージ（自動切り出しの検出結果・案内）。</summary>
     [ObservableProperty]
     private string _statusMessage = "";
@@ -492,10 +478,6 @@ public sealed partial class MainViewModel : ObservableObject
         _previousPreviewImage?.Dispose();
         _previousPreviewImage = null;
 
-        // 画像変更時は自動切り出しの検出矩形・モードを無効化する（既存画像に対する検出結果のため）
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
         StatusMessage = "";
 
         // 自動保存が有効なら、画像が変わった時点で保存する
@@ -687,118 +669,6 @@ public sealed partial class MainViewModel : ObservableObject
             // 切り出した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
             _ = CopyResultToClipboardAsync();
         }
-    }
-
-    /// <summary>プレビュー画像を LineDetection で検出し、ウィンドウ矩形の候補を表示する。</summary>
-    /// <remarks>
-    /// LineDetection（<see cref="LogicLineDetector"/>）で水平・垂直の辺を検出し、<br/>
-    /// 矩形（ウィンドウの 4 辺）の候補を復元して画像上に水色で表示する。<br/>
-    /// ユーザーが矩形内でダブルクリックすると、その矩形で切り出す（<see cref="ConfirmAutoCrop"/>）。<br/>
-    /// マウス位置が複数矩形内にある場合は、<see cref="HoveredRect"/>（面積最小）が赤色で強調される。<br/>
-    /// 検出結果が空の場合は <see cref="StatusMessage"/> に通知する。
-    /// </remarks>
-    [RelayCommand]
-    private void AutoCropWindow()
-    {
-        if (PreviewImage is not { } image)
-        {
-            return;
-        }
-
-        // 検出器は読み取りの面（EsReadOnlyBitmap）を入力として受け取るため、プレビューをそのまま渡せる
-        // LineDetection で水平・垂直の辺（線分）を検出し、矩形（ウィンドウの 4 辺）を復元する
-        var detector = new LogicLineDetector();
-        var results = detector.Detect(image);
-
-        var rects = TryReconstructRects(results);
-        DetectedRects = rects;
-        IsAutoCropActive = rects.Count > 0;
-        HoveredRect = null;
-
-        StatusMessage = rects.Count > 0
-            ? StatusMessages.AutoCropDetected(rects.Count)
-            : StatusMessages.AutoCropNotFound();
-    }
-
-    /// <summary>検出された線分から矩形（ウィンドウの 4 辺）の候補を復元する。</summary>
-    /// <param name="results">検出された線分一覧。</param>
-    /// <returns>復元した矩形候補の一覧（画像座標・閉区間 <see cref="EsRectInt"/>。 面積昇順・最大 256 件）。</returns>
-    /// <remarks>
-    /// 線分→矩形復元のロジックは <see cref="LineRectangleReconstructor"/>（純粋クラス）へ委譲する（単一所有・DRY）。<br/>
-    /// 本メソッドはホストからの呼び出し窓口（アプリ固有の委譲）として維持する。
-    /// </remarks>
-    internal static IReadOnlyList<EsRectInt> TryReconstructRects(IReadOnlyList<LineDetectionResult> results)
-        => LineRectangleReconstructor.Reconstruct(results);
-
-    /// <summary>指定座標（画像ピクセル）を含む自動切り出しの検出矩形を求める。</summary>
-    /// <param name="x">X 座標（画像ピクセル。 対象座標）。</param>
-    /// <param name="y">Y 座標（画像ピクセル。 対象座標）。</param>
-    /// <returns>座標を含む矩形のうち面積が最小のもの。 含む矩形がない場合は null。</returns>
-    /// <remarks>
-    /// 自動切り出しのホバー強調（<see cref="HoveredRect"/>）とダブルクリックの確定・キャンセル判定で共用する。<br/>
-    /// 複数の矩形が重なる場合は<b>面積が最小</b>のものを選ぶ（内側のウィンドウを優先するため）。<br/>
-    /// 各辺は<b>閉区間</b>として扱う（右端・下端のピクセルも矩形に含める）。<br/>
-    /// 判定を UI 側で重複実装しないよう、本メソッドを単一の所有者とする（両 UI が呼び出す）。
-    /// </remarks>
-    public EsRectInt? HitDetectedRect(double x, double y)
-    {
-        EsRectInt? hit = null;
-        var hitArea = long.MaxValue;
-
-        foreach (var rect in DetectedRects)
-        {
-            if (x < rect.X || x > rect.Right || y < rect.Y || y > rect.Bottom)
-            {
-                continue;
-            }
-
-            var area = (long)rect.Width * rect.Height;
-            if (area < hitArea)
-            {
-                hitArea = area;
-                hit = rect;
-            }
-        }
-
-        return hit;
-    }
-
-    /// <summary>確定したウィンドウ矩形でプレビュー画像を切り出す。</summary>
-    /// <param name="bounds">確定した矩形領域（画像座標 <see cref="EsRectInt"/>）。</param>
-    [RelayCommand]
-    private void ConfirmAutoCrop(EsRectInt bounds)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return;
-        }
-
-        // 検出モードを終了し、確定した矩形で切り出す（BeforeEditAction → Crop → 画像差し替え）
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
-        StatusMessage = "";
-
-        // 通知は画像の差し替えより後に行う（画像の差し替えは StatusMessage を空にするため）
-        if (ApplyPixelEdit(srcData => srcData.Crop(bounds.X, bounds.Y, bounds.Width, bounds.Height)))
-        {
-            StatusMessage = StatusMessages.CropCompleted(bounds.Width, bounds.Height);
-
-            // 切り出した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
-            _ = CopyResultToClipboardAsync();
-        }
-    }
-
-    /// <summary>自動切り出しモードをキャンセルする。</summary>
-    [RelayCommand]
-    private void CancelAutoCrop()
-    {
-        // モードに入っていないときは通知しない（画像変更などの内部的な後片付けと区別する）
-        var wasActive = IsAutoCropActive;
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
-        StatusMessage = wasActive ? StatusMessages.AutoCropCanceled() : "";
     }
 
     /// <summary>ピクセル編集（切出し等）を適用する（BeforeEditAction → 変換 → 画像差し替え）。</summary>

@@ -1,4 +1,3 @@
-using DrawingColor = System.Drawing.Color;
 using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
@@ -11,7 +10,6 @@ using EsUtil.SaveEvidence.App.WinUI3.Icons;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
 using EsUtil.SaveEvidence.App.WinUI3.Services;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
@@ -56,9 +54,6 @@ internal static class CapturePage
     /// <summary>追加メニューを開いた押下を、外側の押下と見なさない猶予（ミリ秒）。</summary>
     private const long OutsidePressGraceMs = 300;
 
-    /// <summary>自動切り出しの検出矩形の枠線の太さ（DIP）。</summary>
-    private const double AutoCropBorderThickness = 2;
-
     /// <summary>ズーム スライダの最小値（%）。</summary>
     private const double ZoomSliderMinimum = 10;
 
@@ -70,15 +65,6 @@ internal static class CapturePage
 
     /// <summary>ファイル名テンプレートの幅に足す左右の余白（DIP・枠とカーソル分）。 Avalonia 版と同じ値。</summary>
     private const double TemplateHorizontalPadding = 24;
-
-    /// <summary>自動切り出しの検出矩形の枠線色（水色・不透明）。</summary>
-    private static readonly DrawingColor s_autoCropBorder = DrawingColor.FromArgb(255, 0, 191, 255);
-
-    /// <summary>自動切り出しの検出矩形の枠線色（ホバー中・赤・不透明）。</summary>
-    private static readonly DrawingColor s_autoCropHoverBorder = DrawingColor.FromArgb(255, 255, 59, 48);
-
-    /// <summary>自動切り出しの検出矩形の塗り色（ホバー中・赤 16%）。</summary>
-    private static readonly DrawingColor s_autoCropHoverFill = DrawingColor.FromArgb(40, 255, 59, 48);
 
     /// <summary>ステータスの通知メッセージの色。</summary>
     private static readonly Color s_announceColor = Color.FromArgb(255, 0, 122, 204);
@@ -608,7 +594,6 @@ internal static class CapturePage
         var textRecognitionTable = CreateMenuItem("Text - 表としてコピー", null, () => _ = viewModel.CopyRecognizedTextTableAsync());
         var textRecognitionSingleLine = CreateMenuItem("Text - 1 行にまとめてコピー", null, () => _ = viewModel.CopyRecognizedTextSingleLineAsync());
         var textRecognitionHide = CreateMenuItem("Text - 重ね表示を終了", null, () => viewModel.CloseTextRecognitionCommand.Execute(null));
-        var autoCrop = CreateMenuItem("Crop - 自動切り出し", null, () => viewModel.AutoCropWindowCommand.Execute(null));
 
         flyout.Items.Add(save);
         flyout.Items.Add(openAnnotations);
@@ -630,7 +615,6 @@ internal static class CapturePage
         flyout.Items.Add(textRecognitionTable);
         flyout.Items.Add(textRecognitionSingleLine);
         flyout.Items.Add(textRecognitionHide);
-        flyout.Items.Add(autoCrop);
 
         // 画像の状態に追従して可否を更新する
         void Apply()
@@ -646,7 +630,6 @@ internal static class CapturePage
             textRecognitionTable.IsEnabled = viewModel.HasTextRecognition;
             textRecognitionSingleLine.IsEnabled = viewModel.HasTextRecognition;
             textRecognitionHide.IsEnabled = viewModel.IsTextRecognitionVisible;
-            autoCrop.IsEnabled = viewModel.HasPreviewImage;
             deleteAnnotation.IsEnabled = annotation.Layer.Selected is not null;
         }
 
@@ -697,8 +680,8 @@ internal static class CapturePage
     /// <param name="annotation">生成した注釈の編集コントロール（ツールバーと保存から使う）。</param>
     /// <returns>プレビューのホスト要素。</returns>
     /// <remarks>
-    /// 1. 切り出しビューへ画像・中央寄せ・自動切り出しの矩形を与える。<br/>
-    /// 2. カーソル移動でステータスの座標と自動切り出しのホバー対象を更新する。<br/>
+    /// 1. 切り出しビューへ画像・中央寄せを与える。<br/>
+    /// 2. カーソル移動でステータスの座標を更新する。<br/>
     /// 3. 設定の変更（外観・中央寄せ）を撮影セッションとプレビューへ反映する。
     /// </remarks>
     private static FrameworkElement BuildPreview(
@@ -715,17 +698,6 @@ internal static class CapturePage
         var crop = new CropViewControl();
         cropView = crop;
         crop.Logger = s_logger;
-
-        // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を与える。
-        // 色・太さ・表示可否は描画にだけ必要な設定であり、描画手順はコントロールが単一所有する
-        // 枠線は外枠（注目矩形の辺）で描く（提示層の外観は内側だけの枠線を持たない）。
-        crop.HighlightAppearance = CropViewControl.HighlightDefaultAppearance with
-        {
-            InnerMaskColor = s_autoCropHoverFill,
-            BorderColor = s_autoCropHoverBorder,
-            BorderThickness = AutoCropBorderThickness,
-            ShowBorder = true,
-        };
 
         // 画像の無い部分（プレビューの下地）の色を他の UI 版と同じにする。
         // 色は AppPalette（App.Core）が単一所有する。 テーマが変わったら塗り直す
@@ -765,19 +737,6 @@ internal static class CapturePage
         };
         settings.PropertyChanged += applyCenterAlign;
 
-        void SyncRects()
-        {
-            // ホバー中の 1 件はコントロール側の強調（枠線 + 半透明の塗り）へ委ねる
-            var hovered = viewModel.IsAutoCropActive ? viewModel.HoveredRect : null;
-            crop.Rects = (OverlayRect[])[.. viewModel.DetectedRects
-                .Where(rect => rect != hovered)
-                .Select(rect => new OverlayRect(
-                    new EsRect(rect.X, rect.Y, rect.Width, rect.Height), OverlayLineStyle.Solid,
-                    s_autoCropBorder, DrawingColor.Transparent, AutoCropBorderThickness))];
-
-            crop.HighlightSourceRect = hovered?.ToEsRect();
-        }
-
         var host = new Grid { Background = new SolidColorBrush(Colors.Transparent) };
         host.Children.Add(crop);
 
@@ -806,11 +765,6 @@ internal static class CapturePage
                     // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
                     textOverlay.Source = viewModel.PreviewImage;
                     break;
-                case nameof(MainViewModel.IsAutoCropActive):
-                case nameof(MainViewModel.DetectedRects):
-                case nameof(MainViewModel.HoveredRect):
-                    SyncRects();
-                    break;
                 default:
                     break;
             }
@@ -825,7 +779,6 @@ internal static class CapturePage
         // （注釈レイヤーがプレビュー領域の入力の所有者である）。
 
         crop.Source = viewModel.PreviewImage;
-        SyncRects();
         crop.CenterAlign = settings.CenterAlign;
 
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文の編集と書式バーをまとめて持つ。
@@ -891,39 +844,12 @@ internal static class CapturePage
                 case AnnotationPreviewGesture.DragEnd:
                     crop.EndPan();
                     break;
+                case AnnotationPreviewGesture.Hover:
+                    UpdatePointerText(viewModel, crop.ZoomView, position);
+                    break;
                 case AnnotationPreviewGesture.Wheel:
                     crop.ForwardWheel(
                         new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, position);
-                    break;
-                case AnnotationPreviewGesture.Hover:
-                    UpdatePointerText(viewModel, crop.ZoomView, position);
-                    if (viewModel.IsAutoCropActive)
-                    {
-                        var hovered = FindAutoCropHit(viewModel, crop.ZoomView, position);
-                        if (viewModel.HoveredRect != hovered)
-                        {
-                            viewModel.HoveredRect = hovered;
-                        }
-                    }
-
-                    break;
-                case AnnotationPreviewGesture.Leave:
-                    viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-                    viewModel.HoveredRect = null;
-                    break;
-                case AnnotationPreviewGesture.DoubleClick:
-                    if (viewModel.IsAutoCropActive)
-                    {
-                        if (FindAutoCropHit(viewModel, crop.ZoomView, position) is { } autoCropHit)
-                        {
-                            viewModel.ConfirmAutoCropCommand.Execute(autoCropHit);
-                        }
-                        else
-                        {
-                            viewModel.CancelAutoCropCommand.Execute(null);
-                        }
-                    }
-
                     break;
             }
         }
@@ -1470,34 +1396,6 @@ internal static class CapturePage
         var content = view.ClientToDisplayedSource(cursorDip);
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
-    }
-
-    /// <summary>プレビュー上のカーソル位置にある自動切り出しの矩形（面積が最小のもの）を求める。</summary>
-    /// <param name="viewModel">アプリのメイン ViewModel（検出矩形の保持元）。</param>
-    /// <param name="view">プレビュー（座標変換と画像矩形の取得元）。</param>
-    /// <param name="cursorDip">カーソル位置（プレビューのローカル DIP）。</param>
-    /// <returns>カーソル位置を含む矩形（面積が最小）。 画像外・矩形なしの場合は null。</returns>
-    private static EsRectInt? FindAutoCropHit(MainViewModel viewModel, ZoomViewControl view, EsPoint cursorDip)
-    {
-        if (viewModel.PreviewImage is not { } image)
-        {
-            return null;
-        }
-
-        var imageRect = view.ImageRectViewport();
-        var localX = cursorDip.X - imageRect.X;
-        var localY = cursorDip.Y - imageRect.Y;
-        if (localX < 0 || localY < 0 || localX >= imageRect.Width || localY >= imageRect.Height)
-        {
-            return null;
-        }
-
-        var content = view.ClientToDisplayedSource(cursorDip);
-
-        // 矩形の判定（複数の中から面積が最小のものを選ぶ）はコアが単一所有する
-        return viewModel.HitDetectedRect(
-            Math.Clamp(content.X, 0, image.Width - 1),
-            Math.Clamp(content.Y, 0, image.Height - 1));
     }
 
     /// <summary>ステータス バー・ツールバーのラベルを生成する。</summary>

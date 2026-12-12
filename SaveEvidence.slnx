@@ -49,11 +49,6 @@
     <Project Path="src/Parts.CapturePreview.ControlWinUI3/tests/Parts.CapturePreview.ControlWinUI3.Tests.csproj" />
   </Folder>
 
-  <Folder Name="/src/Parts.LineDetection/">
-    <Project Path="src/Parts.LineDetection/sample/Parts.LineDetection.Sample.csproj" />
-    <Project Path="src/Parts.LineDetection/src/Parts.LineDetection.csproj" />
-    <Project Path="src/Parts.LineDetection/tests/Parts.LineDetection.Tests.csproj" />
-  </Folder>
   <Folder Name="/src/Parts.CapturePreview.ControlAvaloniaUI/">
     <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/sample/Parts.CapturePreview.ControlAvaloniaUI.Sample.csproj" />
     <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/src/Parts.CapturePreview.ControlAvaloniaUI.csproj" />

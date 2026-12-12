@@ -81,8 +81,6 @@
          版を動かす理由は「EsUtil が要求するランタイムの版以上にする」ことだけである。
          EsUtil の版を上げたら本行も追随させる（規則は .github/RELEASE.md「依存関係の更新」）。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
-    <PackageVersion Include="OpenCvSharp5" Version="5.0.0.20261109" />
-    <PackageVersion Include="OpenCvSharp5.runtime.win.slim" Version="5.0.0.20261109" />
     <PackageVersion Include="Serilog" Version="4.4.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />

@@ -38,8 +38,6 @@
     <PackageReference Include="EsUtil.Feature.TextRecognition.OneOcr" />
     <!-- 文字認識の代替エンジン（RapidOCR / ONNX Runtime）。 モデルはアプリの models/rapidocr に置く -->
     <PackageReference Include="EsUtil.Feature.TextRecognition.RapidOcr" />
-    <!-- 自動切り出しの矩形検出（LineDetection は UI 非依存） -->
-    <ProjectReference Include="..\..\Parts.LineDetection\src\Parts.LineDetection.csproj" />
   </ItemGroup>
 
 

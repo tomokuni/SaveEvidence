@@ -45,14 +45,4 @@ public class StatusMessagesTests
     internal void SaveUnavailable_はテンプレートが有効なら状態を説明する()
         => Assert.Contains("保存できる状態ではありません", StatusMessages.SaveUnavailable(false, null), StringComparison.Ordinal);
 
-    [Fact]
-    internal void AutoCropDetected_は件数を含む()
-        => Assert.Contains("3", StatusMessages.AutoCropDetected(3), StringComparison.Ordinal);
-
-    [Fact]
-    internal void AutoCropNotFound_とAutoCropCanceled_は空でない()
-    {
-        Assert.False(string.IsNullOrWhiteSpace(StatusMessages.AutoCropNotFound()));
-        Assert.False(string.IsNullOrWhiteSpace(StatusMessages.AutoCropCanceled()));
-    }
 }

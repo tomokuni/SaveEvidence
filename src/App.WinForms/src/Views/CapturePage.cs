@@ -11,7 +11,6 @@ using EsUtil.SaveEvidence.App.WinForms.Logging;
 using EsUtil.SaveEvidence.App.WinForms.Services;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
@@ -25,7 +24,7 @@ namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
 /// <summary>キャプチャページ（撮影 / 切り出し / ズーム / ルーペ / 履歴）。</summary>
 /// <remarks>
-/// <b>構成</b>: ツールバー（保存・撮影 3 種・切り出し・自動切り出し）/ プレビュー（ズーム可能な切り出しビュー）/<br/>
+/// <b>構成</b>: ツールバー（保存・撮影 3 種・切り出し）/ プレビュー（ズーム可能な切り出しビュー）/<br/>
 /// ステータスバー（座標・画像サイズ・保存状態・通知・拡大率）。<br/>
 /// <b>撮影</b>: 実行を撮影セッション（ファサード）へ委ね、確定した画像は <c>CaptureCompleted</c>（同期）で反映する。<br/>
 /// 反映はオーナーの再表示より前に起きるため、画像を差し替えてからアプリが再表示される。<br/>
@@ -35,12 +34,6 @@ namespace EsUtil.SaveEvidence.App.WinForms.Views;
 /// </remarks>
 internal static class CapturePage
 {
-    /// <summary>自動切り出しの検出矩形の枠線色（水色・不透明）。</summary>
-    private static readonly Color s_autoCropBorder = Color.FromArgb(255, 0, 191, 255);
-
-    /// <summary>自動切り出しの検出矩形の枠線の太さ（DIP）。</summary>
-    private const double AutoCropBorderThickness = 2.0;
-
     /// <summary>ファイル名テンプレートの最小幅（DIP）。 4 つの UI 版で共通。</summary>
     private const double TemplateMinWidth = 100;
 
@@ -549,10 +542,6 @@ internal static class CapturePage
                     break;
                 case AnnotationPreviewGesture.Leave:
                     viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-                    viewModel.HoveredRect = null;
-                    break;
-                case AnnotationPreviewGesture.DoubleClick:
-                    OnCanvasDoubleClick(position);
                     break;
             }
         }
@@ -575,7 +564,6 @@ internal static class CapturePage
         }
         // 入力はズームビューが受け取る（切り出しビュー自身は子へ入力を渡すだけのため）
         crop.ZoomView.MouseMove += (_, e) => OnPointerMoved(e.Location);
-        crop.ZoomView.MouseDoubleClick += (_, e) => OnCanvasDoubleClick(e.Location);
         // 注釈レイヤーが入力を受ける間も、ポインタ位置の表示・ホイールのズーム・ドラッグのパンを
         // プレビューへ渡す（レイヤーは透過するが、編集コントロールが受け取るためここで転送する）。
         annotation.MouseMove += (_, e) => OnPointerMoved(e.Location);
@@ -600,11 +588,6 @@ internal static class CapturePage
                 SyncAnnotation();
             }
 
-            if (e.PropertyName is nameof(MainViewModel.DetectedRects) or nameof(MainViewModel.IsAutoCropActive))
-            {
-                ApplyAutoCropRects();
-            }
-
             // 保存後のインクリメント等、ViewModel 側で変わったテンプレートを入力欄へ戻す
             // （戻さないと、次に入力した文字列で古い値が上書きされ、番号が戻る）
             if (e.PropertyName is nameof(MainViewModel.FileNameTemplateText)
@@ -617,7 +600,6 @@ internal static class CapturePage
         };
 
         ApplyAppearance();
-        ApplyAutoCropRects();
         crop.Source = viewModel.PreviewImage;
         UpdateStatus();
 
@@ -816,45 +798,7 @@ internal static class CapturePage
             viewModel.CropPreviewCommand.Execute(rect);
         }
 
-        // ウィンドウ枠の自動検出を実行・キャンセルする（通知はコアが行う）。
-        void AutoCrop()
-        {
-            // 実行中は同じ操作でキャンセルする（状態の判定はコアのプロパティに従う）
-            if (viewModel.IsAutoCropActive)
-            {
-                viewModel.CancelAutoCropCommand.Execute(null);
-                return;
-            }
-
-            viewModel.AutoCropWindowCommand.Execute(null);
-        }
-
-        // 検出矩形とホバーの強調をオーバーレイへ反映する。
-        void ApplyAutoCropRects()
-        {
-            if (!viewModel.IsAutoCropActive)
-            {
-                crop.Rects = [];
-                crop.HighlightSourceRect = null;
-                return;
-            }
-
-            List<OverlayRect> rects = [];
-            foreach (var rect in viewModel.DetectedRects)
-            {
-                rects.Add(new OverlayRect(
-                    EsRect.FromRectInt(rect),
-                    OverlayLineStyle.Solid,
-                    s_autoCropBorder,
-                    s_autoCropBorder,
-                    AutoCropBorderThickness));
-            }
-
-            crop.Rects = rects;
-            crop.HighlightSourceRect = ToEsRect(viewModel.HoveredRect);
-        }
-
-        // カーソル移動を座標表示とホバーの強調へ反映する。
+        // カーソル移動を座標表示へ反映する。
         void OnPointerMoved(Point location)
         {
             // クライアント座標（物理ピクセル）→ ビューポート座標（DIP）→ 対象座標（元画像ピクセル）の順に変換する
@@ -872,49 +816,12 @@ internal static class CapturePage
             {
                 viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
                 UpdateStatus();
-                if (viewModel.IsAutoCropActive)
-                {
-                    viewModel.HoveredRect = null;
-                    crop.HighlightSourceRect = null;
-                }
-
                 return;
             }
 
             viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
                 (int)Math.Round(source.X), (int)Math.Round(source.Y));
             UpdateStatus();
-
-            if (!viewModel.IsAutoCropActive)
-            {
-                return;
-            }
-
-            var hovered = viewModel.HitDetectedRect(source.X, source.Y);
-            if (viewModel.HoveredRect != hovered)
-            {
-                viewModel.HoveredRect = hovered;
-                crop.HighlightSourceRect = ToEsRect(hovered);
-            }
-        }
-
-        // プレビューの 2 回押しで自動切り出しの矩形を確定・キャンセルする。
-        void OnCanvasDoubleClick(Point location)
-        {
-            if (!viewModel.IsAutoCropActive)
-            {
-                return;
-            }
-
-            var source = crop.ClientToSource(new EsPoint(location.X, location.Y));
-            var hit = viewModel.HitDetectedRect(source.X, source.Y);
-            if (hit is { } rect)
-            {
-                viewModel.ConfirmAutoCropCommand.Execute(rect);
-                return;
-            }
-
-            viewModel.CancelAutoCropCommand.Execute(null);
         }
 
         // メニュー（画像の操作・撮影・切り出し）を組み立てる。
@@ -955,7 +862,6 @@ internal static class CapturePage
             AddMenuItem(menuStrip, "Text - 表としてコピー", "", () => _ = viewModel.CopyRecognizedTextTableAsync());
             AddMenuItem(menuStrip, "Text - 1 行にまとめてコピー", "", () => _ = viewModel.CopyRecognizedTextSingleLineAsync());
             AddMenuItem(menuStrip, "Text - 重ね表示を終了", "", () => viewModel.CloseTextRecognitionCommand.Execute(null));
-            AddMenuItem(menuStrip, "Crop - 自動切り出し", "", AutoCrop);
             menuStrip.Items.Add(new ToolStripSeparator());
             AddMenuItem(menuStrip, "ファイル名テンプレートを編集", "", () => templateBox.Focus());
             return menuStrip;
@@ -1003,12 +909,6 @@ internal static class CapturePage
 
             if ((keyData & Keys.Control) != Keys.Control)
             {
-                if (key == Keys.Escape && viewModel.IsAutoCropActive)
-                {
-                    viewModel.CancelAutoCropCommand.Execute(null);
-                    return true;
-                }
-
                 return false;
             }
 
@@ -1222,10 +1122,4 @@ internal static class CapturePage
         menu.Items.Add(item);
         return item;
     }
-
-    /// <summary>コアの整数矩形を小数の矩形へ変換する。</summary>
-    /// <param name="rect">変換する矩形。 null の場合は null。</param>
-    /// <returns>変換した矩形。</returns>
-    private static EsRect? ToEsRect(EsRectInt? rect)
-        => rect is { } value ? EsRect.FromRectInt(value) : null;
 }

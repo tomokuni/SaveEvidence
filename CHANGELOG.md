@@ -5,6 +5,11 @@
 
 ## 0.10.0（未公開）
 
+### 変更（破壊的）
+
+- **自動切り出し（`Crop - 自動切り出し`）を削除しました**（4 つの UI 版）。 検出精度が実用の水準に届かなかったためです。 機能とともに `Parts.LineDetection` プロジェクト（線分検出・矩形復元・サンプル・テスト）と、その唯一の依存である **OpenCvSharp（`OpenCvSharpExtern.dll`・約 62 MB）** を削除しました。 配布物へネイティブ DLL を同梱する必要がなくなり、起動時の読み込みも減ります。 画像の切り出し（`Crop - 切り出し`・`Ctrl+R`）は従来どおり使えます。
+- **`MainViewModel` から自動切り出しの公開メンバーを削除しました**（破壊的変更）。 `DetectedRects` / `IsAutoCropActive` / `HoveredRect`、`AutoCropWindowCommand` / `ConfirmAutoCropCommand` / `CancelAutoCropCommand`、`HitDetectedRect` と、`StatusMessages` の `AutoCropDetected` / `AutoCropNotFound` / `AutoCropCanceled` です。
+
 ### 追加
 
 - **文字認識（OCR）を追加しました**（4 つの UI 版）。 キャプチャ ページのツールバーの文字認識ボタン（メニューの「Text - 文字認識」）で、プレビューの画像から日本語・英数字を取り出し、**認識した文字を画像の上の同じ位置へ重ねて表示**します（**画像の位置以外は覆いません**。 Snipping Tool と同じ見え方）。 **重ねた文字はドラッグで選択でき**（ダブルクリックで語を選択。 `Ctrl+A` で全選択）、選んだ範囲だけをコピーできます（選んでいなければ全体）。 コピーはツールバーのボタン・メニュー・`Ctrl+C` で行い、**表としてコピー（タブ区切り。 Excel へ貼れる）**と**1 行にまとめてコピー**も用意しました。 保存済みの画像では `<画像名>.ocr.json` へ残します（開き直すと重ね表示を再現します。 画像の寸法が一致する場合だけ）。 認識は Windows の OCR（`Windows.Media.Ocr`）をローカルで使うため、追加のモデル・ダウンロードはありません（**Windows の OCR 言語**が必要です。 無い場合はボタンが無効になり、理由をツールチップで表示します）。

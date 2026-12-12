@@ -141,8 +141,6 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 
 `Parts.CapturePreview.Core` は**撮影スタックの UI 非依存層**です。 撮影・切り出し・画像ビューポート・領域選択の規則に加え、製品の設定型（`CaptureSettings`）と提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）を橋渡しする写像（`Presentation/`。 `CapturePaintMapper` / `SelectionOverlayChildValues` / 付加情報ラベルの配置指示）を持ちます。 写像は**製品の設定型と提示層の外観型の両方を参照できる唯一の層**（両 UI から参照できる UI 非依存層）に置くことで、UI ごとに写像が分かれて**片方だけ漏れる事態**を防ぎます（詳細は [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)）。
 
-`LineDetection` は画像処理ライブラリであり、本 3 層には含めません（`EsUtil.Platform.Core` のみに依存します）。
-
 ## 6. 各層のドキュメント
 
 | コントロール | Core（提示を含む） |

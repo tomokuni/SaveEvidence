@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using DrawingColor = System.Drawing.Color;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -25,7 +24,6 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.DependencyInjection;
@@ -213,19 +211,8 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
 
         // 注釈の無い場所の右クリックは、その位置を左上とする注釈の追加メニューを出す
-        // （切り出し中・自動切り出し中は、それぞれの操作を優先する）。
+        // （切り出し中はその操作を優先する）。
         AnnotationEditor.Layer.AddMenuRequested += (_, e) => OnPreviewRightPressed(new Point(e.X, e.Y));
-
-        // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を CropViewControl へ与える。
-        // 色・枠線の太さ・表示可否は描画にだけ必要な設定であり、強調の描画手順は CropViewControl（Parts）が単一所有する。
-        // 枠線は外枠（注目矩形の辺）で描く（提示層の外観は内側だけの枠線を持たない）。
-        CropView.HighlightAppearance = CropViewControl.HighlightDefaultAppearance with
-        {
-            InnerMaskColor = s_autoCropHoverFillColor,
-            BorderColor = s_autoCropHoverBorderColor,
-            BorderThickness = AutoCropStrokeThickness,
-            ShowBorder = true,
-        };
 
         // ズーム率の変化をスライダ・⊕⊖ ボタン・ViewModel へ反映する
         // （CropViewControl は特定コントロールに依存しないため、ホスト側で同期する）
@@ -261,12 +248,6 @@ public sealed partial class CapturePage : UserControl
                 case nameof(MainViewModel.SaveFolderPath):
                     // 保存先フォルダの変更を保存ボタンの ToolTip に反映する
                     UpdateSaveButtonToolTip();
-                    break;
-                case nameof(MainViewModel.IsAutoCropActive):
-                case nameof(MainViewModel.DetectedRects):
-                case nameof(MainViewModel.HoveredRect):
-                    // 自動切り出しの矩形オーバーレイを更新する
-                    UpdateAutoCropOverlay();
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.TextRecognitionSelection):
@@ -411,13 +392,12 @@ public sealed partial class CapturePage : UserControl
         return result;
     }
 
-    /// <summary>メニューを開かずに効く Ctrl ショートカットと Escape（自動切り出しのキャンセル）を処理する。</summary>
+    /// <summary>メニューを開かずに効く Ctrl ショートカットを処理する。</summary>
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">キーイベント。</param>
     /// <remarks>
     /// Ctrl + メニューのアクセラレータ文字（S/C/V/Z/Y/R）の組み合わせで動作する。<br/>
     /// Capture 系（スクリーン / ウィンドウ / 範囲選択）はグローバルホットキー（WM_HOTKEY）で動作するため対象外。<br/>
-    /// Escape は自動切り出し中のキャンセルとして扱う（切り出しモードの Escape と同じ操作）。<br/>
     /// テキスト入力中（<see cref="FileNameTemplateBox"/> 等）はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視する。<br/>
     /// Alt はメニュー展開用のため使用しない（Alt アクセラレータは Header の (_X) 削除で無効化済み）。<br/>
     /// 修飾キー判定は <see cref="IsCtrlShortcut"/> に委譲する（単体テスト対象）。
@@ -426,16 +406,6 @@ public sealed partial class CapturePage : UserControl
     {
         // 表示されていないページのショートカットは発火させない（ウィンドウで受けているため）
         if (!IsEffectivelyVisible || _viewModel is null) return;
-
-        // 自動切り出し中は Escape でキャンセルする（切り出しモードと同じ操作）。
-        // 自動切り出しはオーバーレイコントロールを持たない（ViewModel の状態で表示する）ため、
-        // テキスト入力中でも優先して処理する。
-        if (e.Key == Key.Escape && _viewModel.IsAutoCropActive)
-        {
-            e.Handled = true;
-            _viewModel.CancelAutoCropCommand.Execute(null);
-            return;
-        }
 
         // テキスト入力中はテキスト編集ショートカットを優先する（Ctrl+C/V/Z/Y 等を横取りしない）。
         // 保存（Ctrl+S）は文字編集のショートカットではないため、入力中でも行う
@@ -1396,19 +1366,17 @@ public sealed partial class CapturePage : UserControl
         CropView.ZoomPercent = zoom;
     }
 
-    /// <summary>ポインタ位置の対象座標（画像ピクセル）をステータスバーへ表示し、自動切り出しのホバーを更新する。</summary>
+    /// <summary>ポインタ位置の対象座標（画像ピクセル）をステータスバーへ表示する。</summary>
     /// <param name="position">ポインタ位置（プレビューの座標）。</param>
     /// <remarks>
     /// ビューポート座標 → コンテンツ座標（元画像ピクセル）の変換は CropView が行う。<br/>
-    /// 画像外（ビューポートの空き領域）では "-" を表示する。<br/>
-    /// 自動切り出し中は、同じ位置の検出矩形をホバーとして設定する（判定は <see cref="MainViewModel.HitDetectedRect"/> が単一所有する）。
+    /// 画像外（ビューポートの空き領域）では "-" を表示する。
     /// </remarks>
     private void UpdatePointerFromPosition(Point position)
     {
         if (_viewModel.PreviewImage is not { } image)
         {
             _viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-            UpdateAutoCropHover(null);
             return;
         }
 
@@ -1419,7 +1387,6 @@ public sealed partial class CapturePage : UserControl
             displayPoint.X >= imageRect.Width || displayPoint.Y >= imageRect.Height)
         {
             _viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-            UpdateAutoCropHover(null);
             return;
         }
 
@@ -1428,7 +1395,6 @@ public sealed partial class CapturePage : UserControl
         var x = (int)Math.Clamp(contentPos.X, 0, image.Size.Width - 1);
         var y = (int)Math.Clamp(contentPos.Y, 0, image.Size.Height - 1);
         _viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(x, y);
-        UpdateAutoCropHover(new Point(x, y));
     }
     // ====================================================================
     // ポインターイベント
@@ -1478,20 +1444,11 @@ public sealed partial class CapturePage : UserControl
                 break;
             case AnnotationPreviewGesture.Leave:
                 _viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-                UpdateAutoCropHover(null);
-                break;
-            case AnnotationPreviewGesture.DoubleClick:
-                // 自動切り出し中は、ダブルクリックでホバー中の矩形を確定する
-                if (_viewModel.IsAutoCropActive)
-                {
-                    ConfirmAutoCropAt(position);
-                }
-
                 break;
         }
     }
 
-    /// <summary>注釈の無い場所が右クリックされたときの処理（切り出し・自動切り出し・注釈の追加）。</summary>
+    /// <summary>注釈の無い場所が右クリックされたときの処理（切り出し・注釈の追加）。</summary>
     /// <param name="position">右クリックした位置（プレビューの座標）。</param>
     private void OnPreviewRightPressed(Point position)
     {
@@ -1503,99 +1460,9 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
-        if (_viewModel.IsAutoCropActive)
-        {
-            // 自動切り出しモード中は右クリックでキャンセルする
-            _viewModel.CancelAutoCropCommand.Execute(null);
-            return;
-        }
-
         ShowAnnotationAddMenu(position);
     }
 
-    /// <summary>自動切り出しモード中のダブルクリックで、領域内の最小矩形を確定する（領域外はキャンセル）。</summary>
-    /// <param name="position">ダブルクリックした位置（プレビューの座標）。</param>
-    /// <remarks>
-    /// クリック位置（対象座標）を含む矩形のうち<b>面積が最小</b>のものを確定し、
-    /// <see cref="MainViewModel.ConfirmAutoCropCommand"/> で切り出す。<br/>
-    /// 矩形を含まない領域のダブルクリックは<b>キャンセル</b>とする
-    /// （切り出しモードの「矩形外クリック: キャンセル」と同じ操作）。
-    /// </remarks>
-    private void ConfirmAutoCropAt(Point position)
-    {
-        var contentPos = ClientToSource(position);
-        if (_viewModel.HitDetectedRect(contentPos.X, contentPos.Y) is { } hit)
-        {
-            _viewModel.ConfirmAutoCropCommand.Execute(hit);
-            return;
-        }
-
-        _viewModel.CancelAutoCropCommand.Execute(null);
-    }
-    // ====================================================================
-    // 自動切り出し（LineDetection 矩形選択）
-    // ====================================================================
-
-    /// <summary>自動切り出しで検出された矩形の枠線色（通常・水色）。</summary>
-    private static readonly DrawingColor s_autoCropBorderColor = DrawingColor.FromArgb(255, 0, 191, 255);
-
-    /// <summary>自動切り出しでホバー中の矩形の枠線色（赤色）。</summary>
-    private static readonly DrawingColor s_autoCropHoverBorderColor = DrawingColor.FromArgb(255, 255, 59, 48);
-
-    /// <summary>自動切り出しでホバー中の矩形の塗り色（赤色の 16%）。</summary>
-    private static readonly DrawingColor s_autoCropHoverFillColor = DrawingColor.FromArgb(40, 255, 59, 48);
-
-    /// <summary>自動切り出しの矩形枠線の太さ（DIP）。</summary>
-    private const double AutoCropStrokeThickness = 2.0;
-
-    /// <summary>自動切り出しの矩形オーバーレイ（検出矩形の枠線とホバー強調）を更新する。</summary>
-    /// <remarks>
-    /// 1. 検出矩形の枠線は <see cref="CropViewControl.Rects"/> へ<b>対象座標</b>で渡す（座標変換は CropView が単一所有する）。<br/>
-    /// 2. ホバー中の 1 件は <see cref="CropViewControl.Rects"/> から外し、<see cref="CropViewControl.HighlightSourceRect"/> へ<br/>
-    ///    対象座標で渡す（強調の描画と座標変換は CropView が単一所有する。 外観は <see cref="CropViewControl.HighlightAppearance"/>）。<br/>
-    /// 3. 自動切り出しが無効な場合は強調を消し、矩形の一覧も空にする。
-    /// </remarks>
-    private void UpdateAutoCropOverlay()
-    {
-        var hovered = _viewModel.IsAutoCropActive ? _viewModel.HoveredRect : null;
-
-        // 検出矩形の枠線（ホバー中の 1 件を除く。 ホバー分は CropView の強調が描く）
-        CropView.Rects = _viewModel.IsAutoCropActive
-            ? [.. _viewModel.DetectedRects
-                .Where(rect => rect != hovered)
-                .Select(rect => new OverlayRect(
-                    new EsRect(rect.X, rect.Y, rect.Width, rect.Height), OverlayLineStyle.Solid,
-                    s_autoCropBorderColor, DrawingColor.Transparent, AutoCropStrokeThickness))]
-            : [];
-
-        // ホバー中の 1 件を強調する（DIP 座標への変換は CropView が単一所有する）
-        CropView.HighlightSourceRect = hovered?.ToEsRect();
-    }
-
-    /// <summary>自動切り出し中に、ポインタ位置（対象座標）の検出矩形をホバーとして設定する。</summary>
-    /// <param name="contentPos">ポインタ位置の対象座標（画像外の場合は null）。</param>
-    /// <remarks>
-    /// 矩形の判定（面積が最小のものを選ぶ）は <see cref="MainViewModel.HitDetectedRect"/>（コア）が単一所有する。<br/>
-    /// 値が変化した場合のみ設定する（変更通知経由の再描画を最小限にする）。
-    /// </remarks>
-    private void UpdateAutoCropHover(Point? contentPos)
-    {
-        if (!_viewModel.IsAutoCropActive || contentPos is not { } target)
-        {
-            if (_viewModel.HoveredRect is not null)
-            {
-                _viewModel.HoveredRect = null;
-            }
-
-            return;
-        }
-
-        var hovered = _viewModel.HitDetectedRect(target.X, target.Y);
-        if (_viewModel.HoveredRect != hovered)
-        {
-            _viewModel.HoveredRect = hovered;
-        }
-    }
     /// <summary>ビューポート座標を対象座標（元画像ピクセル）へ変換する。</summary>
     /// <param name="viewportPos">ビューポート座標。</param>
     /// <returns>対象座標。</returns>

@@ -27,7 +27,7 @@ rem  Prerequisite: linking for Native AOT needs link.exe from the Visual Studio 
 rem  tools.
 rem
 rem  Layout: all managed code is compiled into one exe.  The native libraries of Avalonia,
-rem  SkiaSharp and OpenCvSharp cannot be embedded into the exe, so they are distributed next
+rem  SkiaSharp cannot be embedded into the exe, so they are distributed next
 rem  to it.
 rem
 rem  Does not work with AOT (measured): resolving XAML at run time
@@ -48,7 +48,7 @@ rem Move from the script folder (buildScript) to the repository root.
 pushd "%~dp0.."
 
 rem Native AOT in a folder (managed code compiled to native; the native libraries of Avalonia,
-rem SkiaSharp and OpenCvSharp are distributed next to the exe).
+rem SkiaSharp is distributed next to the exe).
 rem The AOT flag is gated by SaveEvidencePublishAot in src\App.AvaloniaUI\src\App.AvaloniaUI.csproj:
 rem passing -p:PublishAot=true directly flows to the referenced projects (measured 2026-10-16).
 set "SE_MODES=aot"

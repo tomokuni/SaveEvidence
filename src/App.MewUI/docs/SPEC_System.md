@@ -35,7 +35,7 @@
 
 `App.MewUI` は、SaveEvidence の UI 層のみを **MewUI**（`Aprillz.MewUI`）で実装したホストアプリです。
 業務ロジック・状態・設定・画像コンテナは UI 非依存のコア（`App.Core` / `EsUtil.Platform.Core`（Win32 実装を含む） /
-`LineDetection`）が所有し、`App.MewUI` はそれらを組み立てて表示するだけです。
+`Parts.CapturePreview.Core`）が所有し、`App.MewUI` はそれらを組み立てて表示するだけです。
 
 Avalonia 版 `App.AvaloniaUI` と**同じコア**を使うため、設定ファイル・挙動・公開 API は UI 間で共通です。
 
@@ -78,7 +78,7 @@ Avalonia 版 `App.AvaloniaUI` と**同じコア**を使うため、設定ファ�
         │
         ▼
 ┌────────────────┐
-│  LineDetection │  線検出（UI 非依存）
+│ CapturePreview │  撮影・切り出し（UI 非依存）
 └────────────────┘
 
 （撮影・切り出しは Parts が担う）
@@ -96,7 +96,7 @@ App.MewUI ──> Parts.CapturePreview.ControlMewUI ──> Parts.CapturePreview
 
 `App.MewUI` は `Avalonia*` を参照しません。 Avalonia への依存は `EsUtil.Ui.AvaloniaUI.Interop`（アダプタ専用）と
 `App.AvaloniaUI`（Avalonia UI）のみに閉じています。 コアが UI 型を漏らしていないことは、
-`App.Core` / `EsUtil.Platform.Core` の依存先が OpenCvSharp・`System.Drawing.Color` 等に
+`App.Core` / `EsUtil.Platform.Core` の依存先が `System.Drawing.Color` 等に
 限られることで担保しています。
 
 ### 3.3 境界の変換
@@ -144,9 +144,9 @@ tests/
 | --- | --- |
 | `Program` | バックエンド / プラットフォームホストの登録、コアの組み立て、ホットキーの登録、`Application.Run`（起動時コールバックで配置を復元） |
 | `AppServices` | 共有するコアオブジェクトの束（DI コンテナを持たないため起動時に生成して渡す） |
-| `MainWindow` | ナビパネル（自前の合成。 アイコン + ページ名・選択背景）とページ内容の切り替え、タイトルバー（拡張クライアント領域 + ウィンドウボタン）、配置の復元と保存、自動切り出し中の Escape（キャンセル）の処理 |
+| `MainWindow` | ナビパネル（自前の合成。 アイコン + ページ名・選択背景）とページ内容の切り替え、タイトルバー（拡張クライアント領域 + ウィンドウボタン）、配置の復元と保存 |
 | `PageContent` | ページの要素と、表示のたびに実行する処理（設定の再読込・一覧の再構築）／**表示から外れるたびに実行する処理**／**起動後に一度だけ実行する処理（先読み）**の組。 表示から外れた処理はサムネイルの背景生成を非表示へ切り替えるために、先読みはページを開かずに一覧を構築して低負荷で準備するために使う（要素は `IsVisible` を切り替えるだけで再利用されるため、要素側では「隠れた」ことを検知できない） |
-| `CapturePage` | ツールバー・クロップビュー・切り出しオーバーレイ・ステータスの配置とコマンド接続。 自動切り出しの検出矩形（水色の実線・ホバーで「赤枠 + 半透明の赤塗り」）を `CropViewControl.Rects`（枠線）と `CropViewControl.HighlightSourceRect` / `HighlightAppearance`（ホバー強調）で表示し、矩形内のダブルクリックで確定、矩形外のダブルクリックでキャンセルする（Escape は `MainWindow` が処理する） |
+| `CapturePage` | ツールバー・クロップビュー・切り出しオーバーレイ・ステータスの配置とコマンド接続 |
 | `CaptureSessionControl`（`Parts.CapturePreview.ControlMewUI`） | 撮影と切り出しの Facade。 排他（同時に 1 つだけ）とセッションの寿命、および撮影サービスの生成を単一所有する。 撮影はオーナーのキャプチャ除外 + 退避 → キャプチャ → 選択オーバーレイ → 切り出し、切り出しは `CropViewControl` の領域選択 → 結果（`EsRectInt`）の返却を行う（結果の適用はページが担う） |
 | `ConfirmDialog` | 簡易確認ダイアログ（はい / いいえ）を表示して選択を返す。 `MainWindow` が `MainViewModel.ConfirmOverwriteAsync` へ配線する |
 | `ClickableToolTip` | クリックできるボタンへツールチップとクリック処理をまとめて登録する。 MewUI の不具合でツールチップ表示中の押下が取り消されるため、`Click` が発生しなかった押下を `MouseUp` で補完する |
@@ -499,7 +499,7 @@ sequenceDiagram
     OS->>FM: ポインタ退出 → ルーペを非表示にする
 ```
 
-**アプリが担うのは、セッションの開始と（自動切り出しの）検出矩形・強調の設定までです**。 ルーペの生成・位置決め・
+**アプリが担うのは、セッションの開始と外観の設定までです**。 ルーペの生成・位置決め・
 カーソル追従・後片付けはすべて `Parts.CapturePreview` が担います。
 
 ## 13. シーケンス図（履歴ページ）

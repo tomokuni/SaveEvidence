@@ -105,9 +105,6 @@
                                   Header="Text - 重ね表示を終了"
                                   IsEnabled="{Binding IsTextRecognitionVisible}"
                                   Click="OnTextRecognitionHideMenuClick"/>
-                        <MenuItem Header="Crop - 自動切り出し"
-                                  IsEnabled="{Binding CanCopy}"
-                                  Command="{Binding AutoCropWindowCommand}"/>
                     </MenuFlyout>
                 </Button.Flyout>
                 <TextBlock Text="☰" FontSize="16" VerticalAlignment="Center"/>
@@ -200,9 +197,7 @@
                  下地が背景になり、画像と影の間に白い線として見える）。 -->
 
             <!-- 高レベル複合コントロール（ズーム・パン・Fit + 領域選択 + ルーペを内包。ScrollViewer 不使用。
-                 ズーム率・座標変換・オーバーレイの配線を一本化した CropViewControl）
-                 自動切り出し（LineDetection 検出）のホバー強調も `HighlightSourceRect` / `HighlightAppearance` で
-                 本コントロールへ委譲する（ホストはコントロールを重ねない）。 -->
+                 ズーム率・座標変換・オーバーレイの配線を一本化した CropViewControl） -->
 <crop:CropViewControl x:Name="CropView"
                            Grid.Column="0"
                            Background="Transparent"/>
