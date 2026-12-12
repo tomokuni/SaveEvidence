@@ -70,6 +70,13 @@ public sealed partial class SettingsPage : UserControl
         // 保存先フォルダの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         SaveFolderHint.Text = SettingsMetrics.SaveFolderHint;
 
+        // フォルダの別名の補足（文言は SettingsMetrics（App.Core）が単一所有する）
+        FolderAliasHint.Text = SettingsMetrics.FolderAliasHint;
+
+        // フォルダの別名の表の編集（追加・削除・セルの書き換え）を保存する。
+        // セルの書き換えは Settings のプロパティ変更にならないため、一覧の Changed を購読する
+        _settingsService.Current.FolderAliases.Changed += (_, _) => _settingsService.Save();
+
         // ログ ファイルを表示するボタンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         LogFileHint.Text = SettingsMetrics.LogFileHint;
 
@@ -216,6 +223,12 @@ public sealed partial class SettingsPage : UserControl
         {
             Text = $"（{Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)}）",
             TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(8, 0, 0, 1),
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = "別名は「フォルダの別名」の表で増やせます（{名前} または {別名} で書けます）。",
+            TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(8, 0, 0, 6),
         });
 
@@ -254,6 +267,24 @@ public sealed partial class SettingsPage : UserControl
         });
 
         return panel;
+    }
+
+    /// <summary>フォルダの別名を 1 件追加する（表の「追加」ボタン）。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">イベント引数。</param>
+    /// <remarks>空の行を足す（名前と展開先は利用者が入力する）。 保存は一覧の <c>Changed</c> の購読が行う。</remarks>
+    private void OnAddFolderAliasClick(object? sender, RoutedEventArgs e)
+        => _settingsService.Current.FolderAliases.Add(new FolderAlias("", ""));
+
+    /// <summary>フォルダの別名を 1 件削除する（表の行の「削除」ボタン）。</summary>
+    /// <param name="sender">イベント送信元（行の <see cref="FolderAlias"/> を <c>DataContext</c> に持つ）。</param>
+    /// <param name="e">イベント引数。</param>
+    private void OnRemoveFolderAliasClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: FolderAlias alias })
+        {
+            _settingsService.Current.FolderAliases.Remove(alias);
+        }
     }
 
     /// <summary>フォルダ選択ダイアログを開く。</summary>

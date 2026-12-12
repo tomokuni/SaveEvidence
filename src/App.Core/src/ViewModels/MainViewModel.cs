@@ -173,6 +173,10 @@ public sealed partial class MainViewModel : ObservableObject
                 Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SaveEvidence");
         UpdateValidation();
         UpdateSaveFolderResolution();
+
+        // 別名（{名前}）の編集で保存先の解決結果を更新する（表のセルの編集はプロパティ変更を出さないため、
+        // 一覧の Changed を購読する。 購読しないと一覧・ツールチップ・枠の赤表示が古いまま残る）
+        settings.FolderAliases.Changed += (_, _) => RefreshSaveFolderResolution();
     }
 
     /// <summary>プレビュー画像（読み取りの面。 表示は表示境界で Avalonia/Parts の画像へ変換する）</summary>
@@ -235,18 +239,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>保存先フォルダパスのプレースホルダ（<c>{MyPictures}</c> 等）を展開する。</summary>
     /// <param name="path">プレースホルダを含む可能性のあるフォルダパス。</param>
+    /// <param name="aliases">別名の一覧（null の場合は展開しない）。</param>
     /// <returns>展開後のパス。 プレースホルダが無ければ入力をそのまま返す。</returns>
     /// <remarks>
-    /// 対応プレースホルダ: <c>{MyPictures}</c> → <see cref="Environment.SpecialFolder.MyPictures"/>。<br/>
-    /// 大文字小文字は区別しない（<c>{mypictures}</c> も展開する）。<br/>
+    /// 展開できる名前と展開先は <paramref name="aliases"/>（設定の <see cref="Settings.FolderAliases"/>）が決める。
+    /// 既定の一覧には <c>MyPictures</c> / <c>My Pictures</c> などの 18 件がある（<see cref="FolderAliasDefaults"/>）。<br/>
+    /// 規則（大文字小文字の扱い・知らない名前の扱い）は <see cref="FolderAliasResolver"/> が単一所有する。<br/>
     /// テスト（EsUtil.SaveEvidence.Tests）から検証するため public 静的メソッドとする。
     /// </remarks>
-    public static string ResolveSaveFolderPath(string path)
-        => string.IsNullOrEmpty(path)
-            ? path
-            : path.Replace("{MyPictures}",
-                Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-                StringComparison.OrdinalIgnoreCase);
+    public static string ResolveSaveFolderPath(string path, IEnumerable<FolderAlias>? aliases)
+        => FolderAliasResolver.Resolve(path, aliases);
 
     /// <summary>現在のズーム率（%）。 0 = 自動（Fit）。 表示用ストア（ズーム率の単一所有は ZoomableView。 ZoomChanged で更新）。</summary>
     /// <remarks>スライダ・ズーム表示のバインディング用に保持する。 ズーム率の実ソースは ZoomViewControl 側。</remarks>
@@ -534,8 +536,23 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>保存先フォルダの解決結果を更新する。</summary>
     private void UpdateSaveFolderResolution()
     {
-        _saveFolderPathResolved = ResolveSaveFolderPath(SaveFolderPath);
+        _saveFolderPathResolved = ResolveSaveFolderPath(SaveFolderPath, Settings.FolderAliases);
         _hasInvalidSaveFolder = string.IsNullOrEmpty(_saveFolderPathResolved) || !Directory.Exists(_saveFolderPathResolved);
+    }
+
+    /// <summary>別名の一覧が変わったときに保存先フォルダの解決結果を作り直して通知する。</summary>
+    /// <remarks>
+    /// <b>通知が要る理由</b>: 設定ページの表で別名を書き換えても、保存先フォルダのパス（<see cref="SaveFolderPath"/>）は
+    /// 変わらないため、解決結果（<see cref="SaveFolderPathResolved"/>）の変更通知が出ない。 通知しないと、
+    /// 一覧・保存のツールチップ・枠の赤表示が古い解決結果のまま残る。<br/>
+    /// 別名の一覧の変更（<see cref="FolderAliasCollection.Changed"/>）は本 ViewModel が購読するため、
+    /// 各 UI 版が呼ぶ必要はない。
+    /// </remarks>
+    public void RefreshSaveFolderResolution()
+    {
+        UpdateSaveFolderResolution();
+        OnPropertyChanged(nameof(SaveFolderPathResolved));
+        OnPropertyChanged(nameof(HasInvalidSaveFolder));
     }
 
     /// <summary>指定された画像をプレビューとして設定する。</summary>

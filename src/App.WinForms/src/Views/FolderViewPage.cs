@@ -268,7 +268,7 @@ internal static class FolderViewPage
         // 同じ条件で組み直さない理由: 表示のたびに縮小し直すと、先読みした結果が無駄になる。
         void Rebuild(bool force)
         {
-            var folderPath = MainViewModel.ResolveSaveFolderPath(settingsService.Current.SaveFolderPath);
+            var folderPath = MainViewModel.ResolveSaveFolderPath(settingsService.Current.SaveFolderPath, settingsService.Current.FolderAliases);
             folderLabel.Text = folderPath;
             folderView.FolderPathText = folderPath;
 

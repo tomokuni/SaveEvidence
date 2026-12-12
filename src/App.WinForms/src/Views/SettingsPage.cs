@@ -3,6 +3,7 @@ using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
+using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
@@ -79,6 +80,7 @@ internal static class SettingsPage
 
         // 本 UI 版はダークテーマを使用しないため、テーマの選択は表示しない（設定ファイルの値も反映しない）
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
+        stack.Controls.Add(BuildFolderAliasSection(settingsService));
         stack.Controls.Add(BuildImageSection(settingsService));
         stack.Controls.Add(BuildTextRecognitionSection(services));
         stack.Controls.Add(BuildCaptureSection(services));
@@ -230,7 +232,7 @@ internal static class SettingsPage
         {
             settingsService.Current.SaveFolderPath = text.Text;
             settingsService.Save();
-            var resolved = MainViewModel.ResolveSaveFolderPath(text.Text);
+            var resolved = MainViewModel.ResolveSaveFolderPath(text.Text, settingsService.Current.FolderAliases);
             var valid = !string.IsNullOrEmpty(resolved) && Directory.Exists(resolved);
             text.BackColor = valid ? AppStyles.PageBackground : Color.FromArgb(0x50, 0x20, 0x20);
             UiFactory.AttachToolTip(text, valid ? resolved : $"フォルダが見つかりません: {resolved}");
@@ -240,6 +242,154 @@ internal static class SettingsPage
         Save();
         return section;
     }
+
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のセクションを生成する。</summary>
+    /// <param name="settingsService">設定サービス。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>
+    /// <b>表</b>: 名前・別名（カンマ区切り）・展開先をセルで直接編集する（削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
+    /// セルの書き換えは項目の変更通知で保存する。<br/>
+    /// <b>幅</b>: 列の幅は固定にする（セクションの幅はページが決めるため、追従させると入力中に列が動く）。
+    /// </remarks>
+    private static Control BuildFolderAliasSection(ISettingsService settingsService)
+    {
+        var section = CreateSection("フォルダの別名");
+        var aliases = settingsService.Current.FolderAliases;
+
+        var table = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 4,
+            RowCount = 1,
+            Margin = new Padding(0, 2, 0, 2),
+            Padding = new Padding(0),
+        };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
+
+        // ヘッダー（列の意味）を表の 1 行目へ置く
+        void AddHeader()
+        {
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.Controls.Add(CreateColumnHeader("名前"), 0, 0);
+            table.Controls.Add(CreateColumnHeader("別名（カンマ区切り）"), 1, 0);
+            table.Controls.Add(CreateColumnHeader("展開先"), 2, 0);
+            table.Controls.Add(CreateColumnHeader("削除"), 3, 0);
+        }
+
+        // 表を組み直す（行数は一覧の件数 + ヘッダー）
+        void Rebuild()
+        {
+            table.SuspendLayout();
+            try
+            {
+                table.Controls.Clear();
+                table.RowStyles.Clear();
+                table.RowCount = aliases.Count + 1;
+                AddHeader();
+
+                var row = 1;
+                foreach (var alias in aliases.ToList())
+                {
+                    table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    var name = CreateAliasTextBox(alias.Name);
+                    name.TextChanged += (_, _) => alias.Name = name.Text;
+                    var aliasText = CreateAliasTextBox(alias.AliasesText);
+                    aliasText.TextChanged += (_, _) => alias.AliasesText = aliasText.Text;
+                    var target = CreateAliasTextBox(alias.Target);
+                    target.TextChanged += (_, _) => alias.Target = target.Text;
+
+                    var remove = new Button
+                    {
+                        Text = "削除",
+                        AutoSize = true,
+                        FlatStyle = FlatStyle.Flat,
+                        Font = AppStyles.SettingsHintFont,
+                        BackColor = AppStyles.ButtonFace,
+                        ForeColor = AppStyles.Foreground,
+                        Margin = new Padding(2, 4, 2, 4),
+                        TabStop = false,
+                    };
+                    remove.Click += (_, _) => aliases.Remove(alias);
+
+                    table.Controls.Add(name, 0, row);
+                    table.Controls.Add(aliasText, 1, row);
+                    table.Controls.Add(target, 2, row);
+                    table.Controls.Add(remove, 3, row);
+                    row++;
+                }
+            }
+            finally
+            {
+                table.ResumeLayout();
+            }
+        }
+
+        section.Body.Controls.Add(table);
+
+        var add = new Button
+        {
+            Text = "追加",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = AppStyles.ButtonFace,
+            ForeColor = AppStyles.Foreground,
+            Margin = new Padding(0, 2, 0, 2),
+            TabStop = false,
+        };
+        add.Click += (_, _) => aliases.Add(new FolderAlias("", ""));
+        section.Body.Controls.Add(add);
+
+        // 使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する）。
+        // 幅を区切って折り返す（AutoSize のままでは 1 行で伸び、ページの横幅を押し広げる）
+        section.Body.Controls.Add(new Label
+        {
+            Text = SettingsMetrics.FolderAliasHint,
+            AutoSize = true,
+            MaximumSize = new Size(720, 0),
+            Font = AppStyles.SettingsHintFont,
+            ForeColor = AppStyles.Foreground,
+            Margin = new Padding(0, 0, 0, 4),
+        });
+
+        // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
+        aliases.CollectionChanged += (_, _) => Rebuild();
+        aliases.Changed += (_, _) => settingsService.Save();
+        Rebuild();
+
+        return section;
+    }
+
+    /// <summary>別名の表の見出しを作る。</summary>
+    /// <param name="text">見出しの文言。</param>
+    /// <returns>見出しのラベル。</returns>
+    private static Label CreateColumnHeader(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Font = AppStyles.SettingsHintFont,
+        ForeColor = AppStyles.Foreground,
+        Margin = new Padding(2, 0, 2, 2),
+    };
+
+    /// <summary>別名の表のセルの入力欄を作る。</summary>
+    /// <param name="text">初期値。</param>
+    /// <returns>入力欄。</returns>
+    /// <remarks>
+    /// <b>高さを指定しない</b>: 指定すると、継承したフォントの行高より小さくなったときに文字の下端が欠ける（実測）。
+    /// </remarks>
+    private static TextBox CreateAliasTextBox(string text) => new()
+    {
+        Text = text,
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+        BackColor = AppStyles.PageBackground,
+        ForeColor = AppStyles.Foreground,
+        Margin = new Padding(2, 4, 2, 4),
+    };
 
     /// <summary>画像設定のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>

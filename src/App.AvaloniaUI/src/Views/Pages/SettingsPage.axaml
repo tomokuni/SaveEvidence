@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:EsUtil.SaveEvidence.App.Core.ViewModels;assembly=App.Core"
+             xmlns:models="clr-namespace:EsUtil.SaveEvidence.App.Core.Models;assembly=App.Core"
              xmlns:enum="using:EsUtil.SaveEvidence.App.Core.Enums"
              xmlns:textrec="using:EsUtil.Feature.TextRecognition"
              xmlns:palette2="using:EsUtil.Platform.Core.Palette"
@@ -85,6 +86,51 @@
                         <TextBlock x:Name="SaveFolderHint"
                                    FontSize="11"
                                    Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+
+                        <!-- フォルダの別名（保存先フォルダで {名前} / {別名} として使える表記と展開先）。
+                             表のセルで直接編集する（追加・削除は下のボタン）。
+                             列の幅は固定にする（画面幅いっぱいに広げると、入力のたびに列が動くため） -->
+                        <TextBlock Text="フォルダの別名"
+                                   FontWeight="Bold"
+                                   Margin="0,10,0,4"/>
+                        <Grid ColumnDefinitions="200,200,320,Auto" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Text="名前" FontSize="11"
+                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            <TextBlock Grid.Column="1" Text="別名（カンマ区切り）" FontSize="11"
+                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            <TextBlock Grid.Column="2" Text="展開先" FontSize="11"
+                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            <TextBlock Grid.Column="3" Text="削除" Width="52" FontSize="11"
+                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Settings.FolderAliases}" Margin="0,2,0,0"
+                                      HorizontalAlignment="Left">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:FolderAlias">
+                                    <Grid ColumnDefinitions="200,200,320,Auto" ColumnSpacing="4" Margin="0,0,0,3">
+                                        <TextBox Grid.Column="0" Text="{Binding Name}" FontSize="11"
+                                                 VerticalContentAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding AliasesText}" FontSize="11"
+                                                 VerticalContentAlignment="Center"/>
+                                        <TextBox Grid.Column="2" Text="{Binding Target}" FontSize="11"
+                                                 VerticalContentAlignment="Center"/>
+                                        <Button Grid.Column="3" Content="削除" Width="52" Margin="1"
+                                                Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="追加" HorizontalAlignment="Left" Margin="1,2,0,0"
+                                Classes="toolbar" Click="OnAddFolderAliasClick"/>
+                        <!-- 別名の使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する。
+                             {名前} がマークアップ拡張と衝突するため、Text はコードビハインドで設定する） -->
+                        <TextBlock x:Name="FolderAliasHint"
+                                   FontSize="11"
+                                   Margin="0,3,0,0"
+                                   MaxWidth="640"
+                                   HorizontalAlignment="Left"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>

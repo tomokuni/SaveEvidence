@@ -22,4 +22,15 @@ public class SettingsTests
     {
         Assert.Equal(TextRecognitionEngine.Auto, new Settings().TextRecognitionEngine);
     }
+
+    /// <summary>保存先フォルダの別名の既定が 18 件であることを検証する。</summary>
+    /// <remarks>設定ファイルにキーが無い（または設定ファイルが無い）場合はこの一覧が使われる。</remarks>
+    [Fact]
+    public void 保存先フォルダの別名の既定は18件()
+    {
+        var aliases = new Settings().FolderAliases;
+
+        Assert.Equal(18, aliases.Count);
+        Assert.Contains(aliases, alias => alias.Aliases.Contains("MyPictures", StringComparer.OrdinalIgnoreCase));
+    }
 }

@@ -69,6 +69,7 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 - **SBOM（CycloneDX）をリリースへ添付する**（`.github/scripts/generateSbom.ps1`。 ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json)）。 配布物から依存を辿れるようにするため。
 - **アプリの製品バージョンは `<Version>+esutil.<EsUtilVersion>`**（使った EsUtil の版を exe から辿れるようにする。 SourceLink のコミットは SDK が後ろへ足す）。
 - **実行ファイルは 4 つ**（`App.AvaloniaUI` / `App.MewUI` / `App.WinForms` / `App.WinUI3`）で、**設定ファイルを共有する**（`%LOCALAPPDATA%\SaveEvidence\settings.json`）。 **ログは実行ファイルごとに分かれる**（`%LOCALAPPDATA%\SaveEvidence\logs\` 配下の `<アセンブリ名>.<yyyyMMdd>.log`。 例: `SaveEvidence.WinUI3.20261109.log`）。
+- **保存先フォルダのパスで使える別名（`{名前}` / `{別名}`）は 18 件が既定**で（`My Pictures` = `MyPictures` など。 `FolderAliasDefaults`）、**設定ファイルの `FolderAliases` と設定ページの「フォルダの別名」の表で追加・編集・削除できる**。 展開の規則は `App.Core` の `FolderAliasResolver` が単一所有し、`Environment.SpecialFolder` 名・既知フォルダ名（`Downloads` / `OneDrive`）・環境変数入りのパス・名前 + サブフォルダを扱う。
 - **配布用の zip の名前は `<アセンブリ名>.v<版数>.zip`**（例: `SaveEvidence.WinForms.v0.1.4.zip`。 `release-config.json` の `uis[].asset` が `{version}` を持ち、`publish.yml` が置き換える）。
 - **実行ファイルの名前はプロジェクト名と一致しない**（`App.AvaloniaUI` → `SaveEvidence.AvaloniaUI.exe` / `App.MewUI` → `SaveEvidence.MewUI.exe` / `App.WinForms` → `SaveEvidence.WinForms.exe` / `App.WinUI3` → `SaveEvidence.WinUI3.exe`。 `<AssemblyName>` で製品名を明示する。 配布名は [`.github/release-config.json`](release-config.json) が単一所有する）。
 - **文字コードは UTF-8（BOM なし）**で統一する（[`.editorconfig`](../.editorconfig) の `charset = utf-8`。 既存の `.cs` / `.md` / `.ps1` はすべて BOM なし）。

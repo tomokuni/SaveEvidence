@@ -49,6 +49,15 @@ internal static class SettingsPage
     /// <summary>外観設定の項目名の最大幅（DIP）。 狭いウィンドウでは折り返す。</summary>
     private const double ItemNameMaxWidth = 190;
 
+    /// <summary>別名の表の「名前」列の幅（DIP）。</summary>
+    private const double NameColumnWidth = 200;
+
+    /// <summary>別名の表の「別名」列の幅（DIP）。</summary>
+    private const double AliasesColumnWidth = 200;
+
+    /// <summary>別名の表の「展開先」列の幅（DIP）。</summary>
+    private const double TargetColumnWidth = 320;
+
     /// <summary>ロガー（保存先の選択などの失敗を記録する）。</summary>
     private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(SettingsPage));
 
@@ -76,6 +85,7 @@ internal static class SettingsPage
 
         root.Children.Add(BuildThemeSection(window, settings));
         root.Children.Add(BuildSaveSection(window, viewModel, settings));
+        root.Children.Add(BuildFolderAliasSection(services));
         root.Children.Add(BuildImageSection(settings));
         root.Children.Add(BuildTextRecognitionSection(viewModel));
         root.Children.Add(BuildCaptureSection(settings, viewModel));
@@ -196,6 +206,112 @@ internal static class SettingsPage
             "保存設定",
             Row("保存先フォルダ", pathRow),
             new StackPanel { Margin = new Thickness(0, 0, 0, 2), Children = { hint } });
+    }
+
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のセクションを生成する。</summary>
+    /// <param name="services">アプリ全体で共有するコア オブジェクト。</param>
+    /// <returns>生成したセクション。</returns>
+    /// <remarks>
+    /// <b>表</b>: 名前・別名（カンマ区切り）・展開先をセルで直接編集する（削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
+    /// セルの書き換えは項目の変更通知で保存する。
+    /// </remarks>
+    private static FrameworkElement BuildFolderAliasSection(AppServices services)
+    {
+        var settingsService = services.Settings;
+        var aliases = settingsService.Current.FolderAliases;
+
+        var table = new StackPanel { Spacing = 4 };
+
+        // 表の 1 行分（ヘッダーと入力行で同じ列幅を使う。 幅は固定にする:
+        // 画面幅いっぱいに広げると、入力のたびに列が動き、ページの横幅も内容に合わせて広がる）
+        Grid CreateRow(params FrameworkElement[] cells)
+        {
+            var grid = new Grid { ColumnSpacing = 4 };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(NameColumnWidth) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(AliasesColumnWidth) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(TargetColumnWidth) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            for (var i = 0; i < cells.Length; i++)
+            {
+                Grid.SetColumn(cells[i], i);
+                grid.Children.Add(cells[i]);
+            }
+
+            return grid;
+        }
+
+        TextBlock Header(string text) => new()
+        {
+            Text = text,
+            FontSize = SettingsMetrics.HintFontSize,
+            Opacity = 0.75,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        TextBox Cell(string text, Action<string> apply)
+        {
+            var box = new TextBox
+            {
+                Text = text,
+                FontSize = SettingsMetrics.HintFontSize,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            box.TextChanged += (_, _) => apply(box.Text);
+            return box;
+        }
+
+        void Rebuild()
+        {
+            table.Children.Clear();
+            table.Children.Add(CreateRow(
+                Header("名前"),
+                Header("別名（カンマ区切り）"),
+                Header("展開先"),
+                Header("削除")));
+
+            foreach (var alias in aliases.ToList())
+            {
+                var remove = new Button
+                {
+                    Content = "削除",
+                    FontSize = SettingsMetrics.HintFontSize,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                remove.Click += (_, _) => aliases.Remove(alias);
+
+                table.Children.Add(CreateRow(
+                    Cell(alias.Name, text => alias.Name = text),
+                    Cell(alias.AliasesText, text => alias.AliasesText = text),
+                    Cell(alias.Target, text => alias.Target = text),
+                    remove));
+            }
+        }
+
+        var add = new Button
+        {
+            Content = "追加",
+            FontSize = SettingsMetrics.HintFontSize,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        add.Click += (_, _) => aliases.Add(new FolderAlias("", ""));
+
+        var hint = new TextBlock
+        {
+            Text = SettingsMetrics.FolderAliasHint,
+            FontSize = SettingsMetrics.HintFontSize,
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 640,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Opacity = 0.75,
+        };
+
+        // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
+        aliases.CollectionChanged += (_, _) => Rebuild();
+        aliases.Changed += (_, _) => settingsService.Save();
+        Rebuild();
+
+        return Section("フォルダの別名", table, add, hint);
     }
 
     /// <summary>画像のセクションを生成する。</summary>

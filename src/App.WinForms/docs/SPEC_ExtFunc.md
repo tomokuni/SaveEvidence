@@ -126,7 +126,7 @@ Windows 上で画面の一部をすばやく切り出して保存したい利用
 
 ### 3.5 保存フォルダ ページ
 
-保存先フォルダ（設定の `SaveFolderPath`。 既定は `{MyPictures}\SaveEvidence`）の画像をサムネイルで一覧します。
+保存先フォルダ（設定の `SaveFolderPath`。 既定は `{MyPictures}\SaveEvidence`。 別名 `{名前}` は展開します）の画像をサムネイルで一覧します。
 
 | 位置 | 内容 |
 | --- | --- |

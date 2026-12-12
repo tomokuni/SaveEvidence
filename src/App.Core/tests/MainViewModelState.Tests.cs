@@ -129,12 +129,18 @@ public class MainViewModelStateTests
     // 保存先フォルダのプレースホルダ解決（{MyPictures}）
     // ====================================================================
 
+    /// <summary>既定の別名の一覧で保存先フォルダのパスを解決する（各テストの入口）。</summary>
+    /// <param name="path">別名を含む可能性のあるパス。</param>
+    /// <returns>展開後のパス。</returns>
+    private static string ResolveSaveFolder(string path)
+        => MainViewModel.ResolveSaveFolderPath(path, FolderAliasDefaults.Entries);
+
     [Fact]
     internal void ResolveSaveFolderPath_MyPicturesプレースホルダを展開する()
     {
         var expected = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{MyPictures}"));
+        Assert.Equal(expected, ResolveSaveFolder("{MyPictures}"));
     }
 
     [Fact]
@@ -142,14 +148,14 @@ public class MainViewModelStateTests
     {
         var expected = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{mypictures}"));
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{MYPICTURES}"));
+        Assert.Equal(expected, ResolveSaveFolder("{mypictures}"));
+        Assert.Equal(expected, ResolveSaveFolder("{MYPICTURES}"));
     }
 
     [Fact]
     internal void ResolveSaveFolderPath_プレースホルダなしは入力をそのまま返す()
     {
-        Assert.Equal(@"C:\temp\images", MainViewModel.ResolveSaveFolderPath(@"C:\temp\images"));
+        Assert.Equal(@"C:\temp\images", ResolveSaveFolder(@"C:\temp\images"));
     }
 
     [Fact]
@@ -158,15 +164,15 @@ public class MainViewModelStateTests
         var expected = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SaveEvidence");
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath(@"{MyPictures}\SaveEvidence"));
+        Assert.Equal(expected, ResolveSaveFolder(@"{MyPictures}\SaveEvidence"));
     }
 
     [Fact]
     internal void ResolveSaveFolderPath_nullや空文字はそのまま返す()
     {
-        Assert.Equal(string.Empty, MainViewModel.ResolveSaveFolderPath(""));
+        Assert.Equal(string.Empty, ResolveSaveFolder(""));
         // 空白のみの文字列は null/空判定に掛からず、そのまま返る
-        Assert.Equal("   ", MainViewModel.ResolveSaveFolderPath("   "));
+        Assert.Equal("   ", ResolveSaveFolder("   "));
     }
 
     [Fact]

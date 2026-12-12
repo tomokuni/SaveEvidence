@@ -15,7 +15,7 @@
 - [5. ファイル名テンプレートのバリデーション](#5-ファイル名テンプレートのバリデーション)
   - [5.1 プレースホルダ](#51-プレースホルダ)
   - [5.2 エスケープ](#52-エスケープ)
-- [6. 保存先フォルダのプレースホルダ](#6-保存先フォルダのプレースホルダ)
+- [6. 保存先フォルダの別名](#6-保存先フォルダの別名)
   - [6.1 ToolTip](#61-tooltip)
   - [6.2 パス存在バリデーション](#62-パス存在バリデーション)
 - [7. 画像プレビュー（ズーム連携）](#7-画像プレビューズーム連携)
@@ -247,22 +247,24 @@
 - 例: `abcd{{e}}f{yyyyMMdd}-{HHmm}` → `abcd{e}f20260819-2352`
 - `{` `}` は Windows のファイル名で使用可能なため、エスケープ後の検証も有効と判定される
 
-## 6. 保存先フォルダのプレースホルダ
+## 6. 保存先フォルダの別名
 
-設定画面「保存設定」の保存先フォルダには、**プレースホルダ `{MyPictures}`** を使用できます。
+設定画面「保存設定」の保存先フォルダには、**別名 `{名前}`** を使用できます（例: `{MyPictures}`）。
 
-- `{MyPictures}` は `Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)` のフォルダ（ピクチャフォルダ）へ展開される
-- 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
+- 一覧と展開先は設定ページの「フォルダの別名」の表（名前・別名・展開先）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）
+- `{MyPictures}` / `{My Pictures}` のように**名前と別名のどちらでも**書ける。 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
+- 展開先には `Environment.SpecialFolder` 名（`MyPictures` など）・既知フォルダ名（`Downloads` / `OneDrive`。 別のドライブへ移動できる）・環境変数入りのパス（`%PUBLIC%\Documents`）・名前 + サブフォルダ（`MyPictures\Screenshots`）を書ける
 - パスの一部に含められる（例: `{MyPictures}\SaveEvidence`）
-- 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
-- 設定値（`Settings.SaveFolderPath`）にはプレースホルダのまま保存される
-- 入力欄の下に補足（例: `例: {MyPictures}\SaveEvidence（{MyPictures} はピクチャフォルダへ展開されます）`）を表示する（文言は `SettingsMetrics.SaveFolderHint`（App.Core）が単一所有し、4 UI 版で共通）
+- 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い（規則は `Services.FolderAliasResolver`（App.Core）が単一所有する）、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
+- 設定値（`Settings.SaveFolderPath`）には別名のまま保存される
+- 表の編集は即時に保存され、解決結果（`SaveFolderPathResolved`）もその場で更新される（一覧の `FolderAliases.Changed` を `MainViewModel` が購読する）
+- 入力欄と表の下に補足（`SettingsMetrics.SaveFolderHint` / `SettingsMetrics.FolderAliasHint`（App.Core）。 4 UI 版で共通）を表示する
 
 ### 6.1 ToolTip
 
-保存先フォルダのテキストボックスには、プレースホルダの説明を示す ToolTip が表示される。
+保存先フォルダのテキストボックスには、別名の説明を示す ToolTip が表示される。
 
-- `{MyPictures}` はピクチャフォルダへ展開される旨（展開先の実パス付き）と使用例（`{MyPictures}\SaveEvidence`）、および「存在しないパスは枠が赤くなる」ことを説明
+- `{MyPictures}` はピクチャフォルダへ展開される旨（展開先の実パス付き）と使用例（`{MyPictures}\SaveEvidence`）、別名は「フォルダの別名」の表で増やせること、および「存在しないパスは枠が赤くなる」ことを説明
 - `{MyPictures}` は XAML のマークアップ拡張（`{...}`）と衝突するため、ToolTip はコードビハインド（`SettingsPage.BuildSaveFolderToolTip`）で構築する
 
 ### 6.2 パス存在バリデーション

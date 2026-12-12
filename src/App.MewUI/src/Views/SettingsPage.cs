@@ -72,6 +72,18 @@ internal static class SettingsPage
     /// <summary>数値入力の幅（DIP）。</summary>
     private const double NumberWidth = 110;
 
+    /// <summary>別名の表の「名前」列の幅（DIP）。</summary>
+    private const double NameColumnWidth = 200;
+
+    /// <summary>別名の表の「別名」列の幅（DIP）。</summary>
+    private const double AliasesColumnWidth = 200;
+
+    /// <summary>別名の表の「展開先」列の幅（DIP）。</summary>
+    private const double TargetColumnWidth = 320;
+
+    /// <summary>別名の表の「削除」列の幅（DIP）。</summary>
+    private const double RemoveColumnWidth = 52;
+
     /// <summary>ロガー（ログ ファイルを開く操作の失敗を記録する）。</summary>
     private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(SettingsPage));
 
@@ -99,6 +111,7 @@ internal static class SettingsPage
             .Children(
                 BuildThemeSection(settings),
                 BuildSaveSection(services),
+                BuildFolderAliasSection(services),
                 BuildImageSection(settings),
                 BuildTextRecognitionSection(services.Main),
                 BuildCaptureSection(settings, services.Main),
@@ -189,6 +202,82 @@ internal static class SettingsPage
             pathRow,
             Row("", new Label().Text(SettingsMetrics.SaveFolderHint).FontSize(SettingsMetrics.HintFontSize)),
             Row("", new Label().BindText(validationText).FontSize(SettingsMetrics.HintFontSize)));
+    }
+
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のセクションを構築する。</summary>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
+    /// <returns>セクションの要素。</returns>
+    /// <remarks>
+    /// <b>表</b>: 名前・別名（カンマ区切り）・展開先をセルで直接編集する（削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
+    /// セルの書き換えは項目の変更通知で保存する。
+    /// </remarks>
+    private static Element BuildFolderAliasSection(AppServices services)
+    {
+        var settingsService = services.Settings;
+        var aliases = settingsService.Current.FolderAliases;
+        var table = new StackPanel().Vertical().Spacing(3);
+
+        // 表の 1 行分（ヘッダーと入力行で同じ列幅を使う。 幅は固定にする:
+        // 画面幅いっぱいに広げると、入力のたびに列が動き、ページの横幅も内容に合わせて広がる）
+        static Element CreateRow(params Element[] cells)
+            => new StackPanel().Horizontal().Spacing(4).Children(cells);
+
+        static Label CellLabel(string text, double width) => new Label()
+            .Text(text)
+            .FontSize(SettingsMetrics.HintFontSize)
+            .Width(width);
+
+        static TextBox Cell(string text, double width, Action<string> apply)
+            => new TextBox().Text(text).FontSize(SettingsMetrics.HintFontSize).Width(width).OnTextChanged(apply);
+
+        void Rebuild()
+        {
+            table.Clear();
+            table.Children(CreateRow(
+                CellLabel("名前", NameColumnWidth),
+                CellLabel("別名（カンマ区切り）", AliasesColumnWidth),
+                CellLabel("展開先", TargetColumnWidth),
+                CellLabel("削除", RemoveColumnWidth)));
+
+            foreach (var alias in aliases.ToList())
+            {
+                var remove = new Button()
+                    .Content("削除")
+                    .FontSize(SettingsMetrics.HintFontSize)
+                    .Width(RemoveColumnWidth)
+                    .OnClick(() => aliases.Remove(alias));
+
+                table.Children(CreateRow(
+                    Cell(alias.Name, NameColumnWidth, text => alias.Name = text),
+                    Cell(alias.AliasesText, AliasesColumnWidth, text => alias.AliasesText = text),
+                    Cell(alias.Target, TargetColumnWidth, text => alias.Target = text),
+                    remove));
+            }
+        }
+
+        var add = new Button()
+            .Content("追加")
+            .FontSize(SettingsMetrics.HintFontSize)
+            .HorizontalAlignment(HorizontalAlignment.Left)
+            .OnClick(() => aliases.Add(new FolderAlias("", "")));
+
+        var hint = new Label()
+            .Text(SettingsMetrics.FolderAliasHint)
+            .FontSize(SettingsMetrics.HintFontSize)
+            .MaxWidth(640)
+            .TextWrapping(TextWrapping.Wrap);
+
+        // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
+        aliases.CollectionChanged += (_, _) => Rebuild();
+        aliases.Changed += (_, _) => settingsService.Save();
+        Rebuild();
+
+        return Section(
+            "フォルダの別名",
+            table,
+            add,
+            Row("", hint));
     }
 
     /// <summary>画像設定のセクションを構築する。</summary>

@@ -177,7 +177,7 @@
 | 要素 | 仕様 |
 | --- | --- |
 | 一覧の対象 | 拡張子が `.png` / `.jpg` / `.jpeg` / `.bmp` / `.gif` / `.tiff` / `.tif` / `.webp` / `.jxr` / `.wdp` / `.heic` / `.heif` / `.jxl` のファイル（拡張子の判定はコアが単一所有） |
-| 保存先 | 設定の `SaveFolderPath`（`{MyPictures}` のプレースホルダは展開する）。 存在しないフォルダの場合は一覧を空で表示する |
+| 保存先 | 設定の `SaveFolderPath`（別名 `{名前}` を展開する。 既定は `{MyPictures}\SaveEvidence`）。 存在しないフォルダの場合は一覧を空で表示する |
 | サムネイル | 表示モードのサイズへ縮小して読み込み、正方形の枠へ縦横比を保って収める（余白は背景色） |
 | 表示モード | 特大 / 大 / 中。 `Settings.FolderViewModeIndex` へ保存し、表示のたびに復元する |
 | ソート順 | 名前の昇順（▲）/ 降順（▼）。 大文字小文字は区別しない。 `Settings.FolderViewSortAscending` へ保存する |

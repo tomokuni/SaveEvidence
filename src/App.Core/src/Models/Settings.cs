@@ -43,6 +43,26 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private string _saveFolderPath = "{MyPictures}\\SaveEvidence";
 
+    /// <summary>保存先フォルダのパスで <c>{名前}</c> として使える別名の一覧を取得または設定する。</summary>
+    /// <remarks>
+    /// 設定ファイルに無い場合は既定（<see cref="FolderAliasDefaults.Entries"/> の 18 件）を使う。<br/>
+    /// 設定ページの表と設定ファイルの両方で追加・編集・削除できる。 展開の規則は
+    /// <see cref="Services.FolderAliasResolver"/> が単一所有する。
+    /// </remarks>
+    [ObservableProperty]
+    private FolderAliasCollection _folderAliases = FolderAliasDefaults.Create();
+
+    /// <summary>設定ファイルの <c>FolderAliases</c> が null のときに既定の一覧へ戻す。</summary>
+    /// <param name="value">設定された値。</param>
+    /// <remarks>null をそのまま持つと、別名の一覧を参照する側（保存先の解決・設定ページの表）で失敗する。</remarks>
+    partial void OnFolderAliasesChanged(FolderAliasCollection value)
+    {
+        if (value is null)
+        {
+            FolderAliases = FolderAliasDefaults.Create();
+        }
+    }
+
     /// <summary>MainWindow のウィンドウ位置・サイズを取得または設定する。</summary>
     /// <remarks>画面物理座標（整数ピクセル）。 UI 実装側で自 UI の型へ変換して使用する。</remarks>
     [ObservableProperty]
