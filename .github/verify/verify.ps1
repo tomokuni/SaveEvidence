@@ -474,6 +474,13 @@ foreach ($rel in @(git ls-files --cached --others --exclude-standard -- 'src/**/
 Add-Result '実行ファイルのアーキテクチャ' ($archIssues.Count -eq 0) "方針 $archMode / 対象 $archChecked 件 / 違反 $($archIssues.Count) 件"
 $archIssues | ForEach-Object { "      $_" }
 
+    # 汎用規約の同期（.github/standards のコピーが正本と一致しているか）
+    #     規則は .github/standards/README.md。 指紋（standards.lock.json）と実ファイルを突き合わせる。
+    $sync = Invoke-NativeText 'pwsh' @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'syncStandards.ps1'), '-Check')
+    $syncIssues = @($sync.Text -split "`r?`n" | Where-Object { $_ -match '^\s+(不足|不一致|余分|コピー先)' })
+    Add-Result '汎用規約の同期' ($sync.ExitCode -eq 0) $(if ($sync.ExitCode -eq 0) { 'standards は正本と一致' } else { "ドリフト $($syncIssues.Count) 件" })
+    $syncIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
+
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
 #    -UiTests は UI 操作テスト（uitests/ の Category=UI）だけを実行する（既定では実行しない）。
