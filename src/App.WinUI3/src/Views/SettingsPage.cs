@@ -604,7 +604,8 @@ internal static class SettingsPage
             ]),
         ];
 
-        return SectionWithAction("外観設定", reset, BuildAppearanceGrid(categories));
+        reset.HorizontalAlignment = HorizontalAlignment.Right;
+        return Accordion("外観設定（キャプチャページ）", reset, BuildAppearanceGrid(categories));
     }
 
     /// <summary>外観設定のカテゴリと項目を 3 列のグリッドへ並べる。</summary>
@@ -720,8 +721,8 @@ internal static class SettingsPage
         // 数値の幅は色選択の幅へ揃える（同じ列で幅が変わると行の右端がずれて見える）
         var numberWidth = ResolveColorSelectorWidth();
 
-        return Section(
-            "注釈",
+        return Accordion(
+            "外観設定（注釈）",
             hint,
             Row("枠線の色", ColorRow(settings, settings.AnnotationFrameBorderColor, value => settings.AnnotationFrameBorderColor = value)),
             Row("枠線の太さ", NumberRow(settings.AnnotationFrameBorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax, 1, false, value => settings.AnnotationFrameBorderThickness = value, numberWidth)),
@@ -788,13 +789,40 @@ internal static class SettingsPage
     /// <returns>生成したセクション。</returns>
     private static FrameworkElement Section(string title, params FrameworkElement[] rows) => SectionCore(title, null, rows);
 
-    /// <summary>見出しの右端に操作を持つセクションを生成する。</summary>
+    /// <summary>初期表示を閉じた、開閉できるセクション（アコーディオン）を生成する。</summary>
     /// <param name="title">見出し。</param>
-    /// <param name="action">見出しの右端に置く操作。</param>
-    /// <param name="rows">行の並び。</param>
+    /// <param name="rows">行の並び（見出しの下に置く操作ボタンも行として渡す）。</param>
     /// <returns>生成したセクション。</returns>
-    private static FrameworkElement SectionWithAction(string title, FrameworkElement action, params FrameworkElement[] rows)
-        => SectionCore(title, action, rows);
+    /// <remarks>
+    /// <b>初期表示を閉じる理由</b>: 外観設定は項目が多く（キャプチャページの外観設定と注釈）、開いたままだと<br/>
+    /// ほかのセクションが画面の外へ押し出される。 見出しを押すと開閉する（<see cref="Expander"/>）。<br/>
+    /// <b>操作ボタンを見出しへ置かない理由</b>: 見出しは開閉のボタンであるため、中にボタンを置くと<br/>
+    /// そのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）。
+    /// </remarks>
+    private static FrameworkElement Accordion(string title, params FrameworkElement[] rows)
+    {
+        var header = new TextBlock
+        {
+            Text = title,
+            VerticalAlignment = VerticalAlignment.Center,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            FontSize = AppStyles.SectionHeaderFontSize,
+        };
+
+        var content = new StackPanel { Spacing = 5, Margin = new Thickness(0, 6, 0, 0) };
+        foreach (var row in rows)
+        {
+            content.Children.Add(row);
+        }
+
+        return new Expander
+        {
+            Header = header,
+            IsExpanded = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Content = content,
+        };
+    }
 
     /// <summary>セクションの共通の組み立てを行う。</summary>
     /// <param name="title">見出し。</param>

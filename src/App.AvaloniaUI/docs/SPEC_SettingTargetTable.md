@@ -14,7 +14,7 @@
   - [3.4 SelectionOverlayControl の公開外観プロパティと CropViewControl での公開有無](#34-selectionoverlaycontrol-の公開外観プロパティと-cropviewcontrol-での公開有無)
   - [3.5 CropViewControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無](#35-cropviewcontrol-の公開外観プロパティと-partscapturepreviewcontrolavaloniaui-での公開有無)
 - [4. 外観設定](#4-外観設定)
-  - [4.1 外観設定（詳細・折り畳みなし）](#41-外観設定詳細折り畳みなし)
+  - [4.1 外観設定（キャプチャページ）の項目](#41-外観設定キャプチャページの項目)
 - [5. 保存設定](#5-保存設定)
 - [6. 画像設定](#6-画像設定)
 - [7. キャプチャ設定](#7-キャプチャ設定)
@@ -28,7 +28,7 @@
 - [11. ホットキー設定](#11-ホットキー設定)
 - [12. 設定外・自動保存（保存フォルダ / 履歴 / ウィンドウ状態）](#12-設定外自動保存保存フォルダ--履歴--ウィンドウ状態)
 - [13. 外観設定のデフォルト値への復元](#13-外観設定のデフォルト値への復元)
-- [14. 注釈](#14-注釈)
+- [14. 外観設定（注釈）](#14-外観設定注釈)
 
 ## 1. 文書概要
 
@@ -133,7 +133,7 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 | `CoordLabelFontSize` | ✅ `MarqueeAppearance.CoordLabelFontSize`（外観） | ✅ | |
 
 - `SelectionOverlayControl` は MarqueeControl の公開設定を**全て** `Options.Marquee`（寸法・対話パラメータ）と `MarqueeAppearance`（色・枠線の太さ・表示可否）で公開する（枠線の太さと色は `MarqueeAppearance` が単一所有する）。
-- MarqueeControl の外観プロパティは**全て**設定画面（`SettingsPage.axaml` の外観設定）で設定可能（✅）。
+- MarqueeControl の外観プロパティは**全て**設定画面（`SettingsPage.axaml` の外観設定（キャプチャページ））で設定可能（✅）。
 
 ### 3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `SelectionOverlayLabelOptions`）の外観項目と SelectionOverlayControl での公開有無
 
@@ -230,9 +230,9 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 
 - `ThemeMode.System` は OS の設定に追従（`ThemeVariant.Default`）。
 
-### 4.1 外観設定（詳細・折り畳みなし）
+### 4.1 外観設定（キャプチャページ）の項目
 
-下記の項目は設定画面下部の「外観設定」セクションに配置される（キャプチャ設定 / ルーペ設定から移動）。
+下記の項目は設定画面の「外観設定（キャプチャページ）」セクションに配置される（キャプチャ設定 / ルーペ設定から移動）。 このセクションは初期表示を閉じたアコーディオンで、見出しを押すと開閉する。
 
 | 設定項目 | Settings プロパティ | 反映先コントロール / プロパティ |
 | --- | --- | --- |
@@ -274,7 +274,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | キャプチャ枠の太さ | `CaptureBorderThickness` | `MarqueeAppearance.BorderThickness`（装飾の寸法が単一所有する。 ハンドルの枠線太さはコア内部の固定値 1.5） |
 | 暗転オーバーレイの色（不透明度含む） | `CaptureOverlayColor` | `MarqueeControl.Appearance.OuterMaskColor`（アルファ込み） |
 
-- 選択矩形の最小サイズ（`MinSelectionSize`）は「外観設定」（§4）に配置。
+- 選択矩形の最小サイズ（`MinSelectionSize`）は「外観設定（キャプチャページ）」（§4）に配置。
 
 ## 8. ドラッグハンドル設定
 
@@ -293,7 +293,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 
 - 設定は複合コントロールの設定値（`SelectionOverlayOptions.Marquee`。 寸法・対話パラメータ）と外観（`MarqueeAppearance`）経由で子コントロールへ分配される（選択矩形コントロールは同じ項目の個別プロパティを公開しない）。
 
-- 座標ラベルの外観（色・背景・フォント）は外観設定（詳細・折り畳みなし）内に配置（不透明度は色のアルファに統合済み）。
+- 座標ラベルの外観（色・背景・フォント）は外観設定（キャプチャページ）の項目（§4.1）内に配置（不透明度は色のアルファに統合済み）。
 
 ## 9. ルーペ設定
 
@@ -309,7 +309,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | 座標ラベルの背景色（不透明度含む） | `LoupeCoordLabelBackgroundColor` | `LoupeControl.Appearance.CoordLabelBackgroundColor`（アルファ込みの色） |
 | 座標ラベルのフォントサイズ | `LoupeCoordLabelFontSize` | `LoupeControl.Appearance.CoordLabelFontSize` |
 
-- 拡大率（`LoupeZoomLevel`）・サイズ（`LoupeSize`）・カーソルからのオフセット（`LoupeOffset`）は「外観設定」（§4）に配置。
+- 拡大率（`LoupeZoomLevel`）・サイズ（`LoupeSize`）・カーソルからのオフセット（`LoupeOffset`）は「外観設定（キャプチャページ）」（§4）に配置。
 - ルーペは画像外を無地の色（`LoupePasteboardColor`）で示すため、プレビューの下地と独立に設定する。
 - 座標ラベルの外観は詳細設定（Expander）内に配置。
 
@@ -324,7 +324,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 
 ## 10. ラベル設定
 
-> 表示の ON/OFF チェックボックス（`SizeLabelVisible` / `ShowSubLines` / `InfoLabelVisible` / `ShowCoordLabel` / `LoupeShowCoordLabel`）は設定画面下部の「外観設定」の先頭カテゴリ（ラベル設定）に配置。 テキスト色・背景色・フォントサイズは外観設定内の対応カテゴリ（選択矩形内のラベル / カーソル位置の座標ラベル / ルーペの中心座標ラベル）に配置。
+> 表示の ON/OFF チェックボックス（`SizeLabelVisible` / `ShowSubLines` / `InfoLabelVisible` / `ShowCoordLabel` / `LoupeShowCoordLabel`）は設定画面の「外観設定（キャプチャページ）」の先頭カテゴリ（ラベル設定）に配置。 テキスト色・背景色・フォントサイズは外観設定内の対応カテゴリ（選択矩形内のラベル / カーソル位置の座標ラベル / ルーペの中心座標ラベル）に配置。
 
 ### 10.1 1 行目: サイズラベル
 
@@ -381,16 +381,18 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 
 ## 13. 外観設定のデフォルト値への復元
 
-設定画面「外観設定」の右上にある **「デフォルト値に戻す」** ボタンで、外観設定（選択枠・暗転・ハンドル・マーカー・ルーペ・選択矩形内ラベル・座標ラベル）をデフォルト値へ一括復元する。
+設定画面「外観設定（キャプチャページ）」の中身の先頭（見出しの下）にある **「デフォルト値に戻す」** ボタンで、外観設定（選択枠・暗転・ハンドル・マーカー・ルーペ・選択矩形内ラベル・座標ラベル）をデフォルト値へ一括復元する。
+
+- **見出しへ置かない理由**: 見出しは開閉のボタンであるため、中にボタンを置くとそのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）
 
 - 実装: `Settings.ResetAppearanceToDefaults()`（新規インスタンスのフィールド初期化子 = デフォルト値をコピー）
 - デフォルト値は各コントロール（`MarqueeControl` / `LoupeControl` の `Options` と `Appearance` / 装飾の `MarqueeAppearance`）の既定値と一致させる
 - 変更は `PropertyChanged` 購読により自動保存される
 - 外観設定以外（テーマ・保存設定・ホットキー等）は変更されない
 
-## 14. 注釈
+## 14. 外観設定（注釈）
 
-設定画面「注釈」は、**新しく追加する注釈の既定値**を変える（既存の注釈は各注釈が持つ値のまま）。
+設定画面「外観設定（注釈）」は、**新しく追加する注釈の既定値**を変える（既存の注釈は各注釈が持つ値のまま）。 初期表示は閉じたアコーディオンで、見出しを押すと開閉する。
 
 | 設定項目 | `Settings` プロパティ | 反映先 |
 | --- | --- | --- |

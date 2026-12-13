@@ -502,13 +502,14 @@ internal static class SettingsPage
         }
     }
 
-    /// <summary>外観（選択枠・暗転・ハンドル・ルーペ・ラベル）のセクションを構築する。</summary>
+    /// <summary>外観（キャプチャページ）のセクションを構築する。</summary>
     /// <param name="settings">設定。</param>
-    /// <returns>セクションの要素。</returns>
+    /// <returns>折りたたみ可能なセクションの要素（初期表示は閉じる）。</returns>
     /// <remarks>
     /// Avalonia 版と同じカテゴリ構成（ラベル設定 / 選択枠・暗転 / ドラッグハンドル・マーカー / ルーペ /<br/>
     /// 選択矩形内のラベル / カーソル位置の座標ラベル / ルーペの中心座標ラベル）で並べる。<br/>
-    /// 見出し行の右端に「デフォルト値に戻す」ボタンを置き、本体は 3 列（カテゴリ / 項目名 / 設定値）のグリッドにする。
+    /// 見出し行の右端に「デフォルト値に戻す」ボタンを置き、本体は 3 列（カテゴリ / 項目名 / 設定値）のグリッドにする。<br/>
+    /// 項目が多いため、初期表示は閉じる（アコーディオン。 ほかのセクションを隠さない）。
     /// </remarks>
     private static Element BuildAppearanceSection(Settings settings)
     {
@@ -577,24 +578,31 @@ internal static class SettingsPage
             ]),
         ];
 
-        return SectionWithAction("外観設定", reset, BuildAppearanceGrid(categories));
+        return Accordion("外観設定（キャプチャページ）", RightAligned(reset), BuildAppearanceGrid(categories));
     }
+
+    /// <summary>要素を右端へ寄せる（見出しの下に置く操作ボタン用）。</summary>
+    /// <param name="element">右端へ寄せる要素。</param>
+    /// <returns>右端へ寄せた要素。</returns>
+    private static Element RightAligned(FrameworkElement element)
+        => new Grid().Columns("*").Children(element.HorizontalAlignment(HorizontalAlignment.Right));
 
     /// <summary>注釈設定のセクションを構築する。</summary>
     /// <param name="settings">アプリ設定。</param>
-    /// <returns>セクション。</returns>
+    /// <returns>折りたたみ可能なセクションの要素（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。 項目は Avalonia 版と同じ並びにする。<br/>
     /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。<br/>
-    /// 色の表記（16 進の桁数）は <see cref="Settings.ColorTextFormat"/> が単一所有するため、ここでは持たない。
+    /// 色の表記（16 進の桁数）は <see cref="Settings.ColorTextFormat"/> が単一所有するため、ここでは持たない。<br/>
+    /// 数値の幅は色選択の幅へ揃える（同じ列で幅が変わると行の右端がずれて見える）。
     /// </remarks>
     private static Element BuildAnnotationSection(Settings settings)
     {
         // 数値の幅は色選択の幅へ揃える（同じ列で幅が変わると行の右端がずれて見える）
         var numberWidth = ResolveColorSelectorWidth();
 
-        return Section(
-            "注釈",
+        return Accordion(
+            "外観設定（注釈）",
             Row("", new Label()
                 .Text("新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。")
                 .FontSize(SettingsMetrics.HintFontSize)),
@@ -694,14 +702,29 @@ internal static class SettingsPage
     /// <returns>見出しと項目行を縦に並べた要素。</returns>
     private static Element Section(string title, params Element[] rows) => SectionCore(title, null, rows);
 
-    /// <summary>見出しに操作ボタンを持つセクション（見出し + 項目行）を構築する。</summary>
+    /// <summary>初期表示を閉じた、開閉できるセクション（アコーディオン）を構築する。</summary>
     /// <param name="title">見出し。</param>
-    /// <param name="action">見出しの右端へ置く操作ボタン。</param>
-    /// <param name="rows">項目行。</param>
-    /// <returns>見出しと項目行を縦に並べた要素。</returns>
-    /// <remarks>見出し行は 2 列のグリッドとし、2 列目（内容幅）へ操作ボタンを置く。</remarks>
-    private static Element SectionWithAction(string title, Element action, params Element[] rows)
-        => SectionCore(title, action, rows);
+    /// <param name="rows">項目行（見出しの下に置く操作ボタンも行として渡す）。</param>
+    /// <returns>見出し（開閉）と項目行を持つ要素。</returns>
+    /// <remarks>
+    /// <b>初期表示を閉じる理由</b>: 外観設定は項目が多く（キャプチャページの外観設定と注釈）、開いたままだと<br/>
+    /// ほかのセクションが画面の外へ押し出される。<br/>
+    /// <b>操作ボタンを見出しへ置かない理由</b>: 見出しは開閉のボタンであるため、中にボタンを置くと<br/>
+    /// そのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）。
+    /// </remarks>
+    private static Element Accordion(string title, params Element[] rows)
+    {
+        var headerLabel = new Label().Text(title).Bold().FontSize(SettingsMetrics.FontSize);
+        headerLabel.VerticalTextAlignment(TextAlignment.Center);
+
+        return new Expander
+        {
+            Header = headerLabel,
+            IsExpanded = false,
+            Margin = new Thickness(0, 8, 0, 0),
+            Content = new StackPanel().Vertical().Spacing(5).Children(rows),
+        };
+    }
 
     /// <summary>セクションの共通部分（枠・見出し・項目の並び）を構築する。</summary>
     /// <param name="title">見出し。</param>

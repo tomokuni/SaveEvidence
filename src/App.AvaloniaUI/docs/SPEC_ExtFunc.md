@@ -4,7 +4,7 @@
 
 - [1. 文書概要](#1-文書概要)
 - [2. 目的](#2-目的)
-- [3. テーマ（外観設定）](#3-テーマ外観設定)
+- [3. テーマ（外観テーマ設定）](#3-テーマ外観テーマ設定)
   - [3.1 テーマ対応コンポーネント](#31-テーマ対応コンポーネント)
 - [4. 保存フォルダ](#4-保存フォルダ)
   - [4.1 表示モード・ソート順の保存と復元](#41-表示モードソート順の保存と復元)
@@ -56,9 +56,9 @@
 
 ズーム率の遷移・表示方式などの詳細仕様は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
-## 3. テーマ（外観設定）
+## 3. テーマ（外観テーマ設定）
 
-設定画面「外観設定」でテーマモードを選択できます。 選択は即時反映され、次回起動時に復元されます。
+設定画面「外観テーマ設定」でテーマモードを選択できます。 選択は即時反映され、次回起動時に復元されます。
 
 | モード | 挙動 |
 | --- | --- |
@@ -71,14 +71,14 @@
 - **コントロールのテンプレート**: ボタンのテンプレートは FluentAvalonia のものと `ContentPresenter` の名前が異なるため、ツールバーなど見た目を上書きするスタイルは `/template/ Border` を対象にする
 - **設定ファイル**: enum は文字列で保存（`"ThemeMode": "Dark"`）
 
-**色の表記**: 同じ「外観設定」で、色選択コントロールの入力欄の表記を選べます。
+**色の表記**: 同じ「外観テーマ設定」で、色選択コントロールの入力欄の表記を選べます。
 
 | 表記 | 表示例 |
 | --- | --- |
 | `DarkGray（色名 + 不透明度）` | `DarkGray` / `Red+50%`（既定値） |
 | `#FFFFFFFF（カラーコード）` | `#FFA9A9A9` |
 
-- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定と注釈の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定（キャプチャページ）と外観設定（注釈）の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
 - **タブ**: 注釈と同じ「代表色」と「ColorPicker」の 2 つ（`AnnotationPalette.Configure`。 定義は `AnnotationPaletteCatalog` が単一所有する）
 - **幅**: `SettingsColorSelectorMetrics`（App.Core）が `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうから決める（横幅いっぱいへ広げない）
 - **設定ファイル**: enum は文字列で保存（`"ColorTextFormat": "HexCode"`）

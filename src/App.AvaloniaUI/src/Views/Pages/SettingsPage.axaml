@@ -270,21 +270,26 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 外観設定（各セクションの詳細設定を統合。折り畳みなし） -->
+                <!-- 外観設定（キャプチャページ）。 初期表示は閉じる（アコーディオン。 項目が多いため、
+                     ほかのセクションを隠さない）。 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,5">
-                            <Button Content="デフォルト値に戻す"
-                                    DockPanel.Dock="Right"
-                                    Padding="8,2"
-                                    HorizontalAlignment="Right"
-                                    Click="OnResetAppearanceToDefaultsClick"/>
-                            <TextBlock Text="外観設定" FontWeight="Bold" VerticalAlignment="Center"/>
-                        </DockPanel>
+                    <Expander x:Name="AppearanceExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                            <TextBlock Text="外観設定（キャプチャページ）" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+
+                        <StackPanel>
+                        <Button Content="デフォルト値に戻す"
+                                HorizontalAlignment="Right"
+                                Padding="8,2"
+                                Margin="0,0,0,5"
+                                Click="OnResetAppearanceToDefaultsClick"/>
 
                         <!-- 3 列構成: カテゴリ | 設定項目名 | 設定値 -->
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid x:Name="AppearanceSection"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnDefinitions="Auto,Auto,Auto,20"
                               Margin="0,5,0,0" ColumnSpacing="5" RowSpacing="5">
 
@@ -546,7 +551,8 @@
                                            Minimum="6" Maximum="48" Increment="1"
                                            Grid.Row="37" Grid.Column="2" MinWidth="120"/>
                         </Grid>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
                 <!-- ログ -->
@@ -580,17 +586,23 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 注釈（新しく追加する枠線・吹き出し・本文の既定値。 既存の注釈は変わらない） -->
+                <!-- 外観設定（注釈）: 新しく追加する枠線・吹き出し・本文の既定値（既存の注釈は変わらない）。
+                     初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="8" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <TextBlock Text="注釈" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <Expander x:Name="AnnotationExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                            <TextBlock Text="外観設定（注釈）" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+                        <StackPanel>
                         <TextBlock Text="新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。"
                                    FontSize="11"
                                    Margin="0,0,0,5"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid x:Name="AnnotationSection"
+                              ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnSpacing="5" RowSpacing="5">
                             <Label Content="枠線の色:" Grid.Row="0" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationFrameBorderColorPicker"
@@ -655,7 +667,8 @@
                                                            Grid.Row="10" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                         </Grid>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
                 <!-- 文字認識（OCR）のエンジン -->

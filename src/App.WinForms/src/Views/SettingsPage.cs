@@ -781,17 +781,18 @@ internal static class SettingsPage
         }
     }
 
-    /// <summary>外観設定のセクションを生成する。</summary>
+    /// <summary>外観（キャプチャページ）のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 3 列（カテゴリ / 項目名 / 設定値）の表にし、カテゴリの切れ目へ横線を入れる。<br/>
-    /// 見出しの右端に「デフォルト値に戻す」を置く。
+    /// 見出しの右端に折りたたみのボタンを置き、「デフォルト値に戻す」は中身の先頭へ置く<br/>
+    /// （項目が多いため、初期表示は閉じる。 アコーディオン）。
     /// </remarks>
     private static Control BuildAppearanceSection(ISettingsService settingsService)
     {
         var settings = settingsService.Current;
-        var section = CreateSection("外観設定");
+        var section = CreateSection("外観設定（キャプチャページ）");
 
         var reset = new Button
         {
@@ -799,7 +800,6 @@ internal static class SettingsPage
             AutoSize = true,
             FlatStyle = FlatStyle.Flat,
             TabStop = false,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
         };
         reset.Click += (_, _) =>
         {
@@ -811,7 +811,7 @@ internal static class SettingsPage
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         };
-        section.AddHeaderAction(reset);
+        section.Body.Controls.Add(reset);
 
         var table = new TableLayoutPanel
         {
@@ -972,20 +972,24 @@ internal static class SettingsPage
         table.ResumeLayout(performLayout: true);
         section.Body.ResumeLayout(performLayout: true);
 
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
     /// <summary>注釈設定のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。<br/>
-    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。<br/>
+    /// 項目が多いため、初期表示は閉じる（アコーディオン。 見出しの右端のボタンで開閉する）。
     /// </remarks>
     private static Control BuildAnnotationSection(ISettingsService settingsService)
     {
         var settings = settingsService.Current;
-        var section = CreateSection("注釈");
+        var section = CreateSection("外観設定（注釈）");
 
         var table = new TableLayoutPanel
         {
@@ -1046,7 +1050,34 @@ internal static class SettingsPage
 
         table.ResumeLayout(performLayout: true);
         section.Body.ResumeLayout(performLayout: true);
+
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
+    }
+
+    /// <summary>折りたたみ（開閉）のボタンを生成する。</summary>
+    /// <param name="section">対象のセクション。</param>
+    /// <returns>見出しの右端へ置くボタン（押すたびに開閉する）。</returns>
+    private static Button CreateCollapseToggle(SectionBox section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+
+        var toggle = new Button
+        {
+            Text = section.IsCollapsed ? "▶ 開く" : "▼ 閉じる",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            TabStop = false,
+            Font = AppStyles.SettingsHintFont,
+        };
+        toggle.Click += (_, _) =>
+        {
+            section.IsCollapsed = !section.IsCollapsed;
+            toggle.Text = section.IsCollapsed ? "▶ 開く" : "▼ 閉じる";
+        };
+        return toggle;
     }
 
     /// <summary>ログのセクションを生成する。</summary>
@@ -1163,6 +1194,9 @@ internal static class SettingsPage
         /// <summary>高さの再計算中かどうか（再入防止）。</summary>
         private bool _adjusting;
 
+        /// <summary>折りたたみ中かどうか。</summary>
+        private bool _collapsed;
+
         /// <summary>セクションを生成する。</summary>
         /// <param name="title">見出しの文言。</param>
         public SectionBox(string title)
@@ -1189,6 +1223,29 @@ internal static class SettingsPage
         /// <summary>中身を追加する入れ物を取得する。</summary>
         /// <value>縦 1 列で子を並べる入れ物。</value>
         public FlowLayoutPanel Body => _body;
+
+        /// <summary>中身を畳んでいるかどうかを取得または設定する。</summary>
+        /// <value>true の場合は見出しだけを表示する（アコーディオン）。</value>
+        /// <remarks>
+        /// <b>既定は開いた状態</b>である。 折りたたむセクションは作った側が true にする<br/>
+        /// （初期表示を閉じるセクションは「外観設定（キャプチャページ）」と「外観設定（注釈）」）。
+        /// </remarks>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool IsCollapsed
+        {
+            get => _collapsed;
+            set
+            {
+                if (_collapsed == value)
+                {
+                    return;
+                }
+
+                _collapsed = value;
+                _body.Visible = !value;
+                AdjustHeight();
+            }
+        }
 
         /// <summary>見出しの右端に置く操作（「デフォルト値に戻す」など）を追加する。</summary>
         /// <param name="action">見出しの右端へ置くコントロール。</param>
@@ -1224,8 +1281,10 @@ internal static class SettingsPage
             _adjusting = true;
             try
             {
-                var desired = _body.Bottom + Padding.Bottom;
-                if (desired > Height)
+                // 見出しだけの高さ（折りたたみ中はこの高さにする）
+                var headerHeight = TextRenderer.MeasureText(Text, Font).Height + Padding.Top + Padding.Bottom + 2;
+                var desired = _collapsed ? headerHeight : Math.Max(headerHeight, _body.Bottom + Padding.Bottom);
+                if (desired > Height || _collapsed)
                 {
                     Height = desired;
                 }

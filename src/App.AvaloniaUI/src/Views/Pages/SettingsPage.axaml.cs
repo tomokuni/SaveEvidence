@@ -105,7 +105,9 @@ public sealed partial class SettingsPage : UserControl
     /// <summary>色選択のタブと幅を揃える。</summary>
     /// <remarks>
     /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
-    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。
+    /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
+    /// <b>外観設定の数値入力も同じ幅にする</b>: 色選択と数値入力が同じ列に並ぶため、幅が違うと行の右端が
+    /// ずれて見える（キャプチャページの外観設定と注釈の外観設定の両方）。
     /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
     /// </remarks>
     private void ApplyColorSelectorLayout()
@@ -117,6 +119,15 @@ public sealed partial class SettingsPage : UserControl
             AnnotationPalette.Configure(selector, showPicker: true);
             selector.HorizontalAlignment = HorizontalAlignment.Left;
             selector.Width = width;
+        }
+
+        foreach (var grid in new[] { AppearanceSection, AnnotationSection })
+        {
+            foreach (var box in grid.GetVisualDescendants().OfType<NumericUpDown>())
+            {
+                box.Width = width;
+                box.MinWidth = width;
+            }
         }
     }
 
