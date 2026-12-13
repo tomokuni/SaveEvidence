@@ -99,7 +99,6 @@ flowchart TB
     subgraph Dep["外部依存プロジェクト（主要コンポーネント）"]
         SN["CaptureSessionControl<br/>公開 Facade（キャプチャ・切出し）"]
         CPK["EsUtil.Ui.AvaloniaUI.ColorSelector<br/>公開コントロール（色選択）"]
-        LD["LogicLineDetector<br/>公開クラス（ウィンドウ矩形検出）"]
     end
     subgraph Infra["外部基盤"]
         direction TB
@@ -110,7 +109,6 @@ flowchart TB
     Main --> SN
     CV --> SN
     Main --> CPK
-    Main --> LD
 ```
 
 ## 6. コンポーネント一覧

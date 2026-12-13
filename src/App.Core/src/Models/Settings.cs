@@ -92,8 +92,8 @@ public sealed partial class Settings : ObservableObject
 
     /// <summary>文字認識（OCR）のエンジンを取得または設定する。</summary>
     /// <remarks>
-    /// 既定は <see cref="TextRecognitionEngine.WindowsOcr"/>（追加の配布物が無い）。<br/>
-    /// <b>モデルを同梱した場合だけ RapidOCR を選べる</b>（無い場合は設定画面で選べない）。
+    /// 既定は <see cref="TextRecognitionEngine.Auto"/>（OneOCR → RapidOCR → Windows の OCR の順に、利用できるエンジンを試す）。<br/>
+    /// 特定のエンジンを指定した場合も、利用できないときは次のエンジンへ進む（可否は EsUtil の <c>TextRecognizerFactory</c> が解決する）。
     /// </remarks>
     [ObservableProperty]
     private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.Auto;

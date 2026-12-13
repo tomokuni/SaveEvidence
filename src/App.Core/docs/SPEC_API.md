@@ -310,9 +310,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `SetStartupPreviewImage(EsBitmap)` | 起動直後の初期画像を設定する（`IsStartupImage` を立て、**保存できない**状態にする） |
 | `CopyResultToClipboardAsync()` | 撮影・切り出しの直後に呼ぶ。 現在の画像をクリップボードへコピーする（設定に依らず常にコピーする。 撮影の完了通知は変えない） |
 | `SaveImageAsync()` | プレビュー画像を保存する（テンプレートからファイル名を生成。 同名時は `ConfirmOverwriteAsync`）。 失敗時は `StatusMessage` と `SaveFailed` へ通知する。 **画像が保存済みで注釈だけが変わった場合は、画像を書き直さず付随ファイルだけを書く** |
-| `CropPreviewCommand` / `ConfirmAutoCropCommand` | 矩形で切り出す（画像座標 `EsRectInt`）。 成功時に `切り出しました（W x H）` を通知する |
-| `AutoCropWindowCommand` / `CancelAutoCropCommand` | 窓枠の自動検出（`LogicLineDetector` + `LineRectangleReconstructor`）。 検出結果とキャンセルを通知する |
-| `HitDetectedRect(double x, double y)` | 指定座標（画像ピクセル）を含む検出矩形のうち面積が最小のものを返す（無ければ null）。 両 UI のホバー強調と確定・キャンセル判定が共用する |
+| `CropPreviewCommand` | 矩形で切り出す（画像座標 `EsRectInt`）。 成功時に `切り出しました（W x H）` を通知する |
 | `CopyToClipboardAsync` / `PasteFromClipboardAsync` | クリップボード操作（実体はコールバックへ委譲）。 貼り付けの成否は `PasteFromClipboardAsync` が通知する |
 | `ResolveSaveFolderPath(string, IEnumerable<FolderAlias>?)`（静的） | 保存先フォルダの別名（`{名前}`）を展開する（規則は `Services.FolderAliasResolver` が単一所有する） |
 | `RefreshSaveFolderResolution()` | 別名の一覧が変わったときに解決結果を作り直して通知する（別名の一覧の変更は本 ViewModel が購読するため、UI 版が呼ぶ必要はない） |
@@ -346,7 +344,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 
 `MainViewModel` はプレビュー画像が変わると `StatusMessage` を空にします（古い通知を残さないため）。 したがって通知は**画像の差し替えより後**に設定します。
 
-- `CropPreview` / `ConfirmAutoCrop` は `ApplyPixelEdit`（画像の差し替え）が成功した後に `CropCompleted` を設定する
+- `CropPreview` は `ApplyPixelEdit`（画像の差し替え）が成功した後に `CropCompleted` を設定する
 - 撮影完了は UI 側のハンドラーが `SetPreviewImage` の後に `CaptureCompleted` を設定する
 - `StatusMessages` のサイズ表記はカルチャに依存させない（桁区切り・全角数字を出さない）
 

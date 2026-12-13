@@ -321,7 +321,7 @@ classDiagram
     UndoPage ..> MainViewModel : 現在の画像を参照
     ThumbnailView --|> ImageView : 計測と Uniform 指定を与える
     ImageView ..> ImageDrawMath : 配置計算
-    CropViewControl ..> MainViewModel : 参照（Source / DetectedRects）
+    CropViewControl ..> MainViewModel : 参照（Source）
     EsBitmapImageWriter ..|> IImageWriter
 ```
 
