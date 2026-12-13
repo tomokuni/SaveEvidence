@@ -49,5 +49,5 @@ public static class SettingsMetrics
     /// 文言は 4 つの UI 版で共通にする（版ごとに条件の説明がずれないようにする）。
     /// </remarks>
     public const string TextRecognitionEngineHint =
-        "「自動」は OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試します。 変更はすぐに反映されます";
+        "「自動」は OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試します。 利用できないエンジンを選んだ場合も、利用できるエンジンで認識します。 変更はすぐに反映されます";
 }

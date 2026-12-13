@@ -93,7 +93,6 @@ internal static class AppHost
         // 保存の失敗はコアがイベントで通知する（記録はログの所有者であるアプリが行う）
         settings.SaveFailed += (_, e) => s_logger.LogSettingsSaveFailed(e.Error, e.FilePath);
         viewModel.SaveFailed += (_, e) => s_logger.LogImageSaveFailed(e.Error, e.FilePath);
-        viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
     }
 
     /// <summary>メイン ウィンドウを生成する（UI スレッドから呼ぶ）。</summary>
