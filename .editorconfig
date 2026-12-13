@@ -339,7 +339,7 @@ dotnet_diagnostic.VSTHRD002.severity = none
 dotnet_diagnostic.CA1508.severity = none
 # `EsKey` のメンバーは UI フレームワークのキー enum（`Avalonia.Input.Key`）と同名にする規約があるため、
 # 型名と同名のメンバー（`Decimal` 等）を許可する（.github/命名規約.md の「UI フレームワークの enum と同じ意味ならメンバー名を揃える」）。
-[{src/Parts.CapturePreview.Core/src/Capture/CaptureHighlight.cs,src/Parts.CapturePreview.Core/src/Capture/CaptureKeyAction.cs,src/Parts.CapturePreview.Core/src/Crop/CropSessionAction.cs,src/Parts.CapturePreview.Core/src/ZoomView/ZoomNotice.cs,src/Parts.CapturePreview.Core/src/ZoomView/ZoomScrollBarGeometry.cs,src/Parts.LineDetection/src/LineDetectionResult.cs,src/Parts.LineDetection/src/LineSegmentMath.cs}]
+[{src/Parts.CapturePreview.Core/src/Capture/CaptureHighlight.cs,src/Parts.CapturePreview.Core/src/Capture/CaptureKeyAction.cs,src/Parts.CapturePreview.Core/src/Crop/CropSessionAction.cs,src/Parts.CapturePreview.Core/src/ZoomView/ZoomNotice.cs,src/Parts.CapturePreview.Core/src/ZoomView/ZoomScrollBarGeometry.cs}]
 dotnet_diagnostic.MA0048.severity = none
 
 # Avalonia のコードビハインドは `.axaml.cs` にコントロールの型を置くため、ファイル名と型名が一致しない
@@ -349,7 +349,7 @@ dotnet_diagnostic.MA0048.severity = none
 
 # 同じ値を持つ別名（重複値）の解決を検証するテストは、検証データとして意図的に重複値を持つ
 # （実測: CA1069 は「意図的な重複」を区別できないため、本ファイルだけ無効にする）。
-[{**/tests/**,**/sample/**}]
+[{**/tests/**,**/uitests/**,**/sample/**}]
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.RS0030.severity = none
 

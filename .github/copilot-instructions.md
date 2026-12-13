@@ -81,3 +81,18 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 - **`AVLN3001` は `App.AvaloniaUI` だけが抑止する**（理由は csproj のコメントに記載。 [`検証手順.md`](検証手順.md) §1）。
 - **CI は GitHub Actions で実行する**（`main` 向け PR と手動実行。 **push では実行しない**）。 [`workflows/build.yml`](workflows/build.yml) は `.github/verify/verify.ps1` を Release 構成で実行する（ローカルの既定は Debug 構成。 合否基準は [`検証手順.md`](検証手順.md)）。
 - **`EsUtil` 側の検証は EsUtil リポジトリで実行する**（本リポジトリの走査は `src/` 配下だけを対象にし、EsUtil の文書は走査しない）。
+
+### 3.3 EsUtil との共通化（規約・スクリプト）
+
+**規約と検証スクリプトは、可能な限り EsUtil リポジトリと同一の内容にする**（2 つのリポジトリを行き来しても、同じ規則・同じ検査で動けるようにするため）。 共通化できない差は**ライブラリとアプリの違いに由来するものだけ**とする（例: 層の帰属、配布物、リリースの手順、ログの出力先）。
+
+| 対象 | 揃え方 |
+| --- | --- |
+| 規約（[`コーディング規約.md`](コーディング規約.md) / [`命名規約.md`](命名規約.md) / [`テスト規約.md`](テスト規約.md) / [`ログ規約.md`](ログ規約.md) / [`ドキュメント規約.md`](ドキュメント規約.md) / [`ビルド設定規約.md`](ビルド設定規約.md) / [`依存関係.md`](依存関係.md) / [`例外処理規約.md`](例外処理規約.md) / [`リファクタリング指針.md`](リファクタリング指針.md)） | **EsUtil の同じ名前の文書と突き合わせ、共通の規則は同じ文面にする**。 差を残すのはライブラリとアプリで意味が変わる箇所だけ（プロジェクト名・層・配布・ログの出力先など） |
+| 検証（[`verify.ps1`](verify/verify.ps1) / [`verifyDocs.ps1`](verify/verifyDocs.ps1) / [`verifyInfoStyle.ps1`](verify/verifyInfoStyle.ps1) / [`VerifyCommon.ps1`](verify/VerifyCommon.ps1)） | **共通の走査は同じ実装にする**（`verifyInfoStyle.ps1` / `VerifyCommon.ps1` は同一）。 走査の対象（`uitests/` の扱いなど）も揃える |
+| 陳腐化パターン（[`verify-stale-patterns.txt`](verify-stale-patterns.txt)） | 書式と共通のパターン（`MarqueeCore.ResolveContent` など）を揃え、**リポジトリ固有のパターンだけを足す** |
+| ワークフロー（[`workflows/`](workflows) / [`dependabot.yml`](dependabot.yml) / [`rulesets/`](rulesets)） | 共通のジョブ構成・設定を揃え、**配布（nuget とアプリの zip）とリリース手順だけを分ける** |
+| コメント・文面 | 「実測」の日付と根拠を残す書式を揃える（推測で書かない） |
+
+- **EsUtil の文書を直したときは、本リポジトリの同じ文書へ反映できるかを確かめる**（逆も同じ。 片方だけを育てると、同じ規則が 2 通りになる）。
+- **反映できない差を残したときは、その理由を文書へ書く**（例: 「本 UI 版はダークテーマを使用しない」）。
