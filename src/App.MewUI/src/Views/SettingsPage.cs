@@ -111,11 +111,11 @@ internal static class SettingsPage
             .Children(
                 BuildThemeSection(settings),
                 BuildSaveSection(services),
-                BuildImageSection(settings),
                 BuildTextRecognitionSection(services.Main),
+                BuildHotKeySection(settings),
+                BuildImageSection(settings),
                 BuildCaptureSection(settings, services.Main),
                 BuildSelectionLimitSection(settings),
-                BuildHotKeySection(settings),
                 BuildAppearanceSection(settings),
                 BuildAnnotationSection(settings),
                 BuildLogSection(settings));
@@ -589,22 +589,27 @@ internal static class SettingsPage
     /// 色の表記（16 進の桁数）は <see cref="Settings.ColorTextFormat"/> が単一所有するため、ここでは持たない。
     /// </remarks>
     private static Element BuildAnnotationSection(Settings settings)
-        => Section(
+    {
+        // 数値の幅は色選択の幅へ揃える（同じ列で幅が変わると行の右端がずれて見える）
+        var numberWidth = ResolveColorSelectorWidth();
+
+        return Section(
             "注釈",
             Row("", new Label()
                 .Text("新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。")
                 .FontSize(SettingsMetrics.HintFontSize)),
             Row("枠線の色", ColorRow(settings, settings.AnnotationFrameBorderColor, value => settings.AnnotationFrameBorderColor = value)),
-            Row("枠線の太さ", NumberRow(settings.AnnotationFrameBorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax, 1, false, value => settings.AnnotationFrameBorderThickness = value)),
+            Row("枠線の太さ", NumberRow(settings.AnnotationFrameBorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax, 1, false, value => settings.AnnotationFrameBorderThickness = value, numberWidth)),
             Row("枠線の内側の色", ColorRow(settings, settings.AnnotationFrameFillColor, value => settings.AnnotationFrameFillColor = value)),
-            Row("角丸", NumberRow(settings.AnnotationFrameCornerRadius, 0, AnnotationLimits.CornerRadiusMax, 1, false, value => settings.AnnotationFrameCornerRadius = value)),
+            Row("角丸", NumberRow(settings.AnnotationFrameCornerRadius, 0, AnnotationLimits.CornerRadiusMax, 1, false, value => settings.AnnotationFrameCornerRadius = value, numberWidth)),
             Row("吹き出しの枠線の色", ColorRow(settings, settings.AnnotationBubbleBorderColor, value => settings.AnnotationBubbleBorderColor = value)),
             Row("吹き出しの内側の色", ColorRow(settings, settings.AnnotationBubbleFillColor, value => settings.AnnotationBubbleFillColor = value)),
-            Row("本文の文字サイズ", NumberRow(settings.AnnotationTextFontSize, TextLimits.FontSizeMin, TextLimits.FontSizeMax, 1, false, value => settings.AnnotationTextFontSize = value)),
+            Row("本文の文字サイズ", NumberRow(settings.AnnotationTextFontSize, TextLimits.FontSizeMin, TextLimits.FontSizeMax, 1, false, value => settings.AnnotationTextFontSize = value, numberWidth)),
             Row("本文の文字色", ColorRow(settings, settings.AnnotationTextColor, value => settings.AnnotationTextColor = value)),
-            Row("本文の余白", NumberRow(settings.AnnotationBodyPadding, 0, AnnotationLimits.BodyPaddingMax, 1, false, value => settings.AnnotationBodyPadding = value)),
-            Row("しっぽの幅", NumberRow(settings.AnnotationTailWidth, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, 1, false, value => settings.AnnotationTailWidth = value)),
+            Row("本文の余白", NumberRow(settings.AnnotationBodyPadding, 0, AnnotationLimits.BodyPaddingMax, 1, false, value => settings.AnnotationBodyPadding = value, numberWidth)),
+            Row("しっぽの幅", NumberRow(settings.AnnotationTailWidth, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, 1, false, value => settings.AnnotationTailWidth = value, numberWidth)),
             Row("選択時の枠線", ColorRow(settings, settings.AnnotationSelectionBorderColor, value => settings.AnnotationSelectionBorderColor = value)));
+    }
 
     /// <summary>外観設定のカテゴリと項目を 3 列のグリッドへ並べる。</summary>
     /// <param name="categories">カテゴリと項目（項目名が空の項目はチェックボックスとして 2 列分を使う）。</param>
@@ -806,8 +811,10 @@ internal static class SettingsPage
     /// <param name="step">増減の単位。</param>
     /// <param name="isInteger">整数のみを受け付けるかどうか。</param>
     /// <param name="apply">変更の反映先。</param>
+    /// <param name="width">幅（DIP）。 省略時は <see cref="NumberWidth"/>（色選択の幅へ揃えるときは渡す）。</param>
     /// <returns>数値入力。</returns>
-    private static FrameworkElement NumberRow(double initial, double minimum, double maximum, double step, bool isInteger, Action<double> apply)
+    private static FrameworkElement NumberRow(
+        double initial, double minimum, double maximum, double step, bool isInteger, Action<double> apply, double? width = null)
     {
         var input = new NumericUpDown()
             .Minimum(minimum)
@@ -815,7 +822,7 @@ internal static class SettingsPage
             .Step(step)
             .IsInteger(isInteger)
             .FontSize(SettingsMetrics.FontSize)
-            .Width(NumberWidth);
+            .Width(width ?? NumberWidth);
         input.Value = initial;
         input.OnValueChanged(apply);
         return input;

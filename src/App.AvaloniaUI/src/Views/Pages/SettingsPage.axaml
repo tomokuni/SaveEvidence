@@ -155,7 +155,7 @@
 
                 <!-- 画像設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="2" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="4" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="画像設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <CheckBox IsChecked="{Binding Settings.CenterAlign}"
@@ -180,7 +180,7 @@
 
                 <!-- キャプチャ設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="3" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="5" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="キャプチャ設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <CheckBox IsChecked="{Binding Settings.HideMainWindowOnCapture}"
@@ -214,7 +214,7 @@
 
                 <!-- ドラッグハンドル設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="4" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="6" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="矩形選択範囲の制限" FontWeight="Bold" Margin="0,0,0,5"/>
                         <CheckBox IsChecked="{Binding Settings.ClampToSourceBounds}"
@@ -225,7 +225,7 @@
 
                 <!-- ホットキー設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="5" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="3" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="ホットキー設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
@@ -272,7 +272,7 @@
 
                 <!-- 外観設定（各セクションの詳細設定を統合。折り畳みなし） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="6" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,5">
                             <Button Content="デフォルト値に戻す"
@@ -551,7 +551,7 @@
 
                 <!-- ログ -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="9" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="ログ" FontWeight="Bold" Margin="0,0,0,5"/>
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">
@@ -602,7 +602,7 @@
                             <Label Content="枠線の太さ:" Grid.Row="1" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameBorderThicknessInput" Value="{Binding Settings.AnnotationFrameBorderThickness}"
                                            Increment="1"
-                                           Grid.Row="1" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="1" Grid.Column="1" MinWidth="120"/>
                             <Label Content="枠線の内側の色:" Grid.Row="2" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationFrameFillColorPicker"
                                                            HighlightBorderOnError="True"
@@ -613,7 +613,7 @@
                             <Label Content="角丸:" Grid.Row="3" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameCornerRadiusInput" Value="{Binding Settings.AnnotationFrameCornerRadius}"
                                            Increment="1"
-                                           Grid.Row="3" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="3" Grid.Column="1" MinWidth="120"/>
                             <Label Content="吹き出しの枠線の色:" Grid.Row="4" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationBubbleBorderColorPicker"
                                                            HighlightBorderOnError="True"
@@ -631,7 +631,7 @@
                             <Label Content="本文の文字サイズ:" Grid.Row="6" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationTextFontSizeInput" Value="{Binding Settings.AnnotationTextFontSize}"
                                            Increment="1"
-                                           Grid.Row="6" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="6" Grid.Column="1" MinWidth="120"/>
                             <Label Content="本文の文字色:" Grid.Row="7" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationTextColorPicker"
                                                            HighlightBorderOnError="True"
@@ -642,11 +642,11 @@
                             <Label Content="本文の余白:" Grid.Row="8" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationBodyPaddingInput" Value="{Binding Settings.AnnotationBodyPadding}"
                                            Increment="1"
-                                           Grid.Row="8" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="8" Grid.Column="1" MinWidth="120"/>
                             <Label Content="しっぽの幅:" Grid.Row="9" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationTailWidthInput" Value="{Binding Settings.AnnotationTailWidth}"
                                            Increment="1"
-                                           Grid.Row="9" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="9" Grid.Column="1" MinWidth="120"/>
                             <Label Content="選択時の枠線:" Grid.Row="10" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationSelectionBorderColorPicker"
                                                            HighlightBorderOnError="True"
@@ -660,7 +660,7 @@
 
                 <!-- 文字認識（OCR）のエンジン -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="9" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="2" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="文字認識設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">

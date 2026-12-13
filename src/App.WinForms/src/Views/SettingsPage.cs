@@ -80,11 +80,11 @@ internal static class SettingsPage
 
         // 本 UI 版はダークテーマを使用しないため、テーマの選択は表示しない（設定ファイルの値も反映しない）
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
-        stack.Controls.Add(BuildImageSection(settingsService));
         stack.Controls.Add(BuildTextRecognitionSection(services));
+        stack.Controls.Add(BuildHotKeySection(settingsService));
+        stack.Controls.Add(BuildImageSection(settingsService));
         stack.Controls.Add(BuildCaptureSection(services));
         stack.Controls.Add(BuildSelectionClampSection(settingsService));
-        stack.Controls.Add(BuildHotKeySection(settingsService));
         stack.Controls.Add(BuildAppearanceSection(settingsService));
         stack.Controls.Add(BuildAnnotationSection(settingsService));
         stack.Controls.Add(BuildLogSection(settingsService));
