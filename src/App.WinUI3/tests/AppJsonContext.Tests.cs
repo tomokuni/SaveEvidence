@@ -37,6 +37,7 @@ public class AppJsonContextTests
             IsNavigationExpanded = false,
             MainWindowState = EsWindowState.Maximized,
             MainWindowBounds = new EsRectInt(10, 20, 800, 600),
+            FolderAliases = [new FolderAlias("My Pictures", "MyPictures", "Pictures")],
         };
 
         var json = JsonSerializer.Serialize(source, AppJsonContext.Default.Settings);
@@ -54,6 +55,12 @@ public class AppJsonContextTests
         Assert.Equal(source.SizeLabelFontSize, restored.SizeLabelFontSize);
         Assert.Equal(source.MainWindowState, restored.MainWindowState);
         Assert.Equal(source.MainWindowBounds, restored.MainWindowBounds);
+
+        // 別名の一覧（名詞と展開先と別名の配列）も往復する
+        var alias = Assert.Single(restored.FolderAliases);
+        Assert.Equal("My Pictures", alias.Name);
+        Assert.Equal("MyPictures", alias.Target);
+        Assert.Equal(["Pictures"], alias.Aliases);
     }
 
     /// <summary>ソース生成がプロパティを取りこぼしていないことを検証する。</summary>
@@ -77,7 +84,7 @@ public class AppJsonContextTests
             "LoupeShowCoordLabel", "LoupeCoordLabelColor", "LoupeCoordLabelBackgroundColor", "LoupeCoordLabelFontSize",
             "SizeLabelVisible", "SizeLabelBackgroundColor", "SizeLabelFontSize", "InfoLabelVisible", "InfoLabelColor",
             "InfoLabelBackgroundColor", "InfoLabelFontSize", "ShowSubLines", "SubLineFontSize", "SubLineColor",
-            "SubLineBackgroundColor", "HideMainWindowOnCapture",
+            "SubLineBackgroundColor", "HideMainWindowOnCapture", "TextRecognitionEngine", "FolderAliases",
         })
         {
             Assert.Contains($"\"{name}\"", json, StringComparison.Ordinal);

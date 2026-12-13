@@ -50,6 +50,8 @@
 - [38. `Services.StatusBarTexts`（静的クラス）](#38-servicesstatusbartexts静的クラス)
 - [39. `Services.LogFileActions`（静的クラス）](#39-serviceslogfileactions静的クラス)
 - [40. `Enums.LogOutputLevel`（列挙型）](#40-enumslogoutputlevel列挙型)
+- [41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）](#41-modelsfolderalias--modelsfolderaliascollection--modelsfolderaliasdefaultsクラス)
+- [42. `Services.FolderAliasResolver`（静的クラス）](#42-servicesfolderaliasresolver静的クラス)
 
 ## 1. 公開 API の可視性
 
@@ -57,6 +59,8 @@
 | --- | --- | --- |
 | `Enums.AppPage` / `Enums.ThemeMode` / `Enums.LogOutputLevel` | `public` | 任意 |
 | `Models.Settings` / `Models.FileNameTemplate` / `Models.UndoHistory` | `public` | 任意 |
+| `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults` | `public` | 任意 |
+| `Services.FolderAliasResolver` | `public` | 任意 |
 | `Services.ISettingsService` / `Services.SettingsService` | `public` | 任意 |
 | `Services.StatusMessages` / `Services.AppPalette` / `Services.NavPanelMetrics` / `Services.StartupPreviewImage` / `Services.EnumDisplayNames` / `Services.ColorTextFormatDisplay` / `Services.SettingsMetrics` / `Services.ToolbarMetrics` / `Services.ZoomMenuLevels` / `Icons.CaptureIconFiles` | `public` | 任意 |
 | `Services.IImageWriter` | `public` | 任意 |
@@ -70,6 +74,7 @@
 | `Services.LogLevelText` | `internal` | 同上（4 つの UI 版の `AppLog` が使う） |
 | `Native.WinRecycleBin` | `internal` | 同上（`Services.FileSystemActions` だけが使う） |
 | `Native.WinClipboardDib` | `internal` | 同上（`Services.ClipboardImage` とテストが使う） |
+| `Native.WinKnownFolder` | `internal` | 同上（`Services.FolderAliasResolver` だけが使う。 既知フォルダのパスを `SHGetKnownFolderPath` で取得する） |
 | `ViewModels.FolderViewViewModel` / `ViewModels.UndoViewModel` / `ViewModels.MainViewModel` | `public` | 任意 |
 
 ## 2. `Enums.AppPage`（列挙型）
@@ -92,6 +97,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `MainWindowState` | `EsWindowState` | MainWindow のウィンドウ状態 |
 | `SelectScreenHotKey` / `WindowSelectHotKey` / `AreaSelectHotKey` | `HotKeySetting` | グローバルホットキー |
 | `FileNameTemplate` / `SaveFolderPath` | `string` | ファイル名テンプレート・保存先フォルダ |
+| `FolderAliases` | `FolderAliasCollection` | 保存先フォルダのパスで `{名前}` / `{別名}` として使える別名の一覧（設定ファイルに無い場合は既定の 18 件。 §41） |
 | `ThemeMode` | `ThemeMode` | テーマモード |
 | `LogOutputLevel` | `LogOutputLevel` | ログの出力レベル（このレベル以上の記録だけをファイルへ書く。 `Trace` = すべて（既定）〜 `Critical` = 重大。 変更は再起動なしで反映） |
 | `ColorTextFormat` | `ColorTextFormat`（EsUtil.Platform.Core.Palette） | 色選択コントロールの入力欄へ出す表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）。 保存値は変わらない |
@@ -115,6 +121,8 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `Save()` | 設定をファイルへ保存する（前回保存時と同一の JSON なら書き込まない） |
 
 - 排他制御（`Lock`）によりスレッドセーフな読み書きを保証します。
+- **設定ファイルが無い場合は起動時に既定値で作成します**（初回起動から全項目がファイルに揃う）。 読めない既存ファイルは上書きしません（一時的な読み取り失敗で利用者の設定を失わないため）。
+- 別名の展開先が旧表記（`MyPictures` などの名前）なら、読み込み時に `shell:` 表記へ読み替えます。 shell コマンドでない指定（独自のパス）は「既定パスの目安」へ移します（§41）。
 - 読み込みの失敗は握りつぶし、既定値で続行します（設定ファイル破損で起動できなくならないようにするため）。
 - **書き込みの失敗は `SaveFailed` で通知します**（例外にしない）。 記録（ログ）はホスト（アプリ）が行います（[`.github/例外処理規約.md`](../../../.github/例外処理規約.md) §4）。 イベントは排他制御の外で発火するため、ハンドラーから `Save()` を呼んでもデッドロックしません。
 - `SaveFailedEventArgs` は `Error`（例外）と `FilePath`（保存しようとしたパス）を持ちます。 設定と画像の保存が同じ型を使います。
@@ -278,9 +286,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `PreviewImage` | `EsReadOnlyBitmap?` | プレビュー画像（所有権は本 ViewModel。 差し替え時に旧画像を破棄。 表示・保存・切り出し・検出は**読むだけ**であり、編集は新しい画像を作るため読み取り専用の型で保持する） |
 | `Settings` | `Settings` | 設定オブジェクト（`ISettingsService.Current`） |
 | `HasPreviewImage` / `CanCopy` / `CanSave` / `CanPaste` | `bool` | 各操作の可否（コマンドの `CanExecute`） |
-| `DetectedRects` | `IReadOnlyList<EsRectInt>` | 自動切り出しで検出した矩形候補群（画像座標・面積昇順・最大 256 件） |
 | `HoveredRect` | `EsRectInt?` | ホバー中の矩形（面積最小） |
-| `IsAutoCropActive` | `bool` | 自動切り出しモード中かどうか |
 | `StatusMessage` / `ZoomDisplayText` / `PointerDisplayText` | `string` | 画面表示用テキスト |
 | `IsSaved` / `SavedFileName` | `bool` / `string` | 保存済み状態と保存したファイル名（保存状態の専用ラベルは持たない。 保存のたびに通知する） |
 | `HasPendingAnnotationSave` | `bool` | 保存していない注釈の変更があるか（true の間は保存済みでも `CanSave` が true。 注釈を持つ UI が更新する） |
@@ -289,7 +295,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `AutoSave` | `bool` | 自動保存（`Settings.AutoSave` を読み書きし、設定へ保存する） |
 | `HideTaskbarOnCapture` | `bool` | キャプチャ時にタスク バーを隠す（`Settings.HideTaskbarOnCapture` を読み書きし、設定へ保存する。 キャプチャ ページのツールバーと設定ページが共有する） |
 | `FileNameTemplateText` | `string` | ファイル名テンプレート（変更時に検証と保存） |
-| `SaveFolderPath` / `SaveFolderPathResolved` / `HasInvalidSaveFolder` | `string` / `bool` | 保存先フォルダ |
+| `SaveFolderPath` / `SaveFolderPathResolved` / `HasInvalidSaveFolder` | `string` / `bool` | 保存先フォルダ（`SaveFolderPathResolved` は別名を展開した実パス。 §42） |
 | `ValidationMessage` / `HasValidTemplate` / `HasInvalidTemplate` | `string?` / `bool` | テンプレート検証結果 |
 | `CenterAlign` | `bool` | Fit 時の画像配置（設定へ委譲） |
 | `NavPanelWidth` / `IsNavigationExpanded` | `double` / `bool` | ナビパネル（幅の根拠は `NavPanelMetrics`（App.Core）が単一所有。 展開 136 / 収納 40 DIP） |
@@ -304,10 +310,10 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `SetStartupPreviewImage(EsBitmap)` | 起動直後の初期画像を設定する（`IsStartupImage` を立て、**保存できない**状態にする） |
 | `CopyResultToClipboardAsync()` | 撮影・切り出しの直後に呼ぶ。 現在の画像をクリップボードへコピーする（設定に依らず常にコピーする。 撮影の完了通知は変えない） |
 | `SaveImageAsync()` | プレビュー画像を保存する（テンプレートからファイル名を生成。 同名時は `ConfirmOverwriteAsync`）。 失敗時は `StatusMessage` と `SaveFailed` へ通知する。 **画像が保存済みで注釈だけが変わった場合は、画像を書き直さず付随ファイルだけを書く** |
-| `CropPreviewCommand` / `ConfirmAutoCropCommand` | 矩形で切り出す（画像座標 `EsRectInt`）。 成功時に `切り出しました（W x H）` を通知する |
-| `AutoCropWindowCommand` / `CancelAutoCropCommand` | 窓枠の自動検出（`LogicLineDetector` + `LineRectangleReconstructor`）。 検出結果とキャンセルを通知する |
-| `HitDetectedRect(double x, double y)` | 指定座標（画像ピクセル）を含む検出矩形のうち面積が最小のものを返す（無ければ null）。 両 UI のホバー強調と確定・キャンセル判定が共用する |
+| `CropPreviewCommand` | 矩形で切り出す（画像座標 `EsRectInt`）。 成功時に `切り出しました（W x H）` を通知する |
 | `CopyToClipboardAsync` / `PasteFromClipboardAsync` | クリップボード操作（実体はコールバックへ委譲）。 貼り付けの成否は `PasteFromClipboardAsync` が通知する |
+| `ResolveSaveFolderPath(string, IEnumerable<FolderAlias>?)`（静的） | 保存先フォルダの別名（`{名前}`）を展開する（規則は `Services.FolderAliasResolver` が単一所有する） |
+| `RefreshSaveFolderResolution()` | 別名の一覧が変わったときに解決結果を作り直して通知する（別名の一覧の変更は本 ViewModel が購読するため、UI 版が呼ぶ必要はない） |
 
 ### 16.4 UI 依存の注入点
 
@@ -333,14 +339,12 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `AutoSaveSkipped(string fileName)` | 自動保存の中止（同名のファイルがある。 確認せずに上書きしない） | `自動保存しませんでした（同名のファイルがあります: …）。` |
 | `SaveFailed()` | 保存の失敗（例外） | `保存できませんでした（保存先フォルダを確認してください）。` |
 | `SaveUnavailable(bool hasInvalidTemplate, string? validationMessage)` | 保存を実行できない状態（UI がボタンを無効にする代わりに出す） | `保存できる状態ではありません（…）` |
-| `AutoCropDetected(int count)` / `AutoCropNotFound()` | 自動切り出しの検出結果 | `自動切り出し: 3 個のウィンドウを検出しました。…` |
-| `AutoCropCanceled()` | 自動切り出しのキャンセル（**実行中だった場合のみ**） | `自動切り出しをキャンセルしました。` |
 
 ### 17.1 通知と画像の差し替えの順序
 
 `MainViewModel` はプレビュー画像が変わると `StatusMessage` を空にします（古い通知を残さないため）。 したがって通知は**画像の差し替えより後**に設定します。
 
-- `CropPreview` / `ConfirmAutoCrop` は `ApplyPixelEdit`（画像の差し替え）が成功した後に `CropCompleted` を設定する
+- `CropPreview` は `ApplyPixelEdit`（画像の差し替え）が成功した後に `CropCompleted` を設定する
 - 撮影完了は UI 側のハンドラーが `SetPreviewImage` の後に `CaptureCompleted` を設定する
 - `StatusMessages` のサイズ表記はカルチャに依存させない（桁区切り・全角数字を出さない）
 
@@ -403,7 +407,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `CreateGradient()` | 左上（`#1E90FF`）から右下（`#FF8C00`）への線形グラデーションを生成する（画素は BGRA8888 を直接書くため Skia / GDI+ に依存しない） |
 | `Apply(MainViewModel, StartupPreviewMode)` | 設定に従って画像を設定する（`Blank` の場合は何もしない）。 4 UI の起動時に 1 回だけ呼ぶ |
 
-設定 `StartupPreview`（`Enums.StartupPreviewMode`）は「グラデーション画像」と「空白」の 2 択で、設定画面（画像設定）で選びます。 **切り替えは次回起動から反映**します（撮影中の画像を勝手に差し替えないため）。
+設定 `StartupPreview`（`Enums.StartupPreviewMode`）は「グラデーション画像」と「空白」の 2 択で、設定画面（初期画像設定）で選びます。 **切り替えは次回起動から反映**します（撮影中の画像を勝手に差し替えないため）。
 
 ## 21. `Services.EnumDisplayNames`（静的クラス）
 
@@ -457,6 +461,7 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | FontSize | 14 DIP | 設定ページの文字サイズ（見出し・項目名・チェック ボックス・コンボ ボックス） |
 | HintFontSize | 11 DIP | 補足（例・説明）の文字サイズ |
 | SaveFolderHint | 文字列 | 保存先フォルダの入力欄の下へ出す補足（例: {MyPictures}\SaveEvidence（…）） |
+| FolderAliasHint | 文字列 | フォルダの別名の表の下へ出す補足（{名前} / {別名} の書き方と展開先の指定方法） |
 | LogFileHint | 文字列 | 「ログファイルを表示」ボタンの下へ出す補足（当日のログ ファイルを既定のアプリで開く。 無い場合はログ フォルダを開く） |
 
 WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 に換算します。
@@ -588,7 +593,6 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | 依存 | 用途 |
 | --- | --- |
 | `EsUtil.Platform.Core`（`EsUtil.Platform.Core.*`） | コアの画像（保持・切出し）・`EsRectInt` / `EsPoint`（座標）・`HotKeySetting` / `HotKeyModifiers` / `EsKey`（ホットキー解析）・`EsWindowState`（設定モデル）・`CaptureType`（キャプチャ種別） |
-| `LineDetection`（`EsUtil.SaveEvidence.Parts.LineDetection`） | 窓枠の自動検出（`LogicLineDetector`）と矩形復元（`LineRectangleReconstructor`） |
 | `CommunityToolkit.Mvvm` | `ObservableObject` / `[RelayCommand]` / `[ObservableProperty]` |
 
 UI フレームワーク（Avalonia / MewUI）への依存はありません。
@@ -719,3 +723,77 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - **Serilog のレベルへの写像は `AppLogging.ToLogEventLevel`** です（`Trace` → `Verbose` / `Critical` → `Fatal` の 2 つだけ名前が違う）。
 - 設定ファイルへは**名前で保存**します（例: `"LogOutputLevel": "Warning"`。 数値で保存すると enum の並びを変えたときに別の重大度になるため）。
 - 既定は `Information`（情報以上）であり、操作の記録は既定のまま残ります（`Debug` / `Trace` は設定ページで選んだときにだけ書かれます）。 絞り込みの規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2 が定めます。
+
+## 41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）
+
+**保存先フォルダのパスで `{名前}` として使う別名**を表します（例: `{MyPictures}\SaveEvidence`）。 名前と別名（併記できる表記）のどれも `{...}` で囲んで書け、**shell コマンド（`Target`）を優先し、無効・空のときだけ既定パスの目安（`Path`）**を使います。
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `FolderAlias.Name` / `FolderAlias.Target` | `string` | 名前と shell コマンド（`shell:My Pictures` など。 §42） |
+| `FolderAlias.Path` | `string?` | 既定パスの目安（shell コマンドが無効・空のときに展開へ使うパス）。 **shell コマンドが有効なときは `null`** で、設定ファイルへ記録しない（`WhenWritingNull`） |
+| `FolderAlias.IsPathEditable` / `IsPathReadOnly` / `PathDisplayText` | `bool` / `bool` / `string` | 表の「既定パスの目安」の状態（shell コマンドが有効なときは入力不可・解決結果を環境変数表記で表示）。 JSON へは保存しない |
+| `FolderAlias.Aliases` | `IList<string>` | 別名（`Name` 以外に `{...}` で使える表記）。 設定ファイルでは配列として保存する |
+| `FolderAlias.AliasesText` | `string` | 別名を 1 行（カンマ区切り）で読み書きする表記（JSON へは保存しない） |
+| `FolderAlias.NamesText` | `string` | 名前と別名を 1 行（カンマ区切り。 **先頭が名前**）で読み書きする表記（設定ページの表のセル用。 JSON へは保存しない） |
+| `FolderAliasCollection.Changed` | `event` | 項目の追加・削除と**項目の内容の変更**を 1 つにまとめた通知（表のセルの書き換えは `ObservableCollection` の変更通知に出ないため） |
+| `FolderAliasDefaults.Entries` | `IReadOnlyList<FolderAlias>` | 既定の 18 件（共有。 変更しないこと） |
+| `FolderAliasDefaults.Create()` | `FolderAliasCollection` | 既定の 18 件を複製した新しい一覧（設定の初期値） |
+
+既定の 18 件（設定ファイルにキーが無い場合に使う）:
+
+| 名前（別名はカンマ区切り） | 展開先（`shell:`） | 既定パスの目安（環境変数表記） |
+| --- | --- | --- |
+| Desktop | `shell:Desktop` | `%USERPROFILE%\Desktop`（OneDrive へ移動していれば `%OneDrive%\Desktop`） |
+| Documents, Personal | `shell:Personal` | `%USERPROFILE%\Documents` |
+| Downloads | `shell:Downloads` | `%USERPROFILE%\Downloads` |
+| Pictures, My Pictures, MyPictures | `shell:My Pictures` | `%USERPROFILE%\Pictures` |
+| Screenshots | `shell:My Pictures\Screenshots` | `%USERPROFILE%\Pictures\Screenshots` |
+| Camera Roll | `shell:My Pictures\Camera Roll` | `%USERPROFILE%\Pictures\Camera Roll` |
+| SavedPictures, Saved Pictures | `shell:My Pictures\Saved Pictures` | `%USERPROFILE%\Pictures\Saved Pictures` |
+| Music, My Music, MyMusic | `shell:My Music` | `%USERPROFILE%\Music` |
+| Video, My Video, MyVideo | `shell:My Video` | `%USERPROFILE%\Videos` |
+| Captures | `shell:My Video\Captures` | `%USERPROFILE%\Videos\Captures` |
+| OneDrive | `shell:OneDrive` | `%OneDrive%` |
+| Public | `shell:Public` | `%PUBLIC%` |
+| PublicDesktop, Public Desktop, Common Desktop, CommonDesktop | `shell:Common Desktop` | `%PUBLIC%\Desktop` |
+| PublicDocuments, Public Documents, Common Documents, CommonDocuments | `shell:Common Documents` | `%PUBLIC%\Documents` |
+| PublicDownloads, Public Downloads, Common Downloads, CommonDownloads | `shell:Public\Downloads` | `%PUBLIC%\Downloads` |
+| PublicPictures, Public Pictures, Common Pictures, CommonPictures | `shell:CommonPictures` | `%PUBLIC%\Pictures` |
+| PublicMusic, Public Music, Common Music, CommonMusic | `shell:CommonMusic` | `%PUBLIC%\Music` |
+| PublicVideos, Public Videos, Common Video, CommonVideo | `shell:CommonVideo` | `%PUBLIC%\Videos` |
+
+- **shell コマンドを優先します**（`shell:My Pictures` など）。 プロファイル直下のフォルダは OneDrive などへ移動できるため、`%USERPROFILE%\Pictures` のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。 シェル フォルダの名前は移動を吸収し、**エクスプローラーのアドレス欄へそのまま書いても同じ場所が開きます**。
+- **設定ページは 3 列**（名前 / shell コマンド / 既定パスの目安）。 **shell コマンドが有効なとき**、既定パスの目安は入力できず（解決結果を環境変数表記へ短くして表示）、設定ファイルにも記録しません。 **無効・空のとき**だけ入力でき、その値を `{...}` の展開に使います。 短縮は `FolderAliasResolver.ShortenPath` が単一所有します。
+- **旧表記の読み替え**: 名前だけの表記（`MyPictures` など）と `%USERPROFILE%\…` のパスは、読み込み時に `shell:` 表記へ読み替えます（`FolderAliasDefaults.TryUpgradeOldTarget`。 解決結果は変わりません）。 **shell コマンドでない指定**（利用者が入れた独自のパス）は既定パスの目安へ移します。
+- **一覧は設定ファイル（`Settings.FolderAliases`）と設定ページの表の両方で編集できます**（追加・編集・削除）。 空の一覧にすると、`{...}` はすべて展開されません（`{MyPictures}` もそのまま残ります）。
+- **設定ファイルに別名を書く例**:
+
+```json
+"FolderAliases": [
+  { "Name": "Pictures", "Target": "shell:My Pictures", "Aliases": ["My Pictures", "MyPictures"] },
+  { "Name": "Works", "Target": "shell:No Such Folder", "Path": "D:\\Work\\Images", "Aliases": ["WorkImages"] }
+]
+```
+
+## 42. `Services.FolderAliasResolver`（静的クラス）
+
+保存先フォルダのパスに含まれる別名（`{名前}`）を実際のパスへ展開します。 **展開の規則は本クラスだけが所有します**（各 UI 版に書き分けない）。
+
+| メンバー | 説明 |
+| --- | --- |
+| `Resolve(string path, IEnumerable<FolderAlias>? aliases)` | パス中の `{名前}` / `{別名}` を展開先へ置き換える（大文字小文字は区別しない。 知らない名前はそのまま残す） |
+| `ResolveAlias(FolderAlias alias)` | 別名の展開先を解決する（shell コマンドを優先し、無効・空なら既定パスの目安） |
+| `IsValidShellCommand(string? command)` | shell コマンドが有効かどうか（名前が分かり、実在のフォルダへ解決できる） |
+| `ResolveShell(string? command)` | shell コマンド（`shell:My Pictures` など）をパスへ解決する（無効なら空） |
+| `ResolveTarget(string? target)` | パスの指定（環境変数入り・`SpecialFolder` 名・`shell:`）をパスへ解決する（末尾の区切りは除く） |
+| `ShortenPath(string path)` | パスを環境変数表記へ短くする（画面に出す目安用。 解決には使わない） |
+
+- **別名の解決**: shell コマンド（`shell:My Pictures` など）が有効ならその結果、無効・空なら**既定パスの目安**（`%USERPROFILE%\Downloads` など）を使います。 どちらも解決できなければ `{名前}` は展開されません。
+- **パスの解決の順序**: 環境変数の展開 → 既知フォルダ名（`Downloads` / `OneDrive`）→ `Environment.SpecialFolder` の名前（`MyPictures` など）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
+- **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。
+- **プロファイル直下の名前を寄せる理由**: `%USERPROFILE%\Pictures` は OneDrive などへ移動すると実在しない（実際のピクチャは `%USERPROFILE%\OneDrive\Pictures` にある）。 名前（Desktop / Documents / Pictures / Music / Videos）を見て `Environment.GetFolderPath` から実際の場所を引き直す。
+- **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは `Native.WinKnownFolder`（`SHGetKnownFolderPath`）が取得します。
+- **未定義の環境変数**: 展開できない変数が残る場合は未解決（空）にします（`%OneDrive%` が無い環境など）。 別名は展開されず、存在しない保存先として設定ページの枠が赤くなります。
+- **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（誤りに気付ける）。
+- **設定に `/` を書いた場合**: 区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。

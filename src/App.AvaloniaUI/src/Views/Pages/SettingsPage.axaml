@@ -1,7 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:EsUtil.SaveEvidence.App.Core.ViewModels;assembly=App.Core"
+             xmlns:models="clr-namespace:EsUtil.SaveEvidence.App.Core.Models;assembly=App.Core"
              xmlns:enum="using:EsUtil.SaveEvidence.App.Core.Enums"
+             xmlns:textrec="using:EsUtil.Feature.TextRecognition"
              xmlns:palette2="using:EsUtil.Platform.Core.Palette"
              xmlns:converters="clr-namespace:EsUtil.SaveEvidence.App.AvaloniaUI.Converters"
              xmlns:controls="clr-namespace:EsUtil.Ui.AvaloniaUI.ColorSelector;assembly=EsUtil.Ui.AvaloniaUI.ColorSelector"
@@ -15,6 +17,17 @@
         <Style Selector="TextBox.validation-error /template/ Border#PART_BorderElement">
             <Setter Property="BorderBrush" Value="Red"/>
         </Style>
+        <!-- アコーディオンの枠はカード（外側の Border）が 1 本だけ描く。
+             Expander のテンプレートは見出しの角丸の枠と中身の枠を自分で描くため、
+             そのままにするとカードの枠と重なって 2 重に見える（実測 2026-12-13）。 -->
+        <Style Selector="Expander /template/ Border">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Expander /template/ ToggleButton">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
         <!-- ツールバー領域（保存フォルダ / キャプチャと同じサイズ・レイアウト。上部の余白はタイトルバー領域とのスペース、右側の余白はウィンドウ右上のシステムボタンとの重なりを防止。中身は空） -->
@@ -24,7 +37,7 @@
         <ScrollViewer Grid.Row="1"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                   Margin="10">
 
                 <!-- 外観設定 -->
@@ -86,14 +99,81 @@
                                    Margin="0,3,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+
+                        <!-- フォルダの別名（保存先フォルダで {名前} / {別名} として使える表記と展開先）。
+                             初期表示は閉じる（開閉できるアコーディオン。 表が長いため、保存設定の他の項目を隠さない）。
+                             1 つのセルで名前と別名をカンマ区切りで編集する（先頭が名前。 どちらも {...} で書ける同じ種類の名前）。
+                             列の幅は固定にする（画面幅いっぱいに広げると、入力のたびに列が動くため） -->
+                        <Expander Header="フォルダの別名"
+                                  IsExpanded="False"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,10,0,0">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="260,240,*,Auto" ColumnSpacing="4" Margin="0,2,0,0">
+                                    <TextBlock Grid.Column="0" Text="名前（別名はカンマ区切り）" FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="shell コマンド（shell:My Pictures など）" FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="既定パスの目安（shell コマンドが無効なときだけ入力）" FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="削除" Width="52" FontSize="11"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Settings.FolderAliases}" Margin="0,2,0,0"
+                                              HorizontalAlignment="Left">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:FolderAlias">
+                                            <Grid ColumnDefinitions="260,240,*,Auto" ColumnSpacing="4" Margin="0,0,0,3">
+                                                <TextBox Grid.Column="0" Text="{Binding NamesText}" FontSize="11"
+                                                         VerticalContentAlignment="Center"/>
+                                                <TextBox Grid.Column="1" Text="{Binding Target}" FontSize="11"
+                                                         VerticalContentAlignment="Center"/>
+                                                <!-- shell コマンドが無効なときだけ入力できる（有効なときは解決結果を出す） -->
+                                                <Grid Grid.Column="2">
+                                                    <TextBox Text="{Binding Path}" FontSize="11"
+                                                             VerticalContentAlignment="Center"
+                                                             IsVisible="{Binding IsPathEditable}"/>
+                                                    <TextBlock Text="{Binding PathDisplayText}" FontSize="11"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               IsVisible="{Binding IsPathReadOnly}"
+                                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </Grid>
+                                                <Button Grid.Column="3" Content="削除" Width="52" Margin="1"
+                                                        Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="追加" HorizontalAlignment="Left" Margin="1,2,0,0"
+                                        Classes="toolbar" Click="OnAddFolderAliasClick"/>
+                                <!-- 別名の使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する。
+                                     {名前} がマークアップ拡張と衝突するため、Text はコードビハインドで設定する） -->
+                                <TextBlock x:Name="FolderAliasHint"
+                                           FontSize="11"
+                                           Margin="0,3,0,0"
+                                           MaxWidth="640"
+                                           HorizontalAlignment="Left"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+                        </Expander>
                     </StackPanel>
                 </Border>
 
-                <!-- 画像設定 -->
+                <!-- 初期画像設定。 初期表示は閉じる（アコーディオン。 変更の頻度が低いため） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="2" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <TextBlock Text="画像設定" FontWeight="Bold" Margin="0,0,0,5"/>
+                        BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
+                    <Expander x:Name="ImageSettingsExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="初期画像設定" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+                        <StackPanel>
                         <CheckBox IsChecked="{Binding Settings.CenterAlign}"
                                   Content="画像を中央に配置（オフで左上配置）"/>
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5" Margin="0,5,0,0">
@@ -111,12 +191,13 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
                 <!-- キャプチャ設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="3" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="4" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="キャプチャ設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <CheckBox IsChecked="{Binding Settings.HideMainWindowOnCapture}"
@@ -148,20 +229,26 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ドラッグハンドル設定 -->
+                <!-- 矩形選択範囲の制限。 初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="4" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <TextBlock Text="矩形選択範囲の制限" FontWeight="Bold" Margin="0,0,0,5"/>
+                        BorderThickness="1" Grid.Row="8" Margin="0,0,0,5" Padding="5">
+                    <Expander x:Name="SelectionLimitExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="矩形選択範囲の制限" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+                        <StackPanel>
                         <CheckBox IsChecked="{Binding Settings.ClampToSourceBounds}"
                                   Content="画像外の選択を禁止（境界内にクリップ）"
                                   Margin="0,5,0,0"/>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
                 <!-- ホットキー設定 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="5" Margin="0,0,0,5" Padding="5">
+                        BorderThickness="1" Grid.Row="3" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="ホットキー設定" FontWeight="Bold" Margin="0,0,0,5"/>
                         <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
@@ -206,21 +293,27 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 外観設定（各セクションの詳細設定を統合。折り畳みなし） -->
+                <!-- 外観設定（キャプチャページ）。 初期表示は閉じる（アコーディオン。 項目が多いため、
+                     ほかのセクションを隠さない）。 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="6" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,5">
-                            <Button Content="デフォルト値に戻す"
-                                    DockPanel.Dock="Right"
-                                    Padding="8,2"
-                                    HorizontalAlignment="Right"
-                                    Click="OnResetAppearanceToDefaultsClick"/>
-                            <TextBlock Text="外観設定" FontWeight="Bold" VerticalAlignment="Center"/>
-                        </DockPanel>
+                        BorderThickness="1" Grid.Row="5" Margin="0,0,0,5" Padding="5">
+                    <Expander x:Name="AppearanceExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="外観設定（キャプチャページ）" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+
+                        <StackPanel>
+                        <Button Content="デフォルト値に戻す"
+                                HorizontalAlignment="Right"
+                                Padding="8,2"
+                                Margin="0,0,0,5"
+                                Click="OnResetAppearanceToDefaultsClick"/>
 
                         <!-- 3 列構成: カテゴリ | 設定項目名 | 設定値 -->
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid x:Name="AppearanceSection"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnDefinitions="Auto,Auto,Auto,20"
                               Margin="0,5,0,0" ColumnSpacing="5" RowSpacing="5">
 
@@ -482,14 +575,20 @@
                                            Minimum="6" Maximum="48" Increment="1"
                                            Grid.Row="37" Grid.Column="2" MinWidth="120"/>
                         </Grid>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
-                <!-- ログ -->
+                <!-- ログ。 初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <TextBlock Text="ログ" FontWeight="Bold" Margin="0,0,0,5"/>
+                        BorderThickness="1" Grid.Row="9" Margin="0,0,0,5" Padding="5">
+                    <Expander x:Name="LogExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="ログ" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+                        <StackPanel>
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">
                             <Label Content="出力ログレベル:" Grid.Column="0"/>
                             <!-- 変更は即時反映する（ログの構成は App.Core の AppLogging が単一所有する） -->
@@ -513,20 +612,28 @@
                                    Margin="0,3,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                    </StackPanel>
+                        </StackPanel>
+                    </Expander>
                 </Border>
 
-                <!-- 注釈（新しく追加する枠線・吹き出し・本文の既定値。 既存の注釈は変わらない） -->
+                <!-- 外観設定（注釈）: 新しく追加する枠線・吹き出し・本文の既定値（既存の注釈は変わらない）。
+                     初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        BorderThickness="1" Grid.Row="8" Margin="0,0,0,5" Padding="5">
-                    <StackPanel>
-                        <TextBlock Text="注釈" FontWeight="Bold" Margin="0,0,0,5"/>
+                        BorderThickness="1" Grid.Row="6" Margin="0,0,0,5" Padding="5">
+                    <Expander x:Name="AnnotationExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="外観設定（注釈）" FontWeight="Bold"
+                                       VerticalAlignment="Center" Margin="0,0,0,5"/>
+                        </Expander.Header>
+                        <StackPanel>
                         <TextBlock Text="新しく追加する枠線・吹き出し・本文へ適用します（既存の注釈は変わりません）。 「選択時の枠線」だけは既存の注釈にも適用します。"
                                    FontSize="11"
                                    Margin="0,0,0,5"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                        <Grid x:Name="AnnotationSection"
+                              ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnSpacing="5" RowSpacing="5">
                             <Label Content="枠線の色:" Grid.Row="0" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationFrameBorderColorPicker"
@@ -538,7 +645,7 @@
                             <Label Content="枠線の太さ:" Grid.Row="1" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameBorderThicknessInput" Value="{Binding Settings.AnnotationFrameBorderThickness}"
                                            Increment="1"
-                                           Grid.Row="1" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="1" Grid.Column="1" MinWidth="120"/>
                             <Label Content="枠線の内側の色:" Grid.Row="2" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationFrameFillColorPicker"
                                                            HighlightBorderOnError="True"
@@ -549,7 +656,7 @@
                             <Label Content="角丸:" Grid.Row="3" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationFrameCornerRadiusInput" Value="{Binding Settings.AnnotationFrameCornerRadius}"
                                            Increment="1"
-                                           Grid.Row="3" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="3" Grid.Column="1" MinWidth="120"/>
                             <Label Content="吹き出しの枠線の色:" Grid.Row="4" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationBubbleBorderColorPicker"
                                                            HighlightBorderOnError="True"
@@ -567,7 +674,7 @@
                             <Label Content="本文の文字サイズ:" Grid.Row="6" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationTextFontSizeInput" Value="{Binding Settings.AnnotationTextFontSize}"
                                            Increment="1"
-                                           Grid.Row="6" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="6" Grid.Column="1" MinWidth="120"/>
                             <Label Content="本文の文字色:" Grid.Row="7" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationTextColorPicker"
                                                            HighlightBorderOnError="True"
@@ -578,11 +685,11 @@
                             <Label Content="本文の余白:" Grid.Row="8" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationBodyPaddingInput" Value="{Binding Settings.AnnotationBodyPadding}"
                                            Increment="1"
-                                           Grid.Row="8" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="8" Grid.Column="1" MinWidth="120"/>
                             <Label Content="しっぽの幅:" Grid.Row="9" Grid.Column="0"/>
                             <NumericUpDown x:Name="AnnotationTailWidthInput" Value="{Binding Settings.AnnotationTailWidth}"
                                            Increment="1"
-                                           Grid.Row="9" Grid.Column="1" MinWidth="120" HorizontalAlignment="Left"/>
+                                           Grid.Row="9" Grid.Column="1" MinWidth="120"/>
                             <Label Content="選択時の枠線:" Grid.Row="10" Grid.Column="0"/>
                             <controls:ColorSelectorControl x:Name="AnnotationSelectionBorderColorPicker"
                                                            HighlightBorderOnError="True"
@@ -591,6 +698,43 @@
                                                            Grid.Row="10" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                         </Grid>
+                        </StackPanel>
+                    </Expander>
+                </Border>
+
+                <!-- 文字認識（OCR）のエンジン -->
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                        BorderThickness="1" Grid.Row="2" Margin="0,0,0,5" Padding="5">
+                    <StackPanel>
+                        <TextBlock Text="文字認識設定" FontWeight="Bold" Margin="0,0,0,5"/>
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">
+                            <Label Content="エンジン:" Grid.Column="0"/>
+                            <ComboBox ItemsSource="{Binding TextRecognitionEngineOptions}"
+                                      SelectedItem="{Binding TextRecognitionEngine}"
+                                      Grid.Column="1"
+                                      MinWidth="180"
+                                      HorizontalAlignment="Left">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="textrec:TextRecognitionEngine">
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumToDisplayNameConverter}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                        <Button Content="RapidOCR のモデルと DLL を取得"
+                                Command="{Binding DownloadRapidOcrAssetsCommand}"
+                                HorizontalAlignment="Left"
+                                Margin="0,5,0,0"/>
+                        <TextBlock FontSize="11"
+                                   Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                   Text="{Binding RapidOcrAssetsText}"/>
+                        <TextBlock x:Name="TextRecognitionEngineHint"
+                                   FontSize="11"
+                                   Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>
                 </Border>
 

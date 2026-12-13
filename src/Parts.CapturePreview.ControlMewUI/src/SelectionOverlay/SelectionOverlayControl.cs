@@ -312,14 +312,14 @@ public sealed class SelectionOverlayControl : Panel
     /// <summary>操作ログの出力先を取得または設定する（内包するコントロールへ伝搬する）。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="Microsoft.Extensions.Logging.Abstractions.NullLogger"/> へフォールバックする（出力なし）。</value>
     /// <remarks>ドラッグ選択コントロールとルーペへ伝搬する（Avalonia 版と同じ範囲）。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
+        get => _marquee.Logger;
         set
         {
             var logger = value ?? NullLogger.Instance;
-            _marquee.Log = logger;
-            _loupe.Log = logger;
+            _marquee.Logger = logger;
+            _loupe.Logger = logger;
         }
     }
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -347,7 +347,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -362,7 +362,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -377,7 +377,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee));
             throw;
         }
     }
@@ -408,12 +408,12 @@ public sealed class SelectionOverlayControl : Panel
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -433,7 +433,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetLoupePosition));
+            Logger.LogOperationError(ex, nameof(SetLoupePosition));
             throw;
         }
     }
@@ -490,7 +490,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(RequestRedraw));
             throw;
         }
     }
@@ -614,20 +614,20 @@ public sealed class SelectionOverlayControl : Panel
 
         foreach (var placement in placements)
         {
-            DrawLabel(e.Context, in placement);
+            // 付加情報のラベルは背景（矩形）と文字で表す（描画の手段はコントロールが提供する）
+            e.AddRect(
+                placement.DipRect.X,
+                placement.DipRect.Y,
+                placement.DipRect.Width,
+                placement.DipRect.Height,
+                placement.BackgroundColor.ToPackedArgb());
+            e.AddText(
+                placement.DipRect.X + placement.PaddingX,
+                placement.DipRect.Y + placement.PaddingY,
+                placement.Text,
+                placement.FontSize,
+                placement.TextColor.ToPackedArgb());
         }
-    }
-
-    /// <summary>付加情報ラベル 1 件をコンテキストへ描く（背景を塗ってから文字を描く）。</summary>
-    /// <param name="context">描画先のコンテキスト。</param>
-    /// <param name="placement">配置指示（寸法は実寸を反映済み）。</param>
-    private static void DrawLabel(IGraphicsContext context, in MarqueeLabelPlacement placement)
-    {
-        var bounds = placement.DipRect;
-        var textOrigin = new EsPoint(bounds.X + placement.PaddingX, bounds.Y + placement.PaddingY);
-        MewLabel.Draw(
-            context, bounds, placement.BackgroundColor, placement.Text, textOrigin,
-            placement.FontSize, placement.TextColor, cornerRadius: 0);
     }
 
     /// <summary>ルーペの描画完了時に、選択矩形の破線オーバーレイを同一のキャンバスへ描画する。</summary>

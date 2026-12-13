@@ -334,7 +334,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `ZoomPercent` / `CanZoomIn` / `CanZoomOut` | `double` / `bool` / `bool` | ズーム率（%）と可否。 ズームの計算はコアが単一所有する |
 | `HasSelection` / `SelectionSourceRect` | `bool` / `Rect` | 選択状態と現在の選択矩形（対象座標） |
 | `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | `Func<string?>?` | ラベル文言のプロバイダ（文言はホストが与える） |
-| `Log` | `ILogger` | 内部ロガー（画像ビューポートへ伝搬する） |
+| `Logger` | `ILogger` | 内部ロガー（画像ビューポートへ伝搬する） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[CapturePreview]` へ戻す） |
 | `ClientToSourceScaling` / `LoupeClientToPixelScaling` | `double` | DPI スケーリング（環境値。 コードから動的設定） |
 
@@ -395,7 +395,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `LoupeCenterPoint` | `Point?` | ルーペ中心（対象座標。 未設定時は null） |
 | `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | `Func<string?>?` | ラベル文言のプロバイダ（文言はホストが与える） |
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | `double` | DPI スケーリング（環境値） |
-| `Log` | `ILogger` | 操作ログの出力先（内包コントロールへ伝搬する） |
+| `Logger` | `ILogger` | 操作ログの出力先（内包コントロールへ伝搬する） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す） |
 
 #### 5.6.3 メソッドとイベント
@@ -476,7 +476,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `ImageRectViewport()` | `Rect()` | 画像の表示矩形（原点 + サイズ・ビューポート座標） |
 | `ZoomChanged` | `event EventHandler<ZoomChangedEventArgs>` | ズーム率変更の通知（変更後の実効ズーム率 + Fit 状態 + 可否） |
 | `ViewportChanged` | `event EventHandler` | ビューポート（パン・ズーム・表示状態）変化の通知。 オーバーレイの追従に使用する |
-| `Log` | `ILogger` | 内部ロガー（null は `NullLogger`。 ズーム操作の前後 % を Information で記録する） |
+| `Logger` | `ILogger` | 内部ロガー（null は `NullLogger`。 ズーム操作の前後 % を Information で記録する） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す） |
 
 **`ZoomOptions`（ズーム遷移の設定値。 コアの検証付き不変値）**

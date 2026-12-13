@@ -2,6 +2,7 @@ using MewUIColor = Aprillz.MewUI.Color;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Capture;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Icons;
@@ -13,7 +14,7 @@ using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
 using EsUtil.Ui.MewUI.Annotation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
@@ -35,9 +36,6 @@ internal static class CapturePage
 {
     /// <summary>ロガー（Avalonia 版と同じ書式のログへ出力する。 ファイルは UI 版ごとに分かれる）。</summary>
     private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(CapturePage));
-
-    /// <summary>自動切り出しの検出矩形の枠線の太さ（DIP。 Avalonia 版と同じ）。</summary>
-    private const double AutoCropBorderThickness = 2;
 
     /// <summary>ツールバーのアイコンの一辺（DIP）。</summary>
     private const double IconSize = ToolbarMetrics.IconSize;
@@ -79,15 +77,6 @@ internal static class CapturePage
 
     /// <summary>テキストボックスをこれ以上狭くしない幅（DIP。 狭すぎると入力できないため折り返しを選ぶ）。</summary>
     private const double TemplateCompactWidth = 48;
-
-    /// <summary>自動切り出しの検出矩形の枠線色（水色・不透明。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropBorder = System.Drawing.Color.FromArgb(255, 0, 191, 255);
-
-    /// <summary>自動切り出しの検出矩形の枠線色（ホバー中・赤・不透明。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropHoverBorder = System.Drawing.Color.FromArgb(255, 255, 59, 48);
-
-    /// <summary>自動切り出しの検出矩形の塗り色（ホバー中・赤 16%。 Avalonia 版と同じ）。</summary>
-    private static readonly System.Drawing.Color s_autoCropHoverFill = System.Drawing.Color.FromArgb(40, 255, 59, 48);
 
     /// <summary>ページの内容を生成する。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
@@ -149,6 +138,8 @@ internal static class CapturePage
         var hasImage = new ObservableValue<bool>(viewModel.HasPreviewImage);
         var canSave = new ObservableValue<bool>(viewModel.CanSave);
         var canCopy = new ObservableValue<bool>(viewModel.CanCopy);
+        var canToggleTextRecognition = new ObservableValue<bool>(viewModel.CanToggleTextRecognition);
+        var hasTextRecognition = new ObservableValue<bool>(viewModel.HasTextRecognition);
 
         // 保存アイコンは可否に応じて色を差し替える（生成はツールバーの組み立て時）
         IconImage? saveIcon = null;
@@ -178,6 +169,12 @@ internal static class CapturePage
                     break;
                 case nameof(MainViewModel.CanCopy):
                     canCopy.Value = viewModel.CanCopy;
+                    break;
+                case nameof(MainViewModel.CanToggleTextRecognition):
+                    canToggleTextRecognition.Value = viewModel.CanToggleTextRecognition;
+                    break;
+                case nameof(MainViewModel.HasTextRecognition):
+                    hasTextRecognition.Value = viewModel.HasTextRecognition;
                     break;
             }
         };
@@ -319,6 +316,46 @@ internal static class CapturePage
         var cropButton = IconButton(CaptureIconFiles.Crop, "切り出し（切出しモード開始/終了）", ToggleCrop, iconImages);
         cropButton.BindIsEnabled(hasImage);
 
+        // 文字認識（OCR）。 結果は画像へ重ねて描き、認識した文字をその場に表示する。
+        // 重ね表示中は選択中と分かる見た目にし、押すたびに表示と非表示を切り替える
+        var textRecognitionButton = IconButton(
+            CaptureIconFiles.TextRecognition,
+            viewModel.IsTextRecognitionAvailable ? TextRecognitionTexts.ToolTip : TextRecognitionTexts.UnavailableToolTip,
+            () => _ = viewModel.ToggleTextRecognitionAsync(),
+            iconImages,
+            isSelected: () => viewModel.IsTextRecognitionVisible);
+        textRecognitionButton.BindIsEnabled(canToggleTextRecognition);
+        var textRecognitionIcon = iconImages[^1];
+
+        // 重ね表示の状態をツールバーのボタンへ反映する（選択中の面と、その上で読めるアイコンの色）
+        void ApplyTextRecognitionSelection()
+        {
+            var selected = viewModel.IsTextRecognitionVisible;
+            textRecognitionButton.StyleName = selected
+                ? AppStyles.ToolbarIconButtonSelected
+                : AppStyles.ToolbarIconButton;
+            textRecognitionIcon.Image.Source = IconLoader.LoadImage(
+                textRecognitionIcon.File,
+                IconRasterSize,
+                selected ? AppStyles.CurrentCheckedButtonForeground : IconLoader.ForegroundColor());
+        }
+
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal))
+            {
+                ApplyTextRecognitionSelection();
+            }
+        };
+
+        // 認識した文字のコピー（結果があるときだけ押せる）
+        var textRecognitionCopyButton = IconButton(
+            CaptureIconFiles.Copy,
+            TextRecognitionTexts.CopyToolTip,
+            () => _ = viewModel.CopyRecognizedTextAsync(),
+            iconImages);
+        textRecognitionCopyButton.BindIsEnabled(hasTextRecognition);
+
         // 自動保存のトグル（保存ボタンの右。 有効な間は画像が変わるたびに保存する）。
         // 高さは 4 UI 版で揃える（既定の最小高に負けないよう MinHeight も同じ値にする）。
         // ツールヒントは付けない（MewUI はツールヒント表示中の押下を取り消すため、
@@ -370,6 +407,8 @@ internal static class CapturePage
                 areaSelect,
                 AppStyles.CreateToolbarDivider(),
                 cropButton,
+                textRecognitionButton,
+                textRecognitionCopyButton,
                 AppStyles.CreateToolbarDivider(),
                 hideTaskbar);
         // ファイル名テンプレートの幅をテキストの実測に合わせる（上限は折り返さない幅）。
@@ -644,9 +683,15 @@ internal static class CapturePage
         AppStyles.ThemeChanged += (_, _) =>
         {
             RefreshIcons(iconImages);
+
             // 保存アイコンは可否に応じた色を持つため、描き直した後に上書きする
             ApplySaveIcon();
+
+            // 文字認識のボタンも選択状態に応じた色を持つため、描き直した後に上書きする
+            ApplyTextRecognitionSelection();
         };
+
+        ApplyTextRecognitionSelection();
 
         return new PageContent(
             root,
@@ -671,6 +716,29 @@ internal static class CapturePage
                 var isTextInput = focused is TextBox or ComboBox
                     || annotation.IsEditing
                     || annotation.IsStylePanelOpen;
+
+                // 元に戻す・やり直すは、注釈の履歴を先に戻し、尽きたら画像の履歴を戻す
+                // （本文の入力中は入力欄の標準の動作へ任せる）
+                if (e.ControlKey && e.Key is Key.Z or Key.Y)
+                {
+                    if (isTextInput)
+                    {
+                        return;
+                    }
+
+                    if (e.Key == Key.Z)
+                    {
+                        UndoEdit(annotation, services);
+                    }
+                    else
+                    {
+                        RedoEdit(annotation, services);
+                    }
+
+                    e.Handled = true;
+                    return;
+                }
+
                 if (e.ControlKey && !isTextInput)
                 {
                     if (e.Key == Key.C)
@@ -826,8 +894,8 @@ internal static class CapturePage
         Add("Clipboard - コピー", () => _ = viewModel.CopyToClipboardAsync(), () => viewModel.CanCopy, "Ctrl+C");
         Add("Clipboard - 貼り付け", () => _ = viewModel.PasteFromClipboardAsync(), () => viewModel.CanPaste, "Ctrl+V");
         AddSeparator();
-        Add("Image - 元に戻す", () => EditHistory.Undo(services.Main, services.UndoHistory), () => viewModel.HasPreviewImage, "Ctrl+Z");
-        Add("Image - 元に戻すを取り消す", () => EditHistory.Redo(services.Main, services.UndoHistory), () => viewModel.HasPreviewImage, "Ctrl+Y");
+        Add("Image - 元に戻す", () => UndoEdit(annotation, services), () => viewModel.HasPreviewImage, "Ctrl+Z");
+        Add("Image - 元に戻すを取り消す", () => RedoEdit(annotation, services), () => viewModel.HasPreviewImage, "Ctrl+Y");
         AddSeparator();
         // 撮影のショートカットはグローバル ホットキーの設定を表示する（キー処理はホットキーが担う）
         var hotKeys = services.Settings.Current;
@@ -839,7 +907,11 @@ internal static class CapturePage
             gesture: hotKeys.AreaSelectHotKey.ToString(), iconFile: CaptureIconFiles.AreaSelect);
         AddSeparator();
         Add("Crop - 切り出し", toggleCrop, () => viewModel.CanCopy, "Ctrl+R", CaptureIconFiles.Crop);
-        Add("Crop - 自動切り出し", () => viewModel.AutoCropWindowCommand.Execute(null), () => viewModel.CanCopy);
+        Add("Text - 文字認識", () => _ = viewModel.RecognizeTextAsync(), () => viewModel.CanRecognizeText, iconFile: CaptureIconFiles.TextRecognition);
+        Add("Text - 認識した文字をコピー", () => _ = viewModel.CopyRecognizedTextAsync(), () => viewModel.HasTextRecognition, iconFile: CaptureIconFiles.Copy);
+        Add("Text - 表としてコピー", () => _ = viewModel.CopyRecognizedTextTableAsync(), () => viewModel.HasTextRecognition);
+        Add("Text - 1 行にまとめてコピー", () => _ = viewModel.CopyRecognizedTextSingleLineAsync(), () => viewModel.HasTextRecognition);
+        Add("Text - 重ね表示を終了", () => viewModel.CloseTextRecognitionCommand.Execute(null), () => viewModel.IsTextRecognitionVisible);
 
         // 可否（保存済み・画像の有無・テンプレートの妥当性）に追従させる
         void RefreshEnabled()
@@ -868,8 +940,14 @@ internal static class CapturePage
     /// <param name="toolTip">ツールヒント文字列。</param>
     /// <param name="onClick">クリック時の処理。</param>
     /// <param name="icons">生成したアイコン画像の登録先（テーマ変更時の描き直しに使う）。</param>
+    /// <param name="isSelected">選択中の見た目にするかどうか（省略時は常に通常の見た目）。</param>
     /// <returns>アイコンだけを表示するボタン。</returns>
-    private static Button IconButton(string icon, string toolTip, Action onClick, List<IconImage> icons)
+    /// <remarks>
+    /// 選択中はホバー・押下の背景に重ねない（選択色を保つ）。 MewUI はツールヒントを閉じる際に<br/>
+    /// 押下状態を失うため、押下は状態ではなくスタイル名の差し替えで表す（<see cref="ClickableToolTip"/> 参照）。
+    /// </remarks>
+    private static Button IconButton(
+        string icon, string toolTip, Action onClick, List<IconImage> icons, Func<bool>? isSelected = null)
     {
         var image = new Image
         {
@@ -893,18 +971,21 @@ internal static class CapturePage
         button.Cursor(CursorType.Hand);
         button.WithToolTip(toolTip, onClick);
 
-        // 押している間は背景を濃くする（ホバーより濃い）。
-        // MewUI はツールヒントを閉じる際に押下状態を失うため（ClickableToolTip のコメント参照）、
-        // 状態ではなくスタイル名の差し替えで表す。
+        // 押している間は背景を濃くする（ホバーより濃い）。 選択中は押しても選択色を保つ
         button.MouseDown += e =>
         {
-            if (e.Button == MouseButton.Left)
+            if (e.Button == MouseButton.Left && isSelected?.Invoke() != true)
             {
                 button.StyleName = AppStyles.ToolbarIconButtonPressed;
             }
         };
-        button.MouseUp += _ => button.StyleName = AppStyles.ToolbarIconButton;
-        button.MouseLeave += () => button.StyleName = AppStyles.ToolbarIconButton;
+        button.MouseUp += _ => RestoreIdleStyle();
+        button.MouseLeave += RestoreIdleStyle;
+
+        void RestoreIdleStyle()
+            => button.StyleName = isSelected?.Invoke() == true
+                ? AppStyles.ToolbarIconButtonSelected
+                : AppStyles.ToolbarIconButton;
 
         return button;
     }
@@ -1023,8 +1104,7 @@ internal static class CapturePage
     /// <param name="annotation">生成した注釈エディター（保存・追加メニューから操作する）。</param>
     /// <returns>プレビューと切り出しを重ねた要素。</returns>
     /// <remarks>
-    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包し、矩形オーバーレイを重ねる）。<br/>
-    /// 自動切り出しの検出矩形（<c>DetectedRects</c>）をオーバーレイとして表示する。<br/>
+    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包する）。<br/>
     /// ルーペは切り出しセッションが所有し、<b>切り出し中のみ</b>カーソルへ追従する（Avalonia 版と同じ）。<br/>
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
@@ -1041,37 +1121,78 @@ internal static class CapturePage
         var cropView = crop;
 
         // ズーム操作ログは Avalonia 版と同じくズームビューへ注入する
-        cropView.Log = s_logger;
+        cropView.Logger = s_logger;
 
         var host = new Grid()
             .Columns("*")
             .Rows("*");
+        host.Children(cropView);
 
-        // 自動切り出しのホバー強調の外観（内側の塗りと枠線）を CropView へ与える。
-        // 色・枠線の太さ・表示可否は描画にだけ必要な設定であり、強調の描画手順は CropViewControl（Parts）が単一所有する。
-        // 枠線は外枠（注目矩形の辺）で描く（提示層の外観は内側だけの枠線を持たない）。
-        cropView.HighlightAppearance = CropViewControl.HighlightDefaultAppearance with
+        // 文字認識（OCR）の重ね表示（画像の上・注釈の下）。 入力は受け取らない
+        // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
+        var textRecognition = new TextRecognitionControl(viewModel.TextRecognizerFactory);
+        host.Children(textRecognition);
+        textRecognition.Source = viewModel.PreviewImage;
+
+        // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
+        viewModel.TextRecognitionMeasurer = textRecognition;
+        viewModel.RecognizeViaControl = viewModel.TextRecognizerFactory is null
+            ? null
+            : ct => textRecognition.RecognizeAsync(ct);
+        textRecognition.Changed += (_, _) =>
+            viewModel.TextRecognitionSelection = textRecognition.Selection;
+
+        // 文字の選択をドラッグで行っているかどうか
+        var isSelectingText = false;
+
+        void UpdateTextRecognition()
         {
-            InnerMaskColor = s_autoCropHoverFill,
-            BorderColor = s_autoCropHoverBorder,
-            BorderThickness = AutoCropBorderThickness,
-            ShowBorder = true,
-        };
+            if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
+            {
+                textRecognition.Presentation.Clear();
+                return;
+            }
 
-        // 自動切り出しの検出矩形をオーバーレイへ変換する（画像座標 → 対象座標）。
-        // ホバー中の 1 件は CropView 側から外し、CropView の強調（枠線 + 半透明の塗り）で強調する
-        // （両 UI で同じ見た目にするため、塗りも描く）。 DIP 座標への変換は CropView が単一所有する。
-        void SyncRects()
-        {
-            var hovered = viewModel.IsAutoCropActive ? viewModel.HoveredRect : null;
-            cropView.Rects = [.. viewModel.DetectedRects
-                .Where(r => r != hovered)
-                .Select(r => new OverlayRect(
-                    new EsRect(r.X, r.Y, r.Width, r.Height), OverlayLineStyle.Solid,
-                    s_autoCropBorder, System.Drawing.Color.Transparent, AutoCropBorderThickness))];
+            var rect = cropView.ImageRectViewport();
+            var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
+            // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
+            // 結果が差し替わったときだけ設定する
+            if (!ReferenceEquals(textRecognition.Document, document))
+            {
+                textRecognition.Presentation.SetDocument(document);
+            }
 
-            cropView.HighlightSourceRect = hovered?.ToEsRect();
+            textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
+            textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
         }
+
+        // 文字の選択を開始する（文字の上を押したとき）
+        bool TryBeginTextSelection(EsPoint position)
+        {
+            if (!textRecognition.BeginSelection(position))
+            {
+                return false;
+            }
+
+            isSelectingText = true;
+            return true;
+        }
+
+        // 文字の選択を更新する（ドラッグ中）
+        void ExtendTextSelection(EsPoint position)
+        {
+            textRecognition.ExtendSelection(position);
+        }
+
+        // 押した位置の語を選ぶ（ダブルクリック）
+        bool TrySelectTextWord(EsPoint position)
+        {
+            return textRecognition.SelectWordAt(position);
+        }
+
+        cropView.ViewportChanged += (_, _) => UpdateTextRecognition();
+        cropView.SizeChanged += _ => UpdateTextRecognition();
+        viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -1079,21 +1200,20 @@ internal static class CapturePage
             {
                 case nameof(MainViewModel.PreviewImage):
                     cropView.Source = viewModel.PreviewImage;
+                    // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
+                    textRecognition.Source = viewModel.PreviewImage;
                     break;
-                case nameof(MainViewModel.IsAutoCropActive):
-                case nameof(MainViewModel.DetectedRects):
-                case nameof(MainViewModel.HoveredRect):
-                    SyncRects();
+                case nameof(MainViewModel.TextRecognitionDocument):
+                case nameof(MainViewModel.IsTextRecognitionVisible):
+                case nameof(MainViewModel.TextRecognitionSelection):
+                    UpdateTextRecognition();
                     break;
             }
         };
 
         cropView.Source = viewModel.PreviewImage;
-        SyncRects();
         ApplyPreviewBackground(cropView);
         cropView.CenterAlign = settings.CenterAlign;
-        host.Children(cropView);
-
         // 注釈の編集モード（トグルで表示する）。 画像の上へレイヤーを重ね、本文のその場編集と書式バーをまとめて持つ。
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var annotationEditor = new AnnotationEditorPanel
@@ -1293,6 +1413,22 @@ internal static class CapturePage
 
             // 外観フライアウトは独立したウィンドウなので、外側の押下でウィンドウが非アクティブになって閉じる
             var point = new EsPoint(e.X, e.Y);
+
+            // 文字認識の結果を表示している間は、文字の上のドラッグを選択に使う（文字の無い場所は従来どおりパン）
+            switch (e.Gesture)
+            {
+                case AnnotationPreviewGesture.DragStart when TryBeginTextSelection(point):
+                    return;
+                case AnnotationPreviewGesture.DragMove when isSelectingText:
+                    ExtendTextSelection(point);
+                    return;
+                case AnnotationPreviewGesture.DragEnd when isSelectingText:
+                    isSelectingText = false;
+                    return;
+                case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(point):
+                    return;
+            }
+
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.DragStart:
@@ -1313,14 +1449,6 @@ internal static class CapturePage
                     break;
                 case AnnotationPreviewGesture.Leave:
                     viewModel.PointerDisplayText = StatusBarTexts.PointerUnavailableText;
-                    viewModel.HoveredRect = null;
-                    break;
-                case AnnotationPreviewGesture.DoubleClick:
-                    if (viewModel.IsAutoCropActive)
-                    {
-                        ConfirmAutoCropAt(point.X, point.Y);
-                    }
-
                     break;
             }
         }
@@ -1329,28 +1457,6 @@ internal static class CapturePage
         {
             var point = new EsPoint(x, y);
             UpdatePointerText(viewModel, zoomView, point);
-
-            // 自動切り出し中はホバー中の矩形を更新する（Avalonia 版と同じ判定）
-            if (viewModel.IsAutoCropActive)
-            {
-                var hovered = FindAutoCropHit(viewModel, zoomView, point);
-                if (viewModel.HoveredRect != hovered)
-                {
-                    viewModel.HoveredRect = hovered;
-                }
-            }
-        }
-
-        void ConfirmAutoCropAt(double x, double y)
-        {
-            if (FindAutoCropHit(viewModel, zoomView, new EsPoint(x, y)) is { } hit)
-            {
-                viewModel.ConfirmAutoCropCommand.Execute(hit);
-                return;
-            }
-
-            // 領域外のダブルクリックはキャンセル（切り出しモードの「矩形外クリック: キャンセル」と同じ）
-            viewModel.CancelAutoCropCommand.Execute(null);
         }
         // 中央寄せを変えたときにプレビューへ即時反映する
         settings.PropertyChanged += (_, e) =>
@@ -1387,7 +1493,10 @@ internal static class CapturePage
                 s_logger.LogSettingsApplyError(ex, e.PropertyName ?? string.Empty);
             }
         };
-        return host;
+        // ── プレビューは画像エリアの全面を使う（文字認識の結果は画像へ重ねて描く）──
+        var previewHost = new Grid().Columns("*").Rows("*");
+        previewHost.Add(host.Column(0));
+        return previewHost;
     }
 
     /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>
@@ -1491,7 +1600,37 @@ internal static class CapturePage
     /// 実際と違う大きさで見える。 実測 2026-10-24）。
     /// </remarks>
     private static double ResolveRenderScaling(FrameworkElement element)
-        => EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(element.GetDpi() / 96.0);
+        => DpiScaler.NormalizeScaling(DpiScaler.ToScaling(element.GetDpi()));
+    /// <summary>元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    /// <remarks>
+    /// <b>1 つの Ctrl+Z で連続して戻せる</b>ように、注釈の履歴を先に扱う（注釈は画像に属する）。
+    /// 注釈の履歴は注釈コントロール（EsUtil）が保持し、画像の複製を持たない（履歴を軽く保つ）。
+    /// </remarks>
+    private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        {
+            return;
+        }
+
+        EditHistory.Undo(services.Main, services.UndoHistory);
+    }
+
+    /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        {
+            return;
+        }
+
+        EditHistory.Redo(services.Main, services.UndoHistory);
+    }
+
     /// <summary>撮影結果をプレビューへ反映する（CaptureCompleted イベントのハンドラ）。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（画像の所有者）。</param>
@@ -1672,39 +1811,6 @@ internal static class CapturePage
         var offsetX = view.Bounds.X - target.Bounds.X;
         var offsetY = view.Bounds.Y - target.Bounds.Y;
         return new EsRect(rect.X + offsetX, rect.Y + offsetY, rect.Width, rect.Height);
-    }
-
-    /// <summary>プレビュー上のカーソル位置にある自動切り出しの矩形（面積が最小のもの）を求める。</summary>
-    /// <param name="viewModel">アプリのメイン ViewModel（検出矩形の保持元）。</param>
-    /// <param name="view">プレビュー（座標変換と画像矩形の取得元）。</param>
-    /// <param name="cursorDip">カーソル位置（プレビューのローカル DIP）。</param>
-    /// <returns>カーソル位置を含む矩形（面積が最小）。 画像外・矩形なしの場合は null。</returns>
-    /// <remarks>
-    /// 1. 画像が無い場合は null を返す。<br/>
-    /// 2. カーソルが画像の表示矩形の外にある場合は null を返す（画像外の余白を座標として扱わない）。<br/>
-    /// 3. 表示座標を対象座標（元画像ピクセル）へ変換し、<see cref="MainViewModel.HitDetectedRect"/> へ委譲する<br/>
-    ///    （矩形の判定はコアが単一所有する）。
-    /// </remarks>
-    private static EsRectInt? FindAutoCropHit(MainViewModel viewModel, ZoomViewControl view, EsPoint cursorDip)
-    {
-        if (viewModel.PreviewImage is not { } image)
-        {
-            return null;
-        }
-
-        // 画像の表示矩形（ビューポート座標）で内外を判定する
-        var imageRect = view.ImageRectViewport();
-        var localX = cursorDip.X - imageRect.X;
-        var localY = cursorDip.Y - imageRect.Y;
-        if (localX < 0 || localY < 0 || localX >= imageRect.Width || localY >= imageRect.Height)
-        {
-            return null;
-        }
-
-        var content = view.ClientToDisplayedSource(cursorDip);
-        return viewModel.HitDetectedRect(
-            Math.Clamp(content.X, 0, image.Width - 1),
-            Math.Clamp(content.Y, 0, image.Height - 1));
     }
 
     /// <summary>プレビューの下地色（画像領域の背景色）を反映する。</summary>

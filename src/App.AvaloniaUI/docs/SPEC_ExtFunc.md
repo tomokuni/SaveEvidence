@@ -4,7 +4,7 @@
 
 - [1. 文書概要](#1-文書概要)
 - [2. 目的](#2-目的)
-- [3. テーマ（外観設定）](#3-テーマ外観設定)
+- [3. テーマ（外観テーマ設定）](#3-テーマ外観テーマ設定)
   - [3.1 テーマ対応コンポーネント](#31-テーマ対応コンポーネント)
 - [4. 保存フォルダ](#4-保存フォルダ)
   - [4.1 表示モード・ソート順の保存と復元](#41-表示モードソート順の保存と復元)
@@ -15,7 +15,7 @@
 - [5. ファイル名テンプレートのバリデーション](#5-ファイル名テンプレートのバリデーション)
   - [5.1 プレースホルダ](#51-プレースホルダ)
   - [5.2 エスケープ](#52-エスケープ)
-- [6. 保存先フォルダのプレースホルダ](#6-保存先フォルダのプレースホルダ)
+- [6. 保存先フォルダの別名](#6-保存先フォルダの別名)
   - [6.1 ToolTip](#61-tooltip)
   - [6.2 パス存在バリデーション](#62-パス存在バリデーション)
 - [7. 画像プレビュー（ズーム連携）](#7-画像プレビューズーム連携)
@@ -56,9 +56,9 @@
 
 ズーム率の遷移・表示方式などの詳細仕様は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
-## 3. テーマ（外観設定）
+## 3. テーマ（外観テーマ設定）
 
-設定画面「外観設定」でテーマモードを選択できます。 選択は即時反映され、次回起動時に復元されます。
+設定画面「外観テーマ設定」でテーマモードを選択できます。 選択は即時反映され、次回起動時に復元されます。
 
 | モード | 挙動 |
 | --- | --- |
@@ -71,14 +71,14 @@
 - **コントロールのテンプレート**: ボタンのテンプレートは FluentAvalonia のものと `ContentPresenter` の名前が異なるため、ツールバーなど見た目を上書きするスタイルは `/template/ Border` を対象にする
 - **設定ファイル**: enum は文字列で保存（`"ThemeMode": "Dark"`）
 
-**色の表記**: 同じ「外観設定」で、色選択コントロールの入力欄の表記を選べます。
+**色の表記**: 同じ「外観テーマ設定」で、色選択コントロールの入力欄の表記を選べます。
 
 | 表記 | 表示例 |
 | --- | --- |
 | `DarkGray（色名 + 不透明度）` | `DarkGray` / `Red+50%`（既定値） |
 | `#FFFFFFFF（カラーコード）` | `#FFA9A9A9` |
 
-- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定と注釈の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
+- **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定（キャプチャページ）と外観設定（注釈）の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
 - **タブ**: 注釈と同じ「代表色」と「ColorPicker」の 2 つ（`AnnotationPalette.Configure`。 定義は `AnnotationPaletteCatalog` が単一所有する）
 - **幅**: `SettingsColorSelectorMetrics`（App.Core）が `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうから決める（横幅いっぱいへ広げない）
 - **設定ファイル**: enum は文字列で保存（`"ColorTextFormat": "HexCode"`）
@@ -176,7 +176,7 @@
 | `Ctrl+S` | File - 画像を保存 |
 | `Ctrl+C` | Clipboard - コピー |
 | `Ctrl+V` | Clipboard - 貼り付け |
-| `Ctrl+Z` | Image - 元に戻す |
+| `Ctrl+Z` | 元に戻す（注釈の履歴を先に戻し、尽きたら画像の変更（撮影・切り出し・貼り付け）を戻す） |
 | `Ctrl+Y` | Image - 元に戻すを取り消す |
 | `Ctrl+R` | Crop - 切り出し |
 | `Delete` | Annotation - 選択中の削除（選択中の注釈を削除する。 `Ctrl+Z` で戻せる） |
@@ -185,8 +185,8 @@
 
 - **Capture 系はホットキーに一本化**: `Capture - スクリーン / ウィンドウ / 範囲選択` は Ctrl ショートカット（Ctrl+Q/W/E）を実装しない。 グローバルホットキー（WM_HOTKEY）がアプリ内外で動作するため、ショートカットの重複を避ける
 
-- **実装**: 全ショートカットは `CapturePage.OnGlobalKeyDown`（ウィンドウの `KeyDown` を Tunnel で購読）で一括処理する。 **ページ内にフォーカスが無い場合も効かせるため、ページではなくウィンドウ（`TopLevel`）へ登録する**。 ページが表示されている間だけ処理する。 テキスト入力中（ファイル名テンプレート等）はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視するが、**保存（`Ctrl+S`）は入力中でも行う**
-- **メニュー項目への表記**: 各メニュー項目の `InputGesture` に `KeyGesture` を設定し、メニュー展開時に項目の右側へショートカットキーを表示する。 `InputGesture` は表示のみでキー処理は行わない（処理は `OnGlobalKeyDown` またはグローバルホットキーが担当）。 ショートカット未実装の項目（Crop - 自動切り出し 等）には表示しない
+- **実装**: 全ショートカットは `CapturePage.OnGlobalKeyDown`（ウィンドウの `KeyDown` を Tunnel で購読）で一括処理する。 **ページ内にフォーカスが無い場合も効かせるため、ページではなくウィンドウ（`TopLevel`）へ登録する**。 ページが表示されている間だけ処理する。 テキスト入力中（ファイル名テンプレート等）と**注釈の本文の入力中**はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視するが、**保存（`Ctrl+S`）は入力中でも行う**
+- **メニュー項目への表記**: 各メニュー項目の `InputGesture` に `KeyGesture` を設定し、メニュー展開時に項目の右側へショートカットキーを表示する。 `InputGesture` は表示のみでキー処理は行わない（処理は `OnGlobalKeyDown` またはグローバルホットキーが担当）。 ショートカット未実装の項目には表示しない
 - **Capture 系メニューはホットキー設定を表示**: `Capture - スクリーン / ウィンドウ / 範囲選択` の `InputGesture` は**ホットキー設定**（`SelectScreenHotKey` / `WindowSelectHotKey` / `AreaSelectHotKey`、settings.json の値）を表示する。 設定画面でホットキーを変更するとメニュー表示も即時更新される。 ホットキーが未設定（`Key.None`）の場合は表示しない。 キー操作はグローバルホットキー（WM_HOTKEY）が担当する
 - **Alt アクセラレータは無効**: メニューの Header にアクセラレータ文字（`(_X)`）を含めないため、メニュー展開中の `Alt+S` 等は機能しない（Alt はメニュー展開専用）
 - **ホットキーとの関係**: 設定画面のホットキー（`SelectScreenHotKey` 等・WM_HOTKEY のグローバル登録）とは独立。 Capture 系以外の Ctrl ショートカットはホットキーと競合しないキーを使用する
@@ -247,22 +247,24 @@
 - 例: `abcd{{e}}f{yyyyMMdd}-{HHmm}` → `abcd{e}f20260819-2352`
 - `{` `}` は Windows のファイル名で使用可能なため、エスケープ後の検証も有効と判定される
 
-## 6. 保存先フォルダのプレースホルダ
+## 6. 保存先フォルダの別名
 
-設定画面「保存設定」の保存先フォルダには、**プレースホルダ `{MyPictures}`** を使用できます。
+設定画面「保存設定」の保存先フォルダには、**別名 `{名前}`** を使用できます（例: `{MyPictures}`）。
 
-- `{MyPictures}` は `Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)` のフォルダ（ピクチャフォルダ）へ展開される
-- 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
+- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 列は 名前（別名はカンマ区切り。 先頭が名前）/ shell コマンド / 既定パスの目安）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）。 **shell コマンドが有効なとき**、既定パスの目安は入力できず（解決結果を環境変数表記で表示し、設定ファイルへ記録しない）、**無効・空のとき**だけ入力できて `{...}` の展開に使う
+- `{MyPictures}` / `{My Pictures}` のように**名前と別名のどちらでも**書ける。 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
+- **shell コマンド**（`shell:My Pictures`、`shell:Common Desktop`、`shell:My Pictures\Screenshots` など）で書く（既定の 18 件もこの表記）。 プロファイル直下のフォルダは OneDrive などへ移動できるため `%USERPROFILE%` の組み立てでは実際の場所にならず、シェル フォルダの名前は移動を吸収して実際の場所を返す（エクスプローラーのアドレス欄でも同じ場所が開く）。 shell コマンドが無効・空のときは**既定パスの目安**（`%USERPROFILE%\Downloads` などの環境変数入りのパス）を展開に使う
 - パスの一部に含められる（例: `{MyPictures}\SaveEvidence`）
-- 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
-- 設定値（`Settings.SaveFolderPath`）にはプレースホルダのまま保存される
-- 入力欄の下に補足（例: `例: {MyPictures}\SaveEvidence（{MyPictures} はピクチャフォルダへ展開されます）`）を表示する（文言は `SettingsMetrics.SaveFolderHint`（App.Core）が単一所有し、4 UI 版で共通）
+- 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い（規則は `Services.FolderAliasResolver`（App.Core）が単一所有する）、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
+- 設定値（`Settings.SaveFolderPath`）には別名のまま保存される
+- 表の編集は即時に保存され、解決結果（`SaveFolderPathResolved`）もその場で更新される（一覧の `FolderAliases.Changed` を `MainViewModel` が購読する）
+- 入力欄と表の下に補足（`SettingsMetrics.SaveFolderHint` / `SettingsMetrics.FolderAliasHint`（App.Core）。 4 UI 版で共通）を表示する
 
 ### 6.1 ToolTip
 
-保存先フォルダのテキストボックスには、プレースホルダの説明を示す ToolTip が表示される。
+保存先フォルダのテキストボックスには、別名の説明を示す ToolTip が表示される。
 
-- `{MyPictures}` はピクチャフォルダへ展開される旨（展開先の実パス付き）と使用例（`{MyPictures}\SaveEvidence`）、および「存在しないパスは枠が赤くなる」ことを説明
+- `{MyPictures}` はピクチャフォルダへ展開される旨（展開先の実パス付き）と使用例（`{MyPictures}\SaveEvidence`）、別名は「フォルダの別名」の表で増やせること、および「存在しないパスは枠が赤くなる」ことを説明
 - `{MyPictures}` は XAML のマークアップ拡張（`{...}`）と衝突するため、ToolTip はコードビハインド（`SettingsPage.BuildSaveFolderToolTip`）で構築する
 
 ### 6.2 パス存在バリデーション
@@ -282,7 +284,7 @@
 - **拡大率表示**: `CropView.ZoomChanged` イベントの `e.ZoomPercent` から `MainViewModel.ZoomDisplayText`（例: "120%"）を生成し、ステータスバーがバインディングで表示する。 Fit 中も実効倍率の % を表示する（「自動」表記なし）
 - **ズーム操作ボタンの下地**: ステータスバーの ⊖ / ⊕ / Fit / 拡大率のボタンは通常時の下地を塗らない（`Button.status`。 ホバー・押下は Fluent テーマの既定のまま）
 - **座標表示**: `CapturePage.OnImagePointerMoved` が `CropView.ImageRectViewport()` / `CropView.ClientToSource()`（`ClientToSource` ヘルパー経由）でポインタの対象座標（画像ピクセル）を算出し、ステータスバーへ表示する（画像外は `pt: -`）。 **接頭辞（`pt:` / `size:`）と書式は `StatusBarTexts`、幅の基準は `StatusBarMetrics`（App.Core）が単一所有**し、座標と画像サイズは左寄せの固定幅で表示する
-- **通知メッセージ**: 撮影が確定したら `MainWindow.OnCaptureCompleted` が `MainViewModel.StatusMessage` へ「キャプチャしました（W x H）」を設定する。 `MainViewModel.SetPreviewImage` は `StatusMessage` を空にするため、**画像の差し替えより後**に設定する。 文言は `StatusMessages`（App.Core）が単一所有し、切り出し・貼り付け・保存失敗・自動切り出しの通知はコアが設定する。 文字色は他の UI 版と同じ青 `#007ACC`
+- **通知メッセージ**: 撮影が確定したら `MainWindow.OnCaptureCompleted` が `MainViewModel.StatusMessage` へ「キャプチャしました（W x H）」を設定する。 `MainViewModel.SetPreviewImage` は `StatusMessage` を空にするため、**画像の差し替えより後**に設定する。 文言は `StatusMessages`（App.Core）が単一所有し、切り出し・貼り付け・保存失敗の通知はコアが設定する。 文字色は他の UI 版と同じ青 `#007ACC`
 - **フライアウト選択肢**: 拡大率ボタンのクリックで表示されるフライアウト（0=自動 + 固定倍率 10〜500% の 13 段階）から選択し、`CropView.ZoomPercent`（`MainViewModel.ZoomPercent`）を設定する（`CapturePage.OnZoomFlyoutItemClick`）
 - **切り出し中のズーム・パン**: 切り出し中は選択オーバーレイがプレビューを覆うため、ホイールは `CropViewControl` が内部でビューポートへ転送する（Ctrl+ホイール = カーソル位置を中心にズーム / 通常ホイール = パン / Shift+ホイール = 横パン）。 ステータスバーの ⊕⊖ ボタン・スライダ・`Ctrl +` / `Ctrl -` は切り出し中も使用できる（選択矩形は対象座標で不変のため維持される）。 スクロールバーはオーバーレイの下になり掴めないため、パンはホイールで行う
 
@@ -292,7 +294,7 @@
 
 本プロジェクト（app）のログ定義は `src/App.AvaloniaUI/src/Logging/AppLog.cs`（LoggerMessage ソース生成）に集約し、`ILogger` 経由で出力する。
 出力先は Serilog（`%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`、日次ローテーション・7日で自動アーカイブ・削除）で、`AppLog` のファイルシンク構成で制御する（ログは UI 版ごとに分かれる）。
-（ズーム操作のログはコア（`Parts.CapturePreview.Core` の `CapturePreviewLogMessage`）が定義し、`ZoomViewControl.Log` へ注入されたロガーへ出力される）
+（ズーム操作のログはコア（`Parts.CapturePreview.Core` の `CapturePreviewLogMessage`）が定義し、`ZoomViewControl.Logger` へ注入されたロガーへ出力される）
 
 ### 8.1 LogLevel 設定ポリシー
 

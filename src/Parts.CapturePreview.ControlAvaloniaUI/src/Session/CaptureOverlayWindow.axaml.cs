@@ -197,7 +197,7 @@ internal sealed partial class CaptureOverlayWindow : Window
         // - AreaSelect: Marquee + Loupe 有効（全面暗転 + 選択矩形 + ルーペ）
         // - ScreenSelect / WindowSelect: Marquee のみ有効（ハイライト表示。 クリック確定フローは本クラスが担う）
         // 内包コントロール（ルーペ / ドラッグ）の詳細ログ（Trace）をホストのログ基盤へ転送する（不具合調査用）。
-        SelectionOverlay.Log = _log;
+        SelectionOverlay.Logger = _log;
         // モード写像（キャプチャ種別 → 動作モード）はキャプチャコアが単一所有する
         SelectionOverlay.Mode = CaptureLabelTexts.ToSelectionMode(_captureType);
         // 設定を複合コントロールの設定値（1 値）へ変換して一括適用する（変換はコアのマッパーが単一所有する）。

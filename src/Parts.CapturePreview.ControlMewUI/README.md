@@ -109,11 +109,11 @@ session.Dispose();
 
 画像の表示（拡大・パン・Fit）と、ホストから渡された矩形のオーバーレイ描画、切り出しの領域選択を 1 つのコントロールにまとめた複合コントロールです。 内部で画像ビューポート（`ZoomViewControl`）・領域選択オーバーレイ（`SelectionOverlayControl`）・矩形オーバーレイ・強調オーバーレイを重ね、ホストへ統一インターフェースを提供します（Facade / Composite パターン）。
 
-- **複合構造**: 画像ビューポート（`ZoomViewControl`）+ 領域選択オーバーレイ（`SelectionOverlayControl`）+ 矩形オーバーレイ + 強調オーバーレイを内包する（重なり順は「ズームビュー → 領域選択 → 矩形 → 強調」で、切り出し中も自動切り出しの強調が暗転より上に残る）
+- **複合構造**: 画像ビューポート（`ZoomViewControl`）+ 領域選択オーバーレイ（`SelectionOverlayControl`）+ 矩形オーバーレイ + 強調オーバーレイを内包する（重なり順は「ズームビュー → 領域選択 → 矩形 → 強調」で、切り出し中も強調が暗転より上に残る）
 - **領域選択**: `SelectionMode`（`SelectionOverlayMode`。 既定 `Crop`）/ `SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` を内包する `SelectionOverlayControl` へ委譲する。 オーバーレイの可視性とヒットテストは `SetSelectionOverlayVisible` で制御する（切り出しセッションの開始・終了時に切り替わる。 初期状態は非表示・ヒットテスト不可）
 - **切り出し中のホイール**: 領域選択オーバーレイが入力を占有するため、本コントロールがホイールを受け取って内包する画像ビューポートへ転送する（Ctrl 併用 = ズーム / それ以外 = パン。 解釈はコアの `ZoomWheelIntent` が単一所有する）
 - **矩形オーバーレイ**: `Rects`（`IReadOnlyList<OverlayRect>`。 対象座標）を表示時にビューポート座標へ変換して描画する。 実線は前景色の枠のみ、破線（`Dashed` / `Dotted`）は「背景色の実線 + 前景色の破線」の 2 回描画で市松風の視認性を出す（ダッシュ長はコアの `OverlayLineDash` が単一所有）
-- **強調（ハイライト）**: `HighlightSourceRect`（対象座標）+ `HighlightAppearance`（外観）で「対象矩形を目立たせる」描画をホストが行える（自動切り出しのホバー強調等。 既定は内側の塗りと枠線だけを描く）。 対象座標 → ビューポート座標の写像とビューポート変化の追従は本コントロールが単一所有する
+- **強調（ハイライト）**: `HighlightSourceRect`（対象座標）+ `HighlightAppearance`（外観）で「対象矩形を目立たせる」描画をホストが行える（対象矩形のホバー強調等。 既定は内側の塗りと枠線だけを描く）。 対象座標 → ビューポート座標の写像とビューポート変化の追従は本コントロールが単一所有する
 - **座標変換**: `ClientToSource` / `SourceToClient` / `ImageRectViewport`（画像表示矩形の原点基準。 Fit 中央寄せの補正を含む）
 - **入力**: 画像ビューポートが受け取る（オーバーレイはヒットテスト対象外。 切り出し中は領域選択オーバーレイが受け取る）。 ホイールの転送用に `PanByWheel` / `ZoomByWheel` を公開する
 
@@ -128,7 +128,7 @@ session.Dispose();
 | `ZoomView` | `ZoomViewControl` | 内包する画像ビューポート |
 | `ZoomPercent` | `double` | 実効ズーム率（%）。 0 より大きい値のみ設定できる |
 | `CanZoomIn` / `CanZoomOut` | `bool` | ズーム可否（画像未設定時は false） |
-| `Log` | `ILogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
+| `Logger` | `ILogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
 | `SelectionMode` | `SelectionOverlayMode` | 領域選択の動作モード（基底は `Crop`） |
 | `SelectionOverlayOptions` | `SelectionOverlayOptions` | 領域選択の設定の単一値（コアの型） |
 | `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` | 提示層の外観 | 描画にだけ必要な外観（選択矩形・ルーペ） |
@@ -177,7 +177,7 @@ session.Dispose();
 | `LoupeCenterPoint` | ルーペ中心（対象座標） |
 | `OperationTextProvider` / `InfoTextProvider` / `SizeLabelOverrideProvider` | 操作ラベル（2 行目）・情報ラベル（3 行目）・サイズラベルの文言を描画時に生成するデリゲート（文言はホストが与える） |
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | DPI スケーリング（設定には含めない環境値） |
-| `Log` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
+| `Logger` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
 
 | メソッド | 説明 |
 | --- | --- |

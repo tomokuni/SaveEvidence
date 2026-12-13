@@ -59,23 +59,28 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{StaticResource ToolbarCornerRadius}"/>
         </Style>
-        <Style Selector="Button.toolbar /template/ Border">
+        <!-- 面・枠線はテンプレートの ContentPresenter（PART_ContentPresenter）へ設定する。
+             Avalonia 12 の Button / ToggleButton のテンプレートは Border を使わないため、
+             /template/ Border では一致せず、選択中の面（アクセント色）とホバーの色が
+             塗られなかった（選択中はアイコンだけが白へ反転し、白い面に白いアイコンで
+             見えなくなっていた。 実測 2026-12-12）。 -->
+        <Style Selector="Button.toolbar /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{StaticResource ToolbarCornerRadius}"/>
         </Style>
-        <Style Selector="Button.toolbar:pointerover /template/ Border">
+        <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonHoverBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
-        <Style Selector="Button.toolbar:pressed /template/ Border">
+        <Style Selector="Button.toolbar:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonPressedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
-        <Style Selector="Button.toolbar-icon /template/ Border">
+        <Style Selector="Button.toolbar-icon /template/ ContentPresenter">
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
@@ -83,7 +88,7 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinWidth" Value="{StaticResource ToolbarButtonHeight}"/>
         </Style>
-        <Style Selector="Button.toolbar-icon:pointerover /template/ Border">
+        <Style Selector="Button.toolbar-icon:pointerover /template/ ContentPresenter">
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
@@ -91,22 +96,43 @@
         <Style Selector="Button.toolbar-icon:disabled PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource DisabledForegroundBrush}"/>
         </Style>
-        <Style Selector="Button.toolbar-icon:pressed /template/ Border">
+        <Style Selector="Button.toolbar-icon:pressed /template/ ContentPresenter">
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
-        <Style Selector="ToggleButton.toolbar /template/ Border">
+        <!-- 押すたびに状態が変わるアイコン ボタン（文字認識の重ね表示）。 選択中（selected）は
+             アクセント色の面で塗り、アイコンの色を反転する（押して選ばれていることが分かるようにする）。
+             選択中はマウスを重ねても押してもアクセント色を保つ（選択が外れたように見せない）。 -->
+        <Style Selector="Button.toolbar-icon.selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.toolbar-icon.selected PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource ToolbarButtonCheckedForegroundBrush}"/>
+        </Style>
+        <Style Selector="ToggleButton.toolbar /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{StaticResource ToolbarCornerRadius}"/>
         </Style>
-        <Style Selector="ToggleButton.toolbar:pointerover /template/ Border">
+        <Style Selector="ToggleButton.toolbar:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonHoverBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
-        <Style Selector="ToggleButton.toolbar:pressed /template/ Border">
+        <Style Selector="ToggleButton.toolbar:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonPressedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -117,7 +143,7 @@
         <Style Selector="ToggleButton.toolbar:checked">
             <Setter Property="Foreground" Value="{DynamicResource ToolbarButtonCheckedForegroundBrush}"/>
         </Style>
-        <Style Selector="ToggleButton.toolbar:checked /template/ Border">
+        <Style Selector="ToggleButton.toolbar:checked /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonCheckedFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonCheckedBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -134,16 +160,16 @@
         <Style Selector="Button.status">
             <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
         </Style>
-        <Style Selector="Button.status /template/ Border">
+        <Style Selector="Button.status /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{StaticResource ToolbarCornerRadius}"/>
         </Style>
-        <Style Selector="Button.status:pointerover /template/ Border">
+        <Style Selector="Button.status:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonHoverBrush}"/>
         </Style>
-        <Style Selector="Button.status:pressed /template/ Border">
+        <Style Selector="Button.status:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonPressedBrush}"/>
         </Style>
 

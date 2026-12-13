@@ -54,7 +54,7 @@ internal static class FolderViewPage
         // 画像と項目数の変化を記録できるようにする（サムネイルが出ない原因をログだけで追えるようにする）
         var list = new ThumbnailControl
         {
-            Log = s_logger,
+            Logger = s_logger,
             LogPrefix = "[Thumbnail]",
         };
 

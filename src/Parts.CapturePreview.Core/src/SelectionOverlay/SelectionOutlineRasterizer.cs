@@ -73,6 +73,48 @@ internal static class SelectionOutlineRasterizer
         return dashes;
     }
 
+    /// <summary>ルーペに写る範囲へ絞った破線を列挙する（どの UI でも同じ範囲・同じ破線になる）。</summary>
+    /// <param name="selectionSourceRect">選択矩形（対象座標系）。</param>
+    /// <param name="captureTopLeft">ルーペの切り出し領域の左上（対象座標系）。</param>
+    /// <param name="scale">対象座標 → ルーペ画像ピクセル座標の変換係数。</param>
+    /// <param name="pixelSize">ルーペ画像の一辺のサイズ（ピクセル）。</param>
+    /// <returns>破線の一覧（面の外へ完全に出たものは含まない）。</returns>
+    /// <remarks>
+    /// <b>絞り込みをコアが単一所有する</b>: 破線は 1 ピクセル刻みで列挙されるため、選択矩形が大きいと<br/>
+    /// 1 フレームで数千個になる。 ルーペの外は見えないため、可視域との交差と面の外の除外を行ってから返す<br/>
+    /// （各 UI が同じ絞り込みを書き写すと、UI によって重さと破線の端が変わる）。<br/>
+    /// 倍率が <see cref="MinimumScale"/> 未満の場合は空を返す（<see cref="EnumerateDashes"/> が単一所有する判断）。
+    /// </remarks>
+    public static IReadOnlyList<Dash> EnumerateVisibleDashes(
+        EsRect selectionSourceRect, EsPoint captureTopLeft, double scale, int pixelSize)
+    {
+        if (scale <= 0 || pixelSize <= 0)
+        {
+            return [];
+        }
+
+        var visibleSource = new EsRect(captureTopLeft.X, captureTopLeft.Y, pixelSize / scale, pixelSize / scale);
+        if (!selectionSourceRect.Intersects(visibleSource))
+        {
+            return [];
+        }
+
+        var visible = new List<Dash>(8);
+        foreach (var dash in EnumerateDashes(selectionSourceRect.Intersect(visibleSource), captureTopLeft, scale, pixelSize))
+        {
+            // 交差判定の外側（面の外）に掛かる破線も落とす（描く要素を増やさない）
+            if (dash.Bounds.X + dash.Bounds.Width <= 0 || dash.Bounds.Y + dash.Bounds.Height <= 0
+                || dash.Bounds.X >= pixelSize || dash.Bounds.Y >= pixelSize)
+            {
+                continue;
+            }
+
+            visible.Add(dash);
+        }
+
+        return visible;
+    }
+
     /// <summary>矩形の幅が覆う画素数を取得する。</summary>
     /// <param name="width">矩形の幅（対象座標）。</param>
     /// <param name="interval">区間の流儀。</param>

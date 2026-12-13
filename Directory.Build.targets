@@ -68,9 +68,8 @@
            Text="依存関係違反: プラットフォーム層は上位（アプリ・Parts・Feature）を参照できません（違反: @(_SeBad6->'%(Name)', ', ')）。 規則は .github/依存関係.md §4。" />
 
     <!-- R7: 本リポジトリの外のプロジェクトは ProjectReference で参照しない（公開パッケージを使う）。
-         **暫定**: 隣のリポジトリのソースを試すときだけ `EsUtilUseProjectReference=true` で外す
-         （規則は .github/依存関係.md §1）。 -->
-    <Error Condition="'@(_SeOutsideRef)' != '' and '$(EsUtilUseProjectReference)' != 'true'"
+         規則は .github/依存関係.md §1。 -->
+    <Error Condition="'@(_SeOutsideRef)' != ''"
            Code="DEP0007"
            Text="依存関係違反: 本リポジトリの外のプロジェクトを ProjectReference で参照できません（参照: @(_SeOutsideRef->'%(Name)', ', ')）。 別リポジトリの層は PackageReference で参照します。 規則は .github/依存関係.md §1。" />
 
@@ -120,17 +119,22 @@
            Text="命名規約違反: テスト プロジェクト '$(MSBuildProjectName)' の RootNamespace '$(RootNamespace)' が .Tests で終わっていません。 規則は .github/テスト規約.md §1。" />
 
   </Target>
+
   <!-- ============================================================
-       **暫定**: EsUtilUseProjectReference=true のときだけ、`EsUtil.*` の PackageReference を
-       隣のリポジトリ（..\EsUtil）の ProjectReference へ置き換える。
-       未公開の修正を試すための切り替えであり、通常のビルドでは使わない
-       （規則は .github/依存関係.md §1。 復元の固定と DEP0007 の検査はこの間だけ外れる）。
+       配布物から外すファイル（実行時に読み込まれないもの）。
+       規則の所有者は .github/ビルド設定規約.md §5。
+
+       ONNX Runtime（RapidOCR）が同封するインポート ライブラリ（.lib）はリンク時のみで、
+       実行時には読み込まれない。 単一ファイルの発行では、バンドラーが未知の拡張子として
+       除外する一方、SDK の事前計算は IncludeNativeLibrariesForSelfExtract=true のとき
+       同梱対象へ含めるため食い違い、-warnaserror で NETSDK1236 になって単一ファイルの
+       発行が失敗する（実測 2026-12-08: WinForms の single が失敗して exe 方式へ落ち、
+       古い -single の出力が検査されていた）。
        ============================================================ -->
-  <ItemGroup Condition="'$(EsUtilUseProjectReference)' == 'true'">
-    <_SeEsUtilPackageReference Include="@(PackageReference)"
-                               Condition="$([System.String]::Copy('%(Identity)').StartsWith('EsUtil.'))" />
-    <PackageReference Remove="@(_SeEsUtilPackageReference)" />
-    <ProjectReference Include="@(_SeEsUtilPackageReference->'$(EsUtilRepoRoot)\**\%(Identity).csproj')" />
-  </ItemGroup>
+  <Target Name="RemoveNativeImportLibrariesFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib'" />
+    </ItemGroup>
+  </Target>
 
 </Project>

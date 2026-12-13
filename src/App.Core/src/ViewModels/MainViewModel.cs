@@ -3,12 +3,17 @@ using CommunityToolkit.Mvvm.Input;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Ocr;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.SaveEvidence.App.Core.Services;
-using EsUtil.SaveEvidence.Parts.LineDetection;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.SaveEvidence.App.Core.ViewModels;
 
@@ -129,10 +134,36 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>MainViewModel の新しいインスタンスを初期化する。</summary>
     /// <param name="settingsService">設定サービス</param>
     /// <param name="imageWriter">画像書き込みサービス。 本番は <see cref="EsBitmapImageWriter"/>（コアの保存へ委譲する）を注入する。</param>
-    public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
+    /// <param name="textRecognizer">文字認識の実行手段。 null の場合は文字認識を使わない（ボタンが無効になる）。</param>
+    /// <param name="logger">ログの出力先（文字認識の記録に使う）。 null の場合は記録しない。</param>
+    /// <param name="textClipboard">認識した文字のクリップボードへの書き込み。 null の場合は Windows の標準実装を使う。</param>
+    /// <param name="textRecognizerFactory">選んだエンジンの認識器を作る手段。 null の場合は <paramref name="textRecognizer"/> だけを使う（エンジンを切り替えない）。</param>
+    public MainViewModel(
+        ISettingsService settingsService,
+        IImageWriter imageWriter,
+        ITextRecognizer? textRecognizer = null,
+        ILogger? logger = null,
+        IClipboardService? textClipboard = null,
+        TextRecognizerFactory? textRecognizerFactory = null)
     {
         _settingsService = settingsService;
         _imageWriter = imageWriter;
+        _textClipboard = textClipboard ?? new WinClipboard();
+        _textRecognitionLogger = logger;
+
+        // エンジンの選択は EsUtil の TextRecognizerFactory が単一所有する（優先順・フォールバック・可用性）
+        _textRecognizerFactory = textRecognizerFactory;
+        _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
+
+        // 工場が無い場合は注入された認識器だけを使う（テストと、OCR を持たないホスト向け）
+        if (_textRecognizerFactory is not null)
+        {
+            _textRecognizerFactory.Engine = _textRecognitionEngine;
+            _textRecognizerEngine = _textRecognizerFactory.Create();
+        }
+
+        ApplyTextRecognizer(textRecognizer ?? _textRecognizerEngine);
+        UpdateRapidOcrAssetsText();
 
         var settings = _settingsService.Current;
         _fileNameTemplateText = settings.FileNameTemplate;
@@ -142,6 +173,10 @@ public sealed partial class MainViewModel : ObservableObject
                 Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SaveEvidence");
         UpdateValidation();
         UpdateSaveFolderResolution();
+
+        // 別名（{名前}）の編集で保存先の解決結果を更新する（表のセルの編集はプロパティ変更を出さないため、
+        // 一覧の Changed を購読する。 購読しないと一覧・ツールチップ・枠の赤表示が古いまま残る）
+        settings.FolderAliases.Changed += (_, _) => RefreshSaveFolderResolution();
     }
 
     /// <summary>プレビュー画像（読み取りの面。 表示は表示境界で Avalonia/Parts の画像へ変換する）</summary>
@@ -153,6 +188,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPreviewImage))]
     [NotifyPropertyChangedFor(nameof(CanCopy))]
     [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanRecognizeText))]
+    [NotifyPropertyChangedFor(nameof(CanToggleTextRecognition))]
     [NotifyPropertyChangedFor(nameof(SavedFileName))]
     [NotifyPropertyChangedFor(nameof(ImageSizeDisplayText))]
     private EsReadOnlyBitmap? _previewImage;
@@ -202,18 +239,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>保存先フォルダパスのプレースホルダ（<c>{MyPictures}</c> 等）を展開する。</summary>
     /// <param name="path">プレースホルダを含む可能性のあるフォルダパス。</param>
+    /// <param name="aliases">別名の一覧（null の場合は展開しない）。</param>
     /// <returns>展開後のパス。 プレースホルダが無ければ入力をそのまま返す。</returns>
     /// <remarks>
-    /// 対応プレースホルダ: <c>{MyPictures}</c> → <see cref="Environment.SpecialFolder.MyPictures"/>。<br/>
-    /// 大文字小文字は区別しない（<c>{mypictures}</c> も展開する）。<br/>
+    /// 展開できる名前と展開先は <paramref name="aliases"/>（設定の <see cref="Settings.FolderAliases"/>）が決める。
+    /// 既定の一覧には <c>MyPictures</c> / <c>My Pictures</c> などの 18 件がある（<see cref="FolderAliasDefaults"/>）。<br/>
+    /// 規則（大文字小文字の扱い・知らない名前の扱い）は <see cref="FolderAliasResolver"/> が単一所有する。<br/>
     /// テスト（EsUtil.SaveEvidence.Tests）から検証するため public 静的メソッドとする。
     /// </remarks>
-    public static string ResolveSaveFolderPath(string path)
-        => string.IsNullOrEmpty(path)
-            ? path
-            : path.Replace("{MyPictures}",
-                Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-                StringComparison.OrdinalIgnoreCase);
+    public static string ResolveSaveFolderPath(string path, IEnumerable<FolderAlias>? aliases)
+        => FolderAliasResolver.Resolve(path, aliases);
 
     /// <summary>現在のズーム率（%）。 0 = 自動（Fit）。 表示用ストア（ズーム率の単一所有は ZoomableView。 ZoomChanged で更新）。</summary>
     /// <remarks>スライダ・ズーム表示のバインディング用に保持する。 ズーム率の実ソースは ZoomViewControl 側。</remarks>
@@ -223,19 +258,6 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>切出し選択範囲があるかどうか。 View 側から設定される。</summary>
     [ObservableProperty]
     private bool _hasSelection;
-
-    /// <summary>自動切り出しモード中かどうか（検出した矩形を表示中）。</summary>
-    [ObservableProperty]
-    private bool _isAutoCropActive;
-
-    /// <summary>自動切り出しで検出された矩形候補群（画像座標 <see cref="EsRectInt"/>・閉区間・面積昇順）。</summary>
-    /// <value>4 辺が矩形を構成する候補のみ。 座標の重複は統合し、最大 256 件に制限される。</value>
-    [ObservableProperty]
-    private IReadOnlyList<EsRectInt> _detectedRects = [];
-
-    /// <summary>現在ホバー中の矩形（複数矩形内にある場合は最も面積の小さいもの）。 なければ null。</summary>
-    [ObservableProperty]
-    private EsRectInt? _hoveredRect;
 
     /// <summary>ステータスメッセージ（自動切り出しの検出結果・案内）。</summary>
     [ObservableProperty]
@@ -353,6 +375,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>貼り付け可能かどうかを取得する。</summary>
     public bool CanPaste => PasteFromClipboardCallback is not null;
 
+    /// <summary>文字認識（OCR）のエンジンの選択肢を取得する。</summary>
+    /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は列挙の説明属性が単一所有する）。</remarks>
+    public static IReadOnlyList<TextRecognitionEngine> TextRecognitionEngineOptions => s_textRecognitionEngines;
+
     /// <summary>テーマモードの選択肢（Light / Dark / System）を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する。</remarks>
     public static IReadOnlyList<ThemeMode> ThemeModes => s_themeModes;
@@ -371,6 +397,8 @@ public sealed partial class MainViewModel : ObservableObject
     /// 並びは重大度の順である（<c>Enum.GetValues</c> は値の順に返す）。
     /// </remarks>
     public static IReadOnlyList<LogOutputLevel> LogOutputLevels => s_logOutputLevels;
+
+    private static readonly TextRecognitionEngine[] s_textRecognitionEngines = [.. TextRecognitionEngines.All];
 
     private static readonly ThemeMode[] s_themeModes = Enum.GetValues<ThemeMode>();
 
@@ -428,6 +456,9 @@ public sealed partial class MainViewModel : ObservableObject
         _lastSavedFilePath = null;
         HasPendingAnnotationSave = false;
 
+        // 文字認識の結果も画像に属する（実行中の認識を取り消し、結果と重ね表示を消す）
+        ResetTextRecognition();
+
         // 差し替えは利用者の画像（撮影・切り出し・貼り付け等）のため初期画像ではない
         // （初期画像を設定する経路は SetStartupPreviewImage が印を引き継がせる）
         var wasStartupImage = _isStartupImage;
@@ -449,10 +480,6 @@ public sealed partial class MainViewModel : ObservableObject
         _previousPreviewImage?.Dispose();
         _previousPreviewImage = null;
 
-        // 画像変更時は自動切り出しの検出矩形・モードを無効化する（既存画像に対する検出結果のため）
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
         StatusMessage = "";
 
         // 自動保存が有効なら、画像が変わった時点で保存する
@@ -509,8 +536,23 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>保存先フォルダの解決結果を更新する。</summary>
     private void UpdateSaveFolderResolution()
     {
-        _saveFolderPathResolved = ResolveSaveFolderPath(SaveFolderPath);
+        _saveFolderPathResolved = ResolveSaveFolderPath(SaveFolderPath, Settings.FolderAliases);
         _hasInvalidSaveFolder = string.IsNullOrEmpty(_saveFolderPathResolved) || !Directory.Exists(_saveFolderPathResolved);
+    }
+
+    /// <summary>別名の一覧が変わったときに保存先フォルダの解決結果を作り直して通知する。</summary>
+    /// <remarks>
+    /// <b>通知が要る理由</b>: 設定ページの表で別名を書き換えても、保存先フォルダのパス（<see cref="SaveFolderPath"/>）は
+    /// 変わらないため、解決結果（<see cref="SaveFolderPathResolved"/>）の変更通知が出ない。 通知しないと、
+    /// 一覧・保存のツールチップ・枠の赤表示が古い解決結果のまま残る。<br/>
+    /// 別名の一覧の変更（<see cref="FolderAliasCollection.Changed"/>）は本 ViewModel が購読するため、
+    /// 各 UI 版が呼ぶ必要はない。
+    /// </remarks>
+    public void RefreshSaveFolderResolution()
+    {
+        UpdateSaveFolderResolution();
+        OnPropertyChanged(nameof(SaveFolderPathResolved));
+        OnPropertyChanged(nameof(HasInvalidSaveFolder));
     }
 
     /// <summary>指定された画像をプレビューとして設定する。</summary>
@@ -542,6 +584,9 @@ public sealed partial class MainViewModel : ObservableObject
         _savedTemplateText = FileNameTemplateText;
         OnPropertyChanged(nameof(HasTemplateChangedSinceSave));
         OnPropertyChanged(nameof(CanSave));
+
+        // 同じ画像の文字認識の結果があれば読み込んで重ね表示を再現する（寸法が一致する場合だけ）
+        TryLoadTextRecognition(imagePath);
         return true;
     }
 
@@ -641,118 +686,6 @@ public sealed partial class MainViewModel : ObservableObject
             // 切り出した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
             _ = CopyResultToClipboardAsync();
         }
-    }
-
-    /// <summary>プレビュー画像を LineDetection で検出し、ウィンドウ矩形の候補を表示する。</summary>
-    /// <remarks>
-    /// LineDetection（<see cref="LogicLineDetector"/>）で水平・垂直の辺を検出し、<br/>
-    /// 矩形（ウィンドウの 4 辺）の候補を復元して画像上に水色で表示する。<br/>
-    /// ユーザーが矩形内でダブルクリックすると、その矩形で切り出す（<see cref="ConfirmAutoCrop"/>）。<br/>
-    /// マウス位置が複数矩形内にある場合は、<see cref="HoveredRect"/>（面積最小）が赤色で強調される。<br/>
-    /// 検出結果が空の場合は <see cref="StatusMessage"/> に通知する。
-    /// </remarks>
-    [RelayCommand]
-    private void AutoCropWindow()
-    {
-        if (PreviewImage is not { } image)
-        {
-            return;
-        }
-
-        // 検出器は読み取りの面（EsReadOnlyBitmap）を入力として受け取るため、プレビューをそのまま渡せる
-        // LineDetection で水平・垂直の辺（線分）を検出し、矩形（ウィンドウの 4 辺）を復元する
-        var detector = new LogicLineDetector();
-        var results = detector.Detect(image);
-
-        var rects = TryReconstructRects(results);
-        DetectedRects = rects;
-        IsAutoCropActive = rects.Count > 0;
-        HoveredRect = null;
-
-        StatusMessage = rects.Count > 0
-            ? StatusMessages.AutoCropDetected(rects.Count)
-            : StatusMessages.AutoCropNotFound();
-    }
-
-    /// <summary>検出された線分から矩形（ウィンドウの 4 辺）の候補を復元する。</summary>
-    /// <param name="results">検出された線分一覧。</param>
-    /// <returns>復元した矩形候補の一覧（画像座標・閉区間 <see cref="EsRectInt"/>。 面積昇順・最大 256 件）。</returns>
-    /// <remarks>
-    /// 線分→矩形復元のロジックは <see cref="LineRectangleReconstructor"/>（純粋クラス）へ委譲する（単一所有・DRY）。<br/>
-    /// 本メソッドはホストからの呼び出し窓口（アプリ固有の委譲）として維持する。
-    /// </remarks>
-    internal static IReadOnlyList<EsRectInt> TryReconstructRects(IReadOnlyList<LineDetectionResult> results)
-        => LineRectangleReconstructor.Reconstruct(results);
-
-    /// <summary>指定座標（画像ピクセル）を含む自動切り出しの検出矩形を求める。</summary>
-    /// <param name="x">X 座標（画像ピクセル。 対象座標）。</param>
-    /// <param name="y">Y 座標（画像ピクセル。 対象座標）。</param>
-    /// <returns>座標を含む矩形のうち面積が最小のもの。 含む矩形がない場合は null。</returns>
-    /// <remarks>
-    /// 自動切り出しのホバー強調（<see cref="HoveredRect"/>）とダブルクリックの確定・キャンセル判定で共用する。<br/>
-    /// 複数の矩形が重なる場合は<b>面積が最小</b>のものを選ぶ（内側のウィンドウを優先するため）。<br/>
-    /// 各辺は<b>閉区間</b>として扱う（右端・下端のピクセルも矩形に含める）。<br/>
-    /// 判定を UI 側で重複実装しないよう、本メソッドを単一の所有者とする（両 UI が呼び出す）。
-    /// </remarks>
-    public EsRectInt? HitDetectedRect(double x, double y)
-    {
-        EsRectInt? hit = null;
-        var hitArea = long.MaxValue;
-
-        foreach (var rect in DetectedRects)
-        {
-            if (x < rect.X || x > rect.Right || y < rect.Y || y > rect.Bottom)
-            {
-                continue;
-            }
-
-            var area = (long)rect.Width * rect.Height;
-            if (area < hitArea)
-            {
-                hitArea = area;
-                hit = rect;
-            }
-        }
-
-        return hit;
-    }
-
-    /// <summary>確定したウィンドウ矩形でプレビュー画像を切り出す。</summary>
-    /// <param name="bounds">確定した矩形領域（画像座標 <see cref="EsRectInt"/>）。</param>
-    [RelayCommand]
-    private void ConfirmAutoCrop(EsRectInt bounds)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return;
-        }
-
-        // 検出モードを終了し、確定した矩形で切り出す（BeforeEditAction → Crop → 画像差し替え）
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
-        StatusMessage = "";
-
-        // 通知は画像の差し替えより後に行う（画像の差し替えは StatusMessage を空にするため）
-        if (ApplyPixelEdit(srcData => srcData.Crop(bounds.X, bounds.Y, bounds.Width, bounds.Height)))
-        {
-            StatusMessage = StatusMessages.CropCompleted(bounds.Width, bounds.Height);
-
-            // 切り出した画像をクリップボードへコピーする（結果をすぐ他のアプリへ貼れるようにする）
-            _ = CopyResultToClipboardAsync();
-        }
-    }
-
-    /// <summary>自動切り出しモードをキャンセルする。</summary>
-    [RelayCommand]
-    private void CancelAutoCrop()
-    {
-        // モードに入っていないときは通知しない（画像変更などの内部的な後片付けと区別する）
-        var wasActive = IsAutoCropActive;
-        IsAutoCropActive = false;
-        DetectedRects = [];
-        HoveredRect = null;
-        StatusMessage = wasActive ? StatusMessages.AutoCropCanceled() : "";
     }
 
     /// <summary>ピクセル編集（切出し等）を適用する（BeforeEditAction → 変換 → 画像差し替え）。</summary>
@@ -877,6 +810,9 @@ public sealed partial class MainViewModel : ObservableObject
 
             // 撮影の通知を保存の通知で置き換える（保存後に何が起きたかがステータスバーで分かるようにする）
             StatusMessage = StatusMessages.SaveCompleted();
+
+            // 文字認識の結果があれば画像の隣へ残す（保存済みの画像でのみ書けるため、保存の完了後に書く）
+            TrySaveTextRecognition();
 
             // 注釈などの付随ファイルを書く（設定されていない UI は注釈を使わない）
             if (HasPendingAnnotationSave && SaveCompanionFilesAsync is not null)

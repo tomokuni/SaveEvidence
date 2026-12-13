@@ -1,3 +1,4 @@
+using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.SaveEvidence.App.Core.Models;
@@ -97,6 +98,26 @@ public class MainViewModelTests
                 Directory.Delete(Path, recursive: true);
             }
         }
+    }
+
+    [Fact]
+    internal void TextRecognizerFactory_コントロールへ渡す手段は注入したものと同じ()
+    {
+        // コントロールと本クラスが別のインスタンスを持つと、設定で選んだエンジンが認識へ反映されない
+        var factory = new TextRecognizerFactory();
+
+        var vm = new MainViewModel(new MockSettingsService(), new MockImageWriter(), textRecognizerFactory: factory);
+
+        Assert.Same(factory, vm.TextRecognizerFactory);
+    }
+
+    [Fact]
+    internal void TextRecognizerFactory_注入しない場合はnull()
+    {
+        // null の場合は UI がコントロール経由の認識を配線しない（本クラスが直接コアを呼ぶ）
+        var vm = new MainViewModel(new MockSettingsService(), new MockImageWriter());
+
+        Assert.Null(vm.TextRecognizerFactory);
     }
 
     [Fact]

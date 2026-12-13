@@ -81,7 +81,7 @@
 | `EsRect? HighlightSourceRect { get; set; }` | 強調する矩形（対象座標）。 null の場合は強調しない |
 | `MarqueeAppearance HighlightAppearance { get; set; }` | 強調の外観（色・枠線・表示可否） |
 | `ZoomViewControl ZoomView { get; }` | 内包する画像ビューポート（座標変換と Fit 状態の参照に使う） |
-| `ILogger Log { get; set; }` | ログの出力先（内包するビューポートへ伝搬する） |
+| `ILogger Logger { get; set; }` | ログの出力先（内包するビューポートへ伝搬する） |
 | `string? LogPrefix { get; set; }` | ログの接頭辞 |
 | `double ZoomPercent { get; set; }` | 現在の実効ズーム率（%）。 0 より大きい値のみ設定できる |
 | `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | ズームの可否（画像未設定時は false） |
@@ -123,7 +123,7 @@
 | `bool CenterAlign { get; set; }` | 画像がビューポートより小さい軸の中央寄せ / 左上寄せ |
 | `double ClientToPixelScaling { get; set; }` | 表示 DIP → 物理ピクセルのスケーリング係数 |
 | `ZoomViewAppearance Appearance { get; set; }` | 下地とスクロールバーの外観 |
-| `ILogger Log { get; set; }` | ズーム操作ログの出力先 |
+| `ILogger Logger { get; set; }` | ズーム操作ログの出力先 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞 |
 | `double ZoomPercent { get; set; }` | 現在の実効ズーム率（%）。 0 より大きい値のみ設定できる |
 | `bool IsFit { get; }` / `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | Fit 表示とズームの可否 |
@@ -160,7 +160,7 @@
 | `double ClientToSourceScaling { get; set; }` | 対象座標 / ローカル DIP の倍率 |
 | `double DisplayScaleScaling { get; set; }` | サイズラベルの表示倍率（マルチモニター補正） |
 | `double LoupeClientToPixelScaling { get; set; }` | ルーペの DIP → 物理ピクセル倍率 |
-| `ILogger Log { get; set; }` / `string? LogPrefix { get; set; }` | ログの出力先と接頭辞 |
+| `ILogger Logger { get; set; }` / `string? LogPrefix { get; set; }` | ログの出力先と接頭辞 |
 | `void SetCoordTransform(ICoordTransform? port)` | 対象 ↔ ローカル DIP の座標変換ポートを内包コントロールへ設定する |
 | `void RequestConfirm()` / `void RequestCancel()` | 選択の確定 / キャンセルを要求する |
 | `void FocusMarquee()` | ドラッグ選択コントロールへフォーカスを設定する |

@@ -53,6 +53,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | 一覧 | 保存フォルダ（サムネイル・表示モード・ソート・ごみ箱へ移動） | [Avalonia UI](src/App.AvaloniaUI/README.md) |
 | 外観 | テーマ（ライト / ダーク / システム）・選択枠 / 暗転 / ハンドル / ルーペ / ラベルの色と寸法 | [設定項目の対応表](src/App.AvaloniaUI/docs/SPEC_SettingTargetTable.md) |
 | タスク バー | 撮影時にタスク バーを隠す（ツールバーと設定ページで共通の設定） | 各 UI の README |
+| 文字認識（OCR） | 画像から日本語・英数字の文字を取り出し、認識した文字を画像の上の同じ位置へ重ねて表示する（**画像の位置以外は覆わない**。 ローカルで動き、外部へ送信しない）。 **エンジンは自動（OneOCR → RapidOCR → Windows の OCR）と 3 つの個別指定から選べる**（設定 > 文字認識設定）。 結果はコピーでき、保存時に `<画像名>.ocr.json` へ残す | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
 
 ## 3. システム要件
 
@@ -61,6 +62,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | **OS** | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | **.NET ランタイム** | .NET 11.0 以降（自己完結の配布物は同梱のため不要） |
 | **WinUI 3 版の追加要件** | Windows App Runtime 2.6.5 以降（無い場合は起動時に導入できます） |
+| **文字認識（OCR）の追加要件** | Windows の OCR 言語（設定 > 時刻と言語 > 言語 > 光学式文字認識）。 無い場合はボタンが無効になり、理由をツールチップで表示します。 **RapidOCR はモデルと DLL を設定画面から取得します**（配布物には含みません。 取得していない状態で RapidOCR を選んだ場合は、利用できるエンジンで認識します。 OneOCR は Snipping Tool が入っていれば追加の配布物なしで使えます） |
 | **アーキテクチャ** | x64 |
 
 ## 4. インストール方法
@@ -87,6 +89,8 @@ cmd /c buildScript\publish_MewUI.bat
 cmd /c buildScript\publish_WinUI3.bat
 cmd /c buildScript\publish_WinForms.bat
 ```
+
+**EsUtil の参照**: nuget.org の公開パッケージを `PackageReference` で参照します（版は [`Directory.Build.props`](Directory.Build.props) の `EsUtilVersion`。 規則は [`.github/依存関係.md`](.github/依存関係.md) §1）。
 
 出力先は `publish/<UI>-win-x64-<方式>` です（例: `publish/avaloniaui-win-x64-aot`。  **WinUI 3 版だけは AOT と Single の 2 形態**）。  方式の選択と制約は [`.github/RELEASE.md`](.github/RELEASE.md) が単一所有します。
 

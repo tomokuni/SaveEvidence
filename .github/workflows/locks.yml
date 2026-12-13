@@ -1,8 +1,8 @@
 # ロックファイル（packages.lock.json）の自動更新
 #
 # 実行契機:
-#   main 向け Pull Request … 版を上げると `packages.lock.json` の `ProjectReference` の版が変わるため、
-#                            古いままだと CI が `NU1004`（lock が古い）で失敗する。 このワークフローが
+#   main 向け Pull Request … 依存の版（`EsUtilVersion` と `Directory.Packages.props`）を上げると
+#                            `packages.lock.json` が古くなり CI が `NU1004` で失敗するため。 このワークフローが
 #                            `.github/scripts/updateLocks.ps1` を実行し、**差分があれば Pull Request の
 #                            ブランチ（`dev`）へ自動でコミット**する（開発者の手作業をなくす）。
 #                            **lock が変わりうるファイルを触ったときだけ実行する**（`paths`）。

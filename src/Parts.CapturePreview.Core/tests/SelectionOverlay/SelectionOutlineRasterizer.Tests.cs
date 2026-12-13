@@ -131,4 +131,45 @@ public class SelectionOutlineRasterizerTests
 
         Assert.Empty(dashes);
     }
+
+    // ====================================================================
+    // 可視域へ絞った列挙（EnumerateVisibleDashes）
+    // ====================================================================
+
+    /// <summary>面の内側に収まる選択矩形の破線は、すべて面の内側（または接する位置）へ列挙されることを検証する。</summary>
+    [Fact]
+    internal void EnumerateVisibleDashes_面の内側の破線を列挙する()
+    {
+        // 切り出し左上 (0,0)・倍率 4・面 200 ピクセルに対し、選択矩形は面の内側に収まる
+        var dashes = SelectionOutlineRasterizer.EnumerateVisibleDashes(
+            new EsRect(0, 0, 10, 10), new EsPoint(0, 0), 4.0, pixelSize: 200);
+
+        Assert.NotEmpty(dashes);
+        Assert.All(dashes, d => Assert.True(d.X + d.Width > 0 && d.Y + d.Height > 0));
+        Assert.All(dashes, d => Assert.True(d.X < 200 && d.Y < 200));
+    }
+
+    /// <summary>選択矩形が面全体を覆う場合は、破線がすべて面の外になるため列挙しないことを検証する。</summary>
+    [Fact]
+    internal void EnumerateVisibleDashes_面全体を覆う場合は列挙しない()
+        => Assert.Empty(SelectionOutlineRasterizer.EnumerateVisibleDashes(
+            new EsRect(0, 0, 60, 60), new EsPoint(0, 0), 4.0, pixelSize: 200));
+
+    /// <summary>倍率・面のサイズが 0 以下の場合は列挙しないことを検証する。</summary>
+    /// <param name="scale">倍率。</param>
+    /// <param name="pixelSize">面の一辺のサイズ。</param>
+    [Theory]
+    [InlineData(0.0, 200)]
+    [InlineData(-1.0, 200)]
+    [InlineData(4.0, 0)]
+    [InlineData(4.0, -1)]
+    internal void EnumerateVisibleDashes_倍率か面のサイズが0以下では列挙しない(double scale, int pixelSize)
+        => Assert.Empty(SelectionOutlineRasterizer.EnumerateVisibleDashes(
+            new EsRect(0, 0, 10, 10), new EsPoint(0, 0), scale, pixelSize));
+
+    /// <summary>切り出し領域と交差しない場合は列挙しないことを検証する。</summary>
+    [Fact]
+    internal void EnumerateVisibleDashes_切り出し領域と交差しない場合は列挙しない()
+        => Assert.Empty(SelectionOutlineRasterizer.EnumerateVisibleDashes(
+            new EsRect(1000, 1000, 10, 10), new EsPoint(0, 0), 4.0, 16));
 }

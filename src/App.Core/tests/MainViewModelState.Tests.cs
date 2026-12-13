@@ -1,10 +1,8 @@
-using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
-using EsUtil.SaveEvidence.Parts.LineDetection;
 using Xunit;
 using MockImageWriter = EsUtil.SaveEvidence.App.Core.Tests.MainViewModelTests.MockImageWriter;
 using MockSettingsService = EsUtil.SaveEvidence.App.Core.Tests.MainViewModelTests.MockSettingsService;
@@ -131,12 +129,18 @@ public class MainViewModelStateTests
     // 保存先フォルダのプレースホルダ解決（{MyPictures}）
     // ====================================================================
 
+    /// <summary>既定の別名の一覧で保存先フォルダのパスを解決する（各テストの入口）。</summary>
+    /// <param name="path">別名を含む可能性のあるパス。</param>
+    /// <returns>展開後のパス。</returns>
+    private static string ResolveSaveFolder(string path)
+        => MainViewModel.ResolveSaveFolderPath(path, FolderAliasDefaults.Entries);
+
     [Fact]
     internal void ResolveSaveFolderPath_MyPicturesプレースホルダを展開する()
     {
         var expected = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{MyPictures}"));
+        Assert.Equal(expected, ResolveSaveFolder("{MyPictures}"));
     }
 
     [Fact]
@@ -144,14 +148,14 @@ public class MainViewModelStateTests
     {
         var expected = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{mypictures}"));
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath("{MYPICTURES}"));
+        Assert.Equal(expected, ResolveSaveFolder("{mypictures}"));
+        Assert.Equal(expected, ResolveSaveFolder("{MYPICTURES}"));
     }
 
     [Fact]
     internal void ResolveSaveFolderPath_プレースホルダなしは入力をそのまま返す()
     {
-        Assert.Equal(@"C:\temp\images", MainViewModel.ResolveSaveFolderPath(@"C:\temp\images"));
+        Assert.Equal(@"C:\temp\images", ResolveSaveFolder(@"C:\temp\images"));
     }
 
     [Fact]
@@ -160,15 +164,15 @@ public class MainViewModelStateTests
         var expected = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SaveEvidence");
 
-        Assert.Equal(expected, MainViewModel.ResolveSaveFolderPath(@"{MyPictures}\SaveEvidence"));
+        Assert.Equal(expected, ResolveSaveFolder(@"{MyPictures}\SaveEvidence"));
     }
 
     [Fact]
     internal void ResolveSaveFolderPath_nullや空文字はそのまま返す()
     {
-        Assert.Equal(string.Empty, MainViewModel.ResolveSaveFolderPath(""));
+        Assert.Equal(string.Empty, ResolveSaveFolder(""));
         // 空白のみの文字列は null/空判定に掛からず、そのまま返る
-        Assert.Equal("   ", MainViewModel.ResolveSaveFolderPath("   "));
+        Assert.Equal("   ", ResolveSaveFolder("   "));
     }
 
     [Fact]
@@ -214,70 +218,6 @@ public class MainViewModelStateTests
         vm.SaveFolderPath = missing;
 
         Assert.True(vm.HasInvalidSaveFolder);
-    }
-
-    // ====================================================================
-    // 自動切り出し（LineDetection 矩形復元）
-    // ====================================================================
-
-    /// <summary>垂直線を生成するヘルパー。</summary>
-    /// <param name="x">垂直線の X 座標。</param>
-    /// <returns>垂直線の検出結果。</returns>
-    private static LineDetectionResult VerticalLine(double x)
-        => new(new EsPoint(x, 0), new EsPoint(x, 1000), LineOrientation.Vertical, 1000);
-
-    /// <summary>水平線を生成するヘルパー。</summary>
-    /// <param name="y">水平線の Y 座標。</param>
-    /// <returns>水平線の検出結果。</returns>
-    private static LineDetectionResult HorizontalLine(double y)
-        => new(new EsPoint(0, y), new EsPoint(1000, y), LineOrientation.Horizontal, 1000);
-
-    [Fact]
-    internal void TryReconstructRects_垂直2本と水平2本から外側の境界を復元する()
-    {
-        // 垂直 X=100, 300 / 水平 Y=50, 200 の矩形
-        IReadOnlyList<LineDetectionResult> results =
-        [
-            VerticalLine(100), VerticalLine(300),
-            HorizontalLine(50), HorizontalLine(200),
-        ];
-
-        var rects = MainViewModel.TryReconstructRects(results);
-
-        var rect = Assert.Single(rects);
-        Assert.Equal(100, rect.X);      // 左端 = 最小垂直 X
-        Assert.Equal(50, rect.Y);       // 上端 = 最小水平 Y
-        Assert.Equal(200, rect.Width);  // 幅 = 最大垂直 X − 最小垂直 X
-        Assert.Equal(150, rect.Height); // 高さ = 最大水平 Y − 最小水平 Y
-    }
-
-    [Fact]
-    internal void TryReconstructRects_垂直または水平が2本未満は空を返す()
-    {
-        // 垂直のみ 2 本（水平なし）は復元できない
-        Assert.Empty(MainViewModel.TryReconstructRects([VerticalLine(100), VerticalLine(300), HorizontalLine(50)]));
-
-        // 水平のみ 2 本（垂直なし）は復元できない
-        Assert.Empty(MainViewModel.TryReconstructRects([VerticalLine(100), HorizontalLine(50), HorizontalLine(200)]));
-
-        // 線分が空
-        Assert.Empty(MainViewModel.TryReconstructRects([]));
-    }
-
-    [Fact]
-    internal void TryReconstructRects_重複座標は統合して外側の境界を復元する()
-    {
-        // 同じ X/Y に複数の線分があっても Distinct で統合される
-        IReadOnlyList<LineDetectionResult> results =
-        [
-            VerticalLine(100), VerticalLine(100), VerticalLine(300),
-            HorizontalLine(50), HorizontalLine(50), HorizontalLine(200),
-        ];
-
-        var rects = MainViewModel.TryReconstructRects(results);
-        var rect = Assert.Single(rects);
-        Assert.Equal(100, rect.X);
-        Assert.Equal(50, rect.Y);
     }
 
     [Fact]

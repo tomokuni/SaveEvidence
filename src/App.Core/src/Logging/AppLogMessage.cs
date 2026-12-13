@@ -237,4 +237,17 @@ internal static partial class AppLogMessage
     /// <param name="source">例外の発生源（例: "AppDomain.UnhandledException"）。</param>
     [LoggerMessage(LogLevel.Critical, "{Prefix} 未処理の例外: {Source}")]
     internal static partial void LogUnhandledExceptionCore(this ILogger logger, string prefix, Exception ex, string source);
+
+    /// <summary>文字認識（OCR）の操作で例外が発生したことを記録する。</summary>
+    /// <remarks>
+    /// LogLevel: Error <br/>
+    /// 出力書式: <c>[App.&lt;UI&gt;] 文字認識で例外が発生: {Operation}</c>（例外はスタックトレース込みで出力される）<br/>
+    /// 認識の失敗と結果の保存の失敗を同じ書式で残す（操作名で読み分ける）。
+    /// </remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="ex">発生した例外。</param>
+    /// <param name="operation">操作の名前（例: "認識" / "保存"）。</param>
+    [LoggerMessage(LogLevel.Error, "{Prefix} 文字認識で例外が発生: {Operation}")]
+    internal static partial void LogTextRecognitionErrorCore(this ILogger logger, string prefix, Exception ex, string operation);
 }

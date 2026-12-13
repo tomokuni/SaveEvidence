@@ -171,6 +171,8 @@ public sealed class CaptureSessionControl : IDisposable
                 return null; // 再入禁止（他のセッションが実行中）
             }
 
+            // 選択中はポインターを全モニターの範囲へ閉じ込める（別モニターへ出て誤操作するのを防ぐ）
+            using var cursorClip = new WinCursorClipper().Clip(WinVirtualScreen.Bounds);
             try
             {
                 return await session.RunAsync(owner, CreateServices()).ConfigureAwait(true);

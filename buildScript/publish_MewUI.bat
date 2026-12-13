@@ -17,7 +17,7 @@ rem  Prerequisite: linking for Native AOT needs link.exe from the Visual Studio 
 rem  tools.
 rem
 rem  Layout: all managed code is compiled into one exe.  The native libraries of SkiaSharp
-rem  and OpenCvSharp cannot be embedded into the exe, so they are distributed next to it
+rem  cannot be embedded into the exe, so they are distributed next to it
 rem  (the file count and the sizes change with the code, so they are not written here; the
 rem  publish output is the reference).
 rem

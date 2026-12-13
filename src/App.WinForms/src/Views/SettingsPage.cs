@@ -3,6 +3,7 @@ using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
+using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
@@ -79,12 +80,13 @@ internal static class SettingsPage
 
         // 本 UI 版はダークテーマを使用しないため、テーマの選択は表示しない（設定ファイルの値も反映しない）
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
-        stack.Controls.Add(BuildImageSection(settingsService));
-        stack.Controls.Add(BuildCaptureSection(services));
-        stack.Controls.Add(BuildSelectionClampSection(settingsService));
+        stack.Controls.Add(BuildTextRecognitionSection(services));
         stack.Controls.Add(BuildHotKeySection(settingsService));
+        stack.Controls.Add(BuildCaptureSection(services));
         stack.Controls.Add(BuildAppearanceSection(settingsService));
         stack.Controls.Add(BuildAnnotationSection(settingsService));
+        stack.Controls.Add(BuildImageSection(settingsService));
+        stack.Controls.Add(BuildSelectionClampSection(settingsService));
         stack.Controls.Add(BuildLogSection(settingsService));
 
         // セクションの幅をウィンドウ幅へ追従させる（FlowLayoutPanel は子を引き伸ばさないため明示する）
@@ -204,6 +206,7 @@ internal static class SettingsPage
             Margin = new Padding(0, 0, 0, 4),
         };
         section.Body.Controls.Add(hint);
+        section.Body.Controls.Add(BuildFolderAliasAccordion(settingsService));
 
         void LayoutRow()
         {
@@ -229,7 +232,7 @@ internal static class SettingsPage
         {
             settingsService.Current.SaveFolderPath = text.Text;
             settingsService.Save();
-            var resolved = MainViewModel.ResolveSaveFolderPath(text.Text);
+            var resolved = MainViewModel.ResolveSaveFolderPath(text.Text, settingsService.Current.FolderAliases);
             var valid = !string.IsNullOrEmpty(resolved) && Directory.Exists(resolved);
             text.BackColor = valid ? AppStyles.PageBackground : Color.FromArgb(0x50, 0x20, 0x20);
             UiFactory.AttachToolTip(text, valid ? resolved : $"フォルダが見つかりません: {resolved}");
@@ -240,12 +243,258 @@ internal static class SettingsPage
         return section;
     }
 
-    /// <summary>画像設定のセクションを生成する。</summary>
+    /// <summary>保存先フォルダの別名（<c>{名前}</c> の展開先）のアコーディオンを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>見出し（開閉）と表を縦に並べた要素。</returns>
+    /// <remarks>
+    /// <b>初期表示は閉じる</b>（表が長いため、保存設定の他の項目を隠さない）。 見出しのボタンで開閉する
+    /// （WinForms にアコーディオンが無いため、表を入れたパネルの可視性を切り替える）。<br/>
+    /// <b>表</b>: 名前（別名はカンマ区切り。 先頭が名前）と展開先をセルで直接編集する
+    /// （削除は行のボタン、追加は下のボタン）。<br/>
+    /// <b>組み直しの契機</b>: 行の追加・削除だけ（セルの書き換えで組み直すと、入力の途中で焦点が外れる）。
+    /// セルの書き換えは項目の変更通知で保存する。<br/>
+    /// <b>幅</b>: 列の幅は固定にする（セクションの幅はページが決めるため、追従させると入力中に列が動く）。
+    /// </remarks>
+    private static Control BuildFolderAliasAccordion(ISettingsService settingsService)
+    {
+        var aliases = settingsService.Current.FolderAliases;
+
+        var toggle = new Button
+        {
+            Text = "▶ フォルダの別名",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            Font = AppStyles.SettingsHintFont,
+            ForeColor = AppStyles.Foreground,
+            BackColor = AppStyles.PageBackground,
+            Margin = new Padding(0, 4, 0, 2),
+            TabStop = false,
+        };
+        toggle.FlatAppearance.BorderSize = 0;
+
+        var content = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Visible = false,
+            Margin = new Padding(0),
+            Padding = new Padding(0),
+        };
+
+        var accordion = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Margin = new Padding(0),
+            Padding = new Padding(0),
+        };
+        accordion.Controls.Add(toggle);
+        accordion.Controls.Add(content);
+        toggle.Click += (_, _) =>
+        {
+            content.Visible = !content.Visible;
+            toggle.Text = content.Visible ? "▼ フォルダの別名" : "▶ フォルダの別名";
+        };
+
+        var table = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 4,
+            RowCount = 1,
+            Margin = new Padding(0, 2, 0, 2),
+            Padding = new Padding(0),
+        };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
+
+        // ヘッダー（列の意味）を表の 1 行目へ置く
+        void AddHeader()
+        {
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.Controls.Add(CreateColumnHeader("名前（別名はカンマ区切り）"), 0, 0);
+            table.Controls.Add(CreateColumnHeader("shell コマンド"), 1, 0);
+            table.Controls.Add(CreateColumnHeader("既定パスの目安（shell コマンドが無効なときだけ入力）"), 2, 0);
+            table.Controls.Add(CreateColumnHeader("削除"), 3, 0);
+        }
+
+        // 表を組み直す（行数は一覧の件数 + ヘッダー）
+        void Rebuild()
+        {
+            table.SuspendLayout();
+            try
+            {
+                table.Controls.Clear();
+                table.RowStyles.Clear();
+                table.RowCount = aliases.Count + 1;
+                AddHeader();
+
+                var row = 1;
+                foreach (var alias in aliases.ToList())
+                {
+                    table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    var names = CreateAliasTextBox(alias.NamesText);
+                    names.TextChanged += (_, _) => alias.NamesText = names.Text;
+
+                    // 「既定パスの目安」は shell コマンドが有効なときは解決結果（入力不可）、無効なときは入力欄
+                    var path = new Label
+                    {
+                        Text = alias.PathDisplayText,
+                        AutoSize = true,
+                        AutoEllipsis = true,
+                        Font = AppStyles.SettingsHintFont,
+                        ForeColor = AppStyles.Foreground,
+                        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                        Margin = new Padding(2, 6, 2, 4),
+                    };
+
+                    var pathInput = CreateAliasTextBox(alias.Path ?? "");
+                    pathInput.TextChanged += (_, _) => alias.Path = pathInput.Text;
+
+                    void ApplyPathState()
+                    {
+                        var editable = alias.IsPathEditable;
+                        path.Visible = !editable;
+                        pathInput.Visible = editable;
+                        if (editable)
+                        {
+                            if (!string.Equals(pathInput.Text, alias.Path ?? "", StringComparison.Ordinal))
+                            {
+                                pathInput.Text = alias.Path ?? "";
+                            }
+                        }
+                        else
+                        {
+                            path.Text = alias.PathDisplayText;
+                        }
+                    }
+
+                    ApplyPathState();
+                    alias.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName is nameof(FolderAlias.IsPathEditable)
+                            or nameof(FolderAlias.PathDisplayText)
+                            or nameof(FolderAlias.Path))
+                        {
+                            ApplyPathState();
+                        }
+                    };
+
+                    var target = CreateAliasTextBox(alias.Target);
+                    target.TextChanged += (_, _) => alias.Target = target.Text;
+
+                    var remove = new Button
+                    {
+                        Text = "削除",
+                        AutoSize = true,
+                        FlatStyle = FlatStyle.Flat,
+                        Font = AppStyles.SettingsHintFont,
+                        BackColor = AppStyles.ButtonFace,
+                        ForeColor = AppStyles.Foreground,
+                        Margin = new Padding(2, 4, 2, 4),
+                        TabStop = false,
+                    };
+                    remove.Click += (_, _) => aliases.Remove(alias);
+
+                    // 「既定パスの目安」の欄は解決結果と入力欄を重ねて置く（どちらか一方だけ表示する）
+                    var pathCell = new Panel
+                    {
+                        AutoSize = false,
+                        Height = pathInput.Height,
+                        Margin = new Padding(0),
+                    };
+                    pathCell.Controls.Add(path);
+                    pathCell.Controls.Add(pathInput);
+                    pathInput.Dock = DockStyle.Fill;
+                    path.Dock = DockStyle.Fill;
+
+                    table.Controls.Add(names, 0, row);
+                    table.Controls.Add(target, 1, row);
+                    table.Controls.Add(pathCell, 2, row);
+                    table.Controls.Add(remove, 3, row);
+                    row++;
+                }
+            }
+            finally
+            {
+                table.ResumeLayout();
+            }
+        }
+
+        content.Controls.Add(table);
+
+        var add = new Button
+        {
+            Text = "追加",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = AppStyles.ButtonFace,
+            ForeColor = AppStyles.Foreground,
+            Margin = new Padding(0, 2, 0, 2),
+            TabStop = false,
+        };
+        add.Click += (_, _) => aliases.Add(new FolderAlias("", ""));
+        content.Controls.Add(add);
+
+        // 使い方の補足（文言は SettingsMetrics（App.Core）が単一所有する）。
+        // 幅を区切って折り返す（AutoSize のままでは 1 行で伸び、ページの横幅を押し広げる）
+        content.Controls.Add(new Label
+        {
+            Text = SettingsMetrics.FolderAliasHint,
+            AutoSize = true,
+            MaximumSize = new Size(720, 0),
+            Font = AppStyles.SettingsHintFont,
+            ForeColor = AppStyles.Foreground,
+            Margin = new Padding(0, 0, 0, 4),
+        });
+
+        // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
+        aliases.CollectionChanged += (_, _) => Rebuild();
+        aliases.Changed += (_, _) => settingsService.Save();
+        Rebuild();
+
+        return accordion;
+    }
+
+    /// <summary>別名の表の見出しを作る。</summary>
+    /// <param name="text">見出しの文言。</param>
+    /// <returns>見出しのラベル。</returns>
+    private static Label CreateColumnHeader(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Font = AppStyles.SettingsHintFont,
+        ForeColor = AppStyles.Foreground,
+        Margin = new Padding(2, 0, 2, 2),
+    };
+
+    /// <summary>別名の表のセルの入力欄を作る。</summary>
+    /// <param name="text">初期値。</param>
+    /// <returns>入力欄。</returns>
+    /// <remarks>
+    /// <b>高さを指定しない</b>: 指定すると、継承したフォントの行高より小さくなったときに文字の下端が欠ける（実測）。
+    /// </remarks>
+    private static TextBox CreateAliasTextBox(string text) => new()
+    {
+        Text = text,
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+        BackColor = AppStyles.PageBackground,
+        ForeColor = AppStyles.Foreground,
+        Margin = new Padding(2, 4, 2, 4),
+    };
+
+    /// <summary>初期画像設定のセクションを生成する。</summary>
+    /// <param name="settingsService">設定サービス。</param>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static Control BuildImageSection(ISettingsService settingsService)
     {
-        var section = CreateSection("画像設定");
+        var section = CreateSection("初期画像設定");
         section.Body.Controls.Add(CreateCheckBox(
             "画像を中央に配置（オフの場合は左上に配置）",
             settingsService.Current.CenterAlign,
@@ -282,6 +531,82 @@ internal static class SettingsPage
 
         section.Body.Controls.Add(UiFactory.CreateRow(
             "起動時の画像", combo, "起動直後のキャプチャ ページに置く画像（次回起動から反映）"));
+
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
+        return section;
+    }
+
+    /// <summary>文字認識（OCR）設定のセクションを生成する。</summary>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト。</param>
+    /// <returns>生成したセクション。</returns>
+    private static Control BuildTextRecognitionSection(AppServices services)
+    {
+        var section = CreateSection("文字認識設定");
+
+        // 選べるエンジンの選択肢（表示名は列挙の説明属性が単一所有する）
+        var engines = MainViewModel.TextRecognitionEngineOptions;
+        var combo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 200,
+        };
+
+        foreach (var engine in engines)
+        {
+            combo.Items.Add(EnumDisplayNames.Get(engine));
+        }
+
+        combo.SelectedIndex = Math.Max(0, engines.ToList().IndexOf(services.Main.TextRecognitionEngine));
+        combo.SelectedIndexChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            // 設定への保存と認識器の作り直しは ViewModel が単一所有する
+            services.Main.TextRecognitionEngine = engines[combo.SelectedIndex];
+        };
+
+        section.Body.Controls.Add(UiFactory.CreateRow(
+            "エンジン", combo, SettingsMetrics.TextRecognitionEngineHint));
+
+        // 取得の状態は ViewModel が単一所有する（利用者の指示でモデルと DLL を取得する）
+        var status = new Label
+        {
+            Text = services.Main.RapidOcrAssetsText,
+            AutoSize = true,
+            Font = AppStyles.SettingsHintFont,
+            Margin = new Padding(0, 4, 0, 0),
+        };
+        services.Main.PropertyChanged += (_, args) =>
+        {
+            if (!string.Equals(args.PropertyName, nameof(MainViewModel.RapidOcrAssetsText), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (status.IsDisposed)
+            {
+                return;
+            }
+
+            status.Text = services.Main.RapidOcrAssetsText;
+        };
+
+        var download = new Button
+        {
+            Text = "RapidOCR のモデルと DLL を取得",
+            AutoSize = true,
+            Font = AppStyles.SettingsFont,
+            Margin = new Padding(0, 4, 0, 0),
+        };
+        download.Click += (_, _) => services.Main.DownloadRapidOcrAssetsCommand.Execute(null);
+
+        section.Body.Controls.Add(download);
+        section.Body.Controls.Add(status);
 
         return section;
     }
@@ -379,7 +704,7 @@ internal static class SettingsPage
 
     /// <summary>矩形選択範囲の制限のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static Control BuildSelectionClampSection(ISettingsService settingsService)
     {
         var section = CreateSection("矩形選択範囲の制限");
@@ -391,6 +716,10 @@ internal static class SettingsPage
                 settingsService.Current.ClampToSourceBounds = value;
                 settingsService.Save();
             }));
+
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
@@ -459,17 +788,18 @@ internal static class SettingsPage
         }
     }
 
-    /// <summary>外観設定のセクションを生成する。</summary>
+    /// <summary>外観（キャプチャページ）のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 3 列（カテゴリ / 項目名 / 設定値）の表にし、カテゴリの切れ目へ横線を入れる。<br/>
-    /// 見出しの右端に「デフォルト値に戻す」を置く。
+    /// 見出しの右端に折りたたみのボタンを置き、「デフォルト値に戻す」は中身の先頭へ置く<br/>
+    /// （項目が多いため、初期表示は閉じる。 アコーディオン）。
     /// </remarks>
     private static Control BuildAppearanceSection(ISettingsService settingsService)
     {
         var settings = settingsService.Current;
-        var section = CreateSection("外観設定");
+        var section = CreateSection("外観設定（キャプチャページ）");
 
         var reset = new Button
         {
@@ -477,7 +807,6 @@ internal static class SettingsPage
             AutoSize = true,
             FlatStyle = FlatStyle.Flat,
             TabStop = false,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
         };
         reset.Click += (_, _) =>
         {
@@ -489,14 +818,14 @@ internal static class SettingsPage
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         };
-        section.AddHeaderAction(reset);
+        section.Body.Controls.Add(reset);
 
         var table = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 3,
+            ColumnCount = 4,
             Padding = new Padding(0, 4, 0, 0),
         };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -650,20 +979,24 @@ internal static class SettingsPage
         table.ResumeLayout(performLayout: true);
         section.Body.ResumeLayout(performLayout: true);
 
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
     /// <summary>注釈設定のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 新しく追加する枠線・吹き出し・本文へ適用する（既存の注釈は変えない）。<br/>
-    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。
+    /// 「選択時の枠線」だけは既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）。<br/>
+    /// 項目が多いため、初期表示は閉じる（アコーディオン。 見出しの右端のボタンで開閉する）。
     /// </remarks>
     private static Control BuildAnnotationSection(ISettingsService settingsService)
     {
         var settings = settingsService.Current;
-        var section = CreateSection("注釈");
+        var section = CreateSection("外観設定（注釈）");
 
         var table = new TableLayoutPanel
         {
@@ -724,7 +1057,34 @@ internal static class SettingsPage
 
         table.ResumeLayout(performLayout: true);
         section.Body.ResumeLayout(performLayout: true);
+
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
+    }
+
+    /// <summary>折りたたみ（開閉）のボタンを生成する。</summary>
+    /// <param name="section">対象のセクション。</param>
+    /// <returns>見出しの右端へ置くボタン（押すたびに開閉する）。</returns>
+    private static Button CreateCollapseToggle(SectionBox section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+
+        var toggle = new Button
+        {
+            Text = section.IsCollapsed ? "▶ 開く" : "▼ 閉じる",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            TabStop = false,
+            Font = AppStyles.SettingsHintFont,
+        };
+        toggle.Click += (_, _) =>
+        {
+            section.IsCollapsed = !section.IsCollapsed;
+            toggle.Text = section.IsCollapsed ? "▶ 開く" : "▼ 閉じる";
+        };
+        return toggle;
     }
 
     /// <summary>ログのセクションを生成する。</summary>
@@ -786,6 +1146,9 @@ internal static class SettingsPage
             Margin = new Padding(0, 0, 0, 4),
         });
 
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
@@ -841,6 +1204,9 @@ internal static class SettingsPage
         /// <summary>高さの再計算中かどうか（再入防止）。</summary>
         private bool _adjusting;
 
+        /// <summary>折りたたみ中かどうか。</summary>
+        private bool _collapsed;
+
         /// <summary>セクションを生成する。</summary>
         /// <param name="title">見出しの文言。</param>
         public SectionBox(string title)
@@ -867,6 +1233,30 @@ internal static class SettingsPage
         /// <summary>中身を追加する入れ物を取得する。</summary>
         /// <value>縦 1 列で子を並べる入れ物。</value>
         public FlowLayoutPanel Body => _body;
+
+        /// <summary>中身を畳んでいるかどうかを取得または設定する。</summary>
+        /// <value>true の場合は見出しだけを表示する（アコーディオン）。</value>
+        /// <remarks>
+        /// <b>既定は開いた状態</b>である。 折りたたむセクションは作った側が true にする<br/>
+        /// （初期表示を閉じるセクションは「外観設定（キャプチャページ）」「外観設定（注釈）」「初期画像設定」<br/>
+        /// 「矩形選択範囲の制限」「ログ」）。
+        /// </remarks>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool IsCollapsed
+        {
+            get => _collapsed;
+            set
+            {
+                if (_collapsed == value)
+                {
+                    return;
+                }
+
+                _collapsed = value;
+                _body.Visible = !value;
+                AdjustHeight();
+            }
+        }
 
         /// <summary>見出しの右端に置く操作（「デフォルト値に戻す」など）を追加する。</summary>
         /// <param name="action">見出しの右端へ置くコントロール。</param>
@@ -902,8 +1292,10 @@ internal static class SettingsPage
             _adjusting = true;
             try
             {
-                var desired = _body.Bottom + Padding.Bottom;
-                if (desired > Height)
+                // 見出しだけの高さ（折りたたみ中はこの高さにする）
+                var headerHeight = TextRenderer.MeasureText(Text, Font).Height + Padding.Top + Padding.Bottom + 2;
+                var desired = _collapsed ? headerHeight : Math.Max(headerHeight, _body.Bottom + Padding.Bottom);
+                if (desired > Height || _collapsed)
                 {
                     Height = desired;
                 }

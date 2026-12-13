@@ -24,6 +24,16 @@ public static class SettingsMetrics
     public const string SaveFolderHint =
         "例: {MyPictures}\\SaveEvidence（{MyPictures} はピクチャフォルダへ展開されます）";
 
+    /// <summary>フォルダの別名の表の下へ出す補足の文言。</summary>
+    /// <remarks>
+    /// 別名の使い方と展開先の書き方を説明する。 展開の規則は <see cref="FolderAliasResolver"/> が単一所有する。<br/>
+    /// 文言は 4 つの UI 版で共通にする（UI ごとに書き分けない）。
+    /// </remarks>
+    public const string FolderAliasHint =
+        "保存先フォルダでは {名前} または {別名} を書けます（例: {Downloads}\\SaveEvidence）。 "
+        + "shell コマンド（shell:My Pictures など）が有効なときは「既定パスの目安」は入力できません。 "
+        + "shell コマンドが無効・空のときだけ既定パスの目安（%USERPROFILE%\\Downloads など）を展開に使います。";
+
     /// <summary>ログ ファイルを表示するボタンの補足の文言。</summary>
     /// <remarks>
     /// ボタンの動作（当日分を既定のアプリで開く・無ければフォルダを開く）の説明であり、手順は
@@ -32,4 +42,12 @@ public static class SettingsMetrics
     /// </remarks>
     public const string LogFileHint =
         "当日のログ ファイルを既定のアプリで開きます（無い場合はログ フォルダを開きます）。";
+
+    /// <summary>文字認識（OCR）のエンジンの選択に添える補足の文言。</summary>
+    /// <remarks>
+    /// 選べるエンジンの一覧は <c>MainViewModel.TextRecognitionEngineOptions</c> が単一所有する。<br/>
+    /// 文言は 4 つの UI 版で共通にする（版ごとに条件の説明がずれないようにする）。
+    /// </remarks>
+    public const string TextRecognitionEngineHint =
+        "「自動」は OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試します。 利用できないエンジンを選んだ場合も、利用できるエンジンで認識します。 変更はすぐに反映されます";
 }

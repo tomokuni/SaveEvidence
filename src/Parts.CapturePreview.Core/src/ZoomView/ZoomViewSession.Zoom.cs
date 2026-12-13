@@ -68,13 +68,13 @@ public sealed partial class ZoomViewSession
     /// <returns>UI が適用する効果（移動先がある場合のみ再描画）。</returns>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。 ログも出力しない。</remarks>
     public ZoomFeedback ZoomIn()
-        => ApplyZoomStep((current, fitZoom) => ZoomTransition.NextLevel(current, fitZoom, _config), Log.LogZoomIn);
+        => ApplyZoomStep((current, fitZoom) => ZoomTransition.NextLevel(current, fitZoom, _config), Logger.LogZoomIn);
 
     /// <summary>ズームアウトする（⊖⊕ ボタン）。</summary>
     /// <returns>UI が適用する効果（移動先がある場合のみ再描画）。</returns>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。 ログも出力しない。</remarks>
     public ZoomFeedback ZoomOut()
-        => ApplyZoomStep((current, fitZoom) => ZoomTransition.PrevLevel(current, fitZoom, _config), Log.LogZoomOut);
+        => ApplyZoomStep((current, fitZoom) => ZoomTransition.PrevLevel(current, fitZoom, _config), Logger.LogZoomOut);
 
     /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
     /// <returns>UI が適用する効果（再描画）。</returns>
@@ -95,8 +95,8 @@ public sealed partial class ZoomViewSession
         try
         {
             return zoomIn
-                ? ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomIn(current, fitZoom, _config), Log.LogZoomInWheel)
-                : ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomOut(current, fitZoom, _config), Log.LogZoomOutWheel);
+                ? ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomIn(current, fitZoom, _config), Logger.LogZoomInWheel)
+                : ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomOut(current, fitZoom, _config), Logger.LogZoomOutWheel);
         }
         finally
         {

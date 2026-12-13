@@ -1,3 +1,4 @@
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Models;
 using Xunit;
 
@@ -12,5 +13,24 @@ public class SettingsTests
     public void 出力ログレベルの既定は情報()
     {
         Assert.Equal(Enums.LogOutputLevel.Information, new Settings().LogOutputLevel);
+    }
+
+    /// <summary>文字認識エンジンの既定が自動であることを検証する。</summary>
+    /// <remarks>自動は OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試す。</remarks>
+    [Fact]
+    public void 文字認識エンジンの既定は自動()
+    {
+        Assert.Equal(TextRecognitionEngine.Auto, new Settings().TextRecognitionEngine);
+    }
+
+    /// <summary>保存先フォルダの別名の既定が 18 件であることを検証する。</summary>
+    /// <remarks>設定ファイルにキーが無い（または設定ファイルが無い）場合はこの一覧が使われる。</remarks>
+    [Fact]
+    public void 保存先フォルダの別名の既定は18件()
+    {
+        var aliases = new Settings().FolderAliases;
+
+        Assert.Equal(18, aliases.Count);
+        Assert.Contains(aliases, alias => alias.Aliases.Contains("MyPictures", StringComparer.OrdinalIgnoreCase));
     }
 }

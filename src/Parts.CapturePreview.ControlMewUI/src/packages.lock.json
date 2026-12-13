@@ -17,42 +17,42 @@
       },
       "EsUtil.Platform.Core": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
       },
       "EsUtil.Ui.MewUI.Interop": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "Q1aKHuPGuZqg+eDrndjGU0rpsrYJ5/nu83XBXHnXaZebomiv12kxk2dm25QHj9rlwFVAKxK/xZf2axa9gUgUSw==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "ezf05fk33/286ClSivac49uuWeiObXJ5TWvLncDOZNlv88hzGnjiDDl6oP1wLXZBer61guTXQdkKT7/lAiMgqw==",
         "dependencies": {
           "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       },
       "EsUtil.Ui.MewUI.Loupe": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "JRQV+xUarKV1o7nD3zKCq0wn45r18qLLYGl/cQimeZWWYhbMMLZE2K5m7K4+3jKoAPyyyNej7WEsMCOp8Hj47w==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "8F9fPOQ6/nbqTRN3kmq2qwI6tgdbRRtSeB38gHFW2CeSLWKURRS97pQeIVQfoBNKVw5xjzGEXYvK3HXrEoz+2A==",
         "dependencies": {
           "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Loupe.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.MewUI.Interop": "0.10.0"
+          "EsUtil.Feature.Loupe.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.MewUI.Interop": "0.13.0"
         }
       },
       "EsUtil.Ui.MewUI.Marquee": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "Mtqb9xXgqgaCMhjIQk8MsTBJmwSNb2VsNv5oMLiycVU636WmxUEgBlPK3fKL34M4Ozh+jhUJ3Ky2FiT/tYNteA==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "xN8exwrgknS/7asP4LW1f9QhxGEc9YHmyo+MZAJeKXnf4IfU8aiQ4WlnmfHeDLqEoKuxD/NtcWjlQ75xtsCJsA==",
         "dependencies": {
           "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Marquee.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.MewUI.Interop": "0.10.0"
+          "EsUtil.Feature.Marquee.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.MewUI.Interop": "0.13.0"
         }
       },
       "Meziantou.Analyzer": {
@@ -117,9 +117,9 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
+          "EsUtil.Platform.Core": "[0.13.0, )"
         }
       },
       "Aprillz.MewUI.Backend.Gdi": {
@@ -140,20 +140,20 @@
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       }
     }

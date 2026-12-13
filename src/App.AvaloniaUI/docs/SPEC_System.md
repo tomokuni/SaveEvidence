@@ -49,7 +49,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **ログ** | Serilog 4.x + Serilog.Sinks.File（ファイル出力 `%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`）+ Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **シリアル化** | System.Text.Json（設定ファイル） |
 | **テスト** | xUnit v3 / Avalonia.Headless.XUnit |
-| **依存プロジェクト** | Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop / LineDetection |
+| **依存プロジェクト** | Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
 
 ## 3. アーキテクチャ
 
@@ -59,7 +59,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage）
   → ViewModel Layer（MainViewModel / FolderViewViewModel / UndoViewModel）
     → Model / Service Layer（UndoHistory / SettingsService 等）
-      → 外部ライブラリ（Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop / LineDetection）
+      → 外部ライブラリ（Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop）
 ```
 
 ### 3.2 依存方向
@@ -99,7 +99,6 @@ flowchart TB
     subgraph Dep["外部依存プロジェクト（主要コンポーネント）"]
         SN["CaptureSessionControl<br/>公開 Facade（キャプチャ・切出し）"]
         CPK["EsUtil.Ui.AvaloniaUI.ColorSelector<br/>公開コントロール（色選択）"]
-        LD["LogicLineDetector<br/>公開クラス（ウィンドウ矩形検出）"]
     end
     subgraph Infra["外部基盤"]
         direction TB
@@ -110,7 +109,6 @@ flowchart TB
     Main --> SN
     CV --> SN
     Main --> CPK
-    Main --> LD
 ```
 
 ## 6. コンポーネント一覧
@@ -121,7 +119,7 @@ flowchart TB
 - **責務**:
   - ナビゲーション（キャプチャ / 保存フォルダ / 履歴 / 設定）の統括
   - キャプチャ（ScreenSelect / WindowSelect / AreaSelect）の開始と結果の反映
-  - グローバルホットキーの登録・WM_HOTKEY 受信（`IGlobalHotKeyService` 経由）
+  - グローバルホットキーの登録・WM_HOTKEY 受信（`IGlobalHotKeyService` 経由）。 **登録はウィンドウの生成時に 1 度だけ行い、ウィンドウが開いている間は常に有効**（ページの切り替えで解除しない。 解除すると設定・保存フォルダ・履歴のページを開いている間だけキャプチャのホットキーが効かなくなる）
   - 設定変更の CaptureSessionControl への即時反映（`ApplyCaptureSessionSettings`）
   - ウィンドウ位置・サイズの復元 / 保存
 - **公開メンバー**: `StartSelectionMode(CaptureType)` / `ApplyCaptureSessionSettings()` 等
@@ -183,7 +181,10 @@ flowchart TB
 
 - **分類**: 公開ページ（`public sealed partial class : UserControl`）
 - **責務**: アプリケーション設定（外観・キャプチャ・ルーペ・保存・表示・ラベル・ホットキー）の編集 UI
-- **外観設定**: テーマ（`ThemeMode`: Light / Dark / System）を ComboBox で選択。 System は OS の設定に追従。 右下の「デフォルト値に戻す」ボタンで外観設定（選択枠・暗転・ハンドル・マーカー・ルーペ・ラベル）を `Settings.ResetAppearanceToDefaults()` により一括復元（外観設定以外は変更されない）
+- **外観テーマ設定**: テーマ（`ThemeMode`: Light / Dark / System）と色の表記（`ColorTextFormat`）を ComboBox で選択。 System は OS の設定に追従
+- **外観設定（キャプチャページ）**: 選択枠・暗転・ハンドル・マーカー・ルーペ・ラベル・座標ラベルの色と寸法を指定。 中身の先頭（見出しの下）の「デフォルト値に戻す」ボタンで `Settings.ResetAppearanceToDefaults()` により一括復元（外観設定以外は変更されない。 見出しへ置くと開閉と取り違えるため）
+- **外観設定（注釈）**: 新しく追加する注釈の既定値を指定（既存の注釈は変わらない）
+- **折りたたみ**: 「外観設定（キャプチャページ）」と「外観設定（注釈）」は項目が多いため、初期表示を閉じたアコーディオン（`Expander`）にし、見出しを押すと開閉する
 - **ラベル設定**: キャプチャ選択画面の左上ラベル（1 行目 = サイズ / 2 行目 = 操作 / 3 行目 = 情報）を行ごとに設定。 各行で表示・文字色・背景色・フォントサイズを個別に設定可能（背景色は不透明度を統合した `#AARRGGBB` 形式。 カラーピッカーでアルファも設定できる）
 - **設定項目の対応先**: 全設定項目と反映先コントロールの対応は `SPEC_SettingTargetTable.md` を参照
 - **ログ**: 「出力ログレベル」（すべて / デバッグ / 情報 / 警告 / エラー / 重大。 **既定は「情報」**。 **変更は再起動なしで反映**）。 「ログファイルを表示」で当日のログ ファイル（`%LOCALAPPDATA%\SaveEvidence\logs\<アセンブリ名>.<yyyyMMdd>.log`）を既定のアプリで開く。 当日分が無いときはログ フォルダをエクスプローラーで開く（手順は `LogFileActions.ShowCurrentLogFile`、レベルの切り替えは `AppLogging`（いずれも App.Core）が単一所有する）

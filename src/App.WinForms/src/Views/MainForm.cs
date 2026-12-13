@@ -110,6 +110,9 @@ internal sealed class MainForm : Form
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
 
+        // ホットキーの押下は登録の成否に関わらず 1 度だけ購読する（始める経路はツールバーのボタンと同じ）
+        _ = _hotKeys.Subscribe(type => _services.Main.StartSelectionMode?.Invoke(type));
+
         var viewModel = services.Main;
         Text = AppIdentity.ProductName;
         // アイコンは他の UI 版と同じものを使う（共有する SVG から描く）
@@ -385,6 +388,8 @@ internal sealed class MainForm : Form
             or nameof(App.Core.Models.Settings.WindowSelectHotKey)
             or nameof(App.Core.Models.Settings.AreaSelectHotKey))
         {
+            // 設定の変更は登録のやり直しだけで反映する（押下の購読は追加しない。 追加すると 1 回の押下で
+            // キャプチャが複数回始まる）
             RegisterHotKeys();
         }
     }
@@ -404,8 +409,7 @@ internal sealed class MainForm : Form
             return;
         }
 
-        _ = _hotKeys.Subscribe(type => _services.Main.StartSelectionMode?.Invoke(type));
-
+        // 押下の購読はウィンドウの生成時に 1 度だけ行う（登録のやり直しで購読を増やさない）
         try
         {
             _hotKeys.Initialize(Handle);

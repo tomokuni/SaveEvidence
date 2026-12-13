@@ -4,39 +4,39 @@
     "net11.0-windows10.0.17763": {
       "EsUtil.Platform.Core": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "soqpTCI9LKUYrjTl8kaxryexp2FX9u8ulhDlkQj3ztImR8UctUCP/BNk8Z1maGTbZBy+3sGUpu5XzODUeyea/w=="
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
       },
       "EsUtil.Ui.WinForms.Interop": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "XJfrQXDjWwqgNBGHRu/6yG4y3iB6ca0Re8/M15tuesYRVM990rNgJsCbFd/EjGnHLtwzpciCu80f9QLO8hhmrA==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "db1taXWBfkyRbeicsq4n6qoT0jz5gFIic4Eyyi3/6obd8ubmO1WNzHFi7XMyU+4cOVAGmiboawuOYMf10NH2gw==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       },
       "EsUtil.Ui.WinForms.Loupe": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "KA1B/NFds5yzxt0XUpO+Q1Ox9r+lad0i8+6zrc7wTxsL0bWCMbdfnjNpbjxHaUPgaUUr1bxDUXSRIgcuCxTVjQ==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "RWPw1Lu8tKHXeMkJQSzEk79+4MZEj6ND1fhEMaOKpM1ms79/+KvREcuS7jDzt+I6AVx+Oitzw7iz1PIRaQNv2A==",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
+          "EsUtil.Feature.Loupe.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.WinForms.Interop": "0.13.0"
         }
       },
       "EsUtil.Ui.WinForms.Marquee": {
         "type": "Direct",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "274/N7khCjEwdK7MSJryuiuASH3zOnT6JYKfWS1UjCQSag5bvVsLh9SsmoAL56qPJu6+r5TxyGPdBsxlawzIlQ==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "MQqaZ/isg6A1mEgfRKYZd8NYw4xPuJGbyT1ofm21xwNOlXQBIi68/qihXJhAOI8YMezzCKufLfkbXDP6tkUg4A==",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "0.10.0",
-          "EsUtil.Platform.Core": "0.10.0",
-          "EsUtil.Ui.WinForms.Interop": "0.10.0"
+          "EsUtil.Feature.Marquee.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.WinForms.Interop": "0.13.0"
         }
       },
       "Meziantou.Analyzer": {
@@ -60,27 +60,27 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.10.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.10.0, )",
-          "EsUtil.Platform.Core": "[0.10.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
+          "EsUtil.Platform.Core": "[0.13.0, )"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "3EYK8tAePUrk3mdBtEK6NaN1dh2RE+R9I6A9WeUMMrkhCfoUEA4xGsQoVuwZe388GjVxOnn2OUIVrbp9+3cWfQ==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.10.0, )",
-        "resolved": "0.10.0",
-        "contentHash": "mB/6+IyNcM5oMcIsAnIZ65I4LQkarKorIbqfFZY3R7qV6TGpe6SAi+7mGVpbuPmbVGEAVHPp0GNYoz7YUCPHnA==",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.10.0"
+          "EsUtil.Platform.Core": "0.13.0"
         }
       }
     }

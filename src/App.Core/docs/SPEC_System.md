@@ -28,7 +28,6 @@ SaveEvidence の AvaloniaUI / MewUI / WinUI 3 / WinForms ホストが共有す�
 ```mermaid
   A["4 UI ホスト"] --> B[App.Core]
   B --> D[EsUtil.Platform.Core]
-  B --> F[LineDetection]
   A --> E[Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop]
   A -->|コールバック注入（クリップボード / 上書き確認）| B
 ```
@@ -62,7 +61,7 @@ SaveEvidence の AvaloniaUI / MewUI / WinUI 3 / WinForms ホストが共有す�
 | `src/App.Core/src/ViewModels/ViewModeDisplay.cs` | `internal static class` | 表示モード（特大 / 大 / 中）の名称・件数表示（**唯一の所有者**。 `FolderViewViewModel` / `UndoViewModel` が委譲する） |
 | `src/App.Core/src/ViewModels/FolderViewViewModel.cs` | `public sealed partial class` | 保存フォルダの表示モード・ソート状態 |
 | `src/App.Core/src/ViewModels/UndoViewModel.cs` | `public sealed partial class` | 履歴の表示モード状態 |
-| `src/App.Core/src/ViewModels/MainViewModel.cs` | `public sealed partial class` | メイン画面の状態（プレビュー画像・保存・自動切り出し・ズーム表示）。 **プレビュー画像の所有権とライフサイクル（差し替え時の破棄順序）の唯一の所有者**（`OnPreviewImageChanging` / `OnPreviewImageChanged`） |
+| `src/App.Core/src/ViewModels/MainViewModel.cs` | `public sealed partial class` | メイン画面の状態（プレビュー画像・保存・ズーム表示）。 **プレビュー画像の所有権とライフサイクル（差し替え時の破棄順序）の唯一の所有者**（`OnPreviewImageChanging` / `OnPreviewImageChanged`） |
 
 ## 5. UI 依存の注入（依存性逆転）
 

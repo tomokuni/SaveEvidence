@@ -17,7 +17,7 @@ internal static class SelectionOverlayGraphicsRenderer
     /// <param name="selectionSourceRect">選択矩形（対象座標系・半開区間）。</param>
     /// <param name="captureTopLeft">ルーペの切り出し領域の左上（対象座標系）。</param>
     /// <param name="scale">対象座標 → ルーペ画像ピクセル座標の変換係数。</param>
-    /// <param name="pixelSize">ルーペ画像の一辺のサイズ（ピクセル）。 切り出し領域との交差判定に使用する。</param>
+    /// <param name="pixelSize">ルーペ画像の一辺のサイズ（ピクセル）。</param>
     /// <param name="colorA">破線の色 A（描画開始色）。</param>
     /// <param name="colorB">破線の色 B（色 A と交互に使用する）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
@@ -37,7 +37,7 @@ internal static class SelectionOverlayGraphicsRenderer
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
-        foreach (var dash in SelectionOutlineRasterizer.EnumerateDashes(
+        foreach (var dash in SelectionOutlineRasterizer.EnumerateVisibleDashes(
             selectionSourceRect, captureTopLeft, scale, pixelSize))
         {
             GdiFill.Rect(graphics, dash.Bounds, dash.IsColorA ? colorA : colorB);

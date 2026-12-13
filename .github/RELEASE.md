@@ -23,13 +23,18 @@
    - `publish` ジョブまで進んだあと、**`release` 環境の承認待ち**で止まります
    - `Actions` → 実行 → **Review deployments** → `release` → **Approve** で承認する
    - 承認後に**タグと GitHub Release** が作られ、配布物と SBOM が添付されます
-6. <https://github.com/tomokuni/SaveEvidence/releases> に配布物が添付されていることを確認する
+6. **`dev` を公開したコミットへ進める（自動）**
+   - 最後に `sync-dev` ジョブが走り、**`dev` が `main` に遅れているだけなら fast-forward で進めます**（`dev` → `main` をマージコミットで入れると `dev` は 1 コミット遅れるため。 `git push` を人が打たない）
+   - **`dev` に `main` へ無いコミットがあるときは進めません**（未マージの作業を消さないため。 強制 push はしない）。 その場合は何もせずに成功で終わります
+   - **タグはコミットに付くため、`dev` が同じコミットへ進めば `dev` からも同じタグが見えます**（`dev` 用のタグは作りません）
+7. <https://github.com/tomokuni/SaveEvidence/releases> に配布物が添付されていることを確認する
 
 ```mermaid
 flowchart LR
     A["dry-run<br/>検証のみ"] --> A2["dry-run-pack<br/>検証・SBOM・publish"] --> B["release<br/>同じコミット"]
     B --> C["承認<br/>(environment: release)"]
     C --> D["タグ + Release<br/>配布物と SBOM を添付"]
+    D --> E["sync-dev<br/>dev を同じコミットへ<br/>(fast-forward のときだけ)"]
 ```
 
 **注意事項**:
@@ -41,6 +46,7 @@ flowchart LR
 - **版は自動採番しません**。 入力 `version` は**確認用**であり、`Directory.Build.props` の `<Version>` と一致しなければ失敗します。
 - **タグは公開が成功した後にだけ作ります**（作成に失敗しても、タグは消費されません）。
 - **`release` ジョブは `environment: release` を持ちます**。 承認者（Required reviewers）の設定は「2.2 リポジトリの設定（初回のみ）」を参照してください。
+- **`dev` の更新は `sync-dev` ジョブが単一所有します**（人が `dev` を fast-forward して push しません）。 **`dev` への push を制限しない**設定（§2.2.2）が前提です。
 - **ワークフローはバージョンをコミットしません**（`main` の版はリリース前に人が上げます）。
 - **同じ系列の中で既存以下のバージョンは検証で失敗します**（同値の再リリースも不可）。
 - **実行一覧（`Actions` → Release）の実行名は `DryRun <ブランチ> <SHA>` / `Release <ブランチ> <SHA>`** です（どのコミットを出したかを一判別できます）。
@@ -91,7 +97,7 @@ UI の追加・変更は **`release-config.json` の `uis[]` を編集します*
         ├── build.yml              # main 向け PR でビルド・テスト（配布物は作らない。 必須チェックは ci）
         ├── locks.yml              # main 向け PR で packages.lock.json を自動更新（版の変更に追随）
         ├── publish.yml            # 全 UI の publish と保管（release.yml から呼ばれる）
-        └── release.yml            # 手動実行で検証・publish・タグ・Release 作成
+        └── release.yml            # 手動実行で検証・publish・タグ・Release 作成・dev の追随
 ```
 
 **注意事項**:
@@ -173,7 +179,7 @@ UI の追加・変更は **`release-config.json` の `uis[]` を編集します*
 | --- | --- | --- |
 | [`workflows/build.yml`](workflows/build.yml) | `main` 向け PR、手動実行（**push では実行しない**） | 復元・ビルド・テストと走査（**配布物は作らない**）。 PR の必須チェックは集約ジョブ `ci` |
 | [`workflows/publish.yml`](workflows/publish.yml) | `workflow_call` | 全 UI の publish・**配布物の起動検証**・保管の単一実装（`version` を受け取るとそのバージョンでビルドする） |
-| [`workflows/release.yml`](workflows/release.yml) | **手動実行のみ。 実行ブランチは `mode` に従う**（`dry-run` は `dryRunBranches`、公開は `releaseBranches`）。 `mode` で 3 段階（`dry-run`（検証のみ）/ `dry-run-pack`（+ 配布物の作成と検証）/ `release`） | 検証 → SBOM → 全 UI の publish →（release のみ）**承認** → タグ + GitHub Release 作成 |
+| [`workflows/release.yml`](workflows/release.yml) | **手動実行のみ。 実行ブランチは `mode` に従う**（`dry-run` は `dryRunBranches`、公開は `releaseBranches`）。 `mode` で 3 段階（`dry-run`（検証のみ）/ `dry-run-pack`（+ 配布物の作成と検証）/ `release`） | 検証 → SBOM → 全 UI の publish →（release のみ）**承認** → タグ + GitHub Release 作成 → `dev` を公開したコミットへ進める（`sync-dev`。 fast-forward のときだけ） |
 
 `ci`（`build.yml` の集約ジョブ）の成功はリリースの**前提（ゲート）**です。 マージの前提は ruleset が保証するため、`release.yml` はリリース対象コミットに対する `build.yml` の実行を探しません（マージ後のコミットには実行が無いため）。
 
@@ -194,9 +200,11 @@ flowchart TD
         S["sbom<br/>CycloneDX を作成"]
         G["publish<br/>publish.yml を呼ぶ<br/>全 UI を publish して保管"]
         H["release（environment: release）<br/>承認 → タグ + Release 作成（SBOM を添付）"]
+        Y["sync-dev<br/>dev を公開したコミットへ進める<br/>（fast-forward のときだけ）"]
         F --> S
         F --> G
         G --> H
+        H --> Y
     end
 
     D -->|"mode=dry-run（検証だけ）"| D0["verify<br/>公開もタグ作成もしない"]
@@ -253,7 +261,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
 **SBOM（CycloneDX）は `.github/scripts/generateSbom.ps1` が作ります**（ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json) が単一所有し、`dotnet tool restore` で揃います）。 何のために付けるか:
 
 - 配布物（zip）からは「どの依存のどの版を使ったか」が分からない。 SBOM があれば、**公開済みの配布物から依存を辿れる**。
-- **EsUtil の版も SBOM に載る**（`EsUtil.*` はパッケージ参照のため、exe のプロパティだけでは分からない）。 アプリ側の版と併せて追跡できる。
+- **EsUtil は公開パッケージ（`PackageReference`）のため、SBOM のパッケージ一覧に載ります**（版は `EsUtilVersion`。 製品バージョンの `+esutil.<版>` からも辿れる）。
 - SBOM は **`dry-run-pack` と `release` で作る**（`dry-run` では作らない。 作れない状態を公開前に検出するため、公開物の中身まで確かめたいときは `dry-run-pack` を使う）。
 - **SBOM の作成は配布物の作成と並列に走ります**（配布物は SBOM を使わないため。 直列にすると SBOM の所要時間を毎回待つことになります）。 順序は `verify` →（`sbom` と `publish` が同時）→ `release` です。
 
@@ -274,7 +282,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
   - **AOT 版**: **Native AOT はネイティブ DLL を exe へ内包できない**（実測 2026-10-20）。 Windows App SDK フレームワーク依存のままでは `PublishSingleFile` も拒否されるため、フォルダー配布になります。
   - **Single 版**: `SaveEvidenceSelfContained=true`（Windows App Runtime と .NET を同梱）+ `PublishSingleFile=true` + `IncludeNativeLibrariesForSelfExtract=true` で **1 つの exe** になります（起動・描画・終了・設定の往復を実測で確認済み）。 **何も導入できない環境（Windows Sandbox・まっさらな VM）向け**です。
   - **Single 版は `MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY` をプログラム開始前に設定する必要があります**（Windows App SDK の単一ファイル配布の要件）。 `Program.Main` が単一ファイルかを判定して設定します（`IsSingleFileBundle`）。
-  - **参照プロジェクトも単一ファイル公開の構成に追随させる必要があります**（`PublishSingleFile` は `ProjectReference` へ伝播する。 実測 2026-11-10: `Parts.CapturePreview.ControlWinUI3` に `EnableMsixTooling`（RID 指定時）と `WindowsAppSDKSingleFileVerifyConfiguration=false` を追加。 後者は**クラス ライブラリに `WindowsAppSDKSelfContained` を設定できない**ため必要な措置）。
+  - **単一ファイル公開の指定は、利用側のアプリのプロパティとして有効にします**（`-p:PublishSingleFile=true` は `ProjectReference` へ伝播し、Windows App SDK のライブラリが `PublishSingleFile requires …` で失敗する。 実測 2026-11-30: `src/App.WinUI3/src/App.WinUI3.csproj` の `SaveEvidenceSelfContained` のときだけ有効にする）。 参照プロジェクトへ伝播する構成（`-p:SaveEvidenceSelfContained=true`）は、ライブラリが単一ファイルの対象にならないため、そのまま使えます。
 
 - **WinUI 3 版は Windows App Runtime を同梱しません**（`WindowsAppSDKSelfContained=false`）。 フレームワーク依存はコード ページを他のアプリと共有するため、**起動が速くメモリも少なく**、Windows App SDK の保守も効きます（配布物の構成とサイズは `.github/verify/verifyPublish.ps1` が実測して表示します）。
 - **Windows App Runtime が無い環境への導入は `EsUtil.Ui.WinUI3.Interop` が担います**（`Bootstrapping.WindowsAppRuntimeBootstrap`。 EsUtil 0.5.2 で公開）。 **WinUI 3 版は起動時にその実装で確認し、無ければ案内（自動インストール / ダウンロード ページ / 終了）を出して導入します**（SDK の自動初期化は `WindowsAppSdkBootstrapInitialize=false` で止めています）。 **テストと配布物の起動検証は同じランタイムが要る**ため、CI はビルドの前と配布物の起動検証の前に導入します（`.github/scripts/installWindowsAppRuntime.ps1`。 [`検証手順.md`](検証手順.md) §17）。
@@ -292,7 +300,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
 - **publish のプロパティは `.csproj` のカスタム名（`SaveEvidencePublishAot` など）で門を作り、publish のスクリプトがそれを渡します**。 `-p:PublishAot=true` / `-p:PublishSingleFile=true` を**コマンドラインで直接渡すと参照プロジェクトへ伝播**し、ライブラリの構成まで変わるためです（実測 2026-10-16）。 `buildScript/publish_ui.bat` の `SE_AOT_ARGS` / `SE_SINGLE_ARGS` で差し替えます。
 - **WinUI 3 は WinUI 3 のライブラリを RID 付きで直接ビルドしてから publish します**（`buildScript/publish_WinUI3.bat`）。 RID が参照プロジェクトへ伝播しないため、アプリの publish だけでは `<TFM>\<RID>\` の `.pri` が揃わず `PRI175` / `PRI252` で失敗します。
 - **配布物は exe 1 個であることを検査します**（AOT のフォルダー配布でも exe は 1 個）（`.github/verify/verifyPublish.ps1`）。 Windows App SDK が再起動 API 用に同封する `RestartAgent.exe` は配置しません（本アプリは再起動 API を使わない。 除いても起動と終了が正常であることを実測済み）。
-- **配布物から落としてよいのは `*.pdb` と `RestartAgent.exe`、および `TrimWinUI3PublishNoise`（WinUI 3）が外すファイルだけ**です。 それ以外は拡張子で選別せずにすべて配置します（WinUI 3 の配布物は `.pri` / `.mui` を必要とし、`.pri` を落とすと起動せず、`.mui` を落とすと終了時に `0xC000027B` で落ちます。 実測 2026-10-20）。
+- **配布物から落としてよいのは `*.pdb` と `RestartAgent.exe`、ONNX Runtime のインポート ライブラリ（`*.lib`）、および `TrimWinUI3PublishNoise`（WinUI 3）が外すファイルだけ**です。 それ以外は拡張子で選別せずにすべて配置します（WinUI 3 の配布物は `.pri` / `.mui` を必要とし、`.pri` を落とすと起動せず、`.mui` を落とすと終了時に `0xC000027B` で落ちます。 実測 2026-10-20）。 `.lib` はリンク時のみで実行時に読み込まれず、単一ファイルの発行では `NETSDK1236` の原因になります（実測 2026-12-08。 除去は [`../Directory.Build.targets`](../Directory.Build.targets) の `RemoveNativeImportLibrariesFromPublish`）。
 - **WinUI 3 版は ML（ONNX Runtime・DirectML）・Windows AI のネイティブ実体を配布物から除きます**（フレームワーク依存の publish ではパッケージの資産としてそのまま出るため、`src/App.WinUI3/src/App.WinUI3.csproj` の `TrimWinUI3PublishNoise` が外します。 規則は [`ビルド設定規約.md`](ビルド設定規約.md) §5）。 本アプリはこれらの API を呼びません（ソース参照 0 件）。
 
 **すべて zip で配布します。** `uis[].zip` が `true` の UI は、publish 後に配布物を zip 化してから保管します
@@ -334,7 +342,7 @@ publish は `buildScript/` の `publish_<UI>.bat` をそのまま実行するた
 
 ### 4.5 失敗した場合の復旧
 
-`release.yml` は **承認 → タグ作成 → Release 作成**の順に進みます。 そのため途中で失敗してもタグは作成されません。
+`release.yml` は **承認 → タグ作成 → Release 作成 → `dev` の追随（`sync-dev`）**の順に進みます。 そのため途中で失敗してもタグは作成されません。 最後の `dev` の追随だけが失敗しても、公開とタグは済んでいます（§1 の 6）。
 
 | 失敗したジョブ | 状態 | 復旧方法 |
 | --- | --- | --- |
@@ -342,6 +350,7 @@ publish は `buildScript/` の `publish_<UI>.bat` をそのまま実行するた
 | `sbom` | 何も変更されていない | 再実行する |
 | `publish` | 何も変更されていない（タグ未作成） | **同じモードで再実行**する |
 | `release`（承認後） | タグが未作成、または Release 作成のみ失敗 | **同じモードで再実行**する（タグは公開後に作るため、二重には作られない） |
+| `sync-dev`（`dev` の更新の失敗） | 公開・タグ付けは済んでいる | `git switch dev; git merge --ff-only origin/main; git push origin dev` で手動で進める（公開済みの版には影響しない） |
 
 - 失敗した実行を「Re-run」しても**その実行時のワークフロー定義**が使われるため、定義を修正した場合は再実行せず、新しく `Run workflow` してください。
 - **`publish` の成果物を再利用したい場合は、`release` だけを再実行できません**（ジョブの依存関係により `publish` から再実行されます）。 時間はかかりますが、同じ入力から同じ成果物になります。
@@ -363,6 +372,10 @@ $info.prerelease    # -> False
 
 # 現在のバージョン状況を確認する（読み取りのみ。ネットワークを使わない場合は -NoNetwork）
 & .github/scripts/show-current-versions.ps1 -Branch main
+
+# リリース後の `dev` の位置を確認する（sync-dev が進めていれば main と同じコミット）
+git fetch origin
+git rev-parse origin/main origin/dev
 ```
 
 バージョンの規則（形式・比較）だけを確認する場合は、ライブラリを直接使えます。

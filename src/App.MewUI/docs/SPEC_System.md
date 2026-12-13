@@ -35,7 +35,7 @@
 
 `App.MewUI` は、SaveEvidence の UI 層のみを **MewUI**（`Aprillz.MewUI`）で実装したホストアプリです。
 業務ロジック・状態・設定・画像コンテナは UI 非依存のコア（`App.Core` / `EsUtil.Platform.Core`（Win32 実装を含む） /
-`LineDetection`）が所有し、`App.MewUI` はそれらを組み立てて表示するだけです。
+`Parts.CapturePreview.Core`）が所有し、`App.MewUI` はそれらを組み立てて表示するだけです。
 
 Avalonia 版 `App.AvaloniaUI` と**同じコア**を使うため、設定ファイル・挙動・公開 API は UI 間で共通です。
 
@@ -78,7 +78,7 @@ Avalonia 版 `App.AvaloniaUI` と**同じコア**を使うため、設定ファ�
         │
         ▼
 ┌────────────────┐
-│  LineDetection │  線検出（UI 非依存）
+│ CapturePreview │  撮影・切り出し（UI 非依存）
 └────────────────┘
 
 （撮影・切り出しは Parts が担う）
@@ -96,7 +96,7 @@ App.MewUI ──> Parts.CapturePreview.ControlMewUI ──> Parts.CapturePreview
 
 `App.MewUI` は `Avalonia*` を参照しません。 Avalonia への依存は `EsUtil.Ui.AvaloniaUI.Interop`（アダプタ専用）と
 `App.AvaloniaUI`（Avalonia UI）のみに閉じています。 コアが UI 型を漏らしていないことは、
-`App.Core` / `EsUtil.Platform.Core` の依存先が OpenCvSharp・`System.Drawing.Color` 等に
+`App.Core` / `EsUtil.Platform.Core` の依存先が `System.Drawing.Color` 等に
 限られることで担保しています。
 
 ### 3.3 境界の変換
@@ -144,9 +144,9 @@ tests/
 | --- | --- |
 | `Program` | バックエンド / プラットフォームホストの登録、コアの組み立て、ホットキーの登録、`Application.Run`（起動時コールバックで配置を復元） |
 | `AppServices` | 共有するコアオブジェクトの束（DI コンテナを持たないため起動時に生成して渡す） |
-| `MainWindow` | ナビパネル（自前の合成。 アイコン + ページ名・選択背景）とページ内容の切り替え、タイトルバー（拡張クライアント領域 + ウィンドウボタン）、配置の復元と保存、自動切り出し中の Escape（キャンセル）の処理 |
+| `MainWindow` | ナビパネル（自前の合成。 アイコン + ページ名・選択背景）とページ内容の切り替え、タイトルバー（拡張クライアント領域 + ウィンドウボタン）、配置の復元と保存 |
 | `PageContent` | ページの要素と、表示のたびに実行する処理（設定の再読込・一覧の再構築）／**表示から外れるたびに実行する処理**／**起動後に一度だけ実行する処理（先読み）**の組。 表示から外れた処理はサムネイルの背景生成を非表示へ切り替えるために、先読みはページを開かずに一覧を構築して低負荷で準備するために使う（要素は `IsVisible` を切り替えるだけで再利用されるため、要素側では「隠れた」ことを検知できない） |
-| `CapturePage` | ツールバー・クロップビュー・切り出しオーバーレイ・ステータスの配置とコマンド接続。 自動切り出しの検出矩形（水色の実線・ホバーで「赤枠 + 半透明の赤塗り」）を `CropViewControl.Rects`（枠線）と `CropViewControl.HighlightSourceRect` / `HighlightAppearance`（ホバー強調）で表示し、矩形内のダブルクリックで確定、矩形外のダブルクリックでキャンセルする（Escape は `MainWindow` が処理する） |
+| `CapturePage` | ツールバー・クロップビュー・切り出しオーバーレイ・ステータスの配置とコマンド接続 |
 | `CaptureSessionControl`（`Parts.CapturePreview.ControlMewUI`） | 撮影と切り出しの Facade。 排他（同時に 1 つだけ）とセッションの寿命、および撮影サービスの生成を単一所有する。 撮影はオーナーのキャプチャ除外 + 退避 → キャプチャ → 選択オーバーレイ → 切り出し、切り出しは `CropViewControl` の領域選択 → 結果（`EsRectInt`）の返却を行う（結果の適用はページが担う） |
 | `ConfirmDialog` | 簡易確認ダイアログ（はい / いいえ）を表示して選択を返す。 `MainWindow` が `MainViewModel.ConfirmOverwriteAsync` へ配線する |
 | `ClickableToolTip` | クリックできるボタンへツールチップとクリック処理をまとめて登録する。 MewUI の不具合でツールチップ表示中の押下が取り消されるため、`Click` が発生しなかった押下を `MouseUp` で補完する |
@@ -156,7 +156,7 @@ tests/
 | `FolderViewPage` | フォルダ一覧のツールバー・サムネイル一覧・ステータスバー（保存先フォルダを右端へ寄せる）。 **保持する画像はサムネイルだけ**（原寸が必要な操作はファイルパスから読み込む）。 **生成は背景で行う**（`ThumbnailScheduler`。 表示中は並列・非表示では 1 件ずつ）。 未生成の行は代替画像を表示し、生成が終わった 1 件から差し替える（キャッシュの上限は表示件数以上を渡す）。 **初回描画の後に一度だけ先読みする**（`OnWarmUp`） |
 | `UndoPage` | Undo / Redo 履歴のサムネイル一覧、表示モードの保存・復元、ダブルクリックでの外部表示（現在の画像は青の太枠 + 影なし）。 **サムネイルはコアの面積平均で DIP サイズへ縮小してから描画する**（描画時のサンプリングは最近傍のため、同じ寸法でも画質が変わる）。 **縮小は背景で行う**（`ThumbnailScheduler`。 表示中は並列・非表示では 1 件ずつ）ため、本ページが所有する縮小画像は生成の完了時に登録し、一覧の再構築のたびに破棄する。 **履歴が変わったら隠れていても再構築し**（低負荷）、**履歴の状態が同じなら再構築しない**（先読みした縮小画像をそのまま使う） |
 | `ThumbnailBackground` | 一覧のサムネイルを背景で生成するための共通処理（スケジューラの生成・代替画像の提供・UI スレッドへの反映）。 代替画像は寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ）。 ディスパッチャは `Initialize()`（`Application.Run` の起動コールバック）が取得し、**それ以前に届いた反映は保留して起動時に流す**（背景スレッドのまま UI を触ると例外になる） |
-| `SettingsPage` | 全設定の編集 UI（Avalonia 版と同じ 8 セクション + 外観設定の 8 カテゴリ）。 変更の即時保存・テーマの即時適用・ホットキー入力・出力ログレベルの選択・ログ ファイルの表示を担う |
+| `SettingsPage` | 全設定の編集 UI（Avalonia 版と同じ 10 セクション + 外観設定の 8 カテゴリ。 項目の多いセクションは初期表示を閉じたアコーディオン）。 変更の即時保存・テーマの即時適用・ホットキー入力・出力ログレベルの選択・ログ ファイルの表示を担う |
 | `ThumbnailView` | 画像を縦横比を保って収める表示ビュー（描画は `EsUtil.Ui.MewUI.Interop` の `ImageView` が単一所有し、計測と Uniform 指定だけを与える） |
 | `EsBitmapImageWriter`（`App.Core`） | `IImageWriter` の唯一の本番実装（両 UI 共通）。 保存はコアの `EsReadOnlyBitmap.Save`（拡張子が形式を決める）へ委譲する |
 | `ImageDrawMath`（`EsUtil.Ui.MewUI.Interop`） | 画像の描画先矩形（Uniform / Fill）の計算（純粋関数。 両 UI で共用） |
@@ -321,7 +321,7 @@ classDiagram
     UndoPage ..> MainViewModel : 現在の画像を参照
     ThumbnailView --|> ImageView : 計測と Uniform 指定を与える
     ImageView ..> ImageDrawMath : 配置計算
-    CropViewControl ..> MainViewModel : 参照（Source / DetectedRects）
+    CropViewControl ..> MainViewModel : 参照（Source）
     EsBitmapImageWriter ..|> IImageWriter
 ```
 
@@ -499,7 +499,7 @@ sequenceDiagram
     OS->>FM: ポインタ退出 → ルーペを非表示にする
 ```
 
-**アプリが担うのは、セッションの開始と（自動切り出しの）検出矩形・強調の設定までです**。 ルーペの生成・位置決め・
+**アプリが担うのは、セッションの開始と外観の設定までです**。 ルーペの生成・位置決め・
 カーソル追従・後片付けはすべて `Parts.CapturePreview` が担います。
 
 ## 13. シーケンス図（履歴ページ）

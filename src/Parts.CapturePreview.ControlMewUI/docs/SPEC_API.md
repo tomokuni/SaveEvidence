@@ -201,7 +201,7 @@ Facade は次のサービスをコンストラクタで生成し、撮影セッ�
 | `ZoomView` | `ZoomViewControl` | — | 内包する画像ビューポート |
 | `ZoomPercent` | `double` | Fit の実効倍率 | 実効ズーム率（%）。 **0 より大きい値のみ設定可能**（0 以下は無視） |
 | `CanZoomIn` / `CanZoomOut` | `bool` | `false` | ズーム可否（画像未設定時は false） |
-| `Log` | `ILogger` | `NullLogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
+| `Logger` | `ILogger` | `NullLogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[CapturePreview]` へ戻す） |
 | `SelectionMode` | `SelectionOverlayMode`（コア） | `Crop` | 内包する領域選択オーバーレイの動作モード |
 | `SelectionOverlayOptions` | `SelectionOverlayOptions`（コア） | `Default` | 領域選択の設定の単一値（内包する `SelectionOverlayControl` へ委譲する） |
@@ -292,7 +292,7 @@ Facade は次のサービスをコンストラクタで生成し、撮影セッ�
 | `LoupeCenterPoint` | `EsPoint?`（取得のみ） | `null` | ルーペ中心（対象座標） |
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | `double` | 各 `1.0` 等 | DPI スケーリング（設定には含めない環境値） |
 | `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | `Func<string?>?` | `null` | ラベル文言を描画時に評価するデリゲート（null または空文字は描画しない。 文言はホストが与える） |
-| `Log` | `ILogger` | `NullLogger` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
+| `Logger` | `ILogger` | `NullLogger` | 操作ログの出力先（内包する選択コントロールとルーペへ伝搬する） |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す） |
 
 `Options`（コアの `SelectionOverlayOptions`）の主な項目は、`Marquee`（`MarqueeOptions`。 寸法・表示可否。 色は含まない）/ `Loupe`（`LoupeOptions`）/ `SelectionRectColorA` / `SelectionRectColorB`（ルーペ画像上の選択矩形破線の 2 色）/ `LoupeOffset`（中心からの右下オフセット。 DIP）です。
@@ -405,7 +405,7 @@ MewUI 版はコア型（`EsReadOnlyBitmap` / `EsPoint` / `EsVector`）で入出�
 | `ClientToDisplayedSource(EsPoint)` / `DisplayedSourceToClient(EsPoint)` | — | 画像表示矩形の原点基準の座標変換（中央寄せ補正を含む） |
 | `ZoomChanged` | `event`（`ZoomChangedEventArgs`） | ズーム率・Fit 状態・ズーム可否の通知 |
 | `ViewportChanged` | `event`（`EventArgs`） | パン・ズーム・表示サイズの変化の通知（重ねたオーバーレイの追従に使う） |
-| `Log` | `ILogger` | 内部ロガー（null は `NullLogger`。 ズーム操作の前後 % を Information で記録する） |
+| `Logger` | `ILogger` | 内部ロガー（null は `NullLogger`。 ズーム操作の前後 % を Information で記録する） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す） |
 
 **`ZoomOptions`（ズーム遷移の設定値。 コアの検証付き不変値）**

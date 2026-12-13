@@ -1,8 +1,7 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Layout;
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Coord;
@@ -219,7 +218,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -234,7 +233,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -264,12 +263,12 @@ public sealed class SelectionOverlayControl : Panel
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -285,7 +284,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee));
             throw;
         }
     }
@@ -382,14 +381,14 @@ public sealed class SelectionOverlayControl : Panel
     /// <remarks>
     /// 内包コントロールの詳細ログ（ルーペの生成・更新・エラー、ドラッグ操作）をホストのログ基盤へ出力するために使用する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
+        get => _marquee.Logger;
         set
         {
             var logger = value ?? NullLogger.Instance;
-            _loupeControl.Log = logger;
-            _marquee.Log = logger;
+            _loupeControl.Logger = logger;
+            _marquee.Logger = logger;
         }
     }
 
@@ -477,7 +476,7 @@ public sealed class SelectionOverlayControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(RequestRedraw));
             throw;
         }
     }
@@ -653,7 +652,19 @@ public sealed class SelectionOverlayControl : Panel
 
         foreach (var placement in placements)
         {
-            DrawLabel(e.Context, in placement);
+            // 付加情報のラベルは背景（矩形）と文字で表す（描画の手段はコントロールが提供する）
+            e.AddRect(
+                placement.DipRect.X,
+                placement.DipRect.Y,
+                placement.DipRect.Width,
+                placement.DipRect.Height,
+                placement.BackgroundColor.ToPackedArgb());
+            e.AddText(
+                placement.DipRect.X + placement.PaddingX,
+                placement.DipRect.Y + placement.PaddingY,
+                placement.Text,
+                placement.FontSize,
+                placement.TextColor.ToPackedArgb());
         }
     }
 
@@ -663,26 +674,6 @@ public sealed class SelectionOverlayControl : Panel
     /// <returns>テキストの実寸（DIP）。</returns>
     /// <remarks>測定の実装は <see cref="TextMeasure"/> が単一所有する（UI ごとの実寸の食い違いを防ぐ）。</remarks>
     private static EsSize MeasureText(string text, double fontSize) => TextMeasure.Measure(text, fontSize);
-
-    /// <summary>付加情報ラベル 1 件を描画コンテキストへ描く（背景を塗ってから文字を描く）。</summary>
-    /// <param name="context">描画コンテキスト（描画中のみ有効）。</param>
-    /// <param name="placement">配置指示（寸法は実寸を反映済み）。</param>
-    /// <remarks>文字は配置指示の色で描き、ブラシは色ごとのキャッシュから得る。</remarks>
-    private static void DrawLabel(DrawingContext context, in MarqueeLabelPlacement placement)
-    {
-        var bounds = placement.DipRect;
-        context.FillRectangle(SolidColorBrushCache.GetOrCreate(placement.BackgroundColor), bounds.ToAvaloniaRect());
-
-        var formatted = new FormattedText(
-            placement.Text,
-            CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            Typeface.Default,
-            placement.FontSize,
-            SolidColorBrushCache.GetOrCreate(placement.TextColor));
-        var origin = new Point(bounds.X + placement.PaddingX, bounds.Y + placement.PaddingY);
-        context.DrawText(formatted, origin);
-    }
 
     /// <summary>ルーペの描画完了時に、選択矩形の破線オーバーレイをルーペの描画面へ描く。</summary>
     /// <param name="sender">イベント送信元（LoupeControl）。</param>

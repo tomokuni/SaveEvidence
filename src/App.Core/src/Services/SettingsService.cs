@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -57,7 +58,16 @@ public sealed class SettingsService : ISettingsService
         _jsonOptions = CreateJsonOptions(context);
         _jsonOptions.MakeReadOnly();
         _settingsTypeInfo = _jsonOptions.GetTypeInfo<Settings>();
+        var isFirstRun = !File.Exists(s_settingsFilePath);
         _current = LoadInternal();
+
+        // 設定ファイルが無ければ既定値で作る（起動しただけでファイルができる）。
+        // 初回起動から全項目を見せられるようにし、利用者が値を探して手で作る必要を無くす。
+        // 読めない既存ファイルは上書きしない（一時的な読み取り失敗で利用者の設定を失わないため）
+        if (isFirstRun)
+        {
+            Save();
+        }
     }
 
     /// <summary>現在の設定オブジェクトを取得する。</summary>
@@ -116,7 +126,9 @@ public sealed class SettingsService : ISettingsService
             {
                 var text = File.ReadAllText(s_settingsFilePath);
                 var loaded = JsonSerializer.Deserialize(text, _settingsTypeInfo);
-                return loaded ?? new Settings();
+                var settings = loaded ?? new Settings();
+                UpgradeFolderAliasTargets(settings);
+                return settings;
             }
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
@@ -124,6 +136,64 @@ public sealed class SettingsService : ISettingsService
             // 読込失敗時は既定値で続行
         }
         return new Settings();
+    }
+
+    /// <summary>別名の展開先を新しい表記へ読み替え、shell コマンドと既定パスを振り分ける。</summary>
+    /// <param name="settings">読み込んだ設定。</param>
+    /// <remarks>
+    /// <b>旧表記の読み替え</b>: 名前だけの表記（<c>MyPictures</c> など）と <c>%USERPROFILE%\…</c> のパスは
+    /// <c>shell:</c> 表記へ読み替える（解決結果は変わらない）。<br/>
+    /// <b>既定パスの目安への振り分け</b>: shell コマンドでない指定（利用者が入れた独自のパスなど）は
+    /// 「既定パスの目安」として扱い、<c>{...}</c> の展開に使う。<br/>
+    /// <b>shell コマンドが有効な項目</b>: 既定パスの目安は使わないため捨てる（設定ファイルへ記録しない）。
+    /// 書き戻すのは次の <see cref="Save"/>（設定の変更・終了時）である。
+    /// </remarks>
+    private static void UpgradeFolderAliasTargets(Settings settings)
+    {
+        foreach (var alias in settings.FolderAliases)
+        {
+            if (FolderAliasDefaults.TryUpgradeOldTarget(alias.Target, out var upgraded))
+            {
+                // 展開先が旧表記の項目だけ、名前と別名を既定へ揃える（利用者が足した別名は残す）
+                alias.Target = upgraded;
+                if (FolderAliasDefaults.TryGetEntryByTarget(upgraded, out var entry))
+                {
+                    alias.Name = entry.Name;
+                    var merged = new Collection<string>();
+                    foreach (var candidate in entry.Aliases.Concat(alias.Aliases))
+                    {
+                        var name = candidate?.Trim() ?? "";
+                        if (name.Length > 0
+                            && !string.Equals(name, alias.Name, StringComparison.OrdinalIgnoreCase)
+                            && !merged.Contains(name, StringComparer.OrdinalIgnoreCase))
+                        {
+                            merged.Add(name);
+                        }
+                    }
+
+                    alias.Aliases = merged;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(alias.Target))
+            {
+                continue;
+            }
+
+            if (FolderAliasResolver.IsValidShellCommand(alias.Target))
+            {
+                // shell コマンドが有効なら既定パスの目安は使わない（記録もしない）
+                alias.Path = null;
+                continue;
+            }
+
+            // shell コマンドでない指定は既定パスの目安として使う（シェル形式の綴りは残して直せるようにする）
+            if (!alias.Target.TrimStart().StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
+            {
+                alias.Path ??= alias.Target.Trim();
+                alias.Target = "";
+            }
+        }
     }
 
     /// <summary>JSON の書式と変換器を設定したオプションを生成する。</summary>

@@ -59,7 +59,6 @@ flowchart TD
         Services["Services（キャプチャ開始・履歴・サムネイル・色・JSON）"]
         Logging["AppLog.cs"]
         Icons["IconLoader.cs"]
-    Svg["SvgPathData.cs"]
     end
 
     subgraph capture["撮影スタック"]
@@ -102,7 +101,7 @@ flowchart TD
 
 | 境界 | 変換 |
 | --- | --- |
-| コアの画像（`EsReadOnlyBitmap` / `EsBitmap`）⇔ GDI+（`Bitmap`） | `GdiBitmapInterop`（BGRA8888・アルファ乗算済み ⇔ `Format32bppPArgb`。 行幅が異なるため行単位でコピーする） |
+| コアの画像（`EsReadOnlyBitmap` / `EsBitmap`）⇔ GDI+（`Bitmap`） | EsUtil の `EsUtil.Ui.WinForms.Interop.Imaging.EsBitmapDrawingInterop`（BGRA8888・アルファ乗算済み ⇔ `Format32bppPArgb`。 行幅が異なるため行単位でコピーする） |
 | 設定（`Settings`）→ 撮影設定（`CaptureSettings`） | `App.Core` の `CaptureSettingsMapper`（色は `#AARRGGBB` の文字列から `Color` へ） |
 | 設定の色文字列 ⇔ `Color` | `SettingsColorMath` |
 | キー（`EsKey` ⇔ `Keys`）・ウィンドウ状態（`EsWindowState` ⇔ `FormWindowState`）・コアの幾何 ⇔ GDI+ | `EsUtil.Ui.WinForms.Interop` |
@@ -131,7 +130,6 @@ flowchart LR
         ITL["ImageThumbnailLoader"]
         CSI["ClipboardImageService"]
         SCM["SettingsColorMath"]
-        GBI["GdiBitmapInterop"]
     end
 
     subgraph coreModels["App.Core の internal 型（単一所有・本プロジェクトは利用者）"]
@@ -189,10 +187,10 @@ flowchart LR
 | `UiFactory` | ツールバー・ステータスバー・ツールヒント・数値入力・色入力の生成と配色の適用。 ツールバーの背景はページの下地と同じ色にする（他の UI 版と同じ）。 ツールヒントはプロセスで 1 つの部品を共用する |
 | `ToolButton` | アイコン付きのツールバー ボタン。 DPI の変更でアイコンを描き直す。 **ツールバーのボタンは WinUI 3 の既定のボタンと同じ外観**（面 + 枠線 + 選択中はアクセント色。 `IsToolbarButton`）、ナビゲーションの項目は下地を持たない |
 | `PageContent` | ページの内容と、表示のたび / 表示から外れるたび / 起動後の先読みに実行する処理、およびページ固有のショートカットの受け口 |
-| `CapturePage` | ツールバー・切り出しビュー・ステータスバーの組み立て。 撮影の開始、切り出しの切り替え、自動切り出しのオーバーレイ、ズームの同期、履歴の操作 |
+| `CapturePage` | ツールバー・切り出しビュー・ステータスバーの組み立て。 撮影の開始、切り出しの切り替え、ズームの同期、履歴の操作 |
 | `FolderViewPage` | 保存先フォルダの列挙、表示モードと並べ替え、サムネイル生成の依頼、外部表示 |
 | `UndoPage` | 編集履歴の並べ替え（やり直し → 現在 → 取り消し）、サムネイル生成の依頼、元の寸法での一時ファイル書き出しと外部表示 |
-| `SettingsPage` | 7 セクションの入力の組み立てと即時保存（ダークテーマを使用しないためテーマの選択は置かない）。 ホットキーの解析と整形、色の選択、出力ログレベルの選択、ログ ファイルの表示、保存先の入力欄を残り幅へ追従させる処理 |
+| `SettingsPage` | 9 セクション（うち 5 つは初期表示を閉じたアコーディオン）の入力の組み立てと即時保存（ダークテーマを使用しないためテーマの選択は置かない）。 ホットキーの解析と整形、色の選択、出力ログレベルの選択、ログ ファイルの表示、保存先の入力欄を残り幅へ追従させる処理 |
 | `CaptureFlow` | 撮影の開始を 1 箇所に集約し、撮影中の多重起動を防ぐ |
 | `EditHistory` | 履歴から画像を取り出してプレビューへ差し替える操作の集約 |
 | `CaptureSettingsMapper`（`App.Core`） | 設定 → 撮影設定の写像（色の解析を含む）。 本プロジェクトは呼ぶだけ（同じ写像を二重に持たない） |
@@ -204,7 +202,6 @@ flowchart LR
 | `ThumbnailGeneration` | 1 件分の縮小を背景で実行し、完成した画像を UI スレッドへ戻して項目へ反映する |
 | `ThumbnailListView` / `ThumbnailItem` | サムネイルを格子状に並べる一覧と 1 件分の項目（縦横比を保った表示・下揃えのファイル名・ホバーと選択の枠） |
 | `ClipboardImageService` | クリップボードとの画像の受け渡し（GDI+ へ複製して渡し、貼り付けは書き換え可能なコアの画像として返す） |
-| `GdiBitmapInterop` | GDI+ のビットマップとコアの画像の相互変換 |
 | `SettingsColorMath` / `SettingsJsonContext` | 色文字列の解析と整形（色ダイアログの往復に使う） / 設定の JSON ソース生成 |
 | `AppLog` | ログ定義（接頭辞 `[App.WinForms]` と Serilog のファイル出力） |
 
@@ -227,7 +224,6 @@ classDiagram
     class ThumbnailListView
     class ThumbnailItem
     class ClipboardImageService
-    class GdiBitmapInterop
     class SettingsColorMath
     class SettingsJsonContext
     class AppStyles
@@ -272,8 +268,6 @@ classDiagram
     ThumbnailGeneration --> ThumbnailItem : 反映
     ThumbnailListView --> ThumbnailItem : 並べる
     ImageThumbnailLoader --> CapacityLimitedCache : 結果の共有
-    ImageThumbnailLoader --> GdiBitmapInterop : 変換
-    ClipboardImageService --> GdiBitmapInterop : 変換
     SettingsPage --> SettingsColorMath : 色の変換
     UiFactory --> ToolButton : 生成
     UiFactory --> IconLoader : 描画
@@ -461,10 +455,8 @@ sequenceDiagram
 | `SettingsColorMath` | 8 桁 / 6 桁の解析、記号と空白の省略、不正値のフォールバック、整形 | 本プロジェクト |
 | `CaptureSettingsMapper`（`App.Core`） | 設定の写像、色の解析とフォールバック、描画スケールの写像 | 本プロジェクト（`App.Core.Tests` に同等のテストが無いため利用側で固定） |
 | `CapacityLimitedCache`（EsUtil.Platform.Core） | 同じキーでの再生成の防止、上限ちょうどの保持、上限超過時の破棄、容量 0 以下での直近 1 件の保持 | `App.Core.Tests` |
-| `GdiBitmapInterop` | 画素の並び、往復の一致、引数の検証 | 本プロジェクト |
 | `ImageThumbnailLoader` | 縮小の上限、等倍の維持、非画像・破損ファイルの扱い、結果の共有、拡大しないこと | 本プロジェクト |
 | `IconLoader` | 全アイコンの描画（サイズと不透明な画素）、色の反映、サイズの下限、ウィンドウ アイコンの生成 | 本プロジェクト |
-| `SvgPathData` | 絶対・相対コマンド、水平垂直、3 次ベジェ、指数表記、未対応コマンドと壊れたデータの扱い、塗りの規則 | 本プロジェクト |
 | `AppLog` | 生成コードの両パス（有効 / 無効）と出力書式・接頭辞 | 本プロジェクト |
 | `SettingsPage` | ホットキーの整形（未設定・修飾キー） | 本プロジェクト |
 | `ThumbnailScheduler`（`App.Core`） | 優先度順の実行、上方優先、優先度の変更、中断（未実行の破棄・実行中への伝達）、表示中の並列実行、失敗時の継続、破棄後の受付拒否 | `App.Core.Tests` |

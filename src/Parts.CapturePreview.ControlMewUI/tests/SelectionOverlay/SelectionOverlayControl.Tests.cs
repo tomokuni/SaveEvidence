@@ -397,13 +397,13 @@ public class SelectionOverlayControlTests
     {
         var control = new SelectionOverlayControl();
 
-        Assert.Same(control.Marquee.Log, control.Log);
+        Assert.Same(control.Marquee.Logger, control.Logger);
 
-        control.Log = null!;
+        control.Logger = null!;
 
         // null は NullLogger へフォールバックし、内包コントロールと同一のインスタンスを共有する
-        Assert.NotNull(control.Log);
-        Assert.Same(control.Marquee.Log, control.Log);
+        Assert.NotNull(control.Logger);
+        Assert.Same(control.Marquee.Logger, control.Logger);
     }
 
     [Fact]
@@ -412,12 +412,12 @@ public class SelectionOverlayControlTests
         var control = new SelectionOverlayControl();
         var logger = new RecordingLogger();
 
-        control.Log = logger;
+        control.Logger = logger;
 
         // 入力とルーペは同一のロガーを共有する（ホストは 1 箇所の設定で済む）
-        Assert.Same(logger, control.Log);
-        Assert.Same(logger, control.Marquee.Log);
-        Assert.Same(logger, control.Loupe.Log);
+        Assert.Same(logger, control.Logger);
+        Assert.Same(logger, control.Marquee.Logger);
+        Assert.Same(logger, control.Loupe.Logger);
     }
 
     [Fact]
@@ -426,10 +426,10 @@ public class SelectionOverlayControlTests
         var control = new SelectionOverlayControl();
         var logger = new RecordingLogger();
 
-        control.Log = logger;
+        control.Logger = logger;
 
         // 選択矩形コントロールはドラッグ操作と外側の装飾の描画を担うため、ログも同じ範囲へ伝搬する
-        Assert.Same(logger, control.Marquee.Log);
+        Assert.Same(logger, control.Marquee.Logger);
     }
 
     // ====================================================================

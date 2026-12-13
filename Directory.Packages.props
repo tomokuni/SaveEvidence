@@ -15,25 +15,33 @@
     <PackageVersion Include="EsUtil.Feature.Marquee.Core" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Feature.Thumbnail.Core" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Feature.Annotation.Core" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Feature.TextRecognition.Core" Version="$(EsUtilVersion)" />
+<PackageVersion Include="EsUtil.Feature.TextRecognition.Engines" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Feature.TextRecognition.OneOcr" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Feature.TextRecognition.RapidOcr" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Platform.Core" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.Annotation" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.ColorSelector" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Ui.AvaloniaUI.TextRecognition" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.Interop" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.Loupe" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.Marquee" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.AvaloniaUI.Thumbnail" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.ColorSelector" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Ui.MewUI.TextRecognition" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.Annotation" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.Interop" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.Loupe" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.Marquee" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.MewUI.Thumbnail" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinForms.Interop" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Ui.WinForms.TextRecognition" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinForms.Annotation" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinForms.Loupe" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinForms.Marquee" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinForms.Thumbnail" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.ColorSelector" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Ui.WinUI3.TextRecognition" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.Annotation" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.Interop" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.Loupe" Version="$(EsUtilVersion)" />
@@ -73,8 +81,6 @@
          版を動かす理由は「EsUtil が要求するランタイムの版以上にする」ことだけである。
          EsUtil の版を上げたら本行も追随させる（規則は .github/RELEASE.md「依存関係の更新」）。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
-    <PackageVersion Include="OpenCvSharp5" Version="5.0.0.20261109" />
-    <PackageVersion Include="OpenCvSharp5.runtime.win.slim" Version="5.0.0.20261109" />
     <PackageVersion Include="Serilog" Version="4.4.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />

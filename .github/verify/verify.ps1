@@ -34,6 +34,9 @@ NuGet の健全性（既知の脆弱性。 推移的依存を含む）の検査�
 .PARAMETER Coverage
 テスト時にカバレッジを取得し、対象ファイルごとの被覆率を集計する（テスト規約の「カバレッジ 100% を目指す」の数値確認用）。
 
+.PARAMETER UiTests
+UI 操作テスト（`uitests/`。 `[assembly: Trait("Category", "UI")]` を宣言したアセンブリ）だけを実行する。 既定は実行しない（[`.github/検証手順.md`](../検証手順.md) §4）。
+
 .PARAMETER FullBuild
 `--no-incremental` を付けて**全プロジェクトを必ず作り直す**（既定は付けない）。
 既定で付けない理由: MSBuild の最新性チェックは`.editorconfig` / `Directory.Build.props` / 参照の変更も入力に含むため
@@ -67,6 +70,7 @@ param(
     [switch]$FullFormat,
     [switch]$SkipPackage,
     [switch]$Coverage,
+    [switch]$UiTests,
     [switch]$SkipDocs,
     [switch]$FullBuild,
     [switch]$NoRestore
@@ -77,8 +81,18 @@ $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repoRoot
 
+# MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 本リポジトリは隣の EsUtil リポジトリの検証と同時に走ることがあるため、残留は両方の起動へ影響する。
+# 規則は EsUtil の .github/検証手順.md §14。
+$env:MSBUILDDISABLENODEREUSE = '1'
 
 . (Join-Path $PSScriptRoot '..\verify\VerifyCommon.ps1')
+
+# 同じ NuGet キャッシュとビルド出力を 2 つのプロセスが同時に触らないよう、ビルドを直列化する。
+# EsUtil 側の検証と同じ名前の Mutex を使うため、2 つのリポジトリの検証を同時に走らせても直列になる
+# （取得は VerifyCommon.ps1 の Enter-BuildLock）。
+$buildLock = Enter-BuildLock
 
 # 各節の所要時間を記録する（どこに時間を使っているかを出力に残し、最適化を推測でやらないため）。
 $scriptClock = [Diagnostics.Stopwatch]::StartNew()
@@ -214,10 +228,18 @@ if (-not $SkipBuild) {
     if ($FullBuild) { $buildArgs += '--no-incremental' }
     $buildArgs += $restoreArgs
     $build = Invoke-DotNet $buildArgs
+    # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
+    # 規則は EsUtil の .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+    $retriedBuild = $false
+    if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
+        $build = Invoke-DotNet $buildArgs
+        $retriedBuild = $true
+    }
+
     $buildText = $build.Text
     $buildWarnings = ([regex]::Matches($buildText, 'warning ')).Count
     $buildErrors = ([regex]::Matches($buildText, ': error ')).Count
-    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $build.ExitCode -eq 0) "警告 $buildWarnings / エラー $buildErrors / 終了コード $($build.ExitCode)"
+    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $build.ExitCode -eq 0) ("警告 $buildWarnings / エラー $buildErrors / 終了コード $($build.ExitCode)" + $(if ($retriedBuild) { ' / ファイル ロックで 1 回やり直した' } else { '' }))
     if ($buildWarnings -gt 0 -or $buildErrors -gt 0) {
         $buildText -split "`r?`n" | Where-Object { $_ -match 'warning |: error ' } | Select-Object -First 20 | ForEach-Object { "      $($_.Trim())" }
     }
@@ -452,11 +474,20 @@ foreach ($rel in @(git ls-files --cached --others --exclude-standard -- 'src/**/
 Add-Result '実行ファイルのアーキテクチャ' ($archIssues.Count -eq 0) "方針 $archMode / 対象 $archChecked 件 / 違反 $($archIssues.Count) 件"
 $archIssues | ForEach-Object { "      $_" }
 
+    # 汎用規約の同期（.github/standards のコピーが正本と一致しているか）
+    #     規則は .github/standards/README.md。 指紋（standards.lock.json）と実ファイルを突き合わせる。
+    $sync = Invoke-NativeText 'pwsh' @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'syncStandards.ps1'), '-Check')
+    $syncIssues = @($sync.Text -split "`r?`n" | Where-Object { $_ -match '^\s+(不足|不一致|余分|コピー先)' })
+    Add-Result '汎用規約の同期' ($sync.ExitCode -eq 0) $(if ($sync.ExitCode -eq 0) { 'standards は正本と一致' } else { "ドリフト $($syncIssues.Count) 件" })
+    $syncIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
+
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
+#    -UiTests は UI 操作テスト（uitests/ の Category=UI）だけを実行する（既定では実行しない）。
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
+    $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
     # テストの実行基盤は global.json の test.runner が単一所有する。
     # Microsoft.Testing.Platform のときは対象を `--solution` で渡す（位置引数を渡すとテスト アプリへの
     # 引数として扱われ、0 件・終了コード 5 になる。 実測 2026-10-26）。 VSTest は位置引数で受ける。
@@ -466,6 +497,9 @@ if (-not $SkipTests) {
     $testArgs += @('-c', $Configuration, '--no-build')
     # `-tl:off` は VSTest の用語（Microsoft.Testing.Platform は受け付けず終了コード 5 になる。 実測 2026-10-26）
     if (-not $useMtp) { $testArgs += '-tl:off' }
+    # UI 操作テストだけを回すときは Trait で絞る。 既定は UI 操作テスト（Category=UI）を除く
+    # （UI 操作テストは UI を変更したときだけ回す。 テスト規約 §1）。
+    $testArgs += @('--filter', $(if ($UiTests) { 'Category=UI' } else { 'Category!=UI' }))
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
     if ($Coverage) { $testArgs += @('--collect:XPlat Code Coverage', "--results-directory:$coverageDir") }
     $test = Invoke-DotNet $testArgs
@@ -480,8 +514,10 @@ if (-not $SkipTests) {
     foreach ($m in [regex]::Matches($testText, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
     # 対象フレームワークは版が上がる（net10.0 → net11.0 等）ため、版を決め打ちしない
     $projects = [regex]::Matches($testText, '\.dll \(net\d+\.\d+[^)]*\)').Count
-    Add-Result 'テスト' ($failed -eq 0 -and $passed -gt 0 -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
-    Add-SectionTiming 'テスト'
+    # UI 操作テストはまだ 1 件も無い（uitests/ は手動確認書だけ）ため、-UiTests の 0 件は合格として扱う
+    $noTestsAllowed = $UiTests
+    Add-Result $testLabel ($failed -eq 0 -and ($passed -gt 0 -or $noTestsAllowed) -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
+    Add-SectionTiming $testLabel
     if ($failed -gt 0) {
         # 失敗したテスト名を出す（合計だけでは原因を特定できない）
         $testText -split "`r?`n" | Where-Object { $_ -match '^\s*(失敗|Failed)\s+\S' } | Select-Object -First 10 | ForEach-Object { "      $($_.Trim())" }
@@ -539,25 +575,11 @@ if (-not $SkipPackage) {
     # NU1004 で失敗する）。 監査は --force-evaluate で lock を書き換え得るため、この検査を先に行う。
     # 構成は指定しない（CI の復元と同じ条件にする）。 `packages.lock.json` は 1 つしか持てないため、
     # 構成で解決が変わるプロジェクトがあると、構成を変えるだけで NU1004 になる（実測 2026-10-26）。
-    # **暫定**: 隣のリポジトリのソースを ProjectReference で参照している間は、パッケージの閉包が
-    # lock と違うため検査しない（規則は .github/依存関係.md §1。 参照を戻したら再び検査する）。
-    $useEsUtilSource = $false
-    $buildProps = Join-Path $repoRoot 'Directory.Build.props'
-    if (Test-Path -LiteralPath $buildProps) {
-        $propsText = [IO.File]::ReadAllText($buildProps)
-        $useEsUtilSource = $propsText -match '<EsUtilUseProjectReference[^>]*>true</EsUtilUseProjectReference>'
-    }
-
-    if ($useEsUtilSource) {
-        Add-Result 'ロックどおりの復元' $true '省略（EsUtil をソース参照中）'
-    }
-    else {
-        $locked = Invoke-DotNet @('restore', $Solution, '-p:RestoreLockedMode=true')
-        $lockedText = $locked.Text + $locked.ErrorText
-        $lockedIssues = @($lockedText -split "`r?`n" | Where-Object { $_ -match 'NU1004|error' })
-        Add-Result 'ロックどおりの復元' ($locked.ExitCode -eq 0) "終了コード $($locked.ExitCode)"
-        if ($locked.ExitCode -ne 0) { $lockedIssues | Select-Object -First 5 | ForEach-Object { "      $($_.Trim())" } }
-    }
+    $locked = Invoke-DotNet @('restore', $Solution, '-p:RestoreLockedMode=true')
+    $lockedText = $locked.Text + $locked.ErrorText
+    $lockedIssues = @($lockedText -split "`r?`n" | Where-Object { $_ -match 'NU1004|error' })
+    Add-Result 'ロックどおりの復元' ($locked.ExitCode -eq 0) "終了コード $($locked.ExitCode)"
+    if ($locked.ExitCode -ne 0) { $lockedIssues | Select-Object -First 5 | ForEach-Object { "      $($_.Trim())" } }
 
     # 脆弱性は復元の NuGet 監査で検出する（推移的依存も対象。 実測 2.7 秒。 同じ結果を
     # `dotnet package list --vulnerable --include-transitive` で取ると 35 秒かかる）。
@@ -655,6 +677,7 @@ else {
 # ============================================================
 # 要約
 # ============================================================
+Exit-BuildLock $buildLock
 $failed = @($script:Results | Where-Object { $_.Kind -eq 'Check' -and -not $_.Ok })
 Write-Output ''
 Write-Output '===== 検証の要約 ====='
