@@ -83,8 +83,6 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 ```powershell
 git clone https://github.com/tomokuni/SaveEvidence.git
 cd SaveEvidence
-# 文字認識（OCR）を同時に開発しているため、EsUtil のソースを隣へ置く（プロジェクト参照）
-git clone https://github.com/tomokuni/EsUtil.git ..\EsUtil
 # UI ごとの配布物を作る（方式は可能なものが自動で選ばれる）
 cmd /c buildScript\publish_AvaloniaUI.bat
 cmd /c buildScript\publish_MewUI.bat
@@ -92,7 +90,7 @@ cmd /c buildScript\publish_WinUI3.bat
 cmd /c buildScript\publish_WinForms.bat
 ```
 
-**EsUtil の参照**: 現在は `..\EsUtil`（CI はワークスペース内へチェックアウトした `EsUtil/`）を `ProjectReference` で参照します。 環境変数や引数で場所を変える場合は `-p:EsUtilRepoRoot=<パス>` を渡します。 EsUtil の OCR を nuget.org へ公開したら、`-p:EsUtilUseProjectReference=false` で公開パッケージ参照へ戻せます（規則は [`.github/依存関係.md`](.github/依存関係.md) §1）。
+**EsUtil の参照**: nuget.org の公開パッケージを `PackageReference` で参照します（版は [`Directory.Build.props`](Directory.Build.props) の `EsUtilVersion`。 規則は [`.github/依存関係.md`](.github/依存関係.md) §1）。
 
 出力先は `publish/<UI>-win-x64-<方式>` です（例: `publish/avaloniaui-win-x64-aot`。  **WinUI 3 版だけは AOT と Single の 2 形態**）。  方式の選択と制約は [`.github/RELEASE.md`](.github/RELEASE.md) が単一所有します。
 

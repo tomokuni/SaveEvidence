@@ -8,6 +8,62 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
+      "EsUtil.Feature.Annotation.Core": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "q5QvzdzKflGZdU0XMRC3VbnZWraUYDh20zWjShSsgOg9RRMXwqOdoF8AA4wtzfW6o8l6mbEwKJfJDqdnvC8Gug==",
+        "dependencies": {
+          "EsUtil.Feature.StyledText.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.TextRecognition.Core": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "MkR0Jizrf9qXH9CijVtJgTCvHb8WYcv6Lxa4cLsCikis/2Ox0qTfhIUDljcJWkvjBS4t5xJcHqyD+gWSCsanww==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.TextRecognition.Engines": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "YlSGESRcqnM2lz+9hGZ7cLOmkPziCWrrqtVvxnn5Wl/BVcmPv1qZpZe7z2LmIOz7mG7Fnz4u92rbMsRu1ueGxw==",
+        "dependencies": {
+          "EsUtil.Feature.TextRecognition.Core": "0.13.0",
+          "EsUtil.Feature.TextRecognition.OneOcr": "0.13.0",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.TextRecognition.OneOcr": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Os9PtKZEyyCY3guq5WMqKdbBy+m72UZw6uulYU3V3UEmxHwKt2zjxyqldL0PV3oTKHTwbCYrd0y8/6cAAD5bVA==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.TextRecognition.RapidOcr": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "PgM58NwzZVVxzuNnzAQ4mbWFjSSJp9k9XUHaXlvWb9rW7kXM8LbS9L87KTSzYfP32cUN4AK+YYoH4RQzko3Z9w==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0",
+          "Microsoft.ML.OnnxRuntime": "1.32.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "Direct",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.339, )",
@@ -51,6 +107,14 @@
           "Serilog": "4.2.0"
         }
       },
+      "EsUtil.Feature.StyledText.Core": {
+        "type": "Transitive",
+        "resolved": "0.13.0",
+        "contentHash": "SVlZhaNMX+ZQdbX89+WiUntC2OL9jgRak8BKYviYBcSPdzwXuK0ZpPZ+JGKmKveL6boWOdfeFOYCJvnq5BgfPw==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
       "Microsoft.ML.OnnxRuntime": {
         "type": "Transitive",
         "resolved": "1.32.0",
@@ -72,68 +136,30 @@
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
-      "esutil.feature.annotation.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.styledtext.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.textrecognition.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.textrecognition.engines": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.12.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.12.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.textrecognition.oneocr": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.textrecognition.rapidocr": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
+          "EsUtil.Platform.Core": "[0.13.0, )"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {

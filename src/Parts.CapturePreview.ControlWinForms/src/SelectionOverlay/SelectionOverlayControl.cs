@@ -36,7 +36,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.SelectionOverlay;
 /// <br/>
 /// <b>WinForms 固有の結線（他の UI 版との差）</b>:<br/>
 /// - ルーペ画像上の選択矩形の破線は、ルーペの <c>Rendered</c> で通知された描画面へ本クラスが直接描く。<br/>
-/// - 付加情報ラベル（操作・情報）は <see cref="GdiLabel"/> で描画面へ直接描く（WinForms の子コントロールは半透明の背景を持てない）。<br/>
+/// - 付加情報ラベル（操作・情報）は コントロールの面へ追加した矩形（背景）と文字で表す（WinForms の子コントロールは半透明の背景を持てない）。<br/>
 /// - ルーペの位置とサイズは <see cref="Control.Bounds"/> をコアの解決結果で設定する（レイアウト時に再評価する）。<br/>
 /// - 入力の受け取りは <see cref="Control.Enabled"/> で表す（無効なコントロールは入力が下のコントロールへ通る）。<br/>
 /// <br/>
@@ -756,29 +756,23 @@ public sealed class SelectionOverlayControl : Control
 
         foreach (var placement in placements)
         {
-            DrawLabel(e.Context, in placement);
+            // 付加情報のラベルは背景（矩形）と文字で表す（描画の手段はコントロールが提供する）
+            e.AddRect(
+                placement.DipRect.X,
+                placement.DipRect.Y,
+                placement.DipRect.Width,
+                placement.DipRect.Height,
+                placement.BackgroundColor.ToPackedArgb());
+            e.AddText(
+                placement.DipRect.X + placement.PaddingX,
+                placement.DipRect.Y + placement.PaddingY,
+                placement.Text,
+                placement.FontSize,
+                placement.TextColor.ToPackedArgb());
         }
 
         // 描画の完了をホストへ通知する（撮影オーバーレイはこれを受けてウィンドウを不透明にする）
         MarqueeRendered?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>付加情報ラベル 1 件を描画面へ描く（背景を塗ってから文字を描く）。</summary>
-    /// <param name="graphics">描画先の描画面（DPI の拡大が適用済み）。</param>
-    /// <param name="placement">配置指示（寸法は実寸を反映済み）。</param>
-    /// <remarks>描画の順序（背景 → 文字）は <see cref="GdiLabel"/> が単一所有する。</remarks>
-    private static void DrawLabel(Graphics graphics, in MarqueeLabelPlacement placement)
-    {
-        var bounds = placement.DipRect;
-        var textOrigin = new EsPoint(bounds.X + placement.PaddingX, bounds.Y + placement.PaddingY);
-        GdiLabel.Draw(
-            graphics,
-            bounds,
-            placement.BackgroundColor,
-            placement.Text,
-            textOrigin,
-            placement.FontSize,
-            placement.TextColor);
     }
 
     /// <summary>ルーペの描画完了時に、選択矩形の破線オーバーレイを同一の描画面へ描画する。</summary>

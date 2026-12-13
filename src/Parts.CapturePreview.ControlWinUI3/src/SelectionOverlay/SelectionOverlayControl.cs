@@ -641,13 +641,19 @@ public sealed partial class SelectionOverlayControl : Panel
 
         foreach (var placement in placements)
         {
-            // 付加情報のラベルは矩形（背景）と文字で表す（描画 API は公開されない）
+            // 付加情報のラベルは背景（矩形）と文字で表す（描画の手段はコントロールが提供する）
             e.AddRect(
                 placement.DipRect.X,
                 placement.DipRect.Y,
                 placement.DipRect.Width,
                 placement.DipRect.Height,
-                ToArgb(placement.BackgroundColor));
+                placement.BackgroundColor.ToPackedArgb());
+            e.AddText(
+                placement.DipRect.X + placement.PaddingX,
+                placement.DipRect.Y + placement.PaddingY,
+                placement.Text,
+                placement.FontSize,
+                placement.TextColor.ToPackedArgb());
         }
 
         MeasureRenderFrame(isMarquee: true, start);
@@ -728,48 +734,18 @@ public sealed partial class SelectionOverlayControl : Panel
             return;
         }
 
-        // **ルーペに写る範囲へ絞ってから列挙する**。 破線は 1 ピクセル刻みで列挙されるため、
-        // 選択矩形が大きいと 1 フレームで数千個になり、そのすべてが要素として作られて描画が重くなる
+        // **ルーペに写る範囲へ絞った列挙はコアが単一所有する**（4 UI で同じ範囲・同じ破線になる）。
+        // 破線は 1 ピクセル刻みで列挙されるため、選択矩形が大きいと 1 フレームで数千個になる
         // （実測 2026-10-25: 1000×800 の選択・4 倍で約 7200 個）。 ルーペの外は見えないので落とす。
-        var zoom = e.Content.ZoomLevel;
-        var pixelSize = e.Content.ClientPixelSize;
-        if (zoom <= 0 || pixelSize <= 0)
+        foreach (var dash in SelectionOutlineRasterizer.EnumerateVisibleDashes(
+            _marquee.SelectionSourceRect, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize))
         {
-            return;
-        }
-
-        var visibleSource = new EsRect(topLeft.X, topLeft.Y, pixelSize / zoom, pixelSize / zoom);
-        var selection = _marquee.SelectionSourceRect;
-        if (!selection.Intersects(visibleSource))
-        {
-            return;
-        }
-
-        foreach (var dash in SelectionOutlineRasterizer.EnumerateDashes(
-            selection.Intersect(visibleSource), topLeft, zoom, pixelSize))
-        {
-            // 交差判定の外側（面の外）に掛かる破線も落とす（要素を増やさない）
-            if (dash.Bounds.X + dash.Bounds.Width <= 0 || dash.Bounds.Y + dash.Bounds.Height <= 0
-                || dash.Bounds.X >= pixelSize || dash.Bounds.Y >= pixelSize)
-            {
-                continue;
-            }
-
             var color = dash.IsColorA ? _options.SelectionRectColorA : _options.SelectionRectColorB;
-            e.AddRect(
-                dash.Bounds.X,
-                dash.Bounds.Y,
-                dash.Bounds.Width,
-                dash.Bounds.Height,
-                ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B);
+            e.AddRect(dash.Bounds.X, dash.Bounds.Y, dash.Bounds.Width, dash.Bounds.Height, color.ToPackedArgb());
         }
     }
 
-    /// <summary>色を <c>0xAARRGGBB</c> へ変換する。</summary>
-    /// <param name="color">変換する色。</param>
-    /// <returns>変換した色。</returns>
-    private static uint ToArgb(System.Drawing.Color color)
-        => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+    /// <summary>ルーペ中心の更新（ドラッグ選択からの通知）を処理する。</summary>
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
     /// <remarks>
     /// 拡大元画像が未設定の間は表示しない（ホストが <see cref="SetLoupeSource"/> を呼んだ後、<br/>

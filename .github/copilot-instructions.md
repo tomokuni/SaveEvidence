@@ -43,7 +43,7 @@
 
 SaveEvidence は Windows デスクトップの画面キャプチャ アプリである（実行ファイルは Avalonia UI 版・MewUI 版・WinUI 3 版・WinForms 版の 4 つ）。
 
-**再利用可能な層（共通基盤と EsUtil 系のコントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションは現在、そのソースを**プロジェクト参照（`ProjectReference`）**で参照する（版は `EsUtilVersion` が単一所有し、製品バージョンへ残す。 [`.github/依存関係.md`](依存関係.md) §2）。
+**再利用可能な層（共通基盤と EsUtil 系のコントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションは **nuget.org の公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有し、製品バージョンへ残す。 [`.github/依存関係.md`](依存関係.md) §2）。
 
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 ### 3.2 このリポジトリ固有の事実
 
 - **リポジトリは 2 つで、ワークスペースへ両方を載せる**（[`../SaveEvidence.code-workspace`](../SaveEvidence.code-workspace) が `../EsUtil` を含む）。 ライブラリ側の規約は [EsUtil の作業指示](../../EsUtil/.github/copilot-instructions.md) が所有する。
-- **EsUtil は現在、ソースを `ProjectReference` で参照する**（`EsUtilUseProjectReference` の既定が `true`。 文字認識（OCR）を EsUtil と同時に開発しているため）。 参照先はローカルの `..\EsUtil`、CI はワークスペース内へチェックアウトした `EsUtil/` を使う。 **EsUtil の OCR を nuget.org へ公開したら `false` へ戻す**（公開パッケージを参照する。 規則は [`依存関係.md`](依存関係.md) §1）。
+- **EsUtil は公開パッケージを `PackageReference` で参照する**（版は [`Directory.Build.props`](../Directory.Build.props) の `EsUtilVersion`。 規則は [`依存関係.md`](依存関係.md) §1）。
 - **パッケージの版は [`Directory.Packages.props`](../Directory.Packages.props) が単一所有し、復元は `packages.lock.json` で固定する**（**コミットする**）。 取得元は [`NuGet.config`](../NuGet.config) の `nuget.org` だけ（`<clear />` でユーザー単位の取得元を打ち消す）。
 - **SBOM（CycloneDX）をリリースへ添付する**（`.github/scripts/generateSbom.ps1`。 ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json)）。 配布物から依存を辿れるようにするため。
 - **アプリの製品バージョンは `<Version>+esutil.<EsUtilVersion>`**（使った EsUtil の版を exe から辿れるようにする。 SourceLink のコミットは SDK が後ろへ足す）。

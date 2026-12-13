@@ -181,59 +181,77 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
-      "esutil.ui.winforms.interop": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.ui.winforms.loupe": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
-        }
-      },
-      "esutil.ui.winforms.marquee": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
-        }
-      },
       "parts.capturepreview.controlwinforms": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )",
-          "EsUtil.Ui.WinForms.Loupe": "[0.12.0, )",
-          "EsUtil.Ui.WinForms.Marquee": "[0.12.0, )",
-          "Parts.CapturePreview.Core": "[0.9.0, )"
+          "EsUtil.Platform.Core": "[0.13.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.13.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.13.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.13.0, )",
+          "Parts.CapturePreview.Core": "[0.10.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
+          "EsUtil.Platform.Core": "[0.13.0, )"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+      },
+      "EsUtil.Ui.WinForms.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "db1taXWBfkyRbeicsq4n6qoT0jz5gFIic4Eyyi3/6obd8ubmO1WNzHFi7XMyU+4cOVAGmiboawuOYMf10NH2gw==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Ui.WinForms.Loupe": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "RWPw1Lu8tKHXeMkJQSzEk79+4MZEj6ND1fhEMaOKpM1ms79/+KvREcuS7jDzt+I6AVx+Oitzw7iz1PIRaQNv2A==",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.WinForms.Interop": "0.13.0"
+        }
+      },
+      "EsUtil.Ui.WinForms.Marquee": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "MQqaZ/isg6A1mEgfRKYZd8NYw4xPuJGbyT1ofm21xwNOlXQBIi68/qihXJhAOI8YMezzCKufLfkbXDP6tkUg4A==",
+        "dependencies": {
+          "EsUtil.Feature.Marquee.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.WinForms.Interop": "0.13.0"
         }
       }
     }

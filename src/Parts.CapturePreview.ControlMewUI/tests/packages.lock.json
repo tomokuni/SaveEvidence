@@ -222,63 +222,23 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
-      "esutil.ui.mewui.interop": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
-        }
-      },
-      "esutil.ui.mewui.loupe": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )"
-        }
-      },
-      "esutil.ui.mewui.marquee": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )"
-        }
-      },
       "parts.capturepreview.controlmewui": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.12.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.12.0, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.12.0, )",
-          "Parts.CapturePreview.Core": "[0.9.0, )"
+          "EsUtil.Platform.Core": "[0.13.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.13.0, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.13.0, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.13.0, )",
+          "Parts.CapturePreview.Core": "[0.10.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
-          "EsUtil.Platform.Core": "[0.12.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
+          "EsUtil.Platform.Core": "[0.13.0, )"
         }
       },
       "Aprillz.MewUI.Backend.Gdi": {
@@ -308,6 +268,64 @@
           "Aprillz.MewUI.Backend.MewVG.Win32": "0.22.1",
           "Aprillz.MewUI.Core": "0.22.1",
           "Aprillz.MewUI.Platform.Win32": "0.22.1"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+      },
+      "EsUtil.Ui.MewUI.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "ezf05fk33/286ClSivac49uuWeiObXJ5TWvLncDOZNlv88hzGnjiDDl6oP1wLXZBer61guTXQdkKT7/lAiMgqw==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.22.1",
+          "EsUtil.Platform.Core": "0.13.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.Loupe": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "8F9fPOQ6/nbqTRN3kmq2qwI6tgdbRRtSeB38gHFW2CeSLWKURRS97pQeIVQfoBNKVw5xjzGEXYvK3HXrEoz+2A==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.22.1",
+          "EsUtil.Feature.Loupe.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.MewUI.Interop": "0.13.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.Marquee": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "xN8exwrgknS/7asP4LW1f9QhxGEc9YHmyo+MZAJeKXnf4IfU8aiQ4WlnmfHeDLqEoKuxD/NtcWjlQ75xtsCJsA==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.22.1",
+          "EsUtil.Feature.Marquee.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Ui.MewUI.Interop": "0.13.0"
         }
       }
     }

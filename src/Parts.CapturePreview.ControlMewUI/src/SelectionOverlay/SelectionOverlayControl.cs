@@ -614,20 +614,20 @@ public sealed class SelectionOverlayControl : Panel
 
         foreach (var placement in placements)
         {
-            DrawLabel(e.Context, in placement);
+            // 付加情報のラベルは背景（矩形）と文字で表す（描画の手段はコントロールが提供する）
+            e.AddRect(
+                placement.DipRect.X,
+                placement.DipRect.Y,
+                placement.DipRect.Width,
+                placement.DipRect.Height,
+                placement.BackgroundColor.ToPackedArgb());
+            e.AddText(
+                placement.DipRect.X + placement.PaddingX,
+                placement.DipRect.Y + placement.PaddingY,
+                placement.Text,
+                placement.FontSize,
+                placement.TextColor.ToPackedArgb());
         }
-    }
-
-    /// <summary>付加情報ラベル 1 件をコンテキストへ描く（背景を塗ってから文字を描く）。</summary>
-    /// <param name="context">描画先のコンテキスト。</param>
-    /// <param name="placement">配置指示（寸法は実寸を反映済み）。</param>
-    private static void DrawLabel(IGraphicsContext context, in MarqueeLabelPlacement placement)
-    {
-        var bounds = placement.DipRect;
-        var textOrigin = new EsPoint(bounds.X + placement.PaddingX, bounds.Y + placement.PaddingY);
-        MewLabel.Draw(
-            context, bounds, placement.BackgroundColor, placement.Text, textOrigin,
-            placement.FontSize, placement.TextColor, cornerRadius: 0);
     }
 
     /// <summary>ルーペの描画完了時に、選択矩形の破線オーバーレイを同一のキャンバスへ描画する。</summary>

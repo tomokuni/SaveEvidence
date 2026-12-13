@@ -261,7 +261,7 @@ semver 形式で入力します。 数値部分の**先頭 0 は使用できま�
 **SBOM（CycloneDX）は `.github/scripts/generateSbom.ps1` が作ります**（ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json) が単一所有し、`dotnet tool restore` で揃います）。 何のために付けるか:
 
 - 配布物（zip）からは「どの依存のどの版を使ったか」が分からない。 SBOM があれば、**公開済みの配布物から依存を辿れる**。
-- **EsUtil は現在プロジェクト参照のため、SBOM のパッケージ一覧には載りません**（EsUtil のソースは exe へ取り込まれる。 製品バージョンの `+esutil.<版>` で使った版を辿れる）。 公開パッケージ参照へ戻した場合は `EsUtil.*` が SBOM に載ります。
+- **EsUtil は公開パッケージ（`PackageReference`）のため、SBOM のパッケージ一覧に載ります**（版は `EsUtilVersion`。 製品バージョンの `+esutil.<版>` からも辿れる）。
 - SBOM は **`dry-run-pack` と `release` で作る**（`dry-run` では作らない。 作れない状態を公開前に検出するため、公開物の中身まで確かめたいときは `dry-run-pack` を使う）。
 - **SBOM の作成は配布物の作成と並列に走ります**（配布物は SBOM を使わないため。 直列にすると SBOM の所要時間を毎回待つことになります）。 順序は `verify` →（`sbom` と `publish` が同時）→ `release` です。
 

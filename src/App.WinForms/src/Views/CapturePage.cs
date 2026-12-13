@@ -107,8 +107,8 @@ internal static class CapturePage
         var textOverlay = new TextRecognitionControl(viewModel.TextRecognizerFactory)
         {
             Dock = DockStyle.Fill,
-            BackgroundColor = AppStyles.ImageAreaBackground,
-            BaseFont = AppStyles.UiFont,
+            BackColor = AppStyles.ImageAreaBackground,
+            Font = AppStyles.UiFont,
             Source = viewModel.PreviewImage,
         };
         canvas.Controls.Add(textOverlay);
