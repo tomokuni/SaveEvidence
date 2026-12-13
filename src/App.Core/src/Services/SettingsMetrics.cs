@@ -31,7 +31,8 @@ public static class SettingsMetrics
     /// </remarks>
     public const string FolderAliasHint =
         "保存先フォルダでは {名前} または {別名} を書けます（例: {Downloads}\\SaveEvidence）。 "
-        + "展開先は shell: の名前（shell:My Pictures など。 エクスプローラーのアドレス欄でも開けます）か、%USERPROFILE% などの環境変数入りのパスで書きます。";
+        + "shell コマンド（shell:My Pictures など）が有効なときは「既定パスの目安」は入力できません。 "
+        + "shell コマンドが無効・空のときだけ既定パスの目安（%USERPROFILE%\\Downloads など）を展開に使います。";
 
     /// <summary>ログ ファイルを表示するボタンの補足の文言。</summary>
     /// <remarks>

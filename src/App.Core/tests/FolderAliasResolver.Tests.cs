@@ -44,7 +44,7 @@ public class FolderAliasResolverTests
     internal void 環境変数の展開先を展開する()
     {
         var expected = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
-        var aliases = new[] { new FolderAlias("TempFolder", @"%TEMP%") };
+        var aliases = new[] { new FolderAlias("TempFolder", "") { Path = @"%TEMP%" } };
 
         var resolved = FolderAliasResolver.Resolve("{TempFolder}", aliases);
 
@@ -107,7 +107,78 @@ public class FolderAliasResolverTests
     }
 
     [Fact]
-    internal void 既定の一覧の展開先はshell表記で書く()
+    internal void shellコマンドの有効判定()
+    {
+        Assert.True(FolderAliasResolver.IsValidShellCommand("shell:My Pictures"));
+        Assert.True(FolderAliasResolver.IsValidShellCommand("SHELL:common desktop"));
+        Assert.False(FolderAliasResolver.IsValidShellCommand("shell:No Such Folder"));
+        Assert.False(FolderAliasResolver.IsValidShellCommand("MyPictures"));
+        Assert.False(FolderAliasResolver.IsValidShellCommand(""));
+        Assert.False(FolderAliasResolver.IsValidShellCommand(null));
+    }
+
+    [Fact]
+    internal void 展開先はshellコマンドを優先し無効なときは既定パスを使う()
+    {
+        var shell = new FolderAlias("Pictures", "shell:My Pictures") { Path = @"D:\fallback" };
+        var fallback = new FolderAlias("Pictures", "shell:No Such Folder") { Path = @"%USERPROFILE%\Downloads" };
+        var empty = new FolderAlias("Pictures", "") { Path = "" };
+
+        Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), FolderAliasResolver.ResolveAlias(shell));
+        Assert.Equal(
+            Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + @"\Downloads"),
+            FolderAliasResolver.ResolveAlias(fallback));
+        Assert.Equal("", FolderAliasResolver.ResolveAlias(empty));
+    }
+
+    [Fact]
+    internal void shellコマンドが有効になると既定パスを捨てる()
+    {
+        var alias = new FolderAlias("Pictures", "shell:No Such Folder") { Path = @"D:\fallback" };
+        Assert.True(alias.IsPathEditable);
+
+        alias.Target = "shell:My Pictures";
+
+        Assert.Null(alias.Path);
+        Assert.False(alias.IsPathEditable);
+        Assert.True(alias.IsPathReadOnly);
+    }
+
+    [Fact]
+    internal void 既定パスの目安はshellコマンドの解決結果を短くして出す()
+    {
+        var alias = new FolderAlias("Pictures", "shell:My Pictures");
+
+        Assert.Equal(
+            FolderAliasResolver.ShortenPath(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)),
+            alias.PathDisplayText);
+
+        alias.Target = "shell:No Such Folder";
+        Assert.Equal("", alias.PathDisplayText);
+    }
+
+    [Fact]
+    internal void 既定パスの目安はshellコマンドが無効なときだけ保存する()
+    {
+        // shell コマンドが有効な項目は既定パスの目安を記録しない（null の項目は JSON へ出ない）
+        var settings = new Settings();
+        settings.FolderAliases.Clear();
+        settings.FolderAliases.Add(new FolderAlias("Pictures", "shell:My Pictures") { Path = null });
+        settings.FolderAliases.Add(new FolderAlias("Works", "shell:No Such Folder") { Path = @"D:\Work" });
+
+        var json = System.Text.Json.JsonSerializer.Serialize(settings, TestSettingsJsonContext.Default.Settings);
+
+        Assert.DoesNotContain("\"Path\":null", json, StringComparison.Ordinal);
+        Assert.Contains("\"Path\":\"D:\\\\Work\"", json, StringComparison.Ordinal);
+
+        // 有効な項目は既定パスを持たない
+        Assert.All(
+            settings.FolderAliases.Where(alias => FolderAliasResolver.IsValidShellCommand(alias.Target)),
+            alias => Assert.Null(alias.Path));
+    }
+
+    [Fact]
+    internal void 既定の一覧はshell表記で書く()
     {
         // プロファイル直下のフォルダは OneDrive などへ移動でき、%USERPROFILE% の組み立てでは実際の場所にならない
         Assert.All(FolderAliasDefaults.Entries, entry => Assert.StartsWith("shell:", entry.Target, StringComparison.OrdinalIgnoreCase));
@@ -287,7 +358,7 @@ public class FolderAliasResolverTests
     [Fact]
     internal void 追加した別名を展開する()
     {
-        var aliases = new[] { new FolderAlias("Works", @"C:\work") };
+        var aliases = new[] { new FolderAlias("Works", "") { Path = @"C:\work" } };
 
         Assert.Equal(@"C:\work\images", FolderAliasResolver.Resolve(@"{Works}\images", aliases));
     }
@@ -308,12 +379,16 @@ public class FolderAliasResolverTests
         var count = 0;
         aliases.Changed += (_, _) => count++;
 
-        var item = new FolderAlias("Name", "Target");
+        var item = new FolderAlias("Name", "shell:Desktop");
         aliases.Add(item);
-        item.Target = "Other";
+        var afterAdd = count;
+        item.Target = "shell:Downloads";
+        var afterChange = count;
         aliases.Remove(item);
 
-        Assert.Equal(3, count);
+        Assert.Equal(1, afterAdd);
+        Assert.True(afterChange > afterAdd);
+        Assert.True(count > afterChange);
     }
 
     [Fact]
@@ -345,11 +420,13 @@ public class FolderAliasResolverTests
         // 既定ではピクチャフォルダへ展開される
         Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), vm.SaveFolderPathResolved);
 
-        // 展開先を変えると解決結果が追随する（表のセルの編集はプロパティ変更を出さない）
+        // 展開先（shell コマンドが無効なときの既定パス）を変えると解決結果が追随する
         var mine = settings.Current.FolderAliases.First(entry => string.Equals(entry.Name, "Pictures", StringComparison.Ordinal));
-        mine.Target = @"C:\renamed";
+        mine.Target = "shell:No Such Folder";
+        notified = 0;
+        mine.Path = @"C:\renamed";
 
         Assert.Equal(@"C:\renamed", vm.SaveFolderPathResolved);
-        Assert.Equal(1, notified);
+        Assert.True(notified >= 1);
     }
 }

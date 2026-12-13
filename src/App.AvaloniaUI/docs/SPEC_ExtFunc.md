@@ -176,7 +176,7 @@
 | `Ctrl+S` | File - 画像を保存 |
 | `Ctrl+C` | Clipboard - コピー |
 | `Ctrl+V` | Clipboard - 貼り付け |
-| `Ctrl+Z` | Image - 元に戻す |
+| `Ctrl+Z` | 元に戻す（注釈の履歴を先に戻し、尽きたら画像の変更（撮影・切り出し・貼り付け）を戻す） |
 | `Ctrl+Y` | Image - 元に戻すを取り消す |
 | `Ctrl+R` | Crop - 切り出し |
 | `Delete` | Annotation - 選択中の削除（選択中の注釈を削除する。 `Ctrl+Z` で戻せる） |
@@ -185,7 +185,7 @@
 
 - **Capture 系はホットキーに一本化**: `Capture - スクリーン / ウィンドウ / 範囲選択` は Ctrl ショートカット（Ctrl+Q/W/E）を実装しない。 グローバルホットキー（WM_HOTKEY）がアプリ内外で動作するため、ショートカットの重複を避ける
 
-- **実装**: 全ショートカットは `CapturePage.OnGlobalKeyDown`（ウィンドウの `KeyDown` を Tunnel で購読）で一括処理する。 **ページ内にフォーカスが無い場合も効かせるため、ページではなくウィンドウ（`TopLevel`）へ登録する**。 ページが表示されている間だけ処理する。 テキスト入力中（ファイル名テンプレート等）はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視するが、**保存（`Ctrl+S`）は入力中でも行う**
+- **実装**: 全ショートカットは `CapturePage.OnGlobalKeyDown`（ウィンドウの `KeyDown` を Tunnel で購読）で一括処理する。 **ページ内にフォーカスが無い場合も効かせるため、ページではなくウィンドウ（`TopLevel`）へ登録する**。 ページが表示されている間だけ処理する。 テキスト入力中（ファイル名テンプレート等）と**注釈の本文の入力中**はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視するが、**保存（`Ctrl+S`）は入力中でも行う**
 - **メニュー項目への表記**: 各メニュー項目の `InputGesture` に `KeyGesture` を設定し、メニュー展開時に項目の右側へショートカットキーを表示する。 `InputGesture` は表示のみでキー処理は行わない（処理は `OnGlobalKeyDown` またはグローバルホットキーが担当）。 ショートカット未実装の項目には表示しない
 - **Capture 系メニューはホットキー設定を表示**: `Capture - スクリーン / ウィンドウ / 範囲選択` の `InputGesture` は**ホットキー設定**（`SelectScreenHotKey` / `WindowSelectHotKey` / `AreaSelectHotKey`、settings.json の値）を表示する。 設定画面でホットキーを変更するとメニュー表示も即時更新される。 ホットキーが未設定（`Key.None`）の場合は表示しない。 キー操作はグローバルホットキー（WM_HOTKEY）が担当する
 - **Alt アクセラレータは無効**: メニューの Header にアクセラレータ文字（`(_X)`）を含めないため、メニュー展開中の `Alt+S` 等は機能しない（Alt はメニュー展開専用）
@@ -251,9 +251,9 @@
 
 設定画面「保存設定」の保存先フォルダには、**別名 `{名前}`** を使用できます（例: `{MyPictures}`）。
 
-- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 列は 名前（別名はカンマ区切り。 先頭が名前）/ 展開先 / 既定パスの目安）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）。 「既定パスの目安」は解決した実際の場所を環境変数表記へ短くして表示する（`%OneDrive%\Pictures` など。 表示専用で、利用者名を含めないため別の PC とも見比べやすい）
+- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 列は 名前（別名はカンマ区切り。 先頭が名前）/ shell コマンド / 既定パスの目安）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）。 **shell コマンドが有効なとき**、既定パスの目安は入力できず（解決結果を環境変数表記で表示し、設定ファイルへ記録しない）、**無効・空のとき**だけ入力できて `{...}` の展開に使う
 - `{MyPictures}` / `{My Pictures}` のように**名前と別名のどちらでも**書ける。 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
-- 展開先は **`shell:` の名前**（`shell:My Pictures`、`shell:Common Desktop`、`shell:My Pictures\Screenshots` など）で書く（既定の 18 件もこの表記）。 プロファイル直下のフォルダは OneDrive などへ移動できるため `%USERPROFILE%` の組み立てでは実際の場所にならず、シェル フォルダの名前は移動を吸収して実際の場所を返す（エクスプローラーのアドレス欄でも同じ場所が開く）。 `%USERPROFILE%` などの環境変数入りのパス・既知フォルダ名・`Environment.SpecialFolder` 名も受け付ける
+- **shell コマンド**（`shell:My Pictures`、`shell:Common Desktop`、`shell:My Pictures\Screenshots` など）で書く（既定の 18 件もこの表記）。 プロファイル直下のフォルダは OneDrive などへ移動できるため `%USERPROFILE%` の組み立てでは実際の場所にならず、シェル フォルダの名前は移動を吸収して実際の場所を返す（エクスプローラーのアドレス欄でも同じ場所が開く）。 shell コマンドが無効・空のときは**既定パスの目安**（`%USERPROFILE%\Downloads` などの環境変数入りのパス）を展開に使う
 - パスの一部に含められる（例: `{MyPictures}\SaveEvidence`）
 - 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い（規則は `Services.FolderAliasResolver`（App.Core）が単一所有する）、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
 - 設定値（`Settings.SaveFolderPath`）には別名のまま保存される

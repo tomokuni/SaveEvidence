@@ -138,42 +138,61 @@ public sealed class SettingsService : ISettingsService
         return new Settings();
     }
 
-    /// <summary>別名の展開先を環境変数表記へ読み替える（表記を変える前の設定ファイルをそのまま使えるようにする）。</summary>
+    /// <summary>別名の展開先を新しい表記へ読み替え、shell コマンドと既定パスを振り分ける。</summary>
     /// <param name="settings">読み込んだ設定。</param>
     /// <remarks>
-    /// 旧表記（<c>MyPictures</c> のような名前）は解決結果が同じであり、表記を揃えるためだけに読み替える。
+    /// <b>旧表記の読み替え</b>: 名前だけの表記（<c>MyPictures</c> など）と <c>%USERPROFILE%\…</c> のパスは
+    /// <c>shell:</c> 表記へ読み替える（解決結果は変わらない）。<br/>
+    /// <b>既定パスの目安への振り分け</b>: shell コマンドでない指定（利用者が入れた独自のパスなど）は
+    /// 「既定パスの目安」として扱い、<c>{...}</c> の展開に使う。<br/>
+    /// <b>shell コマンドが有効な項目</b>: 既定パスの目安は使わないため捨てる（設定ファイルへ記録しない）。
     /// 書き戻すのは次の <see cref="Save"/>（設定の変更・終了時）である。
     /// </remarks>
     private static void UpgradeFolderAliasTargets(Settings settings)
     {
         foreach (var alias in settings.FolderAliases)
         {
-            if (!FolderAliasDefaults.TryUpgradeOldTarget(alias.Target, out var upgraded))
+            if (FolderAliasDefaults.TryUpgradeOldTarget(alias.Target, out var upgraded))
             {
-                continue;
-            }
-
-            // 展開先が旧表記の項目だけ、名前と別名を既定へ揃える（利用者が足した別名は残す）
-            alias.Target = upgraded;
-            if (!FolderAliasDefaults.TryGetEntryByTarget(upgraded, out var entry))
-            {
-                continue;
-            }
-
-            alias.Name = entry.Name;
-            var merged = new Collection<string>();
-            foreach (var candidate in entry.Aliases.Concat(alias.Aliases))
-            {
-                var name = candidate?.Trim() ?? "";
-                if (name.Length > 0
-                    && !string.Equals(name, alias.Name, StringComparison.OrdinalIgnoreCase)
-                    && !merged.Contains(name, StringComparer.OrdinalIgnoreCase))
+                // 展開先が旧表記の項目だけ、名前と別名を既定へ揃える（利用者が足した別名は残す）
+                alias.Target = upgraded;
+                if (FolderAliasDefaults.TryGetEntryByTarget(upgraded, out var entry))
                 {
-                    merged.Add(name);
+                    alias.Name = entry.Name;
+                    var merged = new Collection<string>();
+                    foreach (var candidate in entry.Aliases.Concat(alias.Aliases))
+                    {
+                        var name = candidate?.Trim() ?? "";
+                        if (name.Length > 0
+                            && !string.Equals(name, alias.Name, StringComparison.OrdinalIgnoreCase)
+                            && !merged.Contains(name, StringComparer.OrdinalIgnoreCase))
+                        {
+                            merged.Add(name);
+                        }
+                    }
+
+                    alias.Aliases = merged;
                 }
             }
 
-            alias.Aliases = merged;
+            if (string.IsNullOrWhiteSpace(alias.Target))
+            {
+                continue;
+            }
+
+            if (FolderAliasResolver.IsValidShellCommand(alias.Target))
+            {
+                // shell コマンドが有効なら既定パスの目安は使わない（記録もしない）
+                alias.Path = null;
+                continue;
+            }
+
+            // shell コマンドでない指定は既定パスの目安として使う（シェル形式の綴りは残して直せるようにする）
+            if (!alias.Target.TrimStart().StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
+            {
+                alias.Path ??= alias.Target.Trim();
+                alias.Target = "";
+            }
         }
     }
 

@@ -319,8 +319,8 @@ internal static class SettingsPage
         {
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.Controls.Add(CreateColumnHeader("名前（別名はカンマ区切り）"), 0, 0);
-            table.Controls.Add(CreateColumnHeader("展開先（shell: の名前 / パス）"), 1, 0);
-            table.Controls.Add(CreateColumnHeader("既定パスの目安"), 2, 0);
+            table.Controls.Add(CreateColumnHeader("shell コマンド"), 1, 0);
+            table.Controls.Add(CreateColumnHeader("既定パスの目安（shell コマンドが無効なときだけ入力）"), 2, 0);
             table.Controls.Add(CreateColumnHeader("削除"), 3, 0);
         }
 
@@ -342,10 +342,10 @@ internal static class SettingsPage
                     var names = CreateAliasTextBox(alias.NamesText);
                     names.TextChanged += (_, _) => alias.NamesText = names.Text;
 
-                    // 「既定パスの目安」は実際に開く場所（入力に合わせて更新する）
+                    // 「既定パスの目安」は shell コマンドが有効なときは解決結果（入力不可）、無効なときは入力欄
                     var path = new Label
                     {
-                        Text = DescribeTarget(alias.Target),
+                        Text = alias.PathDisplayText,
                         AutoSize = true,
                         AutoEllipsis = true,
                         Font = AppStyles.SettingsHintFont,
@@ -354,12 +354,40 @@ internal static class SettingsPage
                         Margin = new Padding(2, 6, 2, 4),
                     };
 
-                    var target = CreateAliasTextBox(alias.Target);
-                    target.TextChanged += (_, _) =>
+                    var pathInput = CreateAliasTextBox(alias.Path ?? "");
+                    pathInput.TextChanged += (_, _) => alias.Path = pathInput.Text;
+
+                    void ApplyPathState()
                     {
-                        alias.Target = target.Text;
-                        path.Text = DescribeTarget(target.Text);
+                        var editable = alias.IsPathEditable;
+                        path.Visible = !editable;
+                        pathInput.Visible = editable;
+                        if (editable)
+                        {
+                            if (!string.Equals(pathInput.Text, alias.Path ?? "", StringComparison.Ordinal))
+                            {
+                                pathInput.Text = alias.Path ?? "";
+                            }
+                        }
+                        else
+                        {
+                            path.Text = alias.PathDisplayText;
+                        }
+                    }
+
+                    ApplyPathState();
+                    alias.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName is nameof(FolderAlias.IsPathEditable)
+                            or nameof(FolderAlias.PathDisplayText)
+                            or nameof(FolderAlias.Path))
+                        {
+                            ApplyPathState();
+                        }
                     };
+
+                    var target = CreateAliasTextBox(alias.Target);
+                    target.TextChanged += (_, _) => alias.Target = target.Text;
 
                     var remove = new Button
                     {
@@ -374,9 +402,21 @@ internal static class SettingsPage
                     };
                     remove.Click += (_, _) => aliases.Remove(alias);
 
+                    // 「既定パスの目安」の欄は解決結果と入力欄を重ねて置く（どちらか一方だけ表示する）
+                    var pathCell = new Panel
+                    {
+                        AutoSize = false,
+                        Height = pathInput.Height,
+                        Margin = new Padding(0),
+                    };
+                    pathCell.Controls.Add(path);
+                    pathCell.Controls.Add(pathInput);
+                    pathInput.Dock = DockStyle.Fill;
+                    path.Dock = DockStyle.Fill;
+
                     table.Controls.Add(names, 0, row);
                     table.Controls.Add(target, 1, row);
-                    table.Controls.Add(path, 2, row);
+                    table.Controls.Add(pathCell, 2, row);
                     table.Controls.Add(remove, 3, row);
                     row++;
                 }
@@ -420,15 +460,6 @@ internal static class SettingsPage
         Rebuild();
 
         return accordion;
-    }
-
-    /// <summary>展開先を実際のフォルダのパス（表の「既定パスの目安」）へ変換する。</summary>
-    /// <param name="target">展開先の指定（<c>shell:</c> の名前や環境変数入りのパス）。</param>
-    /// <returns>解決したパス。 解決できない場合はその旨。</returns>
-    private static string DescribeTarget(string target)
-    {
-        var resolved = FolderAliasResolver.ResolveTarget(target);
-        return resolved.Length == 0 ? "(解決できません)" : FolderAliasResolver.ShortenPath(resolved);
     }
 
     /// <summary>別名の表の見出しを作る。</summary>

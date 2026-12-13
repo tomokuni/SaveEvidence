@@ -11,7 +11,6 @@
              x:DataType="vm:MainViewModel">
     <UserControl.Resources>
         <converters:EnumToDisplayNameConverter x:Key="EnumToDisplayNameConverter"/>
-        <converters:FolderAliasTargetPathConverter x:Key="FolderAliasTargetPathConverter"/>
     </UserControl.Resources>
     <UserControl.Styles>
         <!-- 保存先フォルダのバリデーションエラー時に枠線を赤くする（フォーカス・ホバー状態でもテーマスタイルに優先する） -->
@@ -103,10 +102,10 @@
                                     <TextBlock Grid.Column="0" Text="名前（別名はカンマ区切り）" FontSize="11"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                                    <TextBlock Grid.Column="1" Text="展開先（shell: の名前 / パス）" FontSize="11"
+                                    <TextBlock Grid.Column="1" Text="shell コマンド（shell:My Pictures など）" FontSize="11"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                                    <TextBlock Grid.Column="2" Text="既定パスの目安" FontSize="11"
+                                    <TextBlock Grid.Column="2" Text="既定パスの目安（shell コマンドが無効なときだけ入力）" FontSize="11"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                                     <TextBlock Grid.Column="3" Text="削除" Width="52" FontSize="11"
@@ -121,11 +120,17 @@
                                                          VerticalContentAlignment="Center"/>
                                                 <TextBox Grid.Column="1" Text="{Binding Target}" FontSize="11"
                                                          VerticalContentAlignment="Center"/>
-                                                <!-- 実際に開く場所（解決できないときはその旨） -->
-                                                <TextBlock Grid.Column="2" FontSize="11" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           Text="{Binding Target, Converter={StaticResource FolderAliasTargetPathConverter}}"
-                                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                                <!-- shell コマンドが無効なときだけ入力できる（有効なときは解決結果を出す） -->
+                                                <Grid Grid.Column="2">
+                                                    <TextBox Text="{Binding Path}" FontSize="11"
+                                                             VerticalContentAlignment="Center"
+                                                             IsVisible="{Binding IsPathEditable}"/>
+                                                    <TextBlock Text="{Binding PathDisplayText}" FontSize="11"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               IsVisible="{Binding IsPathReadOnly}"
+                                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </Grid>
                                                 <Button Grid.Column="3" Content="削除" Width="52" Margin="1"
                                                         Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
                                             </Grid>

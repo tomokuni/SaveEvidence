@@ -270,20 +270,60 @@ internal static class SettingsPage
             table.Children.Clear();
             table.Children.Add(CreateRow(
                 Header("名前（別名はカンマ区切り）"),
-                Header("展開先（shell: の名前 / パス）"),
-                Header("既定パスの目安"),
+                Header("shell コマンド"),
+                Header("既定パスの目安（shell コマンドが無効なときだけ入力）"),
                 Header("削除")));
 
             foreach (var alias in aliases.ToList())
             {
-                // 「既定パスの目安」は実際に開く場所（入力に合わせて更新する）
-                var path = new TextBlock
+                // 「既定パスの目安」は shell コマンドが有効なときは解決結果（入力不可）、無効なときは入力欄
+                var pathText = new TextBlock
                 {
-                    Text = DescribeTarget(alias.Target),
+                    Text = alias.PathDisplayText,
                     FontSize = SettingsMetrics.HintFontSize,
                     Opacity = 0.75,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center,
+                };
+                var pathInput = new TextBox
+                {
+                    Text = alias.Path ?? "",
+                    FontSize = SettingsMetrics.HintFontSize,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                pathInput.TextChanged += (_, _) => alias.Path = pathInput.Text;
+
+                var pathCell = new Grid();
+                pathCell.Children.Add(pathText);
+                pathCell.Children.Add(pathInput);
+
+                void ApplyPathState()
+                {
+                    var editable = alias.IsPathEditable;
+                    pathText.Visibility = editable ? Visibility.Collapsed : Visibility.Visible;
+                    pathInput.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
+                    if (editable)
+                    {
+                        if (!string.Equals(pathInput.Text, alias.Path ?? "", StringComparison.Ordinal))
+                        {
+                            pathInput.Text = alias.Path ?? "";
+                        }
+                    }
+                    else
+                    {
+                        pathText.Text = alias.PathDisplayText;
+                    }
+                }
+
+                ApplyPathState();
+                alias.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName is nameof(FolderAlias.IsPathEditable)
+                        or nameof(FolderAlias.PathDisplayText)
+                        or nameof(FolderAlias.Path))
+                    {
+                        ApplyPathState();
+                    }
                 };
 
                 var remove = new Button
@@ -296,12 +336,8 @@ internal static class SettingsPage
 
                 table.Children.Add(CreateRow(
                     Cell(alias.NamesText, text => alias.NamesText = text),
-                    Cell(alias.Target, text =>
-                    {
-                        alias.Target = text;
-                        path.Text = DescribeTarget(text);
-                    }),
-                    path,
+                    Cell(alias.Target, text => alias.Target = text),
+                    pathCell,
                     remove));
             }
         }
@@ -338,15 +374,6 @@ internal static class SettingsPage
             Margin = new Thickness(0, 8, 0, 0),
             Content = new StackPanel { Spacing = 4, Children = { table, add, hint } },
         };
-    }
-
-    /// <summary>展開先を実際のフォルダのパス（表の「既定パスの目安」）へ変換する。</summary>
-    /// <param name="target">展開先の指定（<c>shell:</c> の名前や環境変数入りのパス）。</param>
-    /// <returns>解決したパス。 解決できない場合はその旨。</returns>
-    private static string DescribeTarget(string target)
-    {
-        var resolved = FolderAliasResolver.ResolveTarget(target);
-        return resolved.Length == 0 ? "(解決できません)" : FolderAliasResolver.ShortenPath(resolved);
     }
 
     /// <summary>画像のセクションを生成する。</summary>

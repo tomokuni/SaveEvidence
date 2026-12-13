@@ -7,9 +7,9 @@ namespace EsUtil.SaveEvidence.App.Core.Models;
 /// <remarks>
 /// <b>使い方</b>: <see cref="Name"/> と <see cref="Aliases"/> のどれも、<c>{...}</c> で囲んで保存先フォルダへ書ける
 /// （例: <c>{MyPictures}\SaveEvidence</c>）。<br/>
-/// <b>展開先</b>: <see cref="Target"/> が決める。 <see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> 等）か、
-/// <c>%USERPROFILE%\Downloads</c> のような環境変数入りのパスを書ける（解決は
-/// <see cref="Services.FolderAliasResolver.ResolveTarget"/> が単一所有する）。<br/>
+/// <b>展開先</b>: <see cref="Target"/>（shell コマンド）を優先し、解決できない（無効・空の）ときだけ
+/// <see cref="Path"/>（既定パスの目安）を使う。 解決の規則は
+/// <see cref="Services.FolderAliasResolver"/> が単一所有する。<br/>
 /// <b>設定での編集</b>: 一覧は設定ファイル（<c>FolderAliases</c>）と設定ページの表で追加・編集・削除できる。
 /// </remarks>
 public sealed partial class FolderAlias : ObservableObject
@@ -21,9 +21,74 @@ public sealed partial class FolderAlias : ObservableObject
     [ObservableProperty]
     private string _name = "";
 
-    /// <summary>展開先（<see cref="Environment.SpecialFolder"/> の名前、または環境変数入りのパス）を取得または設定する。</summary>
+    /// <summary>展開先の shell コマンド（<c>shell:My Pictures</c> など）を取得または設定する。</summary>
+    /// <remarks>
+    /// 有効な shell コマンドのときは <see cref="Path"/> を使わない（表の「既定パスの目安」は入力できず、
+    /// 設定ファイルにも記録しない）。 無効・空のときは <see cref="Path"/> を展開に使う。
+    /// </remarks>
     [ObservableProperty]
     private string _target = "";
+
+    /// <summary>shell コマンドが無効なときに展開へ使うパス（既定パスの目安）を取得または設定する。</summary>
+    /// <value>shell コマンドが有効なときは <see langword="null"/>（設定ファイルへ記録しない）。</value>
+    /// <remarks>
+    /// 設定ページの「既定パスの目安」の入力欄と対応する。 環境変数入りのパス・
+    /// <see cref="Environment.SpecialFolder"/> の名前・名前 + サブフォルダを書ける。
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Path
+    {
+        get => field;
+        set
+        {
+            if (!SetProperty(ref field, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(PathDisplayText));
+        }
+    }
+
+    /// <summary><see cref="Path"/> を入力できるかどうか（shell コマンドが無効なときだけ編集できる）。</summary>
+    [JsonIgnore]
+    public bool IsPathEditable => !Services.FolderAliasResolver.IsValidShellCommand(Target);
+
+    /// <summary><see cref="Path"/> を入力できないかどうか（表の入力欄の IsEnabled 用）。</summary>
+    [JsonIgnore]
+    public bool IsPathReadOnly => !IsPathEditable;
+
+    /// <summary>表の「既定パスの目安」に出す文字列を取得する。</summary>
+    /// <value>
+    /// shell コマンドが有効なときは解決結果を環境変数表記へ短くした文字列。 無効なときは空
+    /// （その欄は <see cref="Path"/> の入力欄になる）。
+    /// </value>
+    [JsonIgnore]
+    public string PathDisplayText
+    {
+        get
+        {
+            var resolved = Services.FolderAliasResolver.ResolveShell(Target);
+            return resolved.Length == 0 ? "" : Services.FolderAliasResolver.ShortenPath(resolved);
+        }
+    }
+
+    /// <summary>shell コマンドが変わったときに、表の「既定パスの目安」の状態を作り直す。</summary>
+    /// <param name="value">新しい shell コマンド。</param>
+    /// <remarks>
+    /// <b>有効になったら <see cref="Path"/> を捨てる</b>: 使わない値であり、設定ファイルにも記録しない。
+    /// </remarks>
+    partial void OnTargetChanged(string value)
+    {
+        if (Services.FolderAliasResolver.IsValidShellCommand(value))
+        {
+            Path = null;
+        }
+
+        OnPropertyChanged(nameof(IsPathEditable));
+        OnPropertyChanged(nameof(IsPathReadOnly));
+        OnPropertyChanged(nameof(PathDisplayText));
+    }
 
     /// <summary>別名（<see cref="Name"/> 以外に <c>{...}</c> で使える名前）を取得または設定する。</summary>
     /// <remarks>設定ファイルでは配列として保存する（<see cref="AliasesText"/> は画面の入力欄のための表記である）。</remarks>

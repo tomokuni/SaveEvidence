@@ -146,7 +146,7 @@ buildScript\publish_AvaloniaUI.bat
 保存先フォルダには別名（`{名前}`）を使用できます（大文字小文字を区別しない）。 別名の一覧と展開先は設定ページの「フォルダの別名」と設定ファイルの `FolderAliases` で追加・編集・削除でき、`{MyPictures}` は既定の一覧に含まれます。
 
 - 例: `{MyPictures}\SaveEvidence` → `C:\Users\<ユーザー名>\Pictures\SaveEvidence`（OneDrive へ移動している場合はその配下）
-- 展開先は **`shell:` の名前**（`shell:My Pictures`、`shell:Common Desktop` など）で書く。 OneDrive などへ移動したフォルダも実際の場所へ解決される（`%USERPROFILE%` などの環境変数入りのパスも受け付ける）
+- **shell コマンド**（`shell:My Pictures` など）で書く。 OneDrive などへ移動したフォルダも実際の場所へ解決される。 shell コマンドが無効・空のときは「既定パスの目安」（`%USERPROFILE%` などの環境変数入りのパス）を展開に使う
 - フォルダが存在しない場合は保存時に自動的に作成されます。
 - 存在しないパスは設定画面のテキストボックス枠が赤くなります。
 
@@ -172,7 +172,7 @@ buildScript\publish_AvaloniaUI.bat
 | `Ctrl+S` | 画像を保存 |
 | `Ctrl+C` | 画像をクリップボードにコピー |
 | `Ctrl+V` | クリップボードから貼り付け |
-| `Ctrl+Z` | 元に戻す（注釈の編集中は注釈の変更を戻す） |
+| `Ctrl+Z` | 元に戻す（注釈の追加・変更・削除・本文の書式を先に戻し、尽きたら画像の変更（撮影・切り出し・貼り付け）を戻す） |
 | `Ctrl+Y` | 元に戻すを取り消す（やり直し。 注釈の編集中は注釈の変更をやり直す） |
 | `Ctrl+R` | 切り出し |
 | `Ctrl+=` / `Ctrl+Add` | ズームイン |

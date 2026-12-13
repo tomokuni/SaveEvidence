@@ -119,7 +119,7 @@ public static class FolderAliasResolver
         var result = path;
         foreach (var alias in aliases)
         {
-            var target = ResolveTarget(alias.Target);
+            var target = ResolveAlias(alias);
             if (string.IsNullOrEmpty(target))
             {
                 continue;
@@ -132,6 +132,55 @@ public static class FolderAliasResolver
         }
 
         return result;
+    }
+
+    /// <summary>別名の展開先を解決する（shell コマンドを優先し、無効なら既定パスの目安を使う）。</summary>
+    /// <param name="alias">対象の別名。</param>
+    /// <returns>解決したパス。 どちらも解決できない場合は空文字。</returns>
+    /// <remarks>
+    /// <b>shell コマンドを優先する理由</b>: プロファイル直下のフォルダは OneDrive などへ移動でき、
+    /// パスの組み立てでは実際の場所にならない（<c>shell:My Pictures</c> は移動を吸収する）。<br/>
+    /// <b>既定パスの目安へ落とす理由</b>: shell コマンドが無効・空のときも <c>{...}</c> を展開できるようにする
+    /// （設定ページの「既定パスの目安」に入力した値を使う）。
+    /// </remarks>
+    public static string ResolveAlias(FolderAlias alias)
+    {
+        ArgumentNullException.ThrowIfNull(alias);
+
+        var shell = ResolveShell(alias.Target);
+        return shell.Length > 0 ? shell : ResolveTarget(alias.Path);
+    }
+
+    /// <summary>shell コマンドが有効かどうかを判定する。</summary>
+    /// <param name="command"><c>shell:</c> で始まる指定。</param>
+    /// <returns>名前が分かり、実在のフォルダへ解決できた場合は <see langword="true"/>。</returns>
+    public static bool IsValidShellCommand(string? command) => ResolveShell(command).Length > 0;
+
+    /// <summary>shell コマンド（<c>shell:My Pictures</c> など）を実在のフォルダのパスへ解決する。</summary>
+    /// <param name="command">shell コマンド。 名前の後ろへサブフォルダを続けられる。</param>
+    /// <returns>解決したパス。 shell コマンドでない・名前が分からない・解決できない場合は空文字。</returns>
+    public static string ResolveShell(string? command)
+    {
+        var text = command?.Trim() ?? "";
+        if (text.Length == 0 || !text.StartsWith(ShellPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return "";
+        }
+
+        var inner = text[ShellPrefix.Length..].Trim();
+        var innerSeparator = inner.IndexOfAny(s_separators);
+        var shellName = (innerSeparator > 0 ? inner[..innerSeparator] : inner).Trim();
+        var shellRest = innerSeparator > 0 ? inner[innerSeparator..] : "";
+
+        if (!s_shellFolders.TryGetValue(shellName, out var mapped))
+        {
+            return "";
+        }
+
+        var shellPath = ResolveTarget(mapped);
+        return shellPath.Length == 0
+            ? ""
+            : TrimTrailingSeparator(shellPath + shellRest.Replace('/', Path.DirectorySeparatorChar));
     }
 
     /// <summary>展開先の指定を実際のフォルダのパスへ解決する。</summary>
@@ -160,18 +209,7 @@ public static class FolderAliasResolver
         // 1) shell: 名前はシェル フォルダ（実在の場所）へ置き換える（後ろのサブフォルダも続く）
         if (text.StartsWith(ShellPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            var inner = text[ShellPrefix.Length..].Trim();
-            var innerSeparator = inner.IndexOfAny(s_separators);
-            var shellName = (innerSeparator > 0 ? inner[..innerSeparator] : inner).Trim();
-            var shellRest = innerSeparator > 0 ? inner[innerSeparator..] : "";
-
-            if (!s_shellFolders.TryGetValue(shellName, out var mapped))
-            {
-                return "";
-            }
-
-            var shellPath = ResolveTarget(mapped);
-            return shellPath.Length == 0 ? "" : TrimTrailingSeparator(shellPath + shellRest.Replace('/', Path.DirectorySeparatorChar));
+            return ResolveShell(text);
         }
 
         // 2) 環境変数を展開する（未定義の変数が残ったら解決しない）

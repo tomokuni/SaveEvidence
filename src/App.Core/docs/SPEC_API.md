@@ -122,7 +122,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 - 排他制御（`Lock`）によりスレッドセーフな読み書きを保証します。
 - **設定ファイルが無い場合は起動時に既定値で作成します**（初回起動から全項目がファイルに揃う）。 読めない既存ファイルは上書きしません（一時的な読み取り失敗で利用者の設定を失わないため）。
-- 別名の展開先が旧表記（`MyPictures` などの名前）なら、読み込み時に環境変数表記へ読み替えます（§41）。
+- 別名の展開先が旧表記（`MyPictures` などの名前）なら、読み込み時に `shell:` 表記へ読み替えます。 shell コマンドでない指定（独自のパス）は「既定パスの目安」へ移します（§41）。
 - 読み込みの失敗は握りつぶし、既定値で続行します（設定ファイル破損で起動できなくならないようにするため）。
 - **書き込みの失敗は `SaveFailed` で通知します**（例外にしない）。 記録（ログ）はホスト（アプリ）が行います（[`.github/例外処理規約.md`](../../../.github/例外処理規約.md) §4）。 イベントは排他制御の外で発火するため、ハンドラーから `Save()` を呼んでもデッドロックしません。
 - `SaveFailedEventArgs` は `Error`（例外）と `FilePath`（保存しようとしたパス）を持ちます。 設定と画像の保存が同じ型を使います。
@@ -728,11 +728,13 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 ## 41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）
 
-**保存先フォルダのパスで `{名前}` として使う別名**を表します（例: `{MyPictures}\SaveEvidence`）。 名前と別名（併記できる表記）のどれも `{...}` で囲んで書け、展開先（`Target`）が実際のフォルダを決めます。
+**保存先フォルダのパスで `{名前}` として使う別名**を表します（例: `{MyPictures}\SaveEvidence`）。 名前と別名（併記できる表記）のどれも `{...}` で囲んで書け、**shell コマンド（`Target`）を優先し、無効・空のときだけ既定パスの目安（`Path`）**を使います。
 
 | メンバー | 型 | 説明 |
 | --- | --- | --- |
-| `FolderAlias.Name` / `FolderAlias.Target` | `string` | 名前と展開先（`Environment.SpecialFolder` 名・既知フォルダ名・環境変数入りのパス。 §42） |
+| `FolderAlias.Name` / `FolderAlias.Target` | `string` | 名前と shell コマンド（`shell:My Pictures` など。 §42） |
+| `FolderAlias.Path` | `string?` | 既定パスの目安（shell コマンドが無効・空のときに展開へ使うパス）。 **shell コマンドが有効なときは `null`** で、設定ファイルへ記録しない（`WhenWritingNull`） |
+| `FolderAlias.IsPathEditable` / `IsPathReadOnly` / `PathDisplayText` | `bool` / `bool` / `string` | 表の「既定パスの目安」の状態（shell コマンドが有効なときは入力不可・解決結果を環境変数表記で表示）。 JSON へは保存しない |
 | `FolderAlias.Aliases` | `IList<string>` | 別名（`Name` 以外に `{...}` で使える表記）。 設定ファイルでは配列として保存する |
 | `FolderAlias.AliasesText` | `string` | 別名を 1 行（カンマ区切り）で読み書きする表記（JSON へは保存しない） |
 | `FolderAlias.NamesText` | `string` | 名前と別名を 1 行（カンマ区切り。 **先頭が名前**）で読み書きする表記（設定ページの表のセル用。 JSON へは保存しない） |
@@ -763,16 +765,16 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | PublicMusic, Public Music, Common Music, CommonMusic | `shell:CommonMusic` | `%PUBLIC%\Music` |
 | PublicVideos, Public Videos, Common Video, CommonVideo | `shell:CommonVideo` | `%PUBLIC%\Videos` |
 
-- **展開先は `shell:` の名前で書きます**（`shell:My Pictures` など）。 プロファイル直下のフォルダは OneDrive などへ移動できるため、`%USERPROFILE%\Pictures` のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。 シェル フォルダの名前は移動を吸収し、**エクスプローラーのアドレス欄へそのまま書いても同じ場所が開きます**。
-- **設定ページは 3 列**（名前 / 展開先 / 既定パスの目安）。 3 列目は解決した実際の場所を**環境変数表記へ短くして**出す（`%OneDrive%\Pictures` など。 解決には使わない表示専用の値であり、利用者名を含まないため別の PC とも見比べやすい。 解決できなければその旨を出す。 短縮は `FolderAliasResolver.ShortenPath` が単一所有する）。
-- **旧表記の読み替え**: 名前だけの表記（`MyPictures` など）と `%USERPROFILE%\…` のパスは、読み込み時に `shell:` 表記へ読み替えます（`FolderAliasDefaults.TryUpgradeOldTarget`。 解決結果は変わりません）。
+- **shell コマンドを優先します**（`shell:My Pictures` など）。 プロファイル直下のフォルダは OneDrive などへ移動できるため、`%USERPROFILE%\Pictures` のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。 シェル フォルダの名前は移動を吸収し、**エクスプローラーのアドレス欄へそのまま書いても同じ場所が開きます**。
+- **設定ページは 3 列**（名前 / shell コマンド / 既定パスの目安）。 **shell コマンドが有効なとき**、既定パスの目安は入力できず（解決結果を環境変数表記へ短くして表示）、設定ファイルにも記録しません。 **無効・空のとき**だけ入力でき、その値を `{...}` の展開に使います。 短縮は `FolderAliasResolver.ShortenPath` が単一所有します。
+- **旧表記の読み替え**: 名前だけの表記（`MyPictures` など）と `%USERPROFILE%\…` のパスは、読み込み時に `shell:` 表記へ読み替えます（`FolderAliasDefaults.TryUpgradeOldTarget`。 解決結果は変わりません）。 **shell コマンドでない指定**（利用者が入れた独自のパス）は既定パスの目安へ移します。
 - **一覧は設定ファイル（`Settings.FolderAliases`）と設定ページの表の両方で編集できます**（追加・編集・削除）。 空の一覧にすると、`{...}` はすべて展開されません（`{MyPictures}` もそのまま残ります）。
 - **設定ファイルに別名を書く例**:
 
 ```json
 "FolderAliases": [
   { "Name": "Pictures", "Target": "shell:My Pictures", "Aliases": ["My Pictures", "MyPictures"] },
-  { "Name": "Works", "Target": "D:\\Work\\Images", "Aliases": ["WorkImages"] }
+  { "Name": "Works", "Target": "shell:No Such Folder", "Path": "D:\\Work\\Images", "Aliases": ["WorkImages"] }
 ]
 ```
 
@@ -783,10 +785,14 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | メンバー | 説明 |
 | --- | --- |
 | `Resolve(string path, IEnumerable<FolderAlias>? aliases)` | パス中の `{名前}` / `{別名}` を展開先へ置き換える（大文字小文字は区別しない。 知らない名前はそのまま残す） |
-| `ResolveTarget(string? target)` | 展開先の指定をパスへ解決する（末尾の区切りは除く） |
+| `ResolveAlias(FolderAlias alias)` | 別名の展開先を解決する（shell コマンドを優先し、無効・空なら既定パスの目安） |
+| `IsValidShellCommand(string? command)` | shell コマンドが有効かどうか（名前が分かり、実在のフォルダへ解決できる） |
+| `ResolveShell(string? command)` | shell コマンド（`shell:My Pictures` など）をパスへ解決する（無効なら空） |
+| `ResolveTarget(string? target)` | パスの指定（環境変数入り・`SpecialFolder` 名・`shell:`）をパスへ解決する（末尾の区切りは除く） |
 | `ShortenPath(string path)` | パスを環境変数表記へ短くする（画面に出す目安用。 解決には使わない） |
 
-- **解決の順序**: `shell:` の名前（`shell:My Pictures` など）→ 環境変数の展開（`%USERPROFILE%\Pictures` など）→ 既知フォルダ名（`Downloads` / `OneDrive`。 手書きの場合）→ `Environment.SpecialFolder` の名前（`MyPictures` など。 手書きの場合）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
+- **別名の解決**: shell コマンド（`shell:My Pictures` など）が有効ならその結果、無効・空なら**既定パスの目安**（`%USERPROFILE%\Downloads` など）を使います。 どちらも解決できなければ `{名前}` は展開されません。
+- **パスの解決の順序**: 環境変数の展開 → 既知フォルダ名（`Downloads` / `OneDrive`）→ `Environment.SpecialFolder` の名前（`MyPictures` など）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
 - **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。
 - **プロファイル直下の名前を寄せる理由**: `%USERPROFILE%\Pictures` は OneDrive などへ移動すると実在しない（実際のピクチャは `%USERPROFILE%\OneDrive\Pictures` にある）。 名前（Desktop / Documents / Pictures / Music / Videos）を見て `Environment.GetFolderPath` から実際の場所を引き直す。
 - **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは `Native.WinKnownFolder`（`SHGetKnownFolderPath`）が取得します。

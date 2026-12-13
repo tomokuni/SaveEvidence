@@ -31,7 +31,17 @@ public class SettingsRoundTripTests
         var json = Serialize(new Settings());
 
         Assert.NotEmpty(s_properties);
-        Assert.All(s_properties, property => Assert.Contains($"\"{property.Name}\"", json, StringComparison.Ordinal));
+        var settings = new Settings();
+        Assert.All(s_properties, property =>
+        {
+            // null の項目は設定ファイルへ記録しない（既定の別名の「既定パスの目安」など）
+            if (property.GetValue(settings) is null)
+            {
+                return;
+            }
+
+            Assert.Contains($"\"{property.Name}\"", json, StringComparison.Ordinal);
+        });
     }
 
     [Fact]
