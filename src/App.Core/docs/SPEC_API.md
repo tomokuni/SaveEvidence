@@ -742,29 +742,29 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 既定の 18 件（設定ファイルにキーが無い場合に使う）:
 
-| 名前（別名はカンマ区切り） | 展開先（`shell:`） | 既定パスの目安（実際の場所の例） |
+| 名前（別名はカンマ区切り） | 展開先（`shell:`） | 既定パスの目安（環境変数表記） |
 | --- | --- | --- |
-| Desktop | `shell:Desktop` | `C:\Users\<ユーザー名>\Desktop` |
-| Documents, Personal | `shell:Personal` | `C:\Users\<ユーザー名>\Documents` |
-| Downloads | `shell:Downloads` | `C:\Users\<ユーザー名>\Downloads` |
-| Pictures, My Pictures, MyPictures | `shell:My Pictures` | `C:\Users\<ユーザー名>\Pictures` |
-| Screenshots | `shell:My Pictures\Screenshots` | `…\Pictures\Screenshots` |
-| Camera Roll | `shell:My Pictures\Camera Roll` | `…\Pictures\Camera Roll` |
-| SavedPictures, Saved Pictures | `shell:My Pictures\Saved Pictures` | `…\Pictures\Saved Pictures` |
-| Music, My Music, MyMusic | `shell:My Music` | `C:\Users\<ユーザー名>\Music` |
-| Video, My Video, MyVideo | `shell:My Video` | `C:\Users\<ユーザー名>\Videos` |
-| Captures | `shell:My Video\Captures` | `…\Videos\Captures` |
-| OneDrive | `shell:OneDrive` | `C:\Users\<ユーザー名>\OneDrive` |
-| Public | `shell:Public` | `C:\Users\Public` |
-| PublicDesktop, Public Desktop, Common Desktop, CommonDesktop | `shell:Common Desktop` | `C:\Users\Public\Desktop` |
-| PublicDocuments, Public Documents, Common Documents, CommonDocuments | `shell:Common Documents` | `C:\Users\Public\Documents` |
-| PublicDownloads, Public Downloads, Common Downloads, CommonDownloads | `shell:Public\Downloads` | `C:\Users\Public\Downloads` |
-| PublicPictures, Public Pictures, Common Pictures, CommonPictures | `shell:CommonPictures` | `C:\Users\Public\Pictures` |
-| PublicMusic, Public Music, Common Music, CommonMusic | `shell:CommonMusic` | `C:\Users\Public\Music` |
-| PublicVideos, Public Videos, Common Video, CommonVideo | `shell:CommonVideo` | `C:\Users\Public\Videos` |
+| Desktop | `shell:Desktop` | `%USERPROFILE%\Desktop`（OneDrive へ移動していれば `%OneDrive%\Desktop`） |
+| Documents, Personal | `shell:Personal` | `%USERPROFILE%\Documents` |
+| Downloads | `shell:Downloads` | `%USERPROFILE%\Downloads` |
+| Pictures, My Pictures, MyPictures | `shell:My Pictures` | `%USERPROFILE%\Pictures` |
+| Screenshots | `shell:My Pictures\Screenshots` | `%USERPROFILE%\Pictures\Screenshots` |
+| Camera Roll | `shell:My Pictures\Camera Roll` | `%USERPROFILE%\Pictures\Camera Roll` |
+| SavedPictures, Saved Pictures | `shell:My Pictures\Saved Pictures` | `%USERPROFILE%\Pictures\Saved Pictures` |
+| Music, My Music, MyMusic | `shell:My Music` | `%USERPROFILE%\Music` |
+| Video, My Video, MyVideo | `shell:My Video` | `%USERPROFILE%\Videos` |
+| Captures | `shell:My Video\Captures` | `%USERPROFILE%\Videos\Captures` |
+| OneDrive | `shell:OneDrive` | `%OneDrive%` |
+| Public | `shell:Public` | `%PUBLIC%` |
+| PublicDesktop, Public Desktop, Common Desktop, CommonDesktop | `shell:Common Desktop` | `%PUBLIC%\Desktop` |
+| PublicDocuments, Public Documents, Common Documents, CommonDocuments | `shell:Common Documents` | `%PUBLIC%\Documents` |
+| PublicDownloads, Public Downloads, Common Downloads, CommonDownloads | `shell:Public\Downloads` | `%PUBLIC%\Downloads` |
+| PublicPictures, Public Pictures, Common Pictures, CommonPictures | `shell:CommonPictures` | `%PUBLIC%\Pictures` |
+| PublicMusic, Public Music, Common Music, CommonMusic | `shell:CommonMusic` | `%PUBLIC%\Music` |
+| PublicVideos, Public Videos, Common Video, CommonVideo | `shell:CommonVideo` | `%PUBLIC%\Videos` |
 
 - **展開先は `shell:` の名前で書きます**（`shell:My Pictures` など）。 プロファイル直下のフォルダは OneDrive などへ移動できるため、`%USERPROFILE%\Pictures` のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。 シェル フォルダの名前は移動を吸収し、**エクスプローラーのアドレス欄へそのまま書いても同じ場所が開きます**。
-- **設定ページは 3 列**（名前 / 展開先 / 既定パスの目安）。 3 列目は解決した**実際の場所**を出す（設定した値がどこを指すかが分かる。 解決できなければその旨を出す）。
+- **設定ページは 3 列**（名前 / 展開先 / 既定パスの目安）。 3 列目は解決した実際の場所を**環境変数表記へ短くして**出す（`%OneDrive%\Pictures` など。 解決には使わない表示専用の値であり、利用者名を含まないため別の PC とも見比べやすい。 解決できなければその旨を出す。 短縮は `FolderAliasResolver.ShortenPath` が単一所有する）。
 - **旧表記の読み替え**: 名前だけの表記（`MyPictures` など）と `%USERPROFILE%\…` のパスは、読み込み時に `shell:` 表記へ読み替えます（`FolderAliasDefaults.TryUpgradeOldTarget`。 解決結果は変わりません）。
 - **一覧は設定ファイル（`Settings.FolderAliases`）と設定ページの表の両方で編集できます**（追加・編集・削除）。 空の一覧にすると、`{...}` はすべて展開されません（`{MyPictures}` もそのまま残ります）。
 - **設定ファイルに別名を書く例**:
@@ -784,6 +784,7 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | --- | --- |
 | `Resolve(string path, IEnumerable<FolderAlias>? aliases)` | パス中の `{名前}` / `{別名}` を展開先へ置き換える（大文字小文字は区別しない。 知らない名前はそのまま残す） |
 | `ResolveTarget(string? target)` | 展開先の指定をパスへ解決する（末尾の区切りは除く） |
+| `ShortenPath(string path)` | パスを環境変数表記へ短くする（画面に出す目安用。 解決には使わない） |
 
 - **解決の順序**: `shell:` の名前（`shell:My Pictures` など）→ 環境変数の展開（`%USERPROFILE%\Pictures` など）→ 既知フォルダ名（`Downloads` / `OneDrive`。 手書きの場合）→ `Environment.SpecialFolder` の名前（`MyPictures` など。 手書きの場合）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
 - **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。

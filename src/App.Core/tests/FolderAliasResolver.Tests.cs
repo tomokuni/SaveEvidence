@@ -124,6 +124,46 @@ public class FolderAliasResolverTests
     }
 
     [Fact]
+    internal void パスは環境変数表記へ短くする()
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var publicFolder = Environment.GetEnvironmentVariable("PUBLIC");
+
+        Assert.Equal(@"%USERPROFILE%\Documents", FolderAliasResolver.ShortenPath(Path.Combine(profile, "Documents")));
+        Assert.Equal("%USERPROFILE%", FolderAliasResolver.ShortenPath(profile));
+
+        if (!string.IsNullOrEmpty(publicFolder))
+        {
+            Assert.Equal(@"%PUBLIC%\Desktop", FolderAliasResolver.ShortenPath(Path.Combine(publicFolder, "Desktop")));
+        }
+
+        // どの変数にも当てはまらない場所はそのまま返す
+        Assert.Equal(@"D:\images", FolderAliasResolver.ShortenPath(@"D:\images"));
+    }
+
+    [Fact]
+    internal void パスの短縮はより具体的な環境変数を優先する()
+    {
+        var oneDrive = Environment.GetEnvironmentVariable("OneDrive");
+        if (string.IsNullOrEmpty(oneDrive))
+        {
+            return;
+        }
+
+        // OneDrive は %USERPROFILE% の下にあるが、短い表記は %OneDrive% を使う
+        Assert.Equal(@"%OneDrive%\Pictures", FolderAliasResolver.ShortenPath(Path.Combine(oneDrive, "Pictures")));
+    }
+
+    [Fact]
+    internal void 前方一致するだけの別名は短くしない()
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        // %USERPROFILE%Test のような別のフォルダを %USERPROFILE% と取り違えない
+        Assert.Equal(profile + "Test", FolderAliasResolver.ShortenPath(profile + "Test"));
+    }
+
+    [Fact]
     internal void 既定の一覧の展開先は実際の場所へ解決できる()
     {
         // 名前の綴り違い・解決できない名前（相対パスのまま残る）を既定値の追加時に検出する。

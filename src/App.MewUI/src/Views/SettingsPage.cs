@@ -300,7 +300,7 @@ internal static class SettingsPage
     private static string DescribeTarget(string target)
     {
         var resolved = FolderAliasResolver.ResolveTarget(target);
-        return resolved.Length == 0 ? "(解決できません)" : resolved;
+        return resolved.Length == 0 ? "(解決できません)" : FolderAliasResolver.ShortenPath(resolved);
     }
 
     /// <summary>画像設定のセクションを構築する。</summary>

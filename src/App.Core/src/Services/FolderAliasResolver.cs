@@ -11,13 +11,34 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <b>大文字小文字</b>: 名前は区別しない（<c>{mypictures}</c> も展開する）。<br/>
 /// <b>知らない名前</b>: 展開せずにそのまま残す（<c>{Foo}</c> は <c>{Foo}</c> のまま。 存在しないパスとして
 /// 設定ページの枠が赤くなるため、誤りに気付ける）。<br/>
-/// <b>展開先の書き方</b>: <c>%USERPROFILE%\Pictures</c> のような環境変数入りのパスを既定にする。
-/// 手書きの <see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> など）と Windows の既知フォルダ名も受け付ける。
+/// <b>展開先の書き方</b>: <c>shell:</c> の名前（<c>shell:My Pictures</c> など）を既定にする。 手書きの
+/// <see cref="Environment.SpecialFolder"/> の名前・Windows の既知フォルダ名・環境変数入りのパスも受け付ける。
 /// </remarks>
 public static class FolderAliasResolver
 {
     /// <summary>展開先の指定を区切る文字（<c>%USERPROFILE%\Pictures</c> のような「フォルダ + サブフォルダ」を分解する）。</summary>
     private static readonly char[] s_separators = ['\\', '/'];
+
+    /// <summary>パスを短く表すときに使う環境変数（長い値から順に照合する）。</summary>
+    /// <remarks>
+    /// <b>長い値から照合する理由</b>: <c>%OneDrive%</c> は <c>%USERPROFILE%</c> の下、<c>%LOCALAPPDATA%</c> は
+    /// <c>%USERPROFILE%\AppData\Local</c> の下にある。 短い値で先に置き換えると、より具体的な変数を使えず
+    /// 表示が長くなる（または意図しない表記になる）。
+    /// </remarks>
+    private static readonly string[] s_variableNames =
+    [
+        "OneDrive",
+        "OneDriveConsumer",
+        "OneDriveCommercial",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "USERPROFILE",
+        "PUBLIC",
+        "ProgramData",
+        "ProgramFiles(x86)",
+        "ProgramFiles",
+        "SystemRoot",
+    ];
 
     /// <summary>シェルの名前（<c>shell:</c> の後ろ）から、展開先の表記への対応。</summary>
     /// <remarks>
@@ -231,6 +252,46 @@ public static class FolderAliasResolver
             if (!string.IsNullOrEmpty(folderPath))
             {
                 return TrimTrailingSeparator(folderPath) + rest;
+            }
+        }
+
+        return path;
+    }
+
+    /// <summary>パスを環境変数表記へ短くする（画面に出す目安用。 解決には使わない）。</summary>
+    /// <param name="path">短くするパス（解決済みの絶対パス）。</param>
+    /// <returns>
+    /// 環境変数で置き換えた表記（<c>%USERPROFILE%\Pictures</c> など）。 どの変数にも当てはまらなければ入力をそのまま返す。
+    /// </returns>
+    /// <remarks>
+    /// <b>表示専用である理由</b>: 設定ページの「既定パスの目安」は利用者が場所を確かめるための値であり、
+    /// 保存・解決には使わない。 実パスのままだと利用者名が入って長く、別の PC の値と見比べにくい。
+    /// 短い表記でも同じ場所を指すことが分かるよう、環境変数の値を<b>長いものから</b>照合する。
+    /// </remarks>
+    public static string ShortenPath(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return path;
+        }
+
+        var candidates = s_variableNames
+            .Select(name => (Name: name, Value: Environment.GetEnvironmentVariable(name)?.TrimEnd(s_separators)))
+            .Where(candidate => !string.IsNullOrEmpty(candidate.Value))
+            .OrderByDescending(candidate => candidate.Value!.Length);
+
+        foreach (var (name, value) in candidates)
+        {
+            if (string.Equals(path, value, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"%{name}%";
+            }
+
+            if (path.Length > value!.Length
+                && path.StartsWith(value, StringComparison.OrdinalIgnoreCase)
+                && s_separators.Contains(path[value.Length]))
+            {
+                return $"%{name}%{path[value.Length..]}";
             }
         }
 
