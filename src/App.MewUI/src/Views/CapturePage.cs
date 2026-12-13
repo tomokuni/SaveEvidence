@@ -716,6 +716,29 @@ internal static class CapturePage
                 var isTextInput = focused is TextBox or ComboBox
                     || annotation.IsEditing
                     || annotation.IsStylePanelOpen;
+
+                // 元に戻す・やり直すは、注釈の履歴を先に戻し、尽きたら画像の履歴を戻す
+                // （本文の入力中は入力欄の標準の動作へ任せる）
+                if (e.ControlKey && e.Key is Key.Z or Key.Y)
+                {
+                    if (isTextInput)
+                    {
+                        return;
+                    }
+
+                    if (e.Key == Key.Z)
+                    {
+                        UndoEdit(annotation, services);
+                    }
+                    else
+                    {
+                        RedoEdit(annotation, services);
+                    }
+
+                    e.Handled = true;
+                    return;
+                }
+
                 if (e.ControlKey && !isTextInput)
                 {
                     if (e.Key == Key.C)
@@ -871,8 +894,8 @@ internal static class CapturePage
         Add("Clipboard - コピー", () => _ = viewModel.CopyToClipboardAsync(), () => viewModel.CanCopy, "Ctrl+C");
         Add("Clipboard - 貼り付け", () => _ = viewModel.PasteFromClipboardAsync(), () => viewModel.CanPaste, "Ctrl+V");
         AddSeparator();
-        Add("Image - 元に戻す", () => EditHistory.Undo(services.Main, services.UndoHistory), () => viewModel.HasPreviewImage, "Ctrl+Z");
-        Add("Image - 元に戻すを取り消す", () => EditHistory.Redo(services.Main, services.UndoHistory), () => viewModel.HasPreviewImage, "Ctrl+Y");
+        Add("Image - 元に戻す", () => UndoEdit(annotation, services), () => viewModel.HasPreviewImage, "Ctrl+Z");
+        Add("Image - 元に戻すを取り消す", () => RedoEdit(annotation, services), () => viewModel.HasPreviewImage, "Ctrl+Y");
         AddSeparator();
         // 撮影のショートカットはグローバル ホットキーの設定を表示する（キー処理はホットキーが担う）
         var hotKeys = services.Settings.Current;
@@ -1578,6 +1601,36 @@ internal static class CapturePage
     /// </remarks>
     private static double ResolveRenderScaling(FrameworkElement element)
         => DpiScaler.NormalizeScaling(DpiScaler.ToScaling(element.GetDpi()));
+    /// <summary>元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    /// <remarks>
+    /// <b>1 つの Ctrl+Z で連続して戻せる</b>ように、注釈の履歴を先に扱う（注釈は画像に属する）。
+    /// 注釈の履歴は注釈コントロール（EsUtil）が保持し、画像の複製を持たない（履歴を軽く保つ）。
+    /// </remarks>
+    private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        {
+            return;
+        }
+
+        EditHistory.Undo(services.Main, services.UndoHistory);
+    }
+
+    /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        {
+            return;
+        }
+
+        EditHistory.Redo(services.Main, services.UndoHistory);
+    }
+
     /// <summary>撮影結果をプレビューへ反映する（CaptureCompleted イベントのハンドラ）。</summary>
     /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（画像の所有者）。</param>

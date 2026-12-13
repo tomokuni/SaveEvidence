@@ -398,7 +398,7 @@ public sealed partial class CapturePage : UserControl
     /// <remarks>
     /// Ctrl + メニューのアクセラレータ文字（S/C/V/Z/Y/R）の組み合わせで動作する。<br/>
     /// Capture 系（スクリーン / ウィンドウ / 範囲選択）はグローバルホットキー（WM_HOTKEY）で動作するため対象外。<br/>
-    /// テキスト入力中（<see cref="FileNameTemplateBox"/> 等）はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視する。<br/>
+    /// テキスト入力中（<see cref="FileNameTemplateBox"/> 等）と注釈の本文の入力中はテキスト編集ショートカット（Ctrl+C/V/Z/Y）を優先するため無視する。<br/>
     /// Alt はメニュー展開用のため使用しない（Alt アクセラレータは Header の (_X) 削除で無効化済み）。<br/>
     /// 修飾キー判定は <see cref="IsCtrlShortcut"/> に委譲する（単体テスト対象）。
     /// </remarks>
@@ -410,10 +410,18 @@ public sealed partial class CapturePage : UserControl
         // テキスト入力中はテキスト編集ショートカットを優先する（Ctrl+C/V/Z/Y 等を横取りしない）。
         // 保存（Ctrl+S）は文字編集のショートカットではないため、入力中でも行う
         // （テンプレート欄へ入力した直後に保存できず、フォーカスを移す操作を強いるのを避ける）。
+        // 本文の入力中は、元に戻す・やり直すを入力欄（本文）の標準の動作へ任せる
+        // （ここで受け取るとアプリの履歴が動き、本文の入力を戻せない）
+        if (AnnotationEditor.IsEditing && e.Key is Key.Z or Key.Y)
+        {
+            return;
+        }
+
         if (e.Source is TextBox && e.Key != Key.S) return;
 
         // 注釈の本文を編集中は、本文の編集を優先する（コピー・切り取り・貼り付け・元に戻す・やり直す）。
         // 本文の編集中は、編集のショートカットをここで本文へ渡す（アプリの操作と取り違えない）。
+        // 元に戻す・やり直すは入力欄の標準の動作へ任せる（ここで横取りすると本文の入力が戻せない）。
         if (AnnotationEditor.IsEditing && e.Key is Key.C or Key.X or Key.V)
         {
             e.Handled = true;
@@ -462,13 +470,13 @@ public sealed partial class CapturePage : UserControl
                 e.Handled = true;
                 _ = PasteFromClipboardAsync();
                 break;
-            case Key.Z: // Image - 元に戻す
+            case Key.Z: // Image - 元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）
                 e.Handled = true;
-                RestoreUndo();
+                UndoEdit();
                 break;
             case Key.Y: // Image - 元に戻すを取り消す
                 e.Handled = true;
-                RestoreRedo();
+                RedoEdit();
                 break;
             case Key.R: // Crop - 切り出し（本文の編集中は使わない）
                 if (AnnotationEditor.IsEditing)
@@ -891,6 +899,33 @@ public sealed partial class CapturePage : UserControl
             _undoHistory.Push(image);
     }
 
+    /// <summary>元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <remarks>
+    /// <b>1 つの Ctrl+Z で連続して戻せる</b>ように、注釈の履歴を先に扱う（注釈は画像に属する）。
+    /// 注釈の履歴が尽きたら画像の履歴（キャプチャ・切り出し・貼り付け）を戻す。
+    /// 注釈の履歴は注釈コントロール（EsUtil）が保持し、画像の複製を持たない（履歴を軽く保つ）。
+    /// </remarks>
+    public void UndoEdit()
+    {
+        if (AnnotationEditor.Layer.CanUndo && AnnotationEditor.Layer.Undo())
+        {
+            return;
+        }
+
+        RestoreUndo();
+    }
+
+    /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    public void RedoEdit()
+    {
+        if (AnnotationEditor.Layer.CanRedo && AnnotationEditor.Layer.Redo())
+        {
+            return;
+        }
+
+        RestoreRedo();
+    }
+
     /// <summary>Undo スタックから画像を復元する（現在の画像は Redo スタックへ退避される）。</summary>
     public void RestoreUndo()
     {
@@ -938,10 +973,10 @@ public sealed partial class CapturePage : UserControl
     private void OnSaveButtonClick(object? sender, RoutedEventArgs e) => _ = _viewModel.SaveImageAsync();
     private void OnCopyButtonClick(object? sender, RoutedEventArgs e) => _ = _viewModel.CopyToClipboardAsync();
     private async void OnPasteButtonClick(object? sender, RoutedEventArgs e) => await PasteFromClipboardAsync();
-    private void OnUndoButtonClick(object? sender, RoutedEventArgs e) => RestoreUndo();
+    private void OnUndoButtonClick(object? sender, RoutedEventArgs e) => UndoEdit();
 
     /// <summary>Redo ボタンのクリック時に画像を Redo スタックから復元する。</summary>
-    private void OnRedoButtonClick(object? sender, RoutedEventArgs e) => RestoreRedo();
+    private void OnRedoButtonClick(object? sender, RoutedEventArgs e) => RedoEdit();
 
     /// <summary>ファイル名テンプレートのテキスト変更時に幅を自動調整する（TextChanged イベント）。</summary>
     /// <param name="sender">イベント送信元（TextBox）。</param>
@@ -1144,7 +1179,7 @@ public sealed partial class CapturePage : UserControl
         }
     }
 
-    private void OnUndoMenuClick(object? sender, RoutedEventArgs e) => RestoreUndo();
+    private void OnUndoMenuClick(object? sender, RoutedEventArgs e) => UndoEdit();
 
     /// <summary>メニューから保存済みの注釈ファイルを開く。</summary>
     /// <param name="sender">イベントの送信元。</param>
@@ -1253,7 +1288,7 @@ public sealed partial class CapturePage : UserControl
         _viewModel.StatusMessage = "注釈を開きました。";
     }
     /// <summary>メニュー「Image - 元に戻すの取り消し」のクリック時に画像を Redo スタックから復元する。</summary>
-    private void OnRedoMenuClick(object? sender, RoutedEventArgs e) => RestoreRedo();
+    private void OnRedoMenuClick(object? sender, RoutedEventArgs e) => RedoEdit();
 
     private void OnCaptureScreenClick(object? sender, RoutedEventArgs e)
         => StartCapture(CaptureType.ScreenSelect, s_logger.LogCaptureMenuScreen);

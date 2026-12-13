@@ -246,12 +246,27 @@ internal static class CapturePage
                 return;
             }
 
+            // 注釈の本文の入力中は、元に戻す・やり直すを入力欄（本文）の標準の動作へ任せる
+            // （ここで受け取るとアプリの履歴が動き、本文の入力を戻せない）
+            if (annotation is { IsEditing: true } && args.Key is VirtualKey.Z or VirtualKey.Y)
+            {
+                return;
+            }
+
             switch (args.Key)
             {
                 // 保存（文字編集のショートカットではないため、テンプレート入力中でも行う。
                 // コピー・貼り付けは、注釈の本文を編集中でなければアプリの操作として扱う）
                 case VirtualKey.S:
                     _ = viewModel.SaveImageAsync();
+                    args.Handled = true;
+                    return;
+                case VirtualKey.Z:
+                    UndoEdit(annotation, services);
+                    args.Handled = true;
+                    return;
+                case VirtualKey.Y:
+                    RedoEdit(annotation, services);
                     args.Handled = true;
                     return;
                 case VirtualKey.C:
@@ -269,6 +284,36 @@ internal static class CapturePage
                     return;
             }
         });
+    }
+
+    /// <summary>元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコア オブジェクト（画像の履歴の所有者）。</param>
+    /// <remarks>
+    /// <b>1 つの Ctrl+Z で連続して戻せる</b>ように、注釈の履歴を先に扱う（注釈は画像に属する）。
+    /// 注釈の履歴は注釈コントロール（EsUtil）が保持し、画像の複製を持たない（履歴を軽く保つ）。
+    /// </remarks>
+    private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        {
+            return;
+        }
+
+        EditHistory.Undo(services.Main, services.UndoHistory);
+    }
+
+    /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコア オブジェクト（画像の履歴の所有者）。</param>
+    private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services)
+    {
+        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        {
+            return;
+        }
+
+        EditHistory.Redo(services.Main, services.UndoHistory);
     }
 
     /// <summary>ツールバーを組み立てる。</summary>
@@ -583,8 +628,8 @@ internal static class CapturePage
         });
         var copy = CreateMenuItem("Clipboard - コピー", "Ctrl+C", () => _ = viewModel.CopyToClipboardAsync());
         var paste = CreateMenuItem("Clipboard - 貼り付け", "Ctrl+V", () => _ = PasteAsync(services));
-        var undo = CreateMenuItem("Image - 元に戻す", "Ctrl+Z", () => EditHistory.Undo(services.Main, services.UndoHistory));
-        var redo = CreateMenuItem("Image - 元に戻すを取り消す", "Ctrl+Y", () => EditHistory.Redo(services.Main, services.UndoHistory));
+        var undo = CreateMenuItem("Image - 元に戻す", "Ctrl+Z", () => UndoEdit(annotation, services));
+        var redo = CreateMenuItem("Image - 元に戻すを取り消す", "Ctrl+Y", () => RedoEdit(annotation, services));
         var screen = CreateMenuItem("Capture - スクリーン選択", "Ctrl+Shift+Q", () => CaptureFlow.Start(CaptureType.ScreenSelect, AppContext(), captureSession), CaptureIconFiles.ScreenSelect);
         var windowSelect = CreateMenuItem("Capture - ウィンドウ選択", "Ctrl+Shift+W", () => CaptureFlow.Start(CaptureType.WindowSelect, AppContext(), captureSession), CaptureIconFiles.WindowSelect);
         var area = CreateMenuItem("Capture - 範囲選択", "Ctrl+Shift+E", () => CaptureFlow.Start(CaptureType.AreaSelect, AppContext(), captureSession), CaptureIconFiles.AreaSelect);

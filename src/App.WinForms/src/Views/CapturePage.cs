@@ -844,8 +844,8 @@ internal static class CapturePage
             AddMenuItem(menuStrip, "コピー", "Ctrl+C", () => _ = viewModel.CopyToClipboardAsync());
             AddMenuItem(menuStrip, "貼り付け", "Ctrl+V", () => _ = PasteCoreAsync());
             menuStrip.Items.Add(new ToolStripSeparator());
-            AddMenuItem(menuStrip, "元に戻す", "Ctrl+Z", () => EditHistory.Undo(services.Main, services.UndoHistory, ApplyAppearance));
-            AddMenuItem(menuStrip, "元に戻すを取り消す", "Ctrl+Y", () => EditHistory.Redo(services.Main, services.UndoHistory, ApplyAppearance));
+            AddMenuItem(menuStrip, "元に戻す", "Ctrl+Z", () => UndoEdit(annotation, services, ApplyAppearance));
+            AddMenuItem(menuStrip, "元に戻すを取り消す", "Ctrl+Y", () => RedoEdit(annotation, services, ApplyAppearance));
             menuStrip.Items.Add(new ToolStripSeparator());
             // 撮影のショートカットはグローバル ホットキーの設定を表示する（キー処理はホットキーが担う）
             var hotKeys = settingsService.Current;
@@ -921,10 +921,10 @@ internal static class CapturePage
                     _ = PasteCoreAsync();
                     return true;
                 case Keys.Z:
-                    EditHistory.Undo(services.Main, services.UndoHistory, ApplyAppearance);
+                    UndoEdit(annotation, services, ApplyAppearance);
                     return true;
                 case Keys.Y:
-                    EditHistory.Redo(services.Main, services.UndoHistory, ApplyAppearance);
+                    RedoEdit(annotation, services, ApplyAppearance);
                     return true;
                 case Keys.R:
                     ToggleCrop();
@@ -936,11 +936,44 @@ internal static class CapturePage
 
         // テキスト入力中のコントロールにフォーカスがあるかどうか。
         // 入力中はページのショートカット（Ctrl+C/V/Z/Y）を横取りしない（文字編集を優先する）。
+        // 注釈の本文の編集中も同じ（入力欄は専用のコントロールであり、本文の取り消しを優先する）。
         bool IsTextInputFocused()
         {
             var focused = owner.ActiveControl;
-            return focused is TextBoxBase or ComboBox or NumericUpDown;
+            return focused is TextBoxBase or ComboBox or NumericUpDown || annotation.IsEditing;
         }
+    }
+
+    /// <summary>元に戻す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    /// <param name="restore">画像を復元した後の後処理（外観の再適用。 省略可）。</param>
+    /// <remarks>
+    /// <b>1 つの Ctrl+Z で連続して戻せる</b>ように、注釈の履歴を先に扱う（注釈は画像に属する）。
+    /// 注釈の履歴は注釈コントロール（EsUtil）が保持し、画像の複製を持たない（履歴を軽く保つ）。
+    /// </remarks>
+    private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
+    {
+        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        {
+            return;
+        }
+
+        EditHistory.Undo(services.Main, services.UndoHistory, restore);
+    }
+
+    /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
+    /// <param name="annotation">注釈の編集コントロール（履歴の保持者）。</param>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
+    /// <param name="restore">画像を復元した後の後処理（外観の再適用。 省略可）。</param>
+    private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
+    {
+        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        {
+            return;
+        }
+
+        EditHistory.Redo(services.Main, services.UndoHistory, restore);
     }
 
     /// <summary>保存済みの注釈ファイルを開く（元画像と注釈を読み直す）。</summary>
