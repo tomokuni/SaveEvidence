@@ -23,13 +23,13 @@
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.platform.core": {
@@ -38,31 +38,31 @@
       "esutil.ui.winforms.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.loupe": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.marquee": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       }
     }

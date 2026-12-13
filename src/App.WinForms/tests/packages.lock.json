@@ -206,12 +206,12 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.Annotation.Core": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.Engines": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.Engines": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
@@ -221,60 +221,60 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Feature.StyledText.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.textrecognition.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.textrecognition.engines": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.11.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Feature.TextRecognition.Core": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.12.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.textrecognition.oneocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.textrecognition.rapidocr": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
           "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
         }
       },
       "esutil.feature.thumbnail.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.platform.core": {
@@ -283,85 +283,85 @@
       "esutil.ui.winforms.annotation": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Annotation.Core": "[0.11.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.StyledText": "[0.11.0, )"
+          "EsUtil.Feature.Annotation.Core": "[0.12.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.StyledText": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.loupe": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.marquee": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.styledtext": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.StyledText.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.textrecognition": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.TextRecognition.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.winforms.thumbnail": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Thumbnail.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Thumbnail.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )"
         }
       },
       "parts.capturepreview.controlwinforms": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Loupe": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Marquee": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.12.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "SaveEvidence.WinForms": {
         "type": "Project",
         "dependencies": {
           "App.Core": "[0.9.0, )",
-          "EsUtil.Ui.WinForms.Annotation": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.TextRecognition": "[0.11.0, )",
-          "EsUtil.Ui.WinForms.Thumbnail": "[0.11.0, )",
+          "EsUtil.Ui.WinForms.Annotation": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.TextRecognition": "[0.12.0, )",
+          "EsUtil.Ui.WinForms.Thumbnail": "[0.12.0, )",
           "Microsoft.Extensions.Logging": "[11.0.0, )",
           "Parts.CapturePreview.ControlWinForms": "[0.9.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )",

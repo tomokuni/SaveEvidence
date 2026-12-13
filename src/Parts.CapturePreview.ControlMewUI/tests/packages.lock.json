@@ -225,13 +225,13 @@
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.platform.core": {
@@ -241,44 +241,44 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "esutil.ui.mewui.loupe": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )"
         }
       },
       "esutil.ui.mewui.marquee": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.11.0, )"
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )"
         }
       },
       "parts.capturepreview.controlmewui": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.11.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.11.0, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.11.0, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.11.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.12.0, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.12.0, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.12.0, )",
           "Parts.CapturePreview.Core": "[0.9.0, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.11.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.11.0, )",
-          "EsUtil.Platform.Core": "[0.11.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.12.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.12.0, )",
+          "EsUtil.Platform.Core": "[0.12.0, )"
         }
       },
       "Aprillz.MewUI.Backend.Gdi": {

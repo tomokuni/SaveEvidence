@@ -756,7 +756,7 @@ public sealed class SelectionOverlayControl : Control
 
         foreach (var placement in placements)
         {
-            DrawLabel(e.Graphics, in placement);
+            DrawLabel(e.Context, in placement);
         }
 
         // 描画の完了をホストへ通知する（撮影オーバーレイはこれを受けてウィンドウを不透明にする）
@@ -794,7 +794,7 @@ public sealed class SelectionOverlayControl : Control
     {
         if (e.Content.CaptureTopLeft is { } topLeft)
         {
-            DrawSelectionOverlay(e.Graphics, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize);
+            DrawSelectionOverlay(e.Context, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize);
         }
     }
 
