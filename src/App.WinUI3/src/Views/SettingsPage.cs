@@ -814,7 +814,14 @@ internal static class SettingsPage
             FontSize = AppStyles.SectionHeaderFontSize,
         };
 
-        var content = new StackPanel { Spacing = 5 };
+        var content = new StackPanel
+        {
+            Spacing = 5,
+
+            // 中身は横幅いっぱいに広げる（既定のままだと中身が使える幅へ縮み、
+            // 中央寄せに見える。 実測 2026-12-13）
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
         foreach (var row in rows)
         {
             content.Children.Add(row);
@@ -826,6 +833,9 @@ internal static class SettingsPage
             IsExpanded = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = content,
+
+            // 中身を左寄せで広げる（既定の中央寄せだと行が中央へ寄る）
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
 
             // 中身の枠・余白と背景は消す（カードの枠 1 本に寄せる）
             BorderThickness = new Thickness(0),
