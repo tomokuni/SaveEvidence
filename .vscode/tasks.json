@@ -11,7 +11,7 @@
     },
     {
       "label": "ビルド（App.AvaloniaUI）",
-      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
+      "detail": "デバッグ実行の起動前タスク。 前回の実行の終了を待ち、ビルドを直列化し、ファイル ロックなら待ってからやり直す（buildScript/build_for_launch.ps1。 規則は .github/検証手順.md §17 と EsUtil の検証手順 §14）",
       "type": "shell",
       "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui AvaloniaUI",
       "group": "build",
@@ -19,7 +19,7 @@
     },
     {
       "label": "ビルド（App.MewUI）",
-      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
+      "detail": "デバッグ実行の起動前タスク。 前回の実行の終了を待ち、ビルドを直列化し、ファイル ロックなら待ってからやり直す（buildScript/build_for_launch.ps1。 規則は .github/検証手順.md §17 と EsUtil の検証手順 §14）",
       "type": "shell",
       "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui MewUI",
       "group": "build",
@@ -27,7 +27,7 @@
     },
     {
       "label": "ビルド（App.WinForms）",
-      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
+      "detail": "デバッグ実行の起動前タスク。 前回の実行の終了を待ち、ビルドを直列化し、ファイル ロックなら待ってからやり直す（buildScript/build_for_launch.ps1。 規則は .github/検証手順.md §17 と EsUtil の検証手順 §14）",
       "type": "shell",
       "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui WinForms",
       "group": "build",
@@ -35,7 +35,7 @@
     },
     {
       "label": "ビルド（App.WinUI3）",
-      "detail": "デバッグ実行の起動前タスク。 ビルドを直列化し、ファイル ロックなら 1 回だけやり直す（buildScript/build_for_launch.ps1。 規則は EsUtil の検証手順 §14）",
+      "detail": "デバッグ実行の起動前タスク。 前回の実行の終了を待ち、ビルドを直列化し、ファイル ロックなら待ってからやり直す（buildScript/build_for_launch.ps1。 規則は .github/検証手順.md §17 と EsUtil の検証手順 §14）",
       "type": "shell",
       "command": "pwsh -NoProfile -File buildScript/build_for_launch.ps1 -Ui WinUI3",
       "group": "build",
