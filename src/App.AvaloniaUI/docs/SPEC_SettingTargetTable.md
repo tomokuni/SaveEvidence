@@ -16,7 +16,7 @@
 - [4. 外観設定](#4-外観設定)
   - [4.1 外観設定（キャプチャページ）の項目](#41-外観設定キャプチャページの項目)
 - [5. 保存設定](#5-保存設定)
-- [6. 画像設定](#6-画像設定)
+- [6. 初期画像設定](#6-初期画像設定)
 - [7. キャプチャ設定](#7-キャプチャ設定)
 - [8. ドラッグハンドル設定](#8-ドラッグハンドル設定)
 - [9. ルーペ設定](#9-ルーペ設定)
@@ -251,7 +251,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | 保存先フォルダ | `SaveFolderPath` | 保存処理（SaveImageAsync）/ `FolderViewPage` / SaveButton ToolTip |
 | ファイル名テンプレート | `FileNameTemplate` | 保存処理（SaveImageAsync）・CapturePage のテキストボックス |
 
-## 6. 画像設定
+## 6. 初期画像設定
 
 | 設定項目 | Settings プロパティ | 反映先コントロール / プロパティ |
 | --- | --- | --- |

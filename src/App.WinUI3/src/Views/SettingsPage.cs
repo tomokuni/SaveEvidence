@@ -87,11 +87,11 @@ internal static class SettingsPage
         root.Children.Add(BuildSaveSection(window, services));
         root.Children.Add(BuildTextRecognitionSection(viewModel));
         root.Children.Add(BuildHotKeySection(settings));
-        root.Children.Add(BuildImageSection(settings));
         root.Children.Add(BuildCaptureSection(settings, viewModel));
-        root.Children.Add(BuildSelectionLimitSection(settings));
         root.Children.Add(BuildAppearanceSection(settings));
         root.Children.Add(BuildAnnotationSection(settings));
+        root.Children.Add(BuildImageSection(settings));
+        root.Children.Add(BuildSelectionLimitSection(settings));
         root.Children.Add(BuildLogSection(settings));
 
         var page = new Grid
@@ -376,9 +376,9 @@ internal static class SettingsPage
         };
     }
 
-    /// <summary>画像のセクションを生成する。</summary>
+    /// <summary>初期画像設定のセクションを生成する。</summary>
     /// <param name="settings">設定。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static FrameworkElement BuildImageSection(Settings settings)
     {
         // 起動直後の画像の選択肢（表示名は列挙の説明属性が単一所有する）
@@ -386,8 +386,8 @@ internal static class SettingsPage
         var options = modes.Select(EnumDisplayNames.Get).ToArray();
         var selected = Math.Max(0, modes.ToList().IndexOf(settings.StartupPreview));
 
-        return Section(
-            "画像設定",
+        return Accordion(
+            "初期画像設定",
             CheckRow(settings.CenterAlign, value => settings.CenterAlign = value, "画像を中央に配置"),
             Row("起動時の画像", ChoiceRow(options, selected, index => settings.StartupPreview = modes[index])));
     }
@@ -515,9 +515,9 @@ internal static class SettingsPage
 
     /// <summary>矩形選択範囲の制限のセクションを生成する。</summary>
     /// <param name="settings">設定。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static FrameworkElement BuildSelectionLimitSection(Settings settings)
-        => Section(
+        => Accordion(
             "矩形選択範囲の制限",
             CheckRow(settings.ClampToSourceBounds, value => settings.ClampToSourceBounds = value, "画像外の選択を禁止"));
 
@@ -534,10 +534,12 @@ internal static class SettingsPage
 
     /// <summary>外観のセクションを生成する。</summary>
     /// <param name="settings">設定。</param>
-    /// <returns>生成したセクション。</returns>
-    /// <remarks>見出しの右端に「デフォルト値に戻す」を置く。</remarks>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
+    /// <remarks>中身の先頭に「デフォルト値に戻す」を置く（見出しは開閉のボタンであるため、中に置かない）。</remarks>
     private static FrameworkElement BuildAppearanceSection(Settings settings)
     {
+        // 数値の幅は色選択の幅へ揃える（同じ列で幅が変わると行の右端がずれて見える）
+        var numberWidth = ResolveColorSelectorWidth();
         var reset = new Button { Content = "デフォルト値に戻す", FontSize = SettingsMetrics.FontSize };
         reset.Click += (_, _) => settings.ResetAppearanceToDefaults();
 
@@ -554,53 +556,53 @@ internal static class SettingsPage
             ("選択枠・暗転",
             [
                 ("選択枠の色", ColorRow(settings, settings.CaptureBorderColor, value => settings.CaptureBorderColor = value)),
-                ("選択枠の太さ", NumberRow(settings.CaptureBorderThickness, 0.5, 8.0, 0.5, false, value => settings.CaptureBorderThickness = value)),
-                ("選択矩形の最小サイズ", NumberRow(settings.MinSelectionSize, 1, 100, 1, true, value => settings.MinSelectionSize = (int)value)),
+                ("選択枠の太さ", NumberRow(settings.CaptureBorderThickness, 0.5, 8.0, 0.5, false, value => settings.CaptureBorderThickness = value, numberWidth)),
+                ("選択矩形の最小サイズ", NumberRow(settings.MinSelectionSize, 1, 100, 1, true, value => settings.MinSelectionSize = (int)value, numberWidth)),
                 ("暗転オーバーレイの色", ColorRow(settings, settings.CaptureOverlayColor, value => settings.CaptureOverlayColor = value)),
             ]),
             ("ドラッグハンドル・マーカー",
             [
                 ("ハンドルの色", ColorRow(settings, settings.HandleColor, value => settings.HandleColor = value)),
-                ("ハンドルのサイズ", NumberRow(settings.HandleSize, 2, 30, 1, false, value => settings.HandleSize = value)),
-                ("ハンドル判定半径", NumberRow(settings.HandleHitRadius, 2, 40, 1, false, value => settings.HandleHitRadius = value)),
+                ("ハンドルのサイズ", NumberRow(settings.HandleSize, 2, 30, 1, false, value => settings.HandleSize = value, numberWidth)),
+                ("ハンドル判定半径", NumberRow(settings.HandleHitRadius, 2, 40, 1, false, value => settings.HandleHitRadius = value, numberWidth)),
                 ("マーカーの色", ColorRow(settings, settings.MarkerColor, value => settings.MarkerColor = value)),
-                ("マーカーの長さ", NumberRow(settings.MarkerLength, 8, 40, 2, false, value => settings.MarkerLength = value)),
+                ("マーカーの長さ", NumberRow(settings.MarkerLength, 8, 40, 2, false, value => settings.MarkerLength = value, numberWidth)),
             ]),
             ("ルーペ",
             [
                 ("枠色", ColorRow(settings, settings.LoupeFrameColor, value => settings.LoupeFrameColor = value)),
-                ("枠の太さ", NumberRow(settings.LoupeFrameWidth, 1, 10, 1, true, value => settings.LoupeFrameWidth = (int)value)),
+                ("枠の太さ", NumberRow(settings.LoupeFrameWidth, 1, 10, 1, true, value => settings.LoupeFrameWidth = (int)value, numberWidth)),
                 ("十字線色", ColorRow(settings, settings.LoupeCrossColor, value => settings.LoupeCrossColor = value)),
                 ("画像外の色", ColorRow(settings, settings.LoupePasteboardColor, value => settings.LoupePasteboardColor = value)),
                 ("選択矩形破線の色A", ColorRow(settings, settings.LoupeSelectionRectColorA, value => settings.LoupeSelectionRectColorA = value)),
                 ("選択矩形破線の色B", ColorRow(settings, settings.LoupeSelectionRectColorB, value => settings.LoupeSelectionRectColorB = value)),
-                ("拡大率", NumberRow(settings.LoupeZoomLevel, 4, 32, 2, true, value => settings.LoupeZoomLevel = (int)value)),
-                ("サイズ", NumberRow(settings.LoupeSize, 64, 512, 8, true, value => settings.LoupeSize = (int)value)),
-                ("カーソルからのオフセット", NumberRow(settings.LoupeOffset, 0, 200, 4, false, value => settings.LoupeOffset = value)),
+                ("拡大率", NumberRow(settings.LoupeZoomLevel, 4, 32, 2, true, value => settings.LoupeZoomLevel = (int)value, numberWidth)),
+                ("サイズ", NumberRow(settings.LoupeSize, 64, 512, 8, true, value => settings.LoupeSize = (int)value, numberWidth)),
+                ("カーソルからのオフセット", NumberRow(settings.LoupeOffset, 0, 200, 4, false, value => settings.LoupeOffset = value, numberWidth)),
             ]),
             ("選択矩形内のラベル",
             [
                 ("1 行目 テキスト色", ColorRow(settings, settings.CaptureTextColor, value => settings.CaptureTextColor = value)),
                 ("1 行目 背景色", ColorRow(settings, settings.SizeLabelBackgroundColor, value => settings.SizeLabelBackgroundColor = value)),
-                ("1 行目 フォントサイズ", NumberRow(settings.SizeLabelFontSize, 8, 32, 1, false, value => settings.SizeLabelFontSize = value)),
+                ("1 行目 フォントサイズ", NumberRow(settings.SizeLabelFontSize, 8, 32, 1, false, value => settings.SizeLabelFontSize = value, numberWidth)),
                 ("2 行目 テキスト色", ColorRow(settings, settings.SubLineColor, value => settings.SubLineColor = value)),
                 ("2 行目 背景色", ColorRow(settings, settings.SubLineBackgroundColor, value => settings.SubLineBackgroundColor = value)),
-                ("2 行目 フォントサイズ", NumberRow(settings.SubLineFontSize, 8, 32, 1, false, value => settings.SubLineFontSize = value)),
+                ("2 行目 フォントサイズ", NumberRow(settings.SubLineFontSize, 8, 32, 1, false, value => settings.SubLineFontSize = value, numberWidth)),
                 ("3 行目 テキスト色", ColorRow(settings, settings.InfoLabelColor, value => settings.InfoLabelColor = value)),
                 ("3 行目 背景色", ColorRow(settings, settings.InfoLabelBackgroundColor, value => settings.InfoLabelBackgroundColor = value)),
-                ("3 行目 フォントサイズ", NumberRow(settings.InfoLabelFontSize, 8, 32, 1, false, value => settings.InfoLabelFontSize = value)),
+                ("3 行目 フォントサイズ", NumberRow(settings.InfoLabelFontSize, 8, 32, 1, false, value => settings.InfoLabelFontSize = value, numberWidth)),
             ]),
             ("カーソル位置の座標ラベル",
             [
                 ("テキスト色", ColorRow(settings, settings.CoordLabelColor, value => settings.CoordLabelColor = value)),
                 ("背景色", ColorRow(settings, settings.CoordLabelBackgroundColor, value => settings.CoordLabelBackgroundColor = value)),
-                ("フォントサイズ", NumberRow(settings.CoordLabelFontSize, 6, 48, 1, false, value => settings.CoordLabelFontSize = value)),
+                ("フォントサイズ", NumberRow(settings.CoordLabelFontSize, 6, 48, 1, false, value => settings.CoordLabelFontSize = value, numberWidth)),
             ]),
             ("ルーペの中心座標ラベル",
             [
                 ("座標ラベルのテキスト色", ColorRow(settings, settings.LoupeCoordLabelColor, value => settings.LoupeCoordLabelColor = value)),
                 ("座標ラベルの背景色", ColorRow(settings, settings.LoupeCoordLabelBackgroundColor, value => settings.LoupeCoordLabelBackgroundColor = value)),
-                ("座標ラベルのフォントサイズ", NumberRow(settings.LoupeCoordLabelFontSize, 6, 48, 1, false, value => settings.LoupeCoordLabelFontSize = value)),
+                ("座標ラベルのフォントサイズ", NumberRow(settings.LoupeCoordLabelFontSize, 6, 48, 1, false, value => settings.LoupeCoordLabelFontSize = value, numberWidth)),
             ]),
         ];
 
@@ -739,7 +741,7 @@ internal static class SettingsPage
 
     /// <summary>ログ設定のセクションを構築する。</summary>
     /// <param name="settings">アプリ設定。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     /// <remarks>
     /// 出力ログレベルを選ぶと、以後の記録の下限が変わる（切り替えは <c>AppLogging</c> が単一所有する）。<br/>
     /// 「ログファイルを表示」は当日のログ ファイルを既定のアプリで開く
@@ -762,7 +764,7 @@ internal static class SettingsPage
             TextWrapping = TextWrapping.Wrap,
         };
 
-        return Section(
+        return Accordion(
             "ログ",
             Row("出力ログレベル", ChoiceRow(options, selected, index => settings.LogOutputLevel = levels[index])),
             show,
@@ -794,8 +796,10 @@ internal static class SettingsPage
     /// <param name="rows">行の並び（見出しの下に置く操作ボタンも行として渡す）。</param>
     /// <returns>生成したセクション。</returns>
     /// <remarks>
-    /// <b>初期表示を閉じる理由</b>: 外観設定は項目が多く（キャプチャページの外観設定と注釈）、開いたままだと<br/>
+    /// <b>初期表示を閉じる理由</b>: 外観設定など項目の多いセクションを開いたままにすると、<br/>
     /// ほかのセクションが画面の外へ押し出される。 見出しを押すと開閉する（<see cref="Expander"/>）。<br/>
+    /// <b>カードの枠で包む理由</b>: ほかのセクション（<see cref="SectionCore"/>）と同じ見た目にする<br/>
+    /// （<see cref="Expander"/> 自身の枠は淡く、カードの枠と二重に見えるため、カードの枠 1 つに寄せる）。<br/>
     /// <b>操作ボタンを見出しへ置かない理由</b>: 見出しは開閉のボタンであるため、中にボタンを置くと<br/>
     /// そのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）。
     /// </remarks>
@@ -815,12 +819,26 @@ internal static class SettingsPage
             content.Children.Add(row);
         }
 
-        return new Expander
+        var expander = new Expander
         {
             Header = header,
             IsExpanded = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = content,
+        };
+
+        // Expander 自身の丸い枠は消す（カードの枠と重なって 2 重に見えるため）
+        expander.Resources["ExpanderHeaderBackground"] = new SolidColorBrush(Colors.Transparent);
+        expander.Resources["ExpanderHeaderBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+        expander.Resources["ExpanderContentBackground"] = new SolidColorBrush(Colors.Transparent);
+        expander.Resources["ExpanderContentBorderThickness"] = new Thickness(0);
+
+        return new Border
+        {
+            BorderThickness = new Thickness(1),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(64, 128, 128, 128)),
+            Padding = new Thickness(8),
+            Child = expander,
         };
     }
 

@@ -67,6 +67,19 @@ public sealed partial class SettingsPage : UserControl
         // 色選択のタブと幅は、表示されたとき（ビジュアル ツリーができた後）に揃える
         Loaded += (_, _) => ApplyColorSelectorLayout();
 
+        // 初期表示を閉じているセクションは、開いたときにも揃える
+        // （中身がテンプレートの外にあると、表示前の走査では見つからないため）
+        foreach (var expander in new[] { AppearanceExpander, AnnotationExpander, ImageSettingsExpander, SelectionLimitExpander, LogExpander })
+        {
+            expander.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Expander.IsExpandedProperty && expander.IsExpanded)
+                {
+                    ApplyColorSelectorLayout();
+                }
+            };
+        }
+
         // 保存先フォルダの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         SaveFolderHint.Text = SettingsMetrics.SaveFolderHint;
 
@@ -107,23 +120,27 @@ public sealed partial class SettingsPage : UserControl
     /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
     /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
     /// <b>外観設定の数値入力も同じ幅にする</b>: 色選択と数値入力が同じ列に並ぶため、幅が違うと行の右端が
-    /// ずれて見える（キャプチャページの外観設定と注釈の外観設定の両方）。
+    /// ずれて見える（キャプチャページの外観設定と注釈の外観設定の両方）。<br/>
+    /// <b>セクションのグリッドからも辿る理由</b>: 畳んだ <c>Expander</c> の中身はページのビジュアル ツリーへ
+    /// 繋がらないため、ページ全体を辿ると注釈の色選択が見つからない（数値入力だけが揃い、色選択が
+    /// 既定の幅のまま残る。 実測 2026-12-13）。<br/>
     /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
     /// </remarks>
     private void ApplyColorSelectorLayout()
     {
         var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
         var width = SettingsColorSelectorMetrics.ResolveWidth(text => MeasureText(typeface, text));
-        foreach (var selector in this.GetVisualDescendants().OfType<ColorSelectorControl>())
-        {
-            AnnotationPalette.Configure(selector, showPicker: true);
-            selector.HorizontalAlignment = HorizontalAlignment.Left;
-            selector.Width = width;
-        }
 
-        foreach (var grid in new[] { AppearanceSection, AnnotationSection })
+        foreach (var root in new Visual[] { this, AppearanceSection, AnnotationSection })
         {
-            foreach (var box in grid.GetVisualDescendants().OfType<NumericUpDown>())
+            foreach (var selector in root.GetVisualDescendants().OfType<ColorSelectorControl>())
+            {
+                AnnotationPalette.Configure(selector, showPicker: true);
+                selector.HorizontalAlignment = HorizontalAlignment.Left;
+                selector.Width = width;
+            }
+
+            foreach (var box in root.GetVisualDescendants().OfType<NumericUpDown>())
             {
                 box.Width = width;
                 box.MinWidth = width;

@@ -82,11 +82,11 @@ internal static class SettingsPage
         stack.Controls.Add(BuildSaveFolderSection(settingsService));
         stack.Controls.Add(BuildTextRecognitionSection(services));
         stack.Controls.Add(BuildHotKeySection(settingsService));
-        stack.Controls.Add(BuildImageSection(settingsService));
         stack.Controls.Add(BuildCaptureSection(services));
-        stack.Controls.Add(BuildSelectionClampSection(settingsService));
         stack.Controls.Add(BuildAppearanceSection(settingsService));
         stack.Controls.Add(BuildAnnotationSection(settingsService));
+        stack.Controls.Add(BuildImageSection(settingsService));
+        stack.Controls.Add(BuildSelectionClampSection(settingsService));
         stack.Controls.Add(BuildLogSection(settingsService));
 
         // セクションの幅をウィンドウ幅へ追従させる（FlowLayoutPanel は子を引き伸ばさないため明示する）
@@ -489,12 +489,12 @@ internal static class SettingsPage
         Margin = new Padding(2, 4, 2, 4),
     };
 
-    /// <summary>画像設定のセクションを生成する。</summary>
+    /// <summary>初期画像設定のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static Control BuildImageSection(ISettingsService settingsService)
     {
-        var section = CreateSection("画像設定");
+        var section = CreateSection("初期画像設定");
         section.Body.Controls.Add(CreateCheckBox(
             "画像を中央に配置（オフの場合は左上に配置）",
             settingsService.Current.CenterAlign,
@@ -532,6 +532,9 @@ internal static class SettingsPage
         section.Body.Controls.Add(UiFactory.CreateRow(
             "起動時の画像", combo, "起動直後のキャプチャ ページに置く画像（次回起動から反映）"));
 
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
@@ -701,7 +704,7 @@ internal static class SettingsPage
 
     /// <summary>矩形選択範囲の制限のセクションを生成する。</summary>
     /// <param name="settingsService">設定サービス。</param>
-    /// <returns>生成したセクション。</returns>
+    /// <returns>生成したセクション（初期表示は閉じる）。</returns>
     private static Control BuildSelectionClampSection(ISettingsService settingsService)
     {
         var section = CreateSection("矩形選択範囲の制限");
@@ -713,6 +716,10 @@ internal static class SettingsPage
                 settingsService.Current.ClampToSourceBounds = value;
                 settingsService.Save();
             }));
+
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
@@ -1139,6 +1146,9 @@ internal static class SettingsPage
             Margin = new Padding(0, 0, 0, 4),
         });
 
+        // 初期表示は閉じる（アコーディオン）
+        section.IsCollapsed = true;
+        section.AddHeaderAction(CreateCollapseToggle(section));
         return section;
     }
 
@@ -1228,7 +1238,8 @@ internal static class SettingsPage
         /// <value>true の場合は見出しだけを表示する（アコーディオン）。</value>
         /// <remarks>
         /// <b>既定は開いた状態</b>である。 折りたたむセクションは作った側が true にする<br/>
-        /// （初期表示を閉じるセクションは「外観設定（キャプチャページ）」と「外観設定（注釈）」）。
+        /// （初期表示を閉じるセクションは「外観設定（キャプチャページ）」「外観設定（注釈）」「初期画像設定」<br/>
+        /// 「矩形選択範囲の制限」「ログ」）。
         /// </remarks>
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public bool IsCollapsed

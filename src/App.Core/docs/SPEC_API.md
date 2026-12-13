@@ -409,7 +409,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 | `CreateGradient()` | 左上（`#1E90FF`）から右下（`#FF8C00`）への線形グラデーションを生成する（画素は BGRA8888 を直接書くため Skia / GDI+ に依存しない） |
 | `Apply(MainViewModel, StartupPreviewMode)` | 設定に従って画像を設定する（`Blank` の場合は何もしない）。 4 UI の起動時に 1 回だけ呼ぶ |
 
-設定 `StartupPreview`（`Enums.StartupPreviewMode`）は「グラデーション画像」と「空白」の 2 択で、設定画面（画像設定）で選びます。 **切り替えは次回起動から反映**します（撮影中の画像を勝手に差し替えないため）。
+設定 `StartupPreview`（`Enums.StartupPreviewMode`）は「グラデーション画像」と「空白」の 2 択で、設定画面（初期画像設定）で選びます。 **切り替えは次回起動から反映**します（撮影中の画像を勝手に差し替えないため）。
 
 ## 21. `Services.EnumDisplayNames`（静的クラス）
 
