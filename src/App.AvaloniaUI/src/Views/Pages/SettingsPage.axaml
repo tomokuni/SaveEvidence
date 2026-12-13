@@ -17,6 +17,17 @@
         <Style Selector="TextBox.validation-error /template/ Border#PART_BorderElement">
             <Setter Property="BorderBrush" Value="Red"/>
         </Style>
+        <!-- アコーディオンの枠はカード（外側の Border）が 1 本だけ描く。
+             Expander のテンプレートは見出しの角丸の枠と中身の枠を自分で描くため、
+             そのままにするとカードの枠と重なって 2 重に見える（実測 2026-12-13）。 -->
+        <Style Selector="Expander /template/ Border">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Expander /template/ ToggleButton">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
         <!-- ツールバー領域（保存フォルダ / キャプチャと同じサイズ・レイアウト。上部の余白はタイトルバー領域とのスペース、右側の余白はウィンドウ右上のシステムボタンとの重なりを防止。中身は空） -->
@@ -156,7 +167,8 @@
                 <!-- 初期画像設定。 初期表示は閉じる（アコーディオン。 変更の頻度が低いため） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="7" Margin="0,0,0,5" Padding="5">
-                    <Expander x:Name="ImageSettingsExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                    <Expander x:Name="ImageSettingsExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
                         <Expander.Header>
                             <TextBlock Text="初期画像設定" FontWeight="Bold"
                                        VerticalAlignment="Center" Margin="0,0,0,5"/>
@@ -220,7 +232,8 @@
                 <!-- 矩形選択範囲の制限。 初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="8" Margin="0,0,0,5" Padding="5">
-                    <Expander x:Name="SelectionLimitExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                    <Expander x:Name="SelectionLimitExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
                         <Expander.Header>
                             <TextBlock Text="矩形選択範囲の制限" FontWeight="Bold"
                                        VerticalAlignment="Center" Margin="0,0,0,5"/>
@@ -284,7 +297,8 @@
                      ほかのセクションを隠さない）。 -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="5" Margin="0,0,0,5" Padding="5">
-                    <Expander x:Name="AppearanceExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                    <Expander x:Name="AppearanceExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
                         <Expander.Header>
                             <TextBlock Text="外観設定（キャプチャページ）" FontWeight="Bold"
                                        VerticalAlignment="Center" Margin="0,0,0,5"/>
@@ -568,7 +582,8 @@
                 <!-- ログ。 初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="9" Margin="0,0,0,5" Padding="5">
-                    <Expander x:Name="LogExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                    <Expander x:Name="LogExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
                         <Expander.Header>
                             <TextBlock Text="ログ" FontWeight="Bold"
                                        VerticalAlignment="Center" Margin="0,0,0,5"/>
@@ -605,7 +620,8 @@
                      初期表示は閉じる（アコーディオン） -->
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                         BorderThickness="1" Grid.Row="6" Margin="0,0,0,5" Padding="5">
-                    <Expander x:Name="AnnotationExpander" IsExpanded="False" HorizontalAlignment="Stretch">
+                    <Expander x:Name="AnnotationExpander" IsExpanded="False" HorizontalAlignment="Stretch"
+                              BorderThickness="0" Background="Transparent" Padding="0">
                         <Expander.Header>
                             <TextBlock Text="外観設定（注釈）" FontWeight="Bold"
                                        VerticalAlignment="Center" Margin="0,0,0,5"/>

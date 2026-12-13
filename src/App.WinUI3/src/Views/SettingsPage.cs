@@ -796,10 +796,11 @@ internal static class SettingsPage
     /// <param name="rows">行の並び（見出しの下に置く操作ボタンも行として渡す）。</param>
     /// <returns>生成したセクション。</returns>
     /// <remarks>
-    /// <b>初期表示を閉じる理由</b>: 外観設定など項目の多いセクションを開いたままにすると、<br/>
-    /// ほかのセクションが画面の外へ押し出される。 見出しを押すと開閉する（<see cref="Expander"/>）。<br/>
-    /// <b>カードの枠で包む理由</b>: ほかのセクション（<see cref="SectionCore"/>）と同じ見た目にする<br/>
-    /// （<see cref="Expander"/> 自身の枠は淡く、カードの枠と二重に見えるため、カードの枠 1 つに寄せる）。<br/>
+    /// <b>カードの枠 1 本に寄せる理由</b>: <see cref="Expander"/> は自分で枠（見出しの<b>角丸</b>の枠と中身の枠）を<br/>
+    /// 描くため、カードの枠と重なって 2 重に見える。 見出しと中身の枠・背景・余白をすべて消し、<br/>
+    /// ほかのセクション（<see cref="SectionCore"/>）と同じ<b>四角い 1 本の枠</b>にする<br/>
+    /// （枠の色もほかのセクションと同じ `#40808080` になる。 実測 2026-12-13）。<br/>
+    /// <b>初期表示を閉じる理由</b>: 項目の多いセクションを開いたままにすると、ほかのセクションが画面の外へ押し出される。<br/>
     /// <b>操作ボタンを見出しへ置かない理由</b>: 見出しは開閉のボタンであるため、中にボタンを置くと<br/>
     /// そのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）。
     /// </remarks>
@@ -813,7 +814,7 @@ internal static class SettingsPage
             FontSize = AppStyles.SectionHeaderFontSize,
         };
 
-        var content = new StackPanel { Spacing = 5, Margin = new Thickness(0, 6, 0, 0) };
+        var content = new StackPanel { Spacing = 5 };
         foreach (var row in rows)
         {
             content.Children.Add(row);
@@ -825,12 +826,21 @@ internal static class SettingsPage
             IsExpanded = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = content,
+
+            // 中身の枠・余白と背景は消す（カードの枠 1 本に寄せる）
+            BorderThickness = new Thickness(0),
+            BorderBrush = new SolidColorBrush(Colors.Transparent),
+            Background = new SolidColorBrush(Colors.Transparent),
+            Padding = new Thickness(0),
         };
 
-        // Expander 自身の丸い枠は消す（カードの枠と重なって 2 重に見えるため）
+        // 見出し側の枠・背景・余白も消す（見出しは角丸の枠を自分で描くため）
         expander.Resources["ExpanderHeaderBackground"] = new SolidColorBrush(Colors.Transparent);
         expander.Resources["ExpanderHeaderBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+        expander.Resources["ExpanderHeaderBorderThickness"] = new Thickness(0);
+        expander.Resources["ExpanderHeaderPadding"] = new Thickness(0);
         expander.Resources["ExpanderContentBackground"] = new SolidColorBrush(Colors.Transparent);
+        expander.Resources["ExpanderContentBorderBrush"] = new SolidColorBrush(Colors.Transparent);
         expander.Resources["ExpanderContentBorderThickness"] = new Thickness(0);
 
         return new Border
