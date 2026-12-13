@@ -73,10 +73,13 @@ internal static class SettingsPage
     private const double NumberWidth = 110;
 
     /// <summary>別名の表の「名前（別名はカンマ区切り）」列の幅（DIP）。</summary>
-    private const double NamesColumnWidth = 320;
+    private const double NamesColumnWidth = 260;
 
     /// <summary>別名の表の「展開先」列の幅（DIP）。</summary>
-    private const double TargetColumnWidth = 320;
+    private const double TargetColumnWidth = 240;
+
+    /// <summary>別名の表の「既定パスの目安」列の幅（DIP）。</summary>
+    private const double PathColumnWidth = 340;
 
     /// <summary>別名の表の「削除」列の幅（DIP）。</summary>
     private const double RemoveColumnWidth = 52;
@@ -235,11 +238,18 @@ internal static class SettingsPage
             table.Clear();
             table.Children(CreateRow(
                 CellLabel("名前（別名はカンマ区切り）", NamesColumnWidth),
-                CellLabel("展開先", TargetColumnWidth),
+                CellLabel("展開先（shell: の名前 / パス）", TargetColumnWidth),
+                CellLabel("既定パスの目安", PathColumnWidth),
                 CellLabel("削除", RemoveColumnWidth)));
 
             foreach (var alias in aliases.ToList())
             {
+                // 「既定パスの目安」は実際に開く場所（入力に合わせて更新する）
+                var path = new Label()
+                    .Text(DescribeTarget(alias.Target))
+                    .FontSize(SettingsMetrics.HintFontSize)
+                    .Width(PathColumnWidth);
+
                 var remove = new Button()
                     .Content("削除")
                     .FontSize(SettingsMetrics.HintFontSize)
@@ -248,7 +258,12 @@ internal static class SettingsPage
 
                 table.Children(CreateRow(
                     Cell(alias.NamesText, NamesColumnWidth, text => alias.NamesText = text),
-                    Cell(alias.Target, TargetColumnWidth, text => alias.Target = text),
+                    Cell(alias.Target, TargetColumnWidth, text =>
+                    {
+                        alias.Target = text;
+                        path.Text = DescribeTarget(text);
+                    }),
+                    path,
                     remove));
             }
         }
@@ -277,6 +292,15 @@ internal static class SettingsPage
             Margin = new Thickness(0, 8, 0, 0),
             Content = new StackPanel().Vertical().Spacing(3).Children(table, add, hint),
         };
+    }
+
+    /// <summary>展開先を実際のフォルダのパス（表の「既定パスの目安」）へ変換する。</summary>
+    /// <param name="target">展開先の指定（<c>shell:</c> の名前や環境変数入りのパス）。</param>
+    /// <returns>解決したパス。 解決できない場合はその旨。</returns>
+    private static string DescribeTarget(string target)
+    {
+        var resolved = FolderAliasResolver.ResolveTarget(target);
+        return resolved.Length == 0 ? "(解決できません)" : resolved;
     }
 
     /// <summary>画像設定のセクションを構築する。</summary>

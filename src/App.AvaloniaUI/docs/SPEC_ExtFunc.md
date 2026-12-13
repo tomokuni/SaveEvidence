@@ -251,9 +251,9 @@
 
 設定画面「保存設定」の保存先フォルダには、**別名 `{名前}`** を使用できます（例: `{MyPictures}`）。
 
-- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 1 つのセルへ名前と別名をカンマ区切りで書く（先頭が名前））と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）
+- 一覧と展開先は設定ページの「フォルダの別名」の表（**初期表示は閉じたアコーディオン**。 列は 名前（別名はカンマ区切り。 先頭が名前）/ 展開先 / 既定パスの目安）と設定ファイルの `FolderAliases` で**追加・編集・削除できる**（既定は 18 件。 一覧は `FolderAliasDefaults`（App.Core）が単一所有する）。 「既定パスの目安」は解決した実際の場所（どこを指すか分かる）
 - `{MyPictures}` / `{My Pictures}` のように**名前と別名のどちらでも**書ける。 大文字小文字は区別しない（`{mypictures}` / `{MYPICTURES}` も展開）
-- 展開先には `Environment.SpecialFolder` 名（`MyPictures` など）・既知フォルダ名（`Downloads` / `OneDrive`。 別のドライブへ移動できる）・環境変数入りのパス（`%PUBLIC%\Documents`）・名前 + サブフォルダ（`MyPictures\Screenshots`）を書ける
+- 展開先は **`shell:` の名前**（`shell:My Pictures`、`shell:Common Desktop`、`shell:My Pictures\Screenshots` など）で書く（既定の 18 件もこの表記）。 プロファイル直下のフォルダは OneDrive などへ移動できるため `%USERPROFILE%` の組み立てでは実際の場所にならず、シェル フォルダの名前は移動を吸収して実際の場所を返す（エクスプローラーのアドレス欄でも同じ場所が開く）。 `%USERPROFILE%` などの環境変数入りのパス・既知フォルダ名・`Environment.SpecialFolder` 名も受け付ける
 - パスの一部に含められる（例: `{MyPictures}\SaveEvidence`）
 - 解決は `MainViewModel.ResolveSaveFolderPath` / `SaveFolderPathResolved` が行い（規則は `Services.FolderAliasResolver`（App.Core）が単一所有する）、保存・フォルダ一覧（FolderViewPage）・保存ボタンの ToolTip・エクスプローラーで開く操作はすべて解決済みパスを使用する
 - 設定値（`Settings.SaveFolderPath`）には別名のまま保存される

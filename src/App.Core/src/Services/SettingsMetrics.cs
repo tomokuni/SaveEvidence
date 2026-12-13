@@ -26,12 +26,12 @@ public static class SettingsMetrics
 
     /// <summary>フォルダの別名の表の下へ出す補足の文言。</summary>
     /// <remarks>
-    /// 別名の使い方を説明する。 展開の規則は <see cref="FolderAliasResolver"/> が単一所有する。<br/>
+    /// 別名の使い方と展開先の書き方を説明する。 展開の規則は <see cref="FolderAliasResolver"/> が単一所有する。<br/>
     /// 文言は 4 つの UI 版で共通にする（UI ごとに書き分けない）。
     /// </remarks>
     public const string FolderAliasHint =
         "保存先フォルダでは {名前} または {別名} を書けます（例: {Downloads}\\SaveEvidence）。 "
-        + "展開先には SpecialFolder 名（MyPictures など）か、%USERPROFILE% などの環境変数入りのパスを書きます。";
+        + "展開先は shell: の名前（shell:My Pictures など。 エクスプローラーのアドレス欄でも開けます）か、%USERPROFILE% などの環境変数入りのパスで書きます。";
 
     /// <summary>ログ ファイルを表示するボタンの補足の文言。</summary>
     /// <remarks>

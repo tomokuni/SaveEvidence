@@ -122,6 +122,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 - 排他制御（`Lock`）によりスレッドセーフな読み書きを保証します。
 - **設定ファイルが無い場合は起動時に既定値で作成します**（初回起動から全項目がファイルに揃う）。 読めない既存ファイルは上書きしません（一時的な読み取り失敗で利用者の設定を失わないため）。
+- 別名の展開先が旧表記（`MyPictures` などの名前）なら、読み込み時に環境変数表記へ読み替えます（§41）。
 - 読み込みの失敗は握りつぶし、既定値で続行します（設定ファイル破損で起動できなくならないようにするため）。
 - **書き込みの失敗は `SaveFailed` で通知します**（例外にしない）。 記録（ログ）はホスト（アプリ）が行います（[`.github/例外処理規約.md`](../../../.github/例外処理規約.md) §4）。 イベントは排他制御の外で発火するため、ハンドラーから `Save()` を呼んでもデッドロックしません。
 - `SaveFailedEventArgs` は `Error`（例外）と `FilePath`（保存しようとしたパス）を持ちます。 設定と画像の保存が同じ型を使います。
@@ -741,33 +742,36 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 既定の 18 件（設定ファイルにキーが無い場合に使う）:
 
-| 名前 | 別名 | 展開先 |
+| 名前（別名はカンマ区切り） | 展開先（`shell:`） | 既定パスの目安（実際の場所の例） |
 | --- | --- | --- |
-| Desktop | — | `Desktop` |
-| Personal | Documents | `Personal` |
-| Downloads | — | `Downloads`（既知フォルダ。 別のドライブへ移動できる） |
-| My Pictures | MyPictures | `MyPictures` |
-| Screenshots | — | `MyPictures\Screenshots` |
-| Camera Roll | — | `MyPictures\Camera Roll` |
-| SavedPictures | Saved Pictures | `MyPictures\Saved Pictures` |
-| My Music | MyMusic | `MyMusic` |
-| My Video | MyVideo | `MyVideos` |
-| Captures | — | `MyVideos\Captures` |
-| OneDrive | — | `OneDrive`（既知フォルダ） |
-| Public | — | `%PUBLIC%` |
-| Common Desktop | Public Desktop / PublicDesktop / CommonDesktop | `CommonDesktopDirectory` |
-| Common Documents | Public Documents / PublicDocuments | `CommonDocuments` |
-| Common Downloads | Public Downloads / PublicDownloads / CommonDownloads | `%PUBLIC%\Downloads` |
-| Common Pictures | Public Pictures / PublicPictures / CommonPictures | `CommonPictures` |
-| Common Music | Public Music / PublicMusic / CommonMusic | `CommonMusic` |
-| Common Video | Public Videos / PublicVideos / CommonVideo | `CommonVideos` |
+| Desktop | `shell:Desktop` | `C:\Users\<ユーザー名>\Desktop` |
+| Documents, Personal | `shell:Personal` | `C:\Users\<ユーザー名>\Documents` |
+| Downloads | `shell:Downloads` | `C:\Users\<ユーザー名>\Downloads` |
+| Pictures, My Pictures, MyPictures | `shell:My Pictures` | `C:\Users\<ユーザー名>\Pictures` |
+| Screenshots | `shell:My Pictures\Screenshots` | `…\Pictures\Screenshots` |
+| Camera Roll | `shell:My Pictures\Camera Roll` | `…\Pictures\Camera Roll` |
+| SavedPictures, Saved Pictures | `shell:My Pictures\Saved Pictures` | `…\Pictures\Saved Pictures` |
+| Music, My Music, MyMusic | `shell:My Music` | `C:\Users\<ユーザー名>\Music` |
+| Video, My Video, MyVideo | `shell:My Video` | `C:\Users\<ユーザー名>\Videos` |
+| Captures | `shell:My Video\Captures` | `…\Videos\Captures` |
+| OneDrive | `shell:OneDrive` | `C:\Users\<ユーザー名>\OneDrive` |
+| Public | `shell:Public` | `C:\Users\Public` |
+| PublicDesktop, Public Desktop, Common Desktop, CommonDesktop | `shell:Common Desktop` | `C:\Users\Public\Desktop` |
+| PublicDocuments, Public Documents, Common Documents, CommonDocuments | `shell:Common Documents` | `C:\Users\Public\Documents` |
+| PublicDownloads, Public Downloads, Common Downloads, CommonDownloads | `shell:Public\Downloads` | `C:\Users\Public\Downloads` |
+| PublicPictures, Public Pictures, Common Pictures, CommonPictures | `shell:CommonPictures` | `C:\Users\Public\Pictures` |
+| PublicMusic, Public Music, Common Music, CommonMusic | `shell:CommonMusic` | `C:\Users\Public\Music` |
+| PublicVideos, Public Videos, Common Video, CommonVideo | `shell:CommonVideo` | `C:\Users\Public\Videos` |
 
+- **展開先は `shell:` の名前で書きます**（`shell:My Pictures` など）。 プロファイル直下のフォルダは OneDrive などへ移動できるため、`%USERPROFILE%\Pictures` のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。 シェル フォルダの名前は移動を吸収し、**エクスプローラーのアドレス欄へそのまま書いても同じ場所が開きます**。
+- **設定ページは 3 列**（名前 / 展開先 / 既定パスの目安）。 3 列目は解決した**実際の場所**を出す（設定した値がどこを指すかが分かる。 解決できなければその旨を出す）。
+- **旧表記の読み替え**: 名前だけの表記（`MyPictures` など）と `%USERPROFILE%\…` のパスは、読み込み時に `shell:` 表記へ読み替えます（`FolderAliasDefaults.TryUpgradeOldTarget`。 解決結果は変わりません）。
 - **一覧は設定ファイル（`Settings.FolderAliases`）と設定ページの表の両方で編集できます**（追加・編集・削除）。 空の一覧にすると、`{...}` はすべて展開されません（`{MyPictures}` もそのまま残ります）。
 - **設定ファイルに別名を書く例**:
 
 ```json
 "FolderAliases": [
-  { "Name": "My Pictures", "Target": "MyPictures", "Aliases": ["MyPictures"] },
+  { "Name": "Pictures", "Target": "shell:My Pictures", "Aliases": ["My Pictures", "MyPictures"] },
   { "Name": "Works", "Target": "D:\\Work\\Images", "Aliases": ["WorkImages"] }
 ]
 ```
@@ -781,9 +785,10 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | `Resolve(string path, IEnumerable<FolderAlias>? aliases)` | パス中の `{名前}` / `{別名}` を展開先へ置き換える（大文字小文字は区別しない。 知らない名前はそのまま残す） |
 | `ResolveTarget(string? target)` | 展開先の指定をパスへ解決する（末尾の区切りは除く） |
 
-- **解決の順序**: Windows の既知フォルダ（`Downloads` / `OneDrive`）→ `Environment.SpecialFolder` の名前（`MyPictures` など）→ 環境変数入りのパス（`%PUBLIC%\Documents` など）。
+- **解決の順序**: `shell:` の名前（`shell:My Pictures` など）→ 環境変数の展開（`%USERPROFILE%\Pictures` など）→ 既知フォルダ名（`Downloads` / `OneDrive`。 手書きの場合）→ `Environment.SpecialFolder` の名前（`MyPictures` など。 手書きの場合）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
+- **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。
+- **プロファイル直下の名前を寄せる理由**: `%USERPROFILE%\Pictures` は OneDrive などへ移動すると実在しない（実際のピクチャは `%USERPROFILE%\OneDrive\Pictures` にある）。 名前（Desktop / Documents / Pictures / Music / Videos）を見て `Environment.GetFolderPath` から実際の場所を引き直す。
 - **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは `Native.WinKnownFolder`（`SHGetKnownFolderPath`）が取得します。
-- **`MyPictures` などの名前を使う理由**: `Environment.GetFolderPath` は OneDrive などの**既知フォルダの移動に追随**します（`MyPictures` が `%USERPROFILE%\OneDrive\Pictures` を返す）。
-- **名前 + サブフォルダ**: `MyPictures\Screenshots` のように先頭の名前の後ろへサブフォルダを続けられます（`Pictures` が移動していても、その下のフォルダを同じ場所で解決できる）。
-- **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（保存先フォルダが実在しないパスになり、設定ページの枠が赤くなるため誤りに気付ける）。
-- **設定に `/` を書いた場合**: 名前に続く区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。
+- **未定義の環境変数**: 展開できない変数が残る場合は未解決（空）にします（`%OneDrive%` が無い環境など）。 別名は展開されず、存在しない保存先として設定ページの枠が赤くなります。
+- **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（誤りに気付ける）。
+- **設定に `/` を書いた場合**: 区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。

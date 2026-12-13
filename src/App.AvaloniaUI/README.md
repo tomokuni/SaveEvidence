@@ -146,7 +146,7 @@ buildScript\publish_AvaloniaUI.bat
 保存先フォルダには別名（`{名前}`）を使用できます（大文字小文字を区別しない）。 別名の一覧と展開先は設定ページの「フォルダの別名」と設定ファイルの `FolderAliases` で追加・編集・削除でき、`{MyPictures}` は既定の一覧に含まれます。
 
 - 例: `{MyPictures}\SaveEvidence` → `C:\Users\<ユーザー名>\Pictures\SaveEvidence`（OneDrive へ移動している場合はその配下）
-- `Environment.SpecialFolder` 名（`Downloads` / `Screenshots` を除く）・既知フォルダ名（`Downloads` / `OneDrive`）・環境変数入りのパス（`%PUBLIC%\Documents`）・名前 + サブフォルダ（`MyPictures\Screenshots`）を展開先に書ける
+- 展開先は **`shell:` の名前**（`shell:My Pictures`、`shell:Common Desktop` など）で書く。 OneDrive などへ移動したフォルダも実際の場所へ解決される（`%USERPROFILE%` などの環境変数入りのパスも受け付ける）
 - フォルダが存在しない場合は保存時に自動的に作成されます。
 - 存在しないパスは設定画面のテキストボックス枠が赤くなります。
 

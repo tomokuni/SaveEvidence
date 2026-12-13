@@ -304,13 +304,14 @@ internal static class SettingsPage
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 3,
+            ColumnCount = 4,
             RowCount = 1,
             Margin = new Padding(0, 2, 0, 2),
             Padding = new Padding(0),
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
 
         // ヘッダー（列の意味）を表の 1 行目へ置く
@@ -318,8 +319,9 @@ internal static class SettingsPage
         {
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.Controls.Add(CreateColumnHeader("名前（別名はカンマ区切り）"), 0, 0);
-            table.Controls.Add(CreateColumnHeader("展開先"), 1, 0);
-            table.Controls.Add(CreateColumnHeader("削除"), 2, 0);
+            table.Controls.Add(CreateColumnHeader("展開先（shell: の名前 / パス）"), 1, 0);
+            table.Controls.Add(CreateColumnHeader("既定パスの目安"), 2, 0);
+            table.Controls.Add(CreateColumnHeader("削除"), 3, 0);
         }
 
         // 表を組み直す（行数は一覧の件数 + ヘッダー）
@@ -339,8 +341,25 @@ internal static class SettingsPage
                     table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                     var names = CreateAliasTextBox(alias.NamesText);
                     names.TextChanged += (_, _) => alias.NamesText = names.Text;
+
+                    // 「既定パスの目安」は実際に開く場所（入力に合わせて更新する）
+                    var path = new Label
+                    {
+                        Text = DescribeTarget(alias.Target),
+                        AutoSize = true,
+                        AutoEllipsis = true,
+                        Font = AppStyles.SettingsHintFont,
+                        ForeColor = AppStyles.Foreground,
+                        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                        Margin = new Padding(2, 6, 2, 4),
+                    };
+
                     var target = CreateAliasTextBox(alias.Target);
-                    target.TextChanged += (_, _) => alias.Target = target.Text;
+                    target.TextChanged += (_, _) =>
+                    {
+                        alias.Target = target.Text;
+                        path.Text = DescribeTarget(target.Text);
+                    };
 
                     var remove = new Button
                     {
@@ -357,7 +376,8 @@ internal static class SettingsPage
 
                     table.Controls.Add(names, 0, row);
                     table.Controls.Add(target, 1, row);
-                    table.Controls.Add(remove, 2, row);
+                    table.Controls.Add(path, 2, row);
+                    table.Controls.Add(remove, 3, row);
                     row++;
                 }
             }
@@ -400,6 +420,15 @@ internal static class SettingsPage
         Rebuild();
 
         return accordion;
+    }
+
+    /// <summary>展開先を実際のフォルダのパス（表の「既定パスの目安」）へ変換する。</summary>
+    /// <param name="target">展開先の指定（<c>shell:</c> の名前や環境変数入りのパス）。</param>
+    /// <returns>解決したパス。 解決できない場合はその旨。</returns>
+    private static string DescribeTarget(string target)
+    {
+        var resolved = FolderAliasResolver.ResolveTarget(target);
+        return resolved.Length == 0 ? "(解決できません)" : resolved;
     }
 
     /// <summary>別名の表の見出しを作る。</summary>
@@ -758,7 +787,7 @@ internal static class SettingsPage
             Dock = DockStyle.Top,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 3,
+            ColumnCount = 4,
             Padding = new Padding(0, 4, 0, 0),
         };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));

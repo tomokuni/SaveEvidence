@@ -11,6 +11,7 @@
              x:DataType="vm:MainViewModel">
     <UserControl.Resources>
         <converters:EnumToDisplayNameConverter x:Key="EnumToDisplayNameConverter"/>
+        <converters:FolderAliasTargetPathConverter x:Key="FolderAliasTargetPathConverter"/>
     </UserControl.Resources>
     <UserControl.Styles>
         <!-- 保存先フォルダのバリデーションエラー時に枠線を赤くする（フォーカス・ホバー状態でもテーマスタイルに優先する） -->
@@ -98,24 +99,34 @@
                                   HorizontalAlignment="Stretch"
                                   Margin="0,10,0,0">
                             <StackPanel>
-                                <Grid ColumnDefinitions="320,320,Auto" ColumnSpacing="4" Margin="0,2,0,0">
+                                <Grid ColumnDefinitions="260,240,*,Auto" ColumnSpacing="4" Margin="0,2,0,0">
                                     <TextBlock Grid.Column="0" Text="名前（別名はカンマ区切り）" FontSize="11"
+                                               TextWrapping="Wrap"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                                    <TextBlock Grid.Column="1" Text="展開先" FontSize="11"
+                                    <TextBlock Grid.Column="1" Text="展開先（shell: の名前 / パス）" FontSize="11"
+                                               TextWrapping="Wrap"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
-                                    <TextBlock Grid.Column="2" Text="削除" Width="52" FontSize="11"
+                                    <TextBlock Grid.Column="2" Text="既定パスの目安" FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="削除" Width="52" FontSize="11"
                                                Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Settings.FolderAliases}" Margin="0,2,0,0"
                                               HorizontalAlignment="Left">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:FolderAlias">
-                                            <Grid ColumnDefinitions="320,320,Auto" ColumnSpacing="4" Margin="0,0,0,3">
+                                            <Grid ColumnDefinitions="260,240,*,Auto" ColumnSpacing="4" Margin="0,0,0,3">
                                                 <TextBox Grid.Column="0" Text="{Binding NamesText}" FontSize="11"
                                                          VerticalContentAlignment="Center"/>
                                                 <TextBox Grid.Column="1" Text="{Binding Target}" FontSize="11"
                                                          VerticalContentAlignment="Center"/>
-                                                <Button Grid.Column="2" Content="削除" Width="52" Margin="1"
+                                                <!-- 実際に開く場所（解決できないときはその旨） -->
+                                                <TextBlock Grid.Column="2" FontSize="11" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Text="{Binding Target, Converter={StaticResource FolderAliasTargetPathConverter}}"
+                                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                                <Button Grid.Column="3" Content="削除" Width="52" Margin="1"
                                                         Classes="toolbar" Click="OnRemoveFolderAliasClick"/>
                                             </Grid>
                                         </DataTemplate>

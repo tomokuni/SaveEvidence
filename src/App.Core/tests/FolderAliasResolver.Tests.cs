@@ -107,14 +107,131 @@ public class FolderAliasResolverTests
     }
 
     [Fact]
-    internal void 既定の一覧の展開先はすべて絶対パスへ解決できる()
+    internal void 既定の一覧の展開先はshell表記で書く()
     {
-        // 名前の綴り違い・解決できない名前（相対パスのまま残る）を既定値の追加時に検出する
+        // プロファイル直下のフォルダは OneDrive などへ移動でき、%USERPROFILE% の組み立てでは実際の場所にならない
+        Assert.All(FolderAliasDefaults.Entries, entry => Assert.StartsWith("shell:", entry.Target, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    internal void 既定の一覧の名前は表記を統一している()
+    {
+        Assert.Contains(FolderAliasDefaults.Entries, entry => entry.Name == "Documents");
+        Assert.Contains(FolderAliasDefaults.Entries, entry => entry.Name == "Pictures");
+        Assert.Contains(FolderAliasDefaults.Entries, entry => entry.Name == "Music");
+        Assert.Contains(FolderAliasDefaults.Entries, entry => entry.Name == "Video");
+        Assert.Contains(FolderAliasDefaults.Entries, entry => entry.Name == "PublicDesktop");
+    }
+
+    [Fact]
+    internal void 既定の一覧の展開先は実際の場所へ解決できる()
+    {
+        // 名前の綴り違い・解決できない名前（相対パスのまま残る）を既定値の追加時に検出する。
+        // OneDrive が無い環境では shell:OneDrive を展開できない（その場合だけ未解決を許す）
+        var hasOneDrive = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OneDrive"));
         Assert.All(FolderAliasDefaults.Entries, entry =>
         {
             var resolved = FolderAliasResolver.ResolveTarget(entry.Target);
-            Assert.True(Path.IsPathRooted(resolved), $"{entry.Name} の展開先を解決できません: {entry.Target} → {resolved}");
+            var allowed = Path.IsPathRooted(resolved)
+                || (!hasOneDrive && entry.Target.Contains("OneDrive", StringComparison.OrdinalIgnoreCase));
+            Assert.True(allowed, $"{entry.Name} の展開先を解決できません: {entry.Target} → {resolved}");
         });
+    }
+
+    [Fact]
+    internal void shell表記はシェルフォルダへ解決する()
+    {
+        Assert.Equal(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            FolderAliasResolver.ResolveTarget("shell:My Pictures"));
+
+        Assert.Equal(
+            Environment.GetFolderPath(Environment.SpecialFolder.Personal),
+            FolderAliasResolver.ResolveTarget("shell:Personal"));
+
+        Assert.Equal(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+            FolderAliasResolver.ResolveTarget("shell:Common Desktop"));
+    }
+
+    [Fact]
+    internal void shell表記にサブフォルダを続けられる()
+    {
+        var expected = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
+
+        Assert.Equal(expected, FolderAliasResolver.ResolveTarget(@"shell:My Pictures\Screenshots"));
+    }
+
+    [Fact]
+    internal void shell表記は大文字小文字を区別しない()
+    {
+        Assert.Equal(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
+            FolderAliasResolver.ResolveTarget("SHELL:my music"));
+    }
+
+    [Fact]
+    internal void 知らないshell名は解決しない()
+    {
+        Assert.Equal("", FolderAliasResolver.ResolveTarget("shell:No Such Folder"));
+    }
+
+    [Fact]
+    internal void プロファイル直下の環境変数表記は実際の場所へ寄せる()
+    {
+        // %USERPROFILE%\Pictures は OneDrive などへ移動していても、実際のピクチャフォルダへ解決する
+        var folder = Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+
+        Assert.Equal(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            FolderAliasResolver.ResolveTarget($@"%USERPROFILE%\{folder}"));
+    }
+
+    [Fact]
+    internal void プロファイル直下の環境変数表記にサブフォルダを続けられる()
+    {
+        var folder = Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
+
+        Assert.Equal(expected, FolderAliasResolver.ResolveTarget($@"%USERPROFILE%\{folder}\Screenshots"));
+    }
+
+    [Fact]
+    internal void 未定義の環境変数を含む展開先は解決しない()
+    {
+        Assert.Equal("", FolderAliasResolver.ResolveTarget(@"%NO_SUCH_VARIABLE_XYZ%\Folder"));
+    }
+
+    [Fact]
+    internal void 旧表記の展開先はshell表記へ読み替える()
+    {
+        Assert.True(FolderAliasDefaults.TryUpgradeOldTarget("MyPictures", out var pictures));
+        Assert.Equal("shell:My Pictures", pictures);
+
+        Assert.True(FolderAliasDefaults.TryUpgradeOldTarget(@"%USERPROFILE%\Pictures\Screenshots", out var screenshots));
+        Assert.Equal(@"shell:My Pictures\Screenshots", screenshots);
+
+        Assert.True(FolderAliasDefaults.TryUpgradeOldTarget(@"%PUBLIC%\Desktop", out var desktop));
+        Assert.Equal("shell:Common Desktop", desktop);
+
+        Assert.False(FolderAliasDefaults.TryUpgradeOldTarget("shell:My Pictures", out var keep));
+        Assert.Equal("shell:My Pictures", keep);
+
+        Assert.False(FolderAliasDefaults.TryUpgradeOldTarget(@"D:\images", out var custom));
+        Assert.Equal(@"D:\images", custom);
+    }
+
+    [Fact]
+    internal void 展開先を指定して既定の項目を探せる()
+    {
+        Assert.True(FolderAliasDefaults.TryGetEntryByTarget("shell:My Pictures", out var pictures));
+        Assert.Equal("Pictures", pictures.Name);
+
+        Assert.True(FolderAliasDefaults.TryGetEntryByTarget("shell:CommonVideo", out var videos));
+        Assert.Equal("PublicVideos", videos.Name);
+
+        Assert.False(FolderAliasDefaults.TryGetEntryByTarget(@"D:\images", out _));
     }
 
     [Fact]
@@ -189,7 +306,7 @@ public class FolderAliasResolverTests
         Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), vm.SaveFolderPathResolved);
 
         // 展開先を変えると解決結果が追随する（表のセルの編集はプロパティ変更を出さない）
-        var mine = settings.Current.FolderAliases.First(entry => string.Equals(entry.Name, "My Pictures", StringComparison.Ordinal));
+        var mine = settings.Current.FolderAliases.First(entry => string.Equals(entry.Name, "Pictures", StringComparison.Ordinal));
         mine.Target = @"C:\renamed";
 
         Assert.Equal(@"C:\renamed", vm.SaveFolderPathResolved);

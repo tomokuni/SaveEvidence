@@ -11,13 +11,77 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <b>大文字小文字</b>: 名前は区別しない（<c>{mypictures}</c> も展開する）。<br/>
 /// <b>知らない名前</b>: 展開せずにそのまま残す（<c>{Foo}</c> は <c>{Foo}</c> のまま。 存在しないパスとして
 /// 設定ページの枠が赤くなるため、誤りに気付ける）。<br/>
-/// <b>展開先の書き方</b>: <see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> など）を優先し、
-/// そうでなければ環境変数（<c>%USERPROFILE%</c> など）を展開したパスとして扱う。
+/// <b>展開先の書き方</b>: <c>%USERPROFILE%\Pictures</c> のような環境変数入りのパスを既定にする。
+/// 手書きの <see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> など）と Windows の既知フォルダ名も受け付ける。
 /// </remarks>
 public static class FolderAliasResolver
 {
-    /// <summary>展開先の指定を区切る文字（<c>MyPictures\Screenshots</c> のような「名前 + サブフォルダ」を分解する）。</summary>
+    /// <summary>展開先の指定を区切る文字（<c>%USERPROFILE%\Pictures</c> のような「フォルダ + サブフォルダ」を分解する）。</summary>
     private static readonly char[] s_separators = ['\\', '/'];
+
+    /// <summary>シェルの名前（<c>shell:</c> の後ろ）から、展開先の表記への対応。</summary>
+    /// <remarks>
+    /// <b>名前は Windows のシェル フォルダ名に合わせる</b>（<c>shell:My Pictures</c> や <c>shell:Common Desktop</c> は
+    /// エクスプローラーでも同じ場所を開ける。 設定ページの値がそのまま Explorer のアドレス欄で使える）。
+    /// よく使う名前（<c>Documents</c> / <c>Pictures</c> など）も受け付ける。<br/>
+    /// <b>値は内部の表記</b>（<see cref="Environment.SpecialFolder"/> の名前・既知フォルダ名・環境変数入りのパス）。
+    /// <see cref="ResolveTarget"/> がその表記を実パスへ解決する（解決の規則を 1 か所に保つ）。
+    /// </remarks>
+    private static readonly Dictionary<string, string> s_shellFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Desktop"] = nameof(Environment.SpecialFolder.Desktop),
+        ["Personal"] = nameof(Environment.SpecialFolder.Personal),
+        ["Documents"] = nameof(Environment.SpecialFolder.Personal),
+        ["Downloads"] = "Downloads",
+        ["My Pictures"] = nameof(Environment.SpecialFolder.MyPictures),
+        ["Pictures"] = nameof(Environment.SpecialFolder.MyPictures),
+        ["Screenshots"] = @"MyPictures\Screenshots",
+        ["Camera Roll"] = @"MyPictures\Camera Roll",
+        ["CameraRoll"] = @"MyPictures\Camera Roll",
+        ["SavedPictures"] = @"MyPictures\Saved Pictures",
+        ["Saved Pictures"] = @"MyPictures\Saved Pictures",
+        ["My Music"] = nameof(Environment.SpecialFolder.MyMusic),
+        ["Music"] = nameof(Environment.SpecialFolder.MyMusic),
+        ["My Video"] = nameof(Environment.SpecialFolder.MyVideos),
+        ["Video"] = nameof(Environment.SpecialFolder.MyVideos),
+        ["Captures"] = @"MyVideos\Captures",
+        ["OneDrive"] = "OneDrive",
+        ["Public"] = @"%PUBLIC%",
+        ["Common Desktop"] = nameof(Environment.SpecialFolder.CommonDesktopDirectory),
+        ["PublicDesktop"] = nameof(Environment.SpecialFolder.CommonDesktopDirectory),
+        ["Common Documents"] = nameof(Environment.SpecialFolder.CommonDocuments),
+        ["PublicDocuments"] = nameof(Environment.SpecialFolder.CommonDocuments),
+        ["Common Downloads"] = @"%PUBLIC%\Downloads",
+        ["PublicDownloads"] = @"%PUBLIC%\Downloads",
+        ["CommonPictures"] = nameof(Environment.SpecialFolder.CommonPictures),
+        ["Public Pictures"] = nameof(Environment.SpecialFolder.CommonPictures),
+        ["PublicPictures"] = nameof(Environment.SpecialFolder.CommonPictures),
+        ["CommonMusic"] = nameof(Environment.SpecialFolder.CommonMusic),
+        ["Public Music"] = nameof(Environment.SpecialFolder.CommonMusic),
+        ["PublicMusic"] = nameof(Environment.SpecialFolder.CommonMusic),
+        ["CommonVideo"] = nameof(Environment.SpecialFolder.CommonVideos),
+        ["Public Videos"] = nameof(Environment.SpecialFolder.CommonVideos),
+        ["PublicVideos"] = nameof(Environment.SpecialFolder.CommonVideos),
+    };
+
+    /// <summary>シェルの名前の接頭辞。</summary>
+    private const string ShellPrefix = "shell:";
+
+    /// <summary>プロファイル直下の名前から、実際の場所への対応。</summary>
+    /// <remarks>
+    /// <b>名称と実際の場所がずれる理由</b>: プロファイル直下のフォルダは OneDrive などへ移動できる
+    /// （<c>%USERPROFILE%\Pictures</c> が実在しない、または空である一方、実際のピクチャは
+    /// <c>%USERPROFILE%\OneDrive\Pictures</c> にある）。 環境変数の展開だけで決めると誤ったパスになるため、
+    /// 名前ごとに <see cref="Environment.GetFolderPath(Environment.SpecialFolder)"/> から実際の場所を引き直す。
+    /// </remarks>
+    private static readonly Dictionary<string, Environment.SpecialFolder> s_profileFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Desktop"] = Environment.SpecialFolder.Desktop,
+        ["Documents"] = Environment.SpecialFolder.Personal,
+        ["Pictures"] = Environment.SpecialFolder.MyPictures,
+        ["Music"] = Environment.SpecialFolder.MyMusic,
+        ["Videos"] = Environment.SpecialFolder.MyVideos,
+    };
 
     /// <summary>パスに含まれる別名（<c>{名前}</c>）を展開する。</summary>
     /// <param name="path">別名を含む可能性のあるパス。</param>
@@ -51,19 +115,18 @@ public static class FolderAliasResolver
 
     /// <summary>展開先の指定を実際のフォルダのパスへ解決する。</summary>
     /// <param name="target">
-    /// 既知フォルダの名前・<see cref="Environment.SpecialFolder"/> の名前、または環境変数入りのパス。
-    /// <c>MyPictures\Screenshots</c> のように名前の後ろへサブフォルダを続けられる。
+    /// シェルの名前（<c>shell:My Pictures\Screenshots</c> など）、<c>%USERPROFILE%\Pictures</c> のような環境変数入りのパス、
+    /// Windows の既知フォルダ名（<c>Downloads</c> など）、<see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> など）。
     /// </param>
-    /// <returns>解決したパス（末尾の区切りを除く）。 空の指定、または解決結果が空の場合は空文字。</returns>
+    /// <returns>解決したパス（末尾の区切りを除く）。 空の指定、または解決できない場合は空文字。</returns>
     /// <remarks>
-    /// <b>解決の順序</b>: Windows の既知フォルダ（<c>Downloads</c> / <c>OneDrive</c> など）→
-    /// <see cref="Environment.SpecialFolder"/> の名前（<c>MyPictures</c> など）→ 環境変数入りのパス。<br/>
-    /// <b>名前を先に見る理由</b>: <c>MyPictures</c> のような名前はそのままでは存在しない相対パスであり、
-    /// 環境変数の展開では解決できない。<br/>
-    /// <b>名前 + サブフォルダ</b>: 先頭の区切りまでを名前として解決し、残りをそのまま繋ぐ
-    /// （<c>MyPictures</c> が OneDrive へ移動していても、その下の <c>Screenshots</c> は同じ場所にできる）。<br/>
-    /// <b>見つからないフォルダ</b>: 定義されていない名前（取得結果が空のもの）は、環境変数入りのパスとして扱う
-    /// （解決できない場合は指定がそのまま残り、誤りに気付ける）。
+    /// <b>解決の順序</b>: <c>shell:</c> の名前 → 環境変数の展開 → 既知フォルダ名 / <see cref="Environment.SpecialFolder"/> の名前
+    /// （手書きの場合）→ プロファイル直下の名前を実際の場所へ寄せる。<br/>
+    /// <b>shell: を使う理由</b>: プロファイル直下のフォルダは OneDrive などへ移動できるため、
+    /// <c>%USERPROFILE%\Pictures</c> のようなパスの組み立てでは実際の場所にならない（存在しないキーになる）。
+    /// シェル フォルダ（<c>shell:My Pictures</c> など）は移動を吸収して実際の場所を返す。<br/>
+    /// <b>未定義の環境変数</b>: 展開できない変数が残る場合は空文字（解決できない）を返す。
+    /// 存在しないフォルダとして扱われ、設定ページの枠が赤くなるため誤りに気付ける。
     /// </remarks>
     public static string ResolveTarget(string? target)
     {
@@ -73,41 +136,105 @@ public static class FolderAliasResolver
             return "";
         }
 
-        var separator = text.IndexOfAny(s_separators);
-        if (separator > 0)
+        // 1) shell: 名前はシェル フォルダ（実在の場所）へ置き換える（後ろのサブフォルダも続く）
+        if (text.StartsWith(ShellPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            var head = ResolveSingle(text[..separator]);
-            if (!string.IsNullOrEmpty(head))
+            var inner = text[ShellPrefix.Length..].Trim();
+            var innerSeparator = inner.IndexOfAny(s_separators);
+            var shellName = (innerSeparator > 0 ? inner[..innerSeparator] : inner).Trim();
+            var shellRest = innerSeparator > 0 ? inner[innerSeparator..] : "";
+
+            if (!s_shellFolders.TryGetValue(shellName, out var mapped))
             {
-                // 区切りは Windows の表記（\）へ揃える（設定に / を書いても解決結果を 1 つの表記にする）
-                var rest = text[separator..].Replace('/', Path.DirectorySeparatorChar);
-                return TrimTrailingSeparator(TrimTrailingSeparator(head) + rest);
+                return "";
             }
+
+            var shellPath = ResolveTarget(mapped);
+            return shellPath.Length == 0 ? "" : TrimTrailingSeparator(shellPath + shellRest.Replace('/', Path.DirectorySeparatorChar));
         }
 
-        return ResolveSingle(text);
+        // 2) 環境変数を展開する（未定義の変数が残ったら解決しない）
+        var expanded = text.Contains('%', StringComparison.Ordinal) ? Environment.ExpandEnvironmentVariables(text) : text;
+        if (expanded.Contains('%', StringComparison.Ordinal))
+        {
+            return "";
+        }
+
+        // 3) 名前で始まる場合はフォルダへ置き換える（手書きの MyPictures なども受け付ける）
+        var resolved = ResolveNamedPrefix(expanded);
+
+        // 4) プロファイル直下の名前は実際の場所（OneDrive などへ移動されうる）へ寄せる
+        resolved = RelocateProfileFolder(resolved);
+
+        // 5) 区切りの表記を Windows へ揃え、末尾の区切りを除く
+        return TrimTrailingSeparator(resolved.Replace('/', Path.DirectorySeparatorChar));
     }
 
-    /// <summary>1 つの名前（またはパス）を解決する。</summary>
-    /// <param name="text">解決する名前（前後の空白を除いたもの）。</param>
-    /// <returns>解決したパス。 解決できない場合は空文字。</returns>
-    private static string ResolveSingle(string text)
+    /// <summary>先頭の区切りまでを名前として解決し、残りのサブフォルダを繋ぐ。</summary>
+    /// <param name="text">解決する指定（環境変数を展開済み）。</param>
+    /// <returns>解決したパス。 名前でなければ入力をそのまま返す。</returns>
+    private static string ResolveNamedPrefix(string text)
     {
-        if (WinKnownFolder.FindPath(text) is { Length: > 0 } knownPath)
+        var separator = text.IndexOfAny(s_separators);
+        var head = separator > 0 ? text[..separator] : text;
+        var rest = separator > 0 ? text[separator..] : "";
+
+        if (WinKnownFolder.FindPath(head) is { Length: > 0 } knownPath)
         {
-            return TrimTrailingSeparator(knownPath);
+            return TrimTrailingSeparator(knownPath) + rest;
         }
 
-        if (EnumCanonical.TryParse(text, out Environment.SpecialFolder folder))
+        if (EnumCanonical.TryParse(head, out Environment.SpecialFolder folder))
         {
             var folderPath = Environment.GetFolderPath(folder);
             if (!string.IsNullOrEmpty(folderPath))
             {
-                return TrimTrailingSeparator(folderPath);
+                return TrimTrailingSeparator(folderPath) + rest;
             }
         }
 
-        return TrimTrailingSeparator(Environment.ExpandEnvironmentVariables(text));
+        return text;
+    }
+
+    /// <summary>プロファイル直下の名前（Desktop / Pictures など）を実際の場所へ寄せる。</summary>
+    /// <param name="path">解決するパス。</param>
+    /// <returns>実際の場所へ寄せたパス。 対象でなければ入力をそのまま返す。</returns>
+    /// <remarks>環境変数の展開だけでは、OneDrive などへ移動したフォルダの実際の場所にならない。</remarks>
+    private static string RelocateProfileFolder(string path)
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (profile.Length == 0 || !Path.IsPathRooted(path))
+        {
+            return path;
+        }
+
+        var relative = Path.GetRelativePath(profile, path);
+        if (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))
+        {
+            return path;
+        }
+
+        var separator = relative.IndexOfAny(s_separators);
+        var head = separator > 0 ? relative[..separator] : relative;
+        var rest = separator > 0 ? relative[separator..] : "";
+
+        if (string.Equals(head, "Downloads", StringComparison.OrdinalIgnoreCase))
+        {
+            return WinKnownFolder.FindPath("Downloads") is { Length: > 0 } downloads
+                ? TrimTrailingSeparator(downloads) + rest
+                : path;
+        }
+
+        if (s_profileFolders.TryGetValue(head, out var folder))
+        {
+            var folderPath = Environment.GetFolderPath(folder);
+            if (!string.IsNullOrEmpty(folderPath))
+            {
+                return TrimTrailingSeparator(folderPath) + rest;
+            }
+        }
+
+        return path;
     }
 
     /// <summary>パスの末尾の区切りを除く（ドライブのルートは残す）。</summary>

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -125,7 +126,9 @@ public sealed class SettingsService : ISettingsService
             {
                 var text = File.ReadAllText(s_settingsFilePath);
                 var loaded = JsonSerializer.Deserialize(text, _settingsTypeInfo);
-                return loaded ?? new Settings();
+                var settings = loaded ?? new Settings();
+                UpgradeFolderAliasTargets(settings);
+                return settings;
             }
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
@@ -133,6 +136,45 @@ public sealed class SettingsService : ISettingsService
             // 読込失敗時は既定値で続行
         }
         return new Settings();
+    }
+
+    /// <summary>別名の展開先を環境変数表記へ読み替える（表記を変える前の設定ファイルをそのまま使えるようにする）。</summary>
+    /// <param name="settings">読み込んだ設定。</param>
+    /// <remarks>
+    /// 旧表記（<c>MyPictures</c> のような名前）は解決結果が同じであり、表記を揃えるためだけに読み替える。
+    /// 書き戻すのは次の <see cref="Save"/>（設定の変更・終了時）である。
+    /// </remarks>
+    private static void UpgradeFolderAliasTargets(Settings settings)
+    {
+        foreach (var alias in settings.FolderAliases)
+        {
+            if (!FolderAliasDefaults.TryUpgradeOldTarget(alias.Target, out var upgraded))
+            {
+                continue;
+            }
+
+            // 展開先が旧表記の項目だけ、名前と別名を既定へ揃える（利用者が足した別名は残す）
+            alias.Target = upgraded;
+            if (!FolderAliasDefaults.TryGetEntryByTarget(upgraded, out var entry))
+            {
+                continue;
+            }
+
+            alias.Name = entry.Name;
+            var merged = new Collection<string>();
+            foreach (var candidate in entry.Aliases.Concat(alias.Aliases))
+            {
+                var name = candidate?.Trim() ?? "";
+                if (name.Length > 0
+                    && !string.Equals(name, alias.Name, StringComparison.OrdinalIgnoreCase)
+                    && !merged.Contains(name, StringComparer.OrdinalIgnoreCase))
+                {
+                    merged.Add(name);
+                }
+            }
+
+            alias.Aliases = merged;
+        }
     }
 
     /// <summary>JSON の書式と変換器を設定したオプションを生成する。</summary>
