@@ -43,12 +43,22 @@ public class FolderAliasResolverTests
     [Fact]
     internal void 環境変数の展開先を展開する()
     {
-        var expected = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
-        var aliases = new[] { new FolderAlias("TempFolder", "") { Path = @"%TEMP%" } };
+        // 実行環境（ランナーの TEMP）に依存させないため、テスト専用の環境変数を立てる
+        var name = "SAVEEVIDENCE_TEST_ENV_" + Guid.NewGuid().ToString("N");
+        var expected = Path.Combine(Path.GetTempPath(), "saveevidence-env");
+        Environment.SetEnvironmentVariable(name, expected);
+        try
+        {
+            var aliases = new[] { new FolderAlias("EnvFolder", "") { Path = $"%{name}%" } };
 
-        var resolved = FolderAliasResolver.Resolve("{TempFolder}", aliases);
+            var resolved = FolderAliasResolver.Resolve("{EnvFolder}", aliases);
 
-        Assert.Equal(expected, Path.TrimEndingDirectorySeparator(resolved));
+            Assert.Equal(Path.TrimEndingDirectorySeparator(expected), Path.TrimEndingDirectorySeparator(resolved));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(name, null);
+        }
     }
 
     [Fact]
