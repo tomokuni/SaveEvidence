@@ -20,7 +20,7 @@
 ### 変更
 
 - **テスト基盤を xUnit v3 の 4 系 と Microsoft Testing Platform（MTP）へ移行しました**。 VSTest 専用のパッケージとカバレッジ収集を削除し、テストは `.NET 11 SDK` の MTP モードで実行します。 Avalonia のヘッドレステストはプレーンな `[Fact]` / `[Theory]` とカスタムのテストフレームワークで実行し、テスト本体を Avalonia の UI セッションへディスパッチします。
-- **テスト構成と検証スクリプトを MTPへ揃えました**。 カバレッジは `Microsoft.Testing.Extensions.CodeCoverage` で取得し、VS Code のテストタスクとリリース検証でも同じフィルターと結果件数を使います。
+- **テスト構成と検証スクリプトを MTPへ揃えました**。 カバレッジは `Microsoft.Testing.Extensions.CodeCoverage` で取得し、VS Code のテストタスクとリリース検証でも実行基盤を揃えます。
 
 ### 修正
 

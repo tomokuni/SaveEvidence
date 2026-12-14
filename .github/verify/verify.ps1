@@ -34,9 +34,6 @@ NuGet の健全性（既知の脆弱性。 推移的依存を含む）の検査�
 .PARAMETER Coverage
 テスト時にカバレッジを取得し、対象ファイルごとの被覆率を集計する（テスト規約の「カバレッジ 100% を目指す」の数値確認用）。
 
-.PARAMETER UiTests
-UI 操作テスト（`uitests/`。 `[assembly: Trait("Category", "UI")]` を宣言したアセンブリ）だけを実行する。 既定は実行しない（[`.github/検証手順.md`](../検証手順.md) §4）。
-
 .PARAMETER FullBuild
 `--no-incremental` を付けて**全プロジェクトを必ず作り直す**（既定は付けない）。
 既定で付けない理由: MSBuild の最新性チェックは`.editorconfig` / `Directory.Build.props` / 参照の変更も入力に含むため
@@ -70,7 +67,6 @@ param(
     [switch]$FullFormat,
     [switch]$SkipPackage,
     [switch]$Coverage,
-    [switch]$UiTests,
     [switch]$SkipDocs,
     [switch]$FullBuild,
     [switch]$NoRestore
@@ -483,11 +479,10 @@ $archIssues | ForEach-Object { "      $_" }
 
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
-#    -UiTests は UI 操作テスト（uitests/ の Category=UI）だけを実行する（既定では実行しない）。
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
-    $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
+    $testLabel = 'テスト'
     # テストの実行基盤は global.json の test.runner が単一所有する。
     # Microsoft.Testing.Platform は `--solution` と拡張オプションを直接渡す。
     $useMtp = $globalJsonText -match '"runner"\s*:\s*"Microsoft\.Testing\.Platform"'
@@ -513,9 +508,7 @@ if (-not $SkipTests) {
     foreach ($m in [regex]::Matches($testText, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
     # 対象フレームワークは版が上がる（net10.0 → net11.0 等）ため、版を決め打ちしない
     $projects = [regex]::Matches($testText, '\.dll \(net\d+\.\d+[^)]*\)').Count
-    # UI 操作テストはまだ 1 件も無い（uitests/ は手動確認書だけ）ため、-UiTests の 0 件は合格として扱う
-    $noTestsAllowed = $UiTests
-    Add-Result $testLabel ($failed -eq 0 -and ($passed -gt 0 -or $noTestsAllowed) -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
+    Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
     Add-SectionTiming $testLabel
     if ($failed -gt 0) {
         # 失敗したテスト名を出す（合計だけでは原因を特定できない）
