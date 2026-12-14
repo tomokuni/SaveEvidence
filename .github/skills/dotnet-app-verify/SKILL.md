@@ -5,11 +5,11 @@ description: アプリの変更を検証するときの順序（規約を読む 
 
 # 検証の順序（規則は持たない）
 
-規則の所有者は `.github/検証手順.md` である（合否基準 / 1 コマンドとオプション / 検証の順序 / 配布物）。 規則をここへ写さない。
+規則の所有者は `.github/standards/verification.md` と `.github/検証手順.md` である（汎用の原則 / SaveEvidence 固有のコマンド・合否・配布物）。 規則をここへ写さない。
 
 ## 手順
 
-1. `.github/検証手順.md` の合否基準・オプション・検証の順序の節を読む。
+1. `.github/standards/verification.md` と `.github/検証手順.md` の合否基準・オプション・検証の順序を読む。
 2. `git -c core.quotepath=false status --short` で変更を見る（未追跡の新規ファイルも対象）。
 3. `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する。 オプションは検証手順の表から選ぶ（**既定は引数なし**）。 変更の種類ごとの省略は規約が定めていないため、スキルでは決めない。
 4. 不合格は下の表で所有者へ振り分け、所有者の節を読んで直す（検査を自分で組み直さない）。
@@ -19,13 +19,13 @@ description: アプリの変更を検証するときの順序（規約を読む 
 
 | 不合格の項目 | 所有者 |
 | --- | --- |
-| ビルドの警告（CS / CA / IDE / BUILD / DEP） | `.github/ビルド設定規約.md` / `.github/依存関係.md` |
+| ビルドの警告（CS / CA / IDE / BUILD / DEP） | `.github/ビルド設定規約.md`（汎用は `.github/standards/build.md`） / `.github/依存関係.md` |
 | 記述スタイル・型設計・コメント | `.github/コーディング規約.md`（汎用は `.github/standards/coding.md`） |
-| 命名 | `.github/命名規約.md` |
+| 命名 | `.github/命名規約.md`（汎用は `.github/standards/naming.md`） |
 | 層の帰属・層をまたぐ参照 | 構成文書 / `.github/依存関係.md` |
 | 文書（体裁・リンク・陳腐化・記載範囲） | `.github/ドキュメント規約.md`（汎用は `.github/standards/documentation.md`） |
 | テストの欠落・命名・可視性 | `.github/テスト規約.md`（汎用は `.github/standards/testing.md`） |
-| ログ定義（レベル・接頭辞・書式） | `.github/ログ規約.md` |
+| ログ定義（レベル・接頭辞・書式） | `.github/ログ規約.md`（汎用は `.github/standards/logging.md`） |
 | 捕捉した例外の記録 | `.github/例外処理規約.md`（汎用は `.github/standards/exceptions.md`） |
 | 配布物の名前・中身 | `.github/検証手順.md` の配布物の節 |
 | 汎用規約のドリフト | `.github/standards/README.md` |

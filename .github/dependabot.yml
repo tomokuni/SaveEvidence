@@ -13,9 +13,7 @@
 #   （規則の所有者は .github/検証手順.md §8）。
 # - **lock（packages.lock.json）の更新は locks.yml が行う**（この Pull Request のブランチへ自動コミットする）。
 #   版を書き換えるのは Directory.Packages.props だけであり、lock はそれに追随して変わるため。
-# - NuGet のメジャー更新（xunit.v3 4 系など、テストの書き方と実行基盤が変わるもの）は自動では作成しない。
-#   ignore の dependency-name は**実際のパッケージ ID と完全一致**させること
-#   （xunit では xunit.v3 / xunit.analyzers に一致しない）。
+# - NuGet のメジャー更新でテスト基盤やテストの書き方が変わるものは、Dependabot PR を確認して手動判断する。
 version: 2
 
 updates:
@@ -51,7 +49,7 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # xunit 系はテストの書き方・実行基盤が変わる（破壊的変更）ため、メジャー更新は手動で判断する
+      # xUnit のメジャー更新はテスト基盤の互換性確認が必要なため手動で判断する
       - dependency-name: "xunit.v3"
         update-types: ["version-update:semver-major"]
       - dependency-name: "xunit.analyzers"

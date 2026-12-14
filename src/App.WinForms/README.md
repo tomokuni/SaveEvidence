@@ -109,7 +109,7 @@ src/App.WinForms/src/bin/Release/net11.0-windows/SaveEvidence.WinForms.exe
 ## 6. テスト
 
 ```powershell
-dotnet test src/App.WinForms/tests/App.WinForms.Tests.csproj
+dotnet test --project src/App.WinForms/tests/App.WinForms.Tests.csproj
 ```
 
 UI スレッドとウィンドウ（ハンドル）を必要としない範囲を検証します。 色文字列の解析、サムネイルの縮小とキャッシュ、GDI+ とコアの画像の相互変換、SVG のパス データの解析、アイコンの描画、ログの書式、撮影設定への写像を確認します（このうち写像は `App.Core` の単一所有であり、`App.Core.Tests` に同等のテストが無いため**利用側の責任**で本プロジェクトが固定しています）。

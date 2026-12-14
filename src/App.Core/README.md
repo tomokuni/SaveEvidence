@@ -93,7 +93,7 @@ dotnet build src/App.Core/src/App.Core.csproj
 `tests/` が本プロジェクトの単体テストを持ちます。 UI 初期化が不要なため、すべて `[Fact]` で並列実行されます。
 
 ```powershell
-dotnet test src/App.Core/tests/App.Core.Tests.csproj
+dotnet test --project src/App.Core/tests/App.Core.Tests.csproj
 ```
 
 ## 9. ドキュメント

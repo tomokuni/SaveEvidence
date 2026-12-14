@@ -34,9 +34,6 @@ NuGet の健全性（既知の脆弱性。 推移的依存を含む）の検査�
 .PARAMETER Coverage
 テスト時にカバレッジを取得し、対象ファイルごとの被覆率を集計する（テスト規約の「カバレッジ 100% を目指す」の数値確認用）。
 
-.PARAMETER UiTests
-UI 操作テスト（`uitests/`。 `[assembly: Trait("Category", "UI")]` を宣言したアセンブリ）だけを実行する。 既定は実行しない（[`.github/検証手順.md`](../検証手順.md) §4）。
-
 .PARAMETER FullBuild
 `--no-incremental` を付けて**全プロジェクトを必ず作り直す**（既定は付けない）。
 既定で付けない理由: MSBuild の最新性チェックは`.editorconfig` / `Directory.Build.props` / 参照の変更も入力に含むため
@@ -70,7 +67,6 @@ param(
     [switch]$FullFormat,
     [switch]$SkipPackage,
     [switch]$Coverage,
-    [switch]$UiTests,
     [switch]$SkipDocs,
     [switch]$FullBuild,
     [switch]$NoRestore
@@ -106,7 +102,7 @@ function Add-SectionTiming([string]$Name) {
 # 対象のソリューション ファイルは release-config.json が単一所有する
 if (-not $Solution) { $Solution = (Get-RepoConfig $repoRoot).solutionFile }
 
-# テストの実行基盤（VSTest / Microsoft.Testing.Platform）は global.json が単一所有する
+# テストの実行基盤（Microsoft.Testing.Platform）は global.json が単一所有する
 $globalJsonPath = Join-Path $repoRoot 'global.json'
 $globalJsonText = if (Test-Path -LiteralPath $globalJsonPath) { [IO.File]::ReadAllText($globalJsonPath, $enc) } else { '' }
 
@@ -483,25 +479,23 @@ $archIssues | ForEach-Object { "      $_" }
 
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
-#    -UiTests は UI 操作テスト（uitests/ の Category=UI）だけを実行する（既定では実行しない）。
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
-    $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
+    $testLabel = 'テスト'
     # テストの実行基盤は global.json の test.runner が単一所有する。
-    # Microsoft.Testing.Platform のときは対象を `--solution` で渡す（位置引数を渡すとテスト アプリへの
-    # 引数として扱われ、0 件・終了コード 5 になる。 実測 2026-10-26）。 VSTest は位置引数で受ける。
+    # Microsoft.Testing.Platform は `--solution` と拡張オプションを直接渡す。
     $useMtp = $globalJsonText -match '"runner"\s*:\s*"Microsoft\.Testing\.Platform"'
-    $testArgs = @('test')
-    $testArgs += if ($useMtp) { @('--solution', $Solution) } else { @($Solution) }
-    $testArgs += @('-c', $Configuration, '--no-build')
-    # `-tl:off` は VSTest の用語（Microsoft.Testing.Platform は受け付けず終了コード 5 になる。 実測 2026-10-26）
-    if (-not $useMtp) { $testArgs += '-tl:off' }
-    # UI 操作テストだけを回すときは Trait で絞る。 既定は UI 操作テスト（Category=UI）を除く
-    # （UI 操作テストは UI を変更したときだけ回す。 テスト規約 §1）。
-    $testArgs += @('--filter', $(if ($UiTests) { 'Category=UI' } else { 'Category!=UI' }))
+    if (-not $useMtp) {
+        Add-Result $testLabel $false 'global.json に Microsoft.Testing.Platform が設定されていません'
+        Add-SectionTiming $testLabel
+    }
+    else {
+    $testArgs = @('test', '--solution', $Solution, '-c', $Configuration, '--no-build')
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
-    if ($Coverage) { $testArgs += @('--collect:XPlat Code Coverage', "--results-directory:$coverageDir") }
+    if ($Coverage) {
+        $testArgs += @('--results-directory-layout', 'per-module', '--coverage', '--coverage-output-format', 'cobertura', '--coverage-output', 'coverage.cobertura.xml', '--results-directory', $coverageDir)
+    }
     $test = Invoke-DotNet $testArgs
     $testText = $test.Text
     # 件数の見出しはランナーの言語で変わる（日本語の "合格:" と英語の "Passed:"）。
@@ -514,9 +508,7 @@ if (-not $SkipTests) {
     foreach ($m in [regex]::Matches($testText, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
     # 対象フレームワークは版が上がる（net10.0 → net11.0 等）ため、版を決め打ちしない
     $projects = [regex]::Matches($testText, '\.dll \(net\d+\.\d+[^)]*\)').Count
-    # UI 操作テストはまだ 1 件も無い（uitests/ は手動確認書だけ）ため、-UiTests の 0 件は合格として扱う
-    $noTestsAllowed = $UiTests
-    Add-Result $testLabel ($failed -eq 0 -and ($passed -gt 0 -or $noTestsAllowed) -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
+    Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
     Add-SectionTiming $testLabel
     if ($failed -gt 0) {
         # 失敗したテスト名を出す（合計だけでは原因を特定できない）
@@ -563,6 +555,7 @@ if (-not $SkipTests) {
             if ($uncovered.Count -gt 15) { "      … 他 $($uncovered.Count - 15) ファイル" }
         }
         Remove-Item -Recurse -Force $coverageDir -ErrorAction SilentlyContinue
+    }
     }
 }
 

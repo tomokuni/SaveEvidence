@@ -1,15 +1,16 @@
 using Avalonia;
 using Avalonia.Headless;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Tests;
 
-[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+[assembly: AvaloniaTestApplication(typeof(EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Tests.TestAppBuilder))]
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+[assembly: Xunit.TestFramework(typeof(EsUtil.SaveEvidence.App.AvaloniaUI.Tests.AvaloniaTestFramework))]
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Tests;
 
-/// <summary>Avalonia ヘッドレステストのアプリケーションビルダー（アセンブリ属性方式）。</summary>
+/// <summary>Avalonia ヘッドレステストのアプリケーションビルダー（MTPカスタムフレームワーク方式）。</summary>
 /// <remarks>
-/// <c>[AvaloniaFact]</c> / <c>[AvaloniaTheory]</c> のテストは本クラスが提供する AppBuilder で
-/// Avalonia を初期化する（<see cref="Avalonia.Headless.AvaloniaTestApplicationAttribute"/> アセンブリ属性）。<br/>
+/// <c>[Fact]</c> / <c>[Theory]</c> のテストは本クラスが提供する AppBuilder で
+/// カスタムフレームワークがテスト本体を Avalonia のヘッドレスセッションへディスパッチしてセットアップする。<br/>
 /// Skia を有効化し、<b>ヘッドレス描画を無効化</b>（<c>UseHeadlessDrawing = false</c>）することで、
 /// WriteableBitmap のピクセル操作（書き込み・読み取り）と実 Skia の描画（ウィンドウのフレーム）が動作する。<br/>
 /// 既定（無効化しない場合）は描画がスタブになり、描画結果の画素を読めない（フレームが得られない）。

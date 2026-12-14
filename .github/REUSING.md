@@ -89,8 +89,8 @@
 
 | 実行基盤 | `global.json` | `build.yml` のテスト |
 | --- | --- | --- |
-| VSTest（`Microsoft.NET.Test.Sdk`。 **本リポジトリ**） | `test.runner` は不要 | `dotnet test '<ソリューション>' -c Release --no-build` |
-| Microsoft.Testing.Platform（xunit.v3 4 系） | `"test": { "runner": "Microsoft.Testing.Platform" }` | `dotnet test --solution '<ソリューション>' -c Release --no-build` |
+| Microsoft.Testing.Platform（xUnit v3 の 4 系。 **本リポジトリ**） | `"test": { "runner": "Microsoft.Testing.Platform" }` | `dotnet test --solution '<ソリューション>' -c Release --no-build` |
+| VSTest（比較用。 本リポジトリでは使わない） | `test.runner` は不要 | `dotnet test '<ソリューション>' -c Release --no-build` |
 
 MTP を選んだ場合、`test.runner` を指定しないと VSTest モードで実行され、次のエラーになります。
 
@@ -145,7 +145,7 @@ MTP モードではテスト対象を `--solution` / `--project` で指定しま
 
 テストの実行コマンドはテスト フレームワークに依存します（Windows 固有のターゲットを含む場合は `runs-on: windows-latest` のままにします）。
 
-- **xunit.v3 4 系（Microsoft.Testing.Platform）**: `dotnet test --solution <ソリューション>`（対象は `--solution` / `--project` で指定する）
+- **xUnit v3 の 4 系（Microsoft.Testing.Platform）**: `dotnet test --solution <ソリューション>`（対象は `--solution` / `--project` で指定する）
 - **VSTest（`Microsoft.NET.Test.Sdk`）**: `dotnet test <ソリューション>`
 
 ### 4. publish スクリプトを用意する
@@ -193,7 +193,7 @@ dotnet test --solution <ソリューション>.slnx -c Release --no-build
 | --- | --- |
 | **リポジトリが private** | Actions の分数が有料になります。 リリース時の publish は実行時間が長いため、`uis[]` を減らすか、`build.yml` の `on.push` に `paths` を追加してゲートの実行回数を抑えることを検討してください |
 | **NuGet ギャラリー未公開のパッケージを参照する** | クリーンな CI からは復元できません。 リポジトリへ同梱し `NuGet.config` のソースに追加するか、公開してください |
-| **テスト ランナーに MTP を使う** | xunit.v3 4 系へ上げて `global.json` に `test.runner: Microsoft.Testing.Platform` を追加し、`build.yml` のテストを `dotnet test --solution <ソリューション>`（`--solution` 指定）へ変えます。 **本リポジトリは VSTest（`Microsoft.NET.Test.Sdk`）のため対応不要です** |
+| **テスト ランナーに MTP を使う** | xUnit v3 の 4 系へ上げて `global.json` に `test.runner: Microsoft.Testing.Platform` を追加し、`build.yml` のテストを `dotnet test --solution <ソリューション>`（`--solution` 指定）へ変えます。 **本リポジトリの実行基盤です** |
 | **ビルドをもっと速くしたい** | `.NET SDK` は**ランナー イメージの最新版**をそのまま使います（`actions/setup-dotnet` を使わない）。 イメージの SDK は PATH が通っており、`global.json` は `rollForward: latestFeature` のためイメージの最新 SDK で要件を満たします。 `setup-dotnet` を使うと「チャネルの最新」を取得しようとしてイメージに無い版を毎回ダウンロードします。 キャッシュは **NuGet の復元だけ**を対象にします（`build.yml` は共通の 1 つ、`publish.yml` は UI ごと）。 残るコストは NuGet キャッシュの復元（約 1.9GB / 約 41 秒）とビルド（約 45 秒）です。 前者は `Avalonia.Skia` が不要なプラットフォームのネイティブ アセット（Linux / WebAssembly で約 480MB）を無条件に要求するため削減できません。 後者は `bin` / `obj` をソース ハッシュでキャッシュすれば短縮できますが、**キャッシュが約 2GB 増えて復元コストと相殺する**ため採用していません |
 | **複数系列の保守（バックポート）が不要** | `releaseBranches` を `["main"]` にし、`build.yml` の `release/**` トリガーを外します |
 | **バージョンを自動で決めたい** | 本仕組みは「人が入力する」前提です。 自動化（Conventional Commits からの算出など）を併用する場合は、`verify-release-version.ps1` の検証はそのまま活かせます |

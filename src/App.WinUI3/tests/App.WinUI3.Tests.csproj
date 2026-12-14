@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- WinUI 3（UseWinUI）は OutputType を WinExe にするため、テスト ランナーが要求する
-         実行可能ファイル（Exe）へ明示的に戻す（戻さないと xUnit v3 が起動できない）。 -->
+         実行可能ファイル（Exe）へ明示的に戻す（戻さないと xUnit v3 の 4 系/MTP が起動できない）。 -->
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
     <UseWinUI>true</UseWinUI>
@@ -14,13 +14,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
-    <PackageReference Include="xunit.runner.visualstudio" />
-    <PackageReference Include="coverlet.collector">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
   </ItemGroup>
 
   <ItemGroup>

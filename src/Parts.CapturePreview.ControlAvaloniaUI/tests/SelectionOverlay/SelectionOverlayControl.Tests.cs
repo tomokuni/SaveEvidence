@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -36,7 +35,7 @@ public class SelectionOverlayControlTests
     // コンストラクタ・内部構造
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_子コントロールが配置される()
     {
         var control = new SelectionOverlayControl();
@@ -51,7 +50,7 @@ public class SelectionOverlayControlTests
     // Mode（モード別の描画モード・可視性・全面暗転）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void Mode_既定値はAreaSelectである()
     {
         var control = new SelectionOverlayControl();
@@ -59,7 +58,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(SelectionOverlayMode.AreaSelect, control.Mode);
     }
 
-    [AvaloniaTheory]
+    [Theory]
     [InlineData(SelectionOverlayMode.Crop, true, true)]
     [InlineData(SelectionOverlayMode.AreaSelect, true, true)]
     [InlineData(SelectionOverlayMode.ScreenSelect, false, true)]
@@ -82,7 +81,7 @@ public class SelectionOverlayControlTests
     /// 代入の順序（設定 → 外観）でモードの判断が失われると、<b>選択前はハンドルが描かれない</b><br/>
     /// （実際にキャプチャと切り出しで表示されない不具合として発生した）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void MarqueeAppearance_代入後もモード由来の表示可否が保たれる()
     {
         var control = new SelectionOverlayControl
@@ -120,7 +119,7 @@ public class SelectionOverlayControlTests
     /// モードから導出する表示可否を子コントロールの外観へ合成したまま素材として読み直すと、<br/>
     /// 「ハンドルを描かないモード」を経た時点で素材の可否が false に落ちる（素材はホストが与えた値として保持する）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void Mode_往復しても暗転の可否が保たれる()
     {
         var control = new SelectionOverlayControl { Mode = SelectionOverlayMode.Crop };
@@ -137,7 +136,7 @@ public class SelectionOverlayControlTests
     // Options（設定の単一値。 内包コントロールへの分配）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_既定はコアの既定値である()
     {
         var control = new SelectionOverlayControl();
@@ -145,7 +144,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(SelectionOverlayOptions.Default, control.Options);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_選択矩形の設定が反映される()
     {
         var control = new SelectionOverlayControl();
@@ -174,7 +173,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(20.0, applied.MarkerLength);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_装飾とサイズラベルの外観が反映される()
     {
         var control = new SelectionOverlayControl();
@@ -205,7 +204,7 @@ public class SelectionOverlayControlTests
         Assert.True(control.MarqueeAppearance.ShowHandles);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_ルーペの設定が反映される()
     {
         var control = new SelectionOverlayControl();
@@ -256,7 +255,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(13.0, control.LoupeAppearance.CoordLabelFontSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_選択矩形破線の色は設定から読まれる()
     {
         var control = new SelectionOverlayControl();
@@ -273,7 +272,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(colorB, control.Options.SelectionRectColorB);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_同じ値の再設定では子へ再適用しない()
     {
         var control = new SelectionOverlayControl();
@@ -290,7 +289,7 @@ public class SelectionOverlayControlTests
         Assert.Same(appliedBefore, control.Loupe.Options);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Options_指定しない項目は現在値を維持する()
     {
         var control = new SelectionOverlayControl
@@ -324,7 +323,7 @@ public class SelectionOverlayControlTests
     // SetCoordTransform（ポートの一括分配）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetCoordTransform_内包コントロールへ同一ポートが分配される()
     {
         var control = new SelectionOverlayControl();
@@ -340,7 +339,7 @@ public class SelectionOverlayControlTests
     // SetSelection / ClearSelection（状態設定）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetSelection_選択状態がレンダラーとルーペへ反映される()
     {
         var control = new SelectionOverlayControl();
@@ -352,7 +351,7 @@ public class SelectionOverlayControlTests
         Assert.True(control.HasSelection);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetSelection_サイズ0の矩形は未選択として反映される()
     {
         var control = new SelectionOverlayControl();
@@ -363,7 +362,7 @@ public class SelectionOverlayControlTests
         Assert.False(control.HasSelection);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ClearSelection_選択状態がクリアされる()
     {
         var control = new SelectionOverlayControl();
@@ -379,7 +378,7 @@ public class SelectionOverlayControlTests
     // 配線（Marquee のイベント → 状態同期・ホスト通知）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectionChanged_選択矩形がレンダラーへ同期される()
     {
         var control = new SelectionOverlayControl();
@@ -392,7 +391,7 @@ public class SelectionOverlayControlTests
         Assert.True(control.HasSelection);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ConfirmRequested_Marqueeの確定要求が中継される()
     {
         var control = new SelectionOverlayControl();
@@ -405,7 +404,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(new Rect(10, 10, 50, 40), confirmed);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ConfirmRequested_購読者がいない場合は中継されない()
     {
         var control = new SelectionOverlayControl();
@@ -422,7 +421,7 @@ public class SelectionOverlayControlTests
         Assert.True(true);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CancelRequested_Marqueeのキャンセル要求が中継される()
     {
         var control = new SelectionOverlayControl();
@@ -434,7 +433,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(1, cancelled);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CancelRequested_購読者がいない場合は中継されない()
     {
         var control = new SelectionOverlayControl();
@@ -453,7 +452,7 @@ public class SelectionOverlayControlTests
     // SetLoupePosition（ルーペ中心の設定）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetLoupePosition_ルーペ中心が設定され表示される()
     {
         var control = new SelectionOverlayControl();
@@ -476,7 +475,7 @@ public class SelectionOverlayControlTests
 
     /// <summary>複合コントロール経由でもルーペの中心座標ラベルがテキスト要素として配置されることを検証する。</summary>
     /// <remarks>文言・表示可否・配置はコアが単一所有し、ルーペコントロールが要素を置く（統合経路の検証）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ルーペ_中心座標ラベルの要素を配置する()
     {
         var control = new SelectionOverlayControl();
@@ -512,7 +511,7 @@ public class SelectionOverlayControlTests
     /// ルーペ Bitmap へホストが描画するオーバーレイの色である。 したがって破線色のみの変更では<br/>
     /// ルーペのプロパティ通知が発生せず、明示的な再生成要求が無いと Bitmap が古い色のまま残る。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task Options_破線色のみの変更でもルーペが再描画される()
     {
         var control = new SelectionOverlayControl();
@@ -558,7 +557,7 @@ public class SelectionOverlayControlTests
     /// 破線の表示可否はモード依存（<c>SelectionOverlayState</c>）であり、選択矩形を使わないモードでは<br/>
     /// ルーペ自体を表示しない（コアが単一所有する判断）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task Mode_選択矩形を使わないモードへ変更するとルーペが非表示になる()
     {
         var control = new SelectionOverlayControl();
@@ -594,7 +593,7 @@ public class SelectionOverlayControlTests
     /// 破線は <see cref="EsUtil.Ui.AvaloniaUI.Loupe.LoupeControl.Rendered"/> でルーペ Bitmap へ描画されるため、<br/>
     /// 選択矩形が変わった場合は中心（ルーペのプロパティ）が変わらなくても再生成が必要になる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task SetSelection_選択矩形のみの変更でもルーペが再描画される()
     {
         var control = new SelectionOverlayControl();
@@ -630,7 +629,7 @@ public class SelectionOverlayControlTests
     // SizeLabelOverrideProvider（レンダラーへの伝搬）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SizeLabelOverrideProvider_レンダラーへ伝搬される()
     {
         var control = new SelectionOverlayControl();
@@ -715,7 +714,7 @@ public class SelectionOverlayControlTests
     // HasSelection / SelectionSourceRect / RequestRedraw / NotifyViewportChanged
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void HasSelection_選択状態を反映する()
     {
         var control = new SelectionOverlayControl();
@@ -730,7 +729,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetSelection_Marqueeの選択状態を設定して同期される()
     {
         var control = new SelectionOverlayControl();
@@ -743,7 +742,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void InvalidateOverlay_オーバーレイの再描画を要求する()
     {
         var control = new SelectionOverlayControl();
@@ -752,7 +751,7 @@ public class SelectionOverlayControlTests
         control.RequestRedraw();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void RefreshOverlay_選択状態を維持したまま再描画を要求する()
     {
         var control = new SelectionOverlayControl();
@@ -771,7 +770,7 @@ public class SelectionOverlayControlTests
     /// 他のテストは <c>RaiseEvent</c> でハンドラを直接呼ぶため、ヒットテストの欠落を検出できない<br/>
     /// （AreaSelect / Crop の選択は内包する Marquee が入力を受けて成立するため、実経路で検証する必要がある）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ウィンドウ経由のドラッグでキャプチャの選択矩形が作成される()
     {
         var control = new SelectionOverlayControl
@@ -800,7 +799,7 @@ public class SelectionOverlayControlTests
     // LoupePositionMoved（ホストへのイベント中継）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoupePositionMoved_Marqueeのルーペ位置更新が中継される()
     {
         var control = new SelectionOverlayControl();
@@ -827,7 +826,7 @@ public class SelectionOverlayControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoupePositionMoved_購読者がいない場合は中継されない()
     {
         var control = new SelectionOverlayControl();
@@ -874,7 +873,7 @@ public class SelectionOverlayControlTests
     private static EsReadOnlyBitmap CreateLoupeSource()
         => EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Transparent).GetEsBitmap();
 
-    [AvaloniaFact]
+    [Fact]
     internal void 矩形外クリックでSelectionStartedにより選択状態がクリアされる()
     {
         var control = new SelectionOverlayControl { Mode = SelectionOverlayMode.Crop };
@@ -902,7 +901,7 @@ public class SelectionOverlayControlTests
         }
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 小さすぎるドラッグでSelectionCancelledにより選択状態がクリアされる()
     {
         var control = new SelectionOverlayControl { Mode = SelectionOverlayMode.Crop };
@@ -938,7 +937,7 @@ public class SelectionOverlayControlTests
     // SetLoupeSource / ClearLoupe / LoupeCenterPoint / FocusMarquee
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetLoupeSource_ルーペのSourceが設定される()
     {
         var control = new SelectionOverlayControl();
@@ -951,7 +950,7 @@ public class SelectionOverlayControlTests
         Assert.Null(control.Loupe.DisplaySource);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetLoupeSource_表示用の射影も設定される()
     {
         var control = new SelectionOverlayControl();
@@ -965,7 +964,7 @@ public class SelectionOverlayControlTests
         Assert.Same(display, control.Loupe.DisplaySource);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetLoupeSource_解除すると非表示になり射影も解除される()
     {
         var control = new SelectionOverlayControl();
@@ -982,7 +981,7 @@ public class SelectionOverlayControlTests
         Assert.Null(control.Loupe.DisplaySource);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ClearLoupe_ルーペが非表示になる()
     {
         var control = new SelectionOverlayControl();
@@ -1003,7 +1002,7 @@ public class SelectionOverlayControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoupeCenterPoint_設定済みの中心を返す()
     {
         var control = new SelectionOverlayControl();
@@ -1016,7 +1015,7 @@ public class SelectionOverlayControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void FocusMarquee_Marqueeへフォーカスを設定する()
     {
         var control = new SelectionOverlayControl();
@@ -1032,7 +1031,7 @@ public class SelectionOverlayControlTests
     // ハイライト状態（ScreenSelect / WindowSelect 用）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ハイライトプロパティ_暗転マスクの状態へ反映される()
     {
         var control = new SelectionOverlayControl();
@@ -1050,7 +1049,7 @@ public class SelectionOverlayControlTests
         Assert.Equal(1.5, control.DisplayScaleScaling);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 文言プロバイダ_ホストが保持する()
     {
         var control = new SelectionOverlayControl();
@@ -1066,7 +1065,7 @@ public class SelectionOverlayControlTests
         Assert.Same(info, control.InfoTextProvider);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ShowOuterMask_暗転色が見える間はすべてのモードで描く()
     {
         // 暗転の可否はホストの外観（暗転色が見えるか）が単一所有するため、モードでは変わらない

@@ -11,7 +11,7 @@ namespace EsUtil.SaveEvidence.App.Core.Tests;
 /// <summary>MainViewModel の画像保存（SaveImageAsync）と保存済み状態（IsSaved / CanSave）の単体テスト。</summary>
 /// <remarks>
 /// <see cref="MainViewModel.SaveImageAsync"/> の画像エンコード・ファイル書き込みは <see cref="IImageWriter"/> に委譲するため、
-/// テストでは <see cref="MockImageWriter"/> を注入して Avalonia ヘッドレス（<c>[AvaloniaFact]</c>）を不要にする。<br/>
+/// テストでは <see cref="MockImageWriter"/> を注入して Avalonia ヘッドレスを不要にする。<br/>
 /// オートインクリメントの順序（「保存してからインクリメント」）を検証する。<br/>
 /// 「screenshot_001.png」と入力されている場合、「screenshot_001.png」で保存してから<br/>
 /// テンプレートの表示が「screenshot_002.png」に更新されることを確認する。<br/>

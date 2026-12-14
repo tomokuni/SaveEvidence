@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using EsUtil.Ui.AvaloniaUI.Loupe;
 using EsUtil.Feature.Marquee;
@@ -14,7 +13,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Tests.SelectionOve
 /// <summary><see cref="SelectionOverlayControl"/> の単体テスト（生成・モードから導出される状態・設定の初期適用）。</summary>
 /// <remarks>
 /// <see cref="SelectionOverlayControl"/> は LoupeControl（SolidColorBrush 等のスレッドアフィニティ）を内包するため、
-/// Avalonia ヘッドレス実行（Dispatcher）を必要とする。<c>[AvaloniaFact]</c> で直列コレクションに属して実行する。<br/>
+/// Avalonia ヘッドレス実行（Dispatcher）を必要とする。<c>[Fact]</c> で直列コレクションに属して実行する。<br/>
 /// 設定値そのもの（既定値・部分変更・枠線の導出）の検証はコアの <c>SelectionOverlayOptionsTests</c> が担う。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
@@ -25,7 +24,7 @@ public class SelectionOverlayControlStateTests
     private static EsReadOnlyBitmap CreateSource()
         => EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Transparent).GetEsBitmap();
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_内包コントロールが2つ配置される()
     {
         var control = new SelectionOverlayControl();
@@ -43,7 +42,7 @@ public class SelectionOverlayControlStateTests
     /// <summary>拡大元画像があるとき、選択矩形を使うモードでのみルーペを表示することを検証する。</summary>
     /// <param name="mode">動作モード。</param>
     /// <param name="expected">ルーペを表示する場合は true。</param>
-    [AvaloniaTheory]
+    [Theory]
     [InlineData(SelectionOverlayMode.Crop, true)]
     [InlineData(SelectionOverlayMode.AreaSelect, true)]
     [InlineData(SelectionOverlayMode.ScreenSelect, false)]
@@ -62,7 +61,7 @@ public class SelectionOverlayControlStateTests
 
     /// <summary>拡大元画像が未設定の場合はルーペを表示しないことを検証する。</summary>
     /// <param name="mode">動作モード。</param>
-    [AvaloniaTheory]
+    [Theory]
     [InlineData(SelectionOverlayMode.Crop)]
     [InlineData(SelectionOverlayMode.AreaSelect)]
     internal void モード_画像未設定ではルーペを表示しない(SelectionOverlayMode mode)
@@ -76,7 +75,7 @@ public class SelectionOverlayControlStateTests
     }
 
     /// <summary>モードを切り替えてもルーペ中心は維持されることを検証する（再表示で同じ位置を使える）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void モード_切り替えてもルーペ中心は維持される()
     {
         var control = new SelectionOverlayControl();
@@ -94,7 +93,7 @@ public class SelectionOverlayControlStateTests
     // 設定の初期適用（既定値が子コントロールへ分配される）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 設定_既定値が暗転マスクと選択矩形へ分配される()
     {
         var control = new SelectionOverlayControl();
@@ -108,7 +107,7 @@ public class SelectionOverlayControlStateTests
         Assert.Equal(SelectionOverlayOptions.Default.LoupeOffset, control.Loupe.PositionOffset);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 設定_枠線はハンドル枠と暗転マスクで共用される()
     {
         var control = new SelectionOverlayControl

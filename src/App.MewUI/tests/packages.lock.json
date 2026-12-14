@@ -2,12 +2,6 @@
   "version": 2,
   "dependencies": {
     "net11.0-windows10.0.17763": {
-      "coverlet.collector": {
-        "type": "Direct",
-        "requested": "[10.1.1, )",
-        "resolved": "10.1.1",
-        "contentHash": "iRWGpNzKG6/pA0VzAt+WDzFAPMHvs/E4ZxeSYiEaAa7MzFhAcWcIWd7RDNLhCBenpSNdJCwm42UcQP4nGUbwJQ=="
-      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.355, )",
@@ -20,14 +14,16 @@
         "resolved": "5.6.0",
         "contentHash": "Kcobt3pnOdO0A+6CKiMHZdTEluJpsfxiV20axtZdmfBQnDmiWTKPJADlgAfdTuKNAnVarrkJa0UEGwuOo91muw=="
       },
-      "Microsoft.NET.Test.Sdk": {
+      "Microsoft.Testing.Extensions.CodeCoverage": {
         "type": "Direct",
-        "requested": "[18.13.0, )",
-        "resolved": "18.13.0",
-        "contentHash": "YuUKyZeUpli+YIYAHEEp4G4LzAAL5YtiQtIk6ZugaGIq0T1VHC/kMlu/gCsP3+bIPR9nGy9tRCyLrcx3BhR/hQ==",
+        "requested": "[18.12.0, )",
+        "resolved": "18.12.0",
+        "contentHash": "BST/sWYpKk9OXO7Yxktcg6FWORRsHU0EdCbMwZ7d3OqJsMKlrNHIZ30g0Ib4k5T5acJYXRBmg9mNrTU/N6cy1g==",
         "dependencies": {
-          "Microsoft.CodeCoverage": "18.13.0",
-          "Microsoft.TestPlatform.TestHost": "18.13.0"
+          "Microsoft.DiaSymReader": "2.2.10",
+          "Microsoft.Extensions.DependencyModel": "10.0.10",
+          "Microsoft.Testing.Platform": "2.5.0",
+          "Mono.Cecil": "0.11.6"
         }
       },
       "Microsoft.VisualStudio.Threading.Analyzers": {
@@ -36,79 +32,73 @@
         "resolved": "18.13.4",
         "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
       },
-      "xunit.runner.visualstudio": {
-        "type": "Direct",
-        "requested": "[4.0.2, )",
-        "resolved": "4.0.2",
-        "contentHash": "zRaPcOvd5MTEJlYqRVf4J3zgr2yNL/QDUV13hNJAumjHOwEXvAnSBqSoWTkILdFXbWyQ+VJki7eTWoLJwv5AhQ=="
-      },
       "xunit.v3": {
         "type": "Direct",
-        "requested": "[3.2.2, )",
-        "resolved": "3.2.2",
-        "contentHash": "L+4/4y0Uqcg8/d6hfnxhnwh4j9FaeULvefTwrk30rr1o4n/vdPfyUQ8k0yzH8VJx7bmFEkDdcRfbtbjEHlaYcA==",
+        "requested": "[4.0.4, )",
+        "resolved": "4.0.4",
+        "contentHash": "LpqCoeKHRNf1Jj3Ig5GQVci9G+xkRAegBQcrIo+MjP3Zuq0ycDu9V82BeIrCMoEje3nvWfuZKciG/PqWg/QVNQ==",
         "dependencies": {
-          "xunit.v3.mtp-v1": "[3.2.2]"
+          "xunit.v3.mtp-v2": "[4.0.4]"
         }
       },
       "Aprillz.MewUI.Backend.Direct2D": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "KpvsZ2Y7ZLyXqXjS0eZa67WM9ioid5FbCX7ERuwG/P2o0XMtvM0NEsxtCwGy1wbIgX+tXAz8eTZgq/KV2ATu3Q==",
+        "resolved": "0.23.0",
+        "contentHash": "2g2Rls7Ap7Ov6/iJD0FJTXgsmjCr40Hs5tgKTFdGXNUCD/2pnU1lCb5ZTfpxV8R6vctW0T3gh07biw1ohgZzww==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "Aprillz.MewUI.Backend.MewVG.Win32": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "R97CNSpV8FUWI5ricElEoSqIecW05XmOGv5W/dzj1QQVdlBFFdlhHccNVW++mC3A0Mqa3JjEZwK5AyS91ebvLQ==",
+        "resolved": "0.23.0",
+        "contentHash": "9mDPcQs+8yli3d7XSDFV9bOAkxqRKuRzgPenT3gZqjb+LYV5MgFUZx9eI3uRVuon+M3q4TIgUx1mAYouBxHw1w==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1",
-          "Aprillz.MewVG.Core": "0.10.1",
-          "Aprillz.MewVG.GL": "0.10.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0",
+          "Aprillz.MewVG.Core": "0.11.1",
+          "Aprillz.MewVG.GL": "0.11.1"
         }
       },
       "Aprillz.MewUI.Platform.Win32": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "xX1jyqTSq6KGXdUsFNJz8CHdWzUJGWK7Rvbp2FdoXVeHjB+I20PYtB+Apr7Ubh0fF1F2gmBcqgn49EKJ5Q2rCA==",
+        "resolved": "0.23.0",
+        "contentHash": "yfkpFfEjXKg6K5YcqQYoB2+OueT2KrVNxyvJC4U7UxkTMdjXsqLwCHQMO+Qutc05uwH+Ca3prHxCLEuCEpe2Ng==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0"
         }
       },
       "Aprillz.MewVG.Core": {
         "type": "Transitive",
-        "resolved": "0.10.1",
-        "contentHash": "/FYnIokX9hm2COIXfDcQP1qeyGyK47OtqYQ+JLUMrc6Ra9y9yL58qFd00boLaqPd+ydZYlkAh1MNVFZ3j4X60A=="
+        "resolved": "0.11.1",
+        "contentHash": "uSuSQoREiTgaFiQ3eik1HriOjD+SV0WfAa7kLEI8Qdwmm+bcdBRABK4LV7ZsLrOfowmrbu3jflWjSRSLah/Lkg=="
       },
       "Aprillz.MewVG.GL": {
         "type": "Transitive",
-        "resolved": "0.10.1",
-        "contentHash": "UnqUpJgiK0Dgt9KEHgAv4qRSwT7uRbC9s7BNxEE6Gn6yeUF/Qz6T4zUokBhBQ7zYiEvmmjYIXWk455d/F8nbCg==",
+        "resolved": "0.11.1",
+        "contentHash": "zpny7ehUf1gHtHT4hjQBejmVCHANXBviCvieoMFp9tviljgMHyrY/C4vWvDxuPmlXNPL8TlQcOinZMWtMz643Q==",
         "dependencies": {
-          "Aprillz.MewVG.Core": "0.10.1"
+          "Aprillz.MewVG.Core": "0.11.1"
         }
       },
       "EsUtil.Feature.StyledText.Core": {
         "type": "Transitive",
-        "resolved": "0.13.1",
-        "contentHash": "rCV9f1h9f/aJcqyGhh4MKDAl/5ph9b/Zd9uw8k5ZwpuYicrULxg2mP+s12CiWXwZF6ByQbzSHmPwZWlTWvN5mA==",
+        "resolved": "0.13.2",
+        "contentHash": "PqsT5vIQB8dqFefJE0l9DVnGP1SuGaPQOysxM5/I7vuglfoZCDcVpygQf6ncSH4bczQ3JwNxN+CSXwXYbOzNtQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.StyledText": {
         "type": "Transitive",
-        "resolved": "0.13.1",
-        "contentHash": "OMCcA12VjIyrxwadDgOo3Qb5ryV0vXP/xfufcxJzgHJpJe2AI8xeXWTHoJcRMtrL7P6rZ6xzbtJ2hAekoOaPaQ==",
+        "resolved": "0.13.2",
+        "contentHash": "Gd14cI1IL9cmenN79hTt0UrxMxUSpSJDamBwc7S6YFQGOhCTf48wk3TRiYxalUZdfv8EHVpoGWQGufgo4s7fUA==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.StyledText.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.ColorSelector": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.StyledText.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.ColorSelector": "0.13.2"
         }
       },
       "Microsoft.ApplicationInsights": {
@@ -121,10 +111,15 @@
         "resolved": "6.0.0",
         "contentHash": "UcSjPsst+DfAdJGVDsu346FX0ci0ah+lw3WRtn18NUwEqRt70HaOQ7lI72vy3+1LxtqI3T5GWwV39rQSrCzAeg=="
       },
-      "Microsoft.CodeCoverage": {
+      "Microsoft.DiaSymReader": {
         "type": "Transitive",
-        "resolved": "18.13.0",
-        "contentHash": "O8AU4DCcO3P0PTkdW5lmXLwvYhF0Kv9EyDZTmNRxhlZuRUEcZxVlvOIlASW9zSMiQT6UPgsqdKFqo+pcKIMRfg=="
+        "resolved": "2.2.10",
+        "contentHash": "zmGsm6b2y3STDa/Of7rdkkfTDV8VuGB8aCqIkLoJIQh5tL78K3zJ8OUyFKnfsaORXmGr9iOKwDkZfUjeXi+CwA=="
+      },
+      "Microsoft.Extensions.DependencyModel": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "rfZA1RjR021RPqSmIPovfz2aOd79TGqJ9BengbjnzIISOVwjLmuSDnhCMmiY/1c6iYvGolQ1iNGzkav0u11XEA=="
       },
       "Microsoft.ML.OnnxRuntime": {
         "type": "Transitive",
@@ -144,45 +139,32 @@
       },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
-        "resolved": "1.9.1",
-        "contentHash": "No5AudZMmSb+uNXjlgL2y3/stHD2IT4uxqc5yHwkE+/nNux9jbKcaJMvcp9SwgP4DVD8L9/P3OUz8mmmcvEIdQ==",
+        "resolved": "2.5.3",
+        "contentHash": "5BGGnfS4MRiftGjOhq7WAJqwf6NIpR8WbHidSFzxoJLMzLwERLDPsWO56VNeuKdhmwPrSSNrlNIXiRj40AeXTQ==",
         "dependencies": {
           "Microsoft.ApplicationInsights": "2.23.0",
-          "Microsoft.Testing.Platform": "1.9.1"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Testing.Extensions.TrxReport.Abstractions": {
         "type": "Transitive",
-        "resolved": "1.9.1",
-        "contentHash": "AL46Xe1WBi85Ntd4mNPvat5ZSsZ2uejiVqoKCypr8J3wK0elA5xJ3AN4G/Q4GIwzUFnggZoH/DBjnr9J18IO/g==",
+        "resolved": "2.5.3",
+        "contentHash": "Z/7g5CX3v4lk60s+QT52PS8SRiu9zNJ7KkICSAOea6UqIzDeGg6blXZO35LF1HKLwa8nITNKKRwHjEFBDBUD4g==",
         "dependencies": {
-          "Microsoft.Testing.Platform": "1.9.1"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Testing.Platform": {
         "type": "Transitive",
-        "resolved": "1.9.1",
-        "contentHash": "QafNtNSmEI0zazdebnsIkDKmFtTSpmx/5PLOjURWwozcPb3tvRxzosQSL8xwYNM1iPhhKiBksXZyRSE2COisrA=="
+        "resolved": "2.5.3",
+        "contentHash": "JG78yapjF3r3GUj5UWv3m6r4L5hhdusumlhSoO+bkUakMW4kAInn4q3ulnNy1tqNLiwfumFoukdd+NVGbC3A7g=="
       },
       "Microsoft.Testing.Platform.MSBuild": {
         "type": "Transitive",
-        "resolved": "1.9.1",
-        "contentHash": "oTUtyR4X/s9ytuiNA29FGsNCCH0rNmY5Wdm14NCKLjTM1cT9edVSlA+rGS/mVmusPqcP0l/x9qOnMXg16v87RQ==",
+        "resolved": "2.5.3",
+        "contentHash": "HmA8NReM+qPtk+CaYVT1WF24r0r0Xs1AXYItMZnjHysmv/5wtWvDamrIE8DCr/gCr4ZjptsmuV0ELoWHwY4l9w==",
         "dependencies": {
-          "Microsoft.Testing.Platform": "1.9.1"
-        }
-      },
-      "Microsoft.TestPlatform.ObjectModel": {
-        "type": "Transitive",
-        "resolved": "18.13.0",
-        "contentHash": "frrT68FSqHP+wHDF6AoOflZwmfCstO2psxu6qhvY3K4F5ewvf02OrQ+Yy25kBQGy4SPQ/d24kVOZxy9i/9/NtQ=="
-      },
-      "Microsoft.TestPlatform.TestHost": {
-        "type": "Transitive",
-        "resolved": "18.13.0",
-        "contentHash": "XvZpGSw5K8plUz7/FtT9VBb3BKuIr7bvJDLch7ADaG1wuQD4B309zC1sFulSbfYyYXKG9MLqM9ZgL1ForYorAw==",
-        "dependencies": {
-          "Microsoft.TestPlatform.ObjectModel": "18.13.0"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Win32.Registry": {
@@ -190,90 +172,101 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "Mono.Cecil": {
+        "type": "Transitive",
+        "resolved": "0.11.6",
+        "contentHash": "f33RkDtZO8VlGXCtmQIviOtxgnUdym9xx/b1p9h91CRGOsJFxCFOFK1FDbVt1OCf1aWwYejUFa2MOQyFWTFjbA=="
+      },
       "System.Numerics.Tensors": {
         "type": "Transitive",
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
+      },
       "xunit.analyzers": {
         "type": "Transitive",
-        "resolved": "1.27.0",
-        "contentHash": "y/pxIQaLvk/kxAoDkZW9GnHLCEqzwl5TW0vtX3pweyQpjizB9y3DXhb9pkw2dGeUqhLjsxvvJM1k89JowU6z3g=="
+        "resolved": "2.4.0",
+        "contentHash": "fJIX+GT2UvWVSQZao3edfm39+zRfOHbXVJoU/c0OON2C3fuyO2UWXqvwd/GfDeKbsmNAkHyS34VWtQv0wnydJw=="
       },
       "xunit.v3.assert": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "BPciBghgEEaJN/JG00QfCYDfEfnLgQhfnYEy+j1izoeHVNYd5+3Wm8GJ6JgYysOhpBPYGE+sbf75JtrRc7jrdA=="
+        "resolved": "4.0.4",
+        "contentHash": "DDFUAIz/vzEEcEmsjBJ3+CrGWQu/GTmOzVSr11+onWucsA6JKY/k25yQG9dGCOzF27DV/g+yhWeI1k7YWmYhAg=="
       },
       "xunit.v3.common": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "Hj775PEH6GTbbg0wfKRvG2hNspDCvTH9irXhH4qIWgdrOSV1sQlqPie+DOvFeigsFg2fxSM3ZAaaCDQs+KreFA==",
+        "resolved": "4.0.4",
+        "contentHash": "Uj5Tbb1KY7qIeGarnFx8layGNKq5iqPI6optDxtrQyzEfaZCbDPmdsb9OQbh6bfUDyjgfSrAtvWz1I90DAXocQ==",
         "dependencies": {
           "Microsoft.Bcl.AsyncInterfaces": "6.0.0"
         }
       },
-      "xunit.v3.core.mtp-v1": {
+      "xunit.v3.core.mtp-v2": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "Ga5aA2Ca9ktz+5k3g5ukzwfexwoqwDUpV6z7atSEUvqtd6JuybU1XopHqg1oFd78QdTfZgZE9h5sHpO4qYIi5w==",
+        "resolved": "4.0.4",
+        "contentHash": "SNAdq3dofjYgCQHQ9RyLaOz8y49Tdzqf2BuA7LHJ8LcPTtZYOh8qdknWv6+d/FbkjYQAvQJhm5noZcn/RxLfZw==",
         "dependencies": {
-          "Microsoft.Testing.Extensions.Telemetry": "1.9.1",
-          "Microsoft.Testing.Extensions.TrxReport.Abstractions": "1.9.1",
-          "Microsoft.Testing.Platform": "1.9.1",
-          "Microsoft.Testing.Platform.MSBuild": "1.9.1",
-          "xunit.v3.extensibility.core": "[3.2.2]",
-          "xunit.v3.runner.inproc.console": "[3.2.2]"
+          "Microsoft.Testing.Extensions.Telemetry": "2.5.3",
+          "Microsoft.Testing.Extensions.TrxReport.Abstractions": "2.5.3",
+          "Microsoft.Testing.Platform": "2.5.3",
+          "Microsoft.Testing.Platform.MSBuild": "2.5.3",
+          "xunit.v3.extensibility.core": "[4.0.4]",
+          "xunit.v3.runner.inproc.console": "[4.0.4]"
         }
       },
       "xunit.v3.extensibility.core": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "srY8z/oMPvh/t8axtO2DwrHajhFMH7tnqKildvYrVQIfICi8fOn3yIBWkVPAcrKmHMwvXRJ/XsQM3VMR6DOYfQ==",
+        "resolved": "4.0.4",
+        "contentHash": "HridVtNMjkbvFrsC6N5FVWs6q2PyxD6RtlCSFGTpgwnc8diFCRTnPCBgeeEzf1fOGhyPZMAXX68UPCuWWa+0yA==",
         "dependencies": {
-          "xunit.v3.common": "[3.2.2]"
+          "xunit.v3.common": "[4.0.4]"
         }
       },
-      "xunit.v3.mtp-v1": {
+      "xunit.v3.mtp-v2": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "O41aAzYKBT5PWqATa1oEWVNCyEUypFQ4va6K0kz37dduV3EKzXNMaV2UnEhufzU4Cce1I33gg0oldS8tGL5I0A==",
+        "resolved": "4.0.4",
+        "contentHash": "4AdMkA8m/oao6BbRj+v/28miJVC4dc4ri+RLgPUyuqDjfzjx0EKPAGf0b40vsBeoILhXZhtVVlVotYpTz8KPwA==",
         "dependencies": {
-          "xunit.analyzers": "1.27.0",
-          "xunit.v3.assert": "[3.2.2]",
-          "xunit.v3.core.mtp-v1": "[3.2.2]"
+          "xunit.analyzers": "2.4.0",
+          "xunit.v3.assert": "[4.0.4]",
+          "xunit.v3.core.mtp-v2": "[4.0.4]"
         }
       },
       "xunit.v3.runner.common": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "/hkHkQCzGrugelOAehprm7RIWdsUFVmIVaD6jDH/8DNGCymTlKKPTbGokD5czbAfqfex47mBP0sb0zbHYwrO/g==",
+        "resolved": "4.0.4",
+        "contentHash": "LgPQuxFYlpxHBGedTSmaenCUB7SiOUSWwxMu3chlQF25iKS3v0NQM3v9WiF+GN+5uYyK1FaTxbFc99LGBGVXMQ==",
         "dependencies": {
           "Microsoft.Win32.Registry": "[5.0.0]",
-          "xunit.v3.common": "[3.2.2]"
+          "System.Security.AccessControl": "[6.0.1]",
+          "xunit.v3.common": "[4.0.4]"
         }
       },
       "xunit.v3.runner.inproc.console": {
         "type": "Transitive",
-        "resolved": "3.2.2",
-        "contentHash": "ulWOdSvCk+bPXijJZ73bth9NyoOHsAs1ZOvamYbCkD4DNLX/Bd29Ve2ZNUwBbK0MqfIYWXHZViy/HKrdEC/izw==",
+        "resolved": "4.0.4",
+        "contentHash": "BIP1NpHwCJ9uM3m2Mddk1FBiiw5Pg24Aqjjk31b5Cvk9PXpl+JVCtLXmfAkQDvuxswNagwis1vG4uA1YX0qo6Q==",
         "dependencies": {
-          "xunit.v3.extensibility.core": "[3.2.2]",
-          "xunit.v3.runner.common": "[3.2.2]"
+          "xunit.v3.extensibility.core": "[4.0.4]",
+          "xunit.v3.runner.common": "[4.0.4]"
         }
       },
       "app.core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.Annotation.Core": "[0.13.1, )",
-          "EsUtil.Feature.TextRecognition.Core": "[0.13.1, )",
-          "EsUtil.Feature.TextRecognition.Engines": "[0.13.1, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.13.1, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )",
+          "EsUtil.Feature.Annotation.Core": "[0.13.2, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.13.2, )",
+          "EsUtil.Feature.TextRecognition.Engines": "[0.13.2, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.13.2, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.2, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.3, )",
+          "Parts.CapturePreview.Core": "[0.10.6, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -282,35 +275,35 @@
       "parts.capturepreview.controlmewui": {
         "type": "Project",
         "dependencies": {
-          "Aprillz.MewUI.Windows": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.3, )"
+          "Aprillz.MewUI.Windows": "[0.23.0, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.13.2, )",
+          "Parts.CapturePreview.Core": "[0.10.6, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.13.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.13.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.2, )",
+          "EsUtil.Platform.Core": "[0.13.2, )"
         }
       },
       "SaveEvidence.MewUI": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.10.3, )",
-          "Aprillz.MewUI.Windows": "[0.22.1, )",
-          "EsUtil.Ui.MewUI.Annotation": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.ColorSelector": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.TextRecognition": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.Thumbnail": "[0.13.1, )",
+          "App.Core": "[0.10.6, )",
+          "Aprillz.MewUI.Windows": "[0.23.0, )",
+          "EsUtil.Ui.MewUI.Annotation": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.ColorSelector": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.TextRecognition": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.Thumbnail": "[0.13.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.ControlMewUI": "[0.10.3, )",
-          "Parts.CapturePreview.Core": "[0.10.3, )",
+          "Parts.CapturePreview.ControlMewUI": "[0.10.6, )",
+          "Parts.CapturePreview.Core": "[0.10.6, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -318,31 +311,31 @@
       },
       "Aprillz.MewUI.Backend.Gdi": {
         "type": "CentralTransitive",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "fva2n+6vdbEMI22/eFq86bsjlGPyuXMJ2TvwRoauW6sArhTEG3Iqra/Y4GEBRWyX+GU0I+IW4rLKgXZgtvrrZg==",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "dmzPFsFarYi8zsIVG/pqD9/1F/YkMLnyZ4QTf+igrTlsG2rXaRhrrJHIbMw3iwn80TZgRC4sDJWVF1qyjaWGig==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "Aprillz.MewUI.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "+X6xnOzVYtsbSd87Ekku9qphyFvZEcTsxbKQAlj+bseDAqOenbVe1/oOxaqkFzNxlnYO50R4+6+qhzv/tCyv+A=="
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "urhh90nxfLmVzJESAt60MKBXFbbtTdqfQdqpyl+XLjBznzNDxaX18Dz9dnietviOvbNevra8lVF0GiXUYDmoBQ=="
       },
       "Aprillz.MewUI.Windows": {
         "type": "CentralTransitive",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "E8MEySpG6Y/hK1N/S5C/upXd++Aabm0lXY4evw9SqXgr9Na9zsemvMvbyc7603t5Zds2iR3VAvUpXbxbFtAZLA==",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "0jDTYrv4CqQGY9I9lnOMOVs+Z8SG7YZqj9IJsjvRoCp1it7jyhqxZEEV3831iun0z32lt0ei5ZmcGWBkVQ3K7g==",
         "dependencies": {
-          "Aprillz.MewUI.Backend.Direct2D": "0.22.1",
-          "Aprillz.MewUI.Backend.Gdi": "0.22.1",
-          "Aprillz.MewUI.Backend.MewVG.Win32": "0.22.1",
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Backend.Direct2D": "0.23.0",
+          "Aprillz.MewUI.Backend.Gdi": "0.23.0",
+          "Aprillz.MewUI.Backend.MewVG.Win32": "0.23.0",
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "CommunityToolkit.Mvvm": {
@@ -353,167 +346,167 @@
       },
       "EsUtil.Feature.Annotation.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "6tejObxHj4lwGnVONEMPsLaT9lv/+Ztm/Idmy/ZuGWbEJpjPHPLvOurugDwRWITMUF07YqSxIEzNDsjm5RCeLw==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "LUB7JKafkBjUPwV1ji3yhJtba+Buotl38GhtH08rUE996SGXLIBMAhB0wnxRv803ajYGoJWu3wcQbhoYrJwXpw==",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Feature.StyledText.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "spYFSykD1fWxh8p+qZV4x1rQLAvkgXo0q5eOAYWNA3oR61XUSBr6NSmLgcIFHwWQk4LMnaA3joC8m1DMYrhggg==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "JZjCQZO2DyISfVafgtyUiVgD1PhEyMgx0YQ4d+oyq2EVEeSNSrZomK7xd16e2gNbFhPPo+iA7WP/665yLj+W9A==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "eKCuRmJCf7yy5wwA8sBmiK91HdOlSK2A9Xb/Y1VvXcMsRDH5igEg7aa/QiQxASOkIWY6wqYKnPWaXIBHosNo7Q==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "AP/Me3MWRDicdzAsEetFdgBKH+TBqI2/6vgwC+jAC5uFiiadwcDhgB928erImUZMGZSstOUeof6C8oSQdlwtiA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.TextRecognition.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "OGzquzEaMaDUouxp7n2Gt1JtN3WNtJJSiTIPBb8e4R1oj1M8EYXH4MvdNarU3+TCLYAeCW5ksVamqC/L4mbygA==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "ZFhMsxTM5W2KB0i0+nTi/3NaHW7GQF5R7ywDWYZ6Cw72zxA8iBjQoyXQTEGkvvV01Jte4TcfcCPzHyH7n2GGBA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.TextRecognition.Engines": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "UPBq99cHg4gb/X7aYA2B+03l8PA1aIaUqdkkdBGNXCsq6J/OCrQzuOJe2H/6H5/QJCMyhrQhKoJSHIDyWTq9qw==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "OWcfWVX3Ujdmnr8rIjJoE5pV7SNS/yTJaZhhJGnY0uOF61CuM10v1V/k4rMuSAAiUB2EmiawwlvpueQv30sZvg==",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "0.13.1",
-          "EsUtil.Feature.TextRecognition.OneOcr": "0.13.1",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Feature.TextRecognition.Core": "0.13.2",
+          "EsUtil.Feature.TextRecognition.OneOcr": "0.13.2",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.TextRecognition.OneOcr": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "AZaDf8IH0vuBQxAgI/ySBGJeGrYw6xHApE4QfHa/Gqnhepn6kaeH8YAJJq9FjcYY6TzD2NO/LRGmORe5lqFrkA==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "Ib3AU2xoKx/R2r8DlgTJ5clc7Rg4PGste7fjF4xIXWKxyKVRptweDHwAFAjTcvyFlS1NBkUQh6kNeQtLycYiMQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Feature.TextRecognition.RapidOcr": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "EgCUy1wqETIL1keQTvLyIpBr01iyU4pFseluIZF/wRfI3OtyTPzihcRasG9Tf3zjAHeAqrNNdMKEu5nofX3r+w==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "I92ujQEiVT3Cdm/ulfDDc0Q4ZBIscpwCESnZ1Ph38TgplhS8fm0BlO/B5/K3cjCAnC1tuSk+kTthzXRdCmuTQQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1",
+          "EsUtil.Platform.Core": "0.13.2",
           "Microsoft.ML.OnnxRuntime": "1.32.0"
         }
       },
       "EsUtil.Feature.Thumbnail.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "stNfPWJ2YlYgwMee3jRMWdlS5q+Edi28qXfSdMc95Hijzpz0hc4NWTURMNp0gfnM3J2+IVcZ51cRaaYIwVb5XQ==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "BBzOMNSA6h7Jft5tl+qan4iXCQKfNa178aCB8byGBdyY2HvKs6V46G1MgFkz24YRMgFxbdlbbOGdQqn3NSir7A==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.1"
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "ERxvpRkq9/s97zB/KDa5dFBPhLdyipS2bRA7E+GcTBDxlhn+hO+7TMxQt7eGcYvlqQ9ZcyCvtxFz6TL5vEm0jA=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "XzftynOjJKz6TbD0T/4mfAl6fFY+HeaCzw2X+JU2DuQlZ9TKAhPrvKzJBH63982oFXVepmYGg7KABf3z9lBPhQ=="
       },
       "EsUtil.Ui.MewUI.Annotation": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "+mgdaeIaYIgUokpf909Qy9f/0EWt+v7kIb+1PbIfgeFM5gmdpOXpe3r8m8qnqBK2gW3EbgjLT78V0gEmiTWosw==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "5I791OzrOYIqS6hOQKBkvSa68/TBDpxRlODBQSIJ79idfddxwdYhje/yZ6PNgmtsu4JaaRnUkuFhsVjEaIexOA==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Annotation.Core": "0.13.1",
-          "EsUtil.Feature.Marquee.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.ColorSelector": "0.13.1",
-          "EsUtil.Ui.MewUI.StyledText": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Annotation.Core": "0.13.2",
+          "EsUtil.Feature.Marquee.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.ColorSelector": "0.13.2",
+          "EsUtil.Ui.MewUI.StyledText": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.ColorSelector": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "W6A5u04BZ5Y5UczdzkDjZ19+UIiubxG0bGXR+nKJaOsXML0orzE5gJC5naPZY7UX1TN6hqNjarlHsS+iIE/Q6Q==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "AKFpaSMSE7+ituxDaOWfRS60DpxyGg44crBhFfFrFtAMNN8c9PJdQuboaOGIos85t3ZVSeUiHb8LLW3dAcLTVQ==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Platform.Core": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.Interop": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "KEIuvOE+fETh+Dp7dMJwF2beNTiTEYIwbPLQtjnOBdVu1M0dyeKkFS/mhGWkuc5rpYTvEoB7U6BGM9F98ltE+A==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "YnUeJQlK/yK2vdt/pALr3XTVaNm37k+8Wn8zCgyJ2gymLZkhqMNCSMy4liqXD1hbu9oBRvkFVg0w/FVuh3+bBQ==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Platform.Core": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Platform.Core": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.Loupe": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "di5/QzBrTItrwpPD1GJaLwaouTn88VUt7M4o9+oRbL10AV1KPSyfwvM1JztGz8aJVAUeZMGWtwhfOV6rvBOpmg==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "AW09+j/KzUTGj9Ku5dK0lQUy1RMxX+uDfEHcQ1d87rsRk3tzVwTncUlG+8Q2MOc8qynqqNNGJJo4R3VMLR3wlQ==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Loupe.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.Interop": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Loupe.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.Interop": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.Marquee": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "Z4z7VGCDQlOBHog/RskijyRIVimSVSUtZok4+uHsOY6WF4SArvVYDdw6//L/NpMHDbz70ZE97vNHM06/EMBcWQ==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "ScSjt0JsmpC1K8j4Sg2a018dOSmCTxjsdNbho21GE4Nyg+zK0GO5kRbYw4+QT3nDXUSqYaX2kLyLTDvcFAvRiQ==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Marquee.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.Interop": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Marquee.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.Interop": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.TextRecognition": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "SQgl04I9Ew1qkttY/DmH+x/dukocdBc0duUBkiY9iWGaTqWNWxG4dXJ4wdTobDVWWRjNNfAyO39MjuEqZjOHUg==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "9ZVbNeDJeftsEXB5RvcYi38zNSK91Ff0BfIwbfrKStG9nrcI46SSwnwhwdfFhDOdst2zv7u5Pzcu8evFOOygBw==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.TextRecognition.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.Interop": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.TextRecognition.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.Interop": "0.13.2"
         }
       },
       "EsUtil.Ui.MewUI.Thumbnail": {
         "type": "CentralTransitive",
-        "requested": "[0.13.1, )",
-        "resolved": "0.13.1",
-        "contentHash": "qYjL/auv7hMdozNFzTSKLnwOoWzVTMQ5qW06BeA/6DQ+ZrhdgPO8lBa1NLSsCHP4M+UEJtPgKxu6qAzrT8MztQ==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "yw7tEluAHTpyloYaMmRW3UWufkHWLyQD4qykzX3EVTPfIB+g5vrI5fQLf1Z+ZEQ03+hGEzkPClYmU3U80SFXxg==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "EsUtil.Feature.Thumbnail.Core": "0.13.1",
-          "EsUtil.Platform.Core": "0.13.1",
-          "EsUtil.Ui.MewUI.Interop": "0.13.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Thumbnail.Core": "0.13.2",
+          "EsUtil.Platform.Core": "0.13.2",
+          "EsUtil.Ui.MewUI.Interop": "0.13.2"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {

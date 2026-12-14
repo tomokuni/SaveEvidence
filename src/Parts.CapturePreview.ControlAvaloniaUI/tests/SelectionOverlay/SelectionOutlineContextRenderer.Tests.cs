@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -75,7 +74,7 @@ public class SelectionOutlineContextRendererTests
     }
 
     /// <summary>選択矩形の辺に破線が描画されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void DrawSelectionRect_選択矩形の辺に破線を描画する()
         => WithFrame(
             64,
@@ -95,7 +94,7 @@ public class SelectionOutlineContextRendererTests
             });
 
     /// <summary>2 色の破線が交互に描画されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void DrawSelectionRect_2色の破線を交互に描画する()
         => WithFrame(
             64,
@@ -114,7 +113,7 @@ public class SelectionOutlineContextRendererTests
 
     /// <summary>倍率が 2 未満の場合は描画しないことを検証する。</summary>
     /// <param name="scale">描画倍率。</param>
-    [AvaloniaTheory]
+    [Theory]
     [InlineData(0.5)]
     [InlineData(1.0)]
     [InlineData(1.99)]
@@ -133,7 +132,7 @@ public class SelectionOutlineContextRendererTests
             });
 
     /// <summary>描画先が null の場合は例外になることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void DrawSelectionRect_描画先がnullの場合は例外になる()
         => Assert.Throws<ArgumentNullException>(() => SelectionOutlineContextRenderer.DrawSelectionRect(
             null!, new EsRect(0, 0, 10, 10), new EsPoint(0, 0), 4.0, 100, DrawingColor.Red, DrawingColor.Blue));

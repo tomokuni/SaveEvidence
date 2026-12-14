@@ -28,7 +28,7 @@
 | --- | --- |
 | 言語 / フレームワーク | C# 14 / .NET 11（`net11.0-windows10.0.17763.0`。 `EsUtil` のパッケージが Windows 専用のため） |
 | 依存パッケージ | `Microsoft.Extensions.Logging.Abstractions`（ログ定義のソース生成。 `System.Drawing.Primitives` は共有フレームワーク） |
-| テスト | xUnit v3（`Parts.CapturePreview.Core.Tests`） |
+| テスト | xUnit v3 の 4 系 / Microsoft Testing Platform（`Parts.CapturePreview.Core.Tests`） |
 
 ## 3. アーキテクチャ
 
