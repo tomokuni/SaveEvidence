@@ -384,7 +384,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.3, )",
+          "Parts.CapturePreview.Core": "[0.10.4, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -397,7 +397,7 @@
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Loupe": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.3, )"
+          "Parts.CapturePreview.Core": "[0.10.4, )"
         }
       },
       "parts.capturepreview.core": {

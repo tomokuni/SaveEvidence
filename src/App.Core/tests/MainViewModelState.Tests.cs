@@ -11,7 +11,7 @@ namespace EsUtil.SaveEvidence.App.Core.Tests;
 
 /// <summary>MainViewModel / FileNameTemplate の純粋ロジック（UI 非依存）の単体テスト。</summary>
 /// <remarks>
-/// Avalonia ヘッドレス（<c>[AvaloniaFact]</c>）に依存しないため <c>[Fact]</c> で並列実行する。<br/>
+/// Avalonia ヘッドレスに依存しないため <c>[Fact]</c> で並列実行する。<br/>
 /// ヘッドレス直列コレクション（<see cref="MainViewModelTests"/>）から分離することで、テスト全体の高速化を図る。<br/>
 /// 対象: ファイル名テンプレートの日時プレースホルダ / 保存先フォルダのプレースホルダ解決 / バリデーション /
 /// 設定の既定値と変更通知（テーマ・保存フォルダ・ラベル色・座標ラベル） / 外観設定のデフォルト値への復元。

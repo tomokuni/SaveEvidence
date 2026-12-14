@@ -49,7 +49,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **ターゲットフレームワーク** | net11.0-windows10.0.17763.0 |
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging.Abstractions（LoggerMessage ソース生成） |
-| **テスト** | xUnit v3 / Avalonia.Headless.XUnit |
+| **テスト** | xUnit v4 / Microsoft Testing Platform / Avalonia.Headless |
 | **依存プロジェクト** | Parts.CapturePreview.Core（撮影セッション・切り出しビュー・領域選択・画像ビューポートの状態と判断、設定 → 外観の写像）/ EsUtil.Ui.AvaloniaUI.Marquee / EsUtil.Ui.AvaloniaUI.Loupe（内包コントロール）/ EsUtil.Ui.AvaloniaUI.Interop（ScreenConverter）/ EsUtil.Platform.Core（抽象・値型／Win32 実装は `Native` 配下） |
 
 撮影セッション（`CaptureSessionControl` / `CaptureOverlaySession` / `CaptureOverlayWindow`）は内包コントロール（MarqueeControl / LoupeControl）を直接参照しません（窓口は `SelectionOverlayControl` のみ。 公開型のカプセル化）。 内包コントロールを参照するのは同一アセンブリ内の複合コントロールだけです。

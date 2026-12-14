@@ -108,9 +108,9 @@ UI の追加・変更は **`release-config.json` の `uis[]` を編集します*
   （**ランナー イメージに .NET 11 SDK が含まれないため、ワークフローは `actions/setup-dotnet` で `global.json` の版を導入します**。 実測 2026-11-13: `windows-2025` のイメージは 10.0.4xx まで）。
   （`actions/setup-dotnet` が `global.json` を読むため、`dotnet-version` の指定は不要です）。
 - **テストの実行基盤もリポジトリで 1 つに決め、`global.json` と `build.yml` のどちらか一方にだけ書いてください。**
-  本リポジトリは xunit.v3 3 系 + `Microsoft.NET.Test.Sdk`（VSTest）のため `test.runner` は不要で、
-  `dotnet test '<ソリューション>' -c Release --no-build` で全件を実行します
-  （xunit.v3 4 系の Microsoft.Testing.Platform へ上げる場合は `test.runner` の指定と `--solution` への変更が必要です）。
+  本リポジトリは xUnit v4 + Microsoft Testing Platform のため
+  `"test": { "runner": "Microsoft.Testing.Platform" }` と
+  `dotnet test --solution '<ソリューション>' -c Release --no-build` を使います。
 - 同じ設定を複数箇所に置かないでください（例: UI の定義をワークフローへ直接書く、ソリューション名をワークフローへ書く、バージョンを `.csproj` にも書く、SDK のバージョンをワークフローにも書く）。
   変更時の注意事項は [`REUSING.md`](REUSING.md) にも記載しています。
 - **`build.yml` / `publish.yml` / `release.yml` は Windows 固有のターゲットを含むため、ビルド系のジョブは

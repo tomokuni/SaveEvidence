@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 using Xunit;
 
@@ -14,7 +13,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Tests;
 [Collection("AvaloniaHeadless")]
 public class ThumbnailPlaceholderTests
 {
-    [AvaloniaFact]
+    [Fact]
     internal void 代替画像は同じ寸法では同じ実体を返す()
     {
         var first = ThumbnailPlaceholder.Get(96);
@@ -23,7 +22,7 @@ public class ThumbnailPlaceholderTests
         Assert.Same(first, second);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 代替画像は寸法ごとに別の実体を返す()
     {
         var small = ThumbnailPlaceholder.Get(48);
@@ -33,7 +32,7 @@ public class ThumbnailPlaceholderTests
         Assert.NotSame(small, large);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 代替画像は破棄しても取得し直せる()
     {
         // 呼び出し側が借用して表示するだけ（破棄しない）契約であることを、破棄後に使えることで示す

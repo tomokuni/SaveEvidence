@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -38,7 +37,7 @@ public class ZoomViewControlTests
     // ZoomPercent（実効ズーム率）・IsFit・ZoomFit の仕様
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 初期状態ではFit表示で実効ズーム率が0にならない()
     {
         var view = CreateView();
@@ -48,7 +47,7 @@ public class ZoomViewControlTests
         Assert.True(view.ZoomPercent > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 画像がWriteableBitmapではなくIImageでもFit実効倍率が計算される()
     {
         // Source が Bitmap でない IImage（EsBitmapAdapter。 WriteableBitmap を生成しない）でも、
@@ -65,7 +64,7 @@ public class ZoomViewControlTests
         Assert.Equal(40.0, view.ZoomPercent, 3);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomFitでFit表示に戻ると実効ズーム率が0にならない()
     {
         var view = CreateView();
@@ -77,7 +76,7 @@ public class ZoomViewControlTests
         Assert.True(view.ZoomPercent > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomPercentSetterで固定倍率を設定するとIsFitがfalseになる()
     {
         var view = CreateView();
@@ -88,7 +87,7 @@ public class ZoomViewControlTests
         Assert.Equal(200, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomPercentSetterで0以下は無視されFitのままである()
     {
         var view = CreateView();
@@ -100,7 +99,7 @@ public class ZoomViewControlTests
         Assert.True(view.IsFit);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomPercentSetterで0以下は固定倍率に移行しない()
     {
         var view = CreateView();
@@ -112,7 +111,7 @@ public class ZoomViewControlTests
         Assert.Equal(200, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 固定倍率中は実効ズーム率がズーム率と一致する()
     {
         var view = CreateView();
@@ -122,7 +121,7 @@ public class ZoomViewControlTests
         Assert.Equal(300, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomFitでZoomChangedがIsFitと実効ズーム率を通知する()
     {
         var view = CreateView();
@@ -139,7 +138,7 @@ public class ZoomViewControlTests
         Assert.True(received.ZoomPercent > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomPercentSetterでZoomChangedがIsFitと実効ズーム率を通知する()
     {
         var view = CreateView();
@@ -159,7 +158,7 @@ public class ZoomViewControlTests
     // CenterAlign（外部公開 API・固定倍率で画像がビューポートより小さい場合）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void CenterAlign_固定倍率でズームアウトし画像が小さい場合は中央寄せされる()
     {
         // 画像 1000x500・ビューポート 400x200・ズームアウト 20% → 表示 200x100（ビューポートより小さい）
@@ -181,7 +180,7 @@ public class ZoomViewControlTests
         Assert.Equal(100.0, rect.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CenterAlign_左上寄せに戻すと固定倍率で画像が左上に配置される()
     {
         // 画像 1000x500・ビューポート 400x200・ズームアウト 20% → 表示 200x100
@@ -201,7 +200,7 @@ public class ZoomViewControlTests
         Assert.Equal(0.0, rect.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CenterAlign_横方向が大きく縦方向が小さい場合は縦のみ中央寄せされる()
     {
         // 画像 2000x100・ビューポート 400x200・固定倍率 100% → 表示 2000x100
@@ -235,7 +234,7 @@ public class ZoomViewControlTests
         return view;
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void PanByWheel_縦の回転量で表示位置を移動する()
     {
         var view = CreatePannableView();
@@ -249,7 +248,7 @@ public class ZoomViewControlTests
         Assert.Equal(before.X, after.X);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void PanByWheel_ズーム中は実効倍率で換算する()
     {
         var view = CreatePannableView();
@@ -263,7 +262,7 @@ public class ZoomViewControlTests
         Assert.Equal(before.Y - 48.0, after.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void PanByWheel_Shift併用は横へ移動する()
     {
         var view = CreatePannableView();
@@ -276,7 +275,7 @@ public class ZoomViewControlTests
         Assert.Equal(before.Y, after.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void PanByWheel_Shiftなしの横回転も横へ移動する()
     {
         var view = CreatePannableView();
@@ -290,7 +289,7 @@ public class ZoomViewControlTests
         Assert.Equal(before.Y, after.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomByWheel_ズームインはWheelFactor倍へ移動する()
     {
         var view = CreatePannableView();
@@ -301,7 +300,7 @@ public class ZoomViewControlTests
         Assert.Equal(110, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomByWheel_ズームアウトはWheelFactor分の1へ移動する()
     {
         var view = CreatePannableView();
@@ -312,7 +311,7 @@ public class ZoomViewControlTests
         Assert.Equal(91, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomByWheel_指定した位置をズーム中心にする()
     {
         var view = CreatePannableView();
@@ -328,7 +327,7 @@ public class ZoomViewControlTests
         Assert.Equal(0.0, after.Y - before.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomByWheel_位置を省略するとビューポート中心をズーム中心にする()
     {
         var view = CreatePannableView();
@@ -343,7 +342,7 @@ public class ZoomViewControlTests
         Assert.Equal(before.Y - 10.0, after.Y, 6);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomByWheel_移動できない場合はズーム率を維持する()
     {
         var view = CreatePannableView();

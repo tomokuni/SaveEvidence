@@ -45,7 +45,7 @@
 | ログ | `Serilog` + `Microsoft.Extensions.Logging`（`LoggerMessage` ソース生成） |
 | 合成 | `Microsoft.Extensions.DependencyInjection` |
 | 設定 | `System.Text.Json` のソース生成（`AppJsonContext`） |
-| テスト | xUnit v3（`OutputType` は `Exe`） |
+| テスト | xUnit v4 / Microsoft Testing Platform（`OutputType` は `Exe`） |
 
 - **`OutputType` はアプリが `WinExe`、テストが `Exe`** です。 テストは `UseWinUI` が `OutputType` を
   `WinExe` へ変えるため、実行可能ファイルであることを明示的に戻します。

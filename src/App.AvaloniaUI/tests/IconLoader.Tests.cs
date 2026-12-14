@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Icons;
 using Xunit;
 
@@ -12,7 +11,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Tests;
 [Collection("AvaloniaHeadless")]
 public class IconLoaderTests
 {
-    [AvaloniaFact]
+    [Fact]
     internal void LoadGeometry_保存アイコンが読み込める()
     {
         var geometry = IconLoader.LoadGeometry("ic_fluent_save_24_regular.svg");
@@ -20,7 +19,7 @@ public class IconLoaderTests
         Assert.True(geometry.Bounds.Width > 0 && geometry.Bounds.Height > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoadGeometry_ウィンドウアイコンが読み込める()
     {
         var geometry = IconLoader.LoadGeometry("ic_fluent_window_24_regular.svg");
@@ -28,7 +27,7 @@ public class IconLoaderTests
         Assert.True(geometry.Bounds.Width > 0 && geometry.Bounds.Height > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoadGeometry_スキャンテーブルアイコンが読み込める()
     {
         var geometry = IconLoader.LoadGeometry("ic_fluent_scan_table_24_regular.svg");
@@ -36,7 +35,7 @@ public class IconLoaderTests
         Assert.True(geometry.Bounds.Width > 0 && geometry.Bounds.Height > 0);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoadGeometry_存在しないファイルは空ジオメトリを返す()
     {
         // フェールセーフ: 存在しない SVG は空ジオメトリ（M0,0）を返し例外を投げない
@@ -46,7 +45,7 @@ public class IconLoaderTests
         Assert.Equal(0.0, geometry.Bounds.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LoadWindowIcon_ウィンドウアイコンを生成できる()
     {
         var icon = IconLoader.LoadWindowIcon("ic_fluent_scan_table_24_regular.svg", 32);

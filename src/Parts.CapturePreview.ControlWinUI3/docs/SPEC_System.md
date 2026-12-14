@@ -32,7 +32,7 @@
 | 最低対応 OS | `10.0.17763.0` |
 | 表示 | Composition（`SpriteVisual` + `LoadedImageSurface`）と XAML の要素（`Rectangle`） |
 | 画像とログ | `EsUtil.Platform.Core`（画像型・Win32 サービス）、`Microsoft.Extensions.Logging.Abstractions` |
-| テスト | xUnit v3（`OutputType` は `Exe` を明示する） |
+| テスト | xUnit v4 / Microsoft Testing Platform（`OutputType` は `Exe` を明示する） |
 
 ## 3. アーキテクチャ
 

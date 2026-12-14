@@ -3,7 +3,6 @@ using BindingFlags = System.Reflection.BindingFlags;
 using Point = Avalonia.Point;
 using Rect = Avalonia.Rect;
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -113,7 +112,7 @@ public class CaptureOverlayWindowTests
     // 描画反映（暗転・枠・テキスト表示）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_モード別に複合コントロールのモードが設定される()
     {
         Assert.Equal(SelectionOverlayMode.AreaSelect, CreateWindow(CaptureType.AreaSelect).SelectionOverlay.Mode);
@@ -121,7 +120,7 @@ public class CaptureOverlayWindowTests
         Assert.Equal(SelectionOverlayMode.WindowSelect, CreateWindow(CaptureType.WindowSelect).SelectionOverlay.Mode);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_AreaSelectではドラッグ前から暗転を描く()
     {
         var window = CreateWindow(CaptureType.AreaSelect);
@@ -130,7 +129,7 @@ public class CaptureOverlayWindowTests
         Assert.True(window.SelectionOverlay.ShowOuterMask);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_ScreenSelectとWindowSelectでも設定した暗転色を反映する()
     {
         // ハイライトのみのモードでも、注目矩形の外側の暗転に設定した色を使う（可否は外観が単一所有する）
@@ -138,7 +137,7 @@ public class CaptureOverlayWindowTests
         Assert.True(CreateWindow(CaptureType.WindowSelect).SelectionOverlay.ShowOuterMask);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void RequestOverlayRender_例外なく再描画を要求する()
     {
         var window = CreateWindow();
@@ -151,7 +150,7 @@ public class CaptureOverlayWindowTests
     // 背景画像の Stretch フィット
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_背景画像がウィンドウにフィットするStretchになる()
     {
         var window = CreateWindow();
@@ -166,7 +165,7 @@ public class CaptureOverlayWindowTests
     // 高速化: 確定時の切り出し（仮想スクリーンから。 CaptureArea を呼ばない）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CompleteSelection_仮想スクリーンから切り出しCaptureAreaを呼ばない()
     {
         var captureService = new MockCaptureService();
@@ -196,7 +195,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CompleteSelection_仮想スクリーン未設定ならCaptureAreaでフォールバックする()
     {
         var captureService = new MockCaptureService();
@@ -222,7 +221,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CompleteSelection_マルチモニタの負の原点でも画面物理座標で切り出す()
     {
         // 回帰テスト: 選択矩形（画面物理座標）と切り出し元画像の占有範囲（画面物理座標）は同じ座標空間で
@@ -247,7 +246,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task ホバー_事前切り出しが実行される()
     {
         var finder = new MockElementFinder
@@ -268,7 +267,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task ホバー_同じ矩形なら事前切り出しをスキップする()
     {
         var finder = new MockElementFinder
@@ -290,7 +289,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task ホバー_矩形が変われば事前切り出しが再実行される()
     {
         var finder = new MockElementFinder
@@ -314,7 +313,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CompleteSelection_事前切り出しキャッシュを再利用する()
     {
         var captureService = new MockCaptureService();
@@ -356,7 +355,7 @@ public class CaptureOverlayWindowTests
     // AreaSelect の Enter/Esc/ダブルクリックによる確定・キャンセル
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task AreaSelect_確定要求でキャプチャが確定する()
     {
         EsBitmap? captured = null;
@@ -384,7 +383,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void AreaSelect_キャンセル要求でキャンセルされる()
     {
         EsBitmap? captured = null;
@@ -412,7 +411,7 @@ public class CaptureOverlayWindowTests
     // ルーペの座標変換（ポインタ位置と表示画像の一致）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetVirtualScreen_背景とルーペのソースが破棄されず有効に保持される()
     {
         // 回帰テスト: SetVirtualScreen が using で即座に破棄した WriteableBitmap を Image.Source に
@@ -432,7 +431,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetVirtualScreen_Close後に背景とルーペのソースが解放される()
     {
         var window = CreateWindow(CaptureType.AreaSelect);
@@ -449,7 +448,7 @@ public class CaptureOverlayWindowTests
         Assert.True(bitmap.IsDisposed);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetVirtualScreen_Close後に届いた画像はその場で破棄される()
     {
         // 回帰テスト: 背景撮影の完了がキャンセル（Close）より遅れた場合の破棄漏れを防ぐ
@@ -483,7 +482,7 @@ public class CaptureOverlayWindowTests
                 Assert.Fail("非同期処理がタイムアウトしました。");
             }
             await Dispatcher.UIThread.InvokeAsync(() => { });
-            await Task.Delay(10);
+            await Task.Delay(10, TestContext.Current.CancellationToken);
         }
     }
 
@@ -491,7 +490,7 @@ public class CaptureOverlayWindowTests
     // ハイライト（ScreenSelect / WindowSelect の検出ハイライト）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_画面_未検出時はハイライトをクリアする()
     {
         var window = CreateWindow(CaptureType.ScreenSelect);
@@ -502,7 +501,7 @@ public class CaptureOverlayWindowTests
         Assert.Null(window.SelectionOverlay.HighlightSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_画面_検出時はハイライトを反映する()
     {
         var finder = new MockElementFinder
@@ -522,7 +521,7 @@ public class CaptureOverlayWindowTests
         Assert.Equal(new Rect(200, 100, 1920, 1080), window.SelectionOverlay.HighlightSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_ハイライトの変換はウィンドウの位置ではなく画像の原点を使う()
     {
         // 表示前はウィンドウが最終の位置に無い（`Show` の時点では画面の左上に作られる）。
@@ -552,7 +551,7 @@ public class CaptureOverlayWindowTests
         Assert.Equal(new Rect(0, 1200, 3840, 2160), window.SelectionOverlay.HighlightSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_画面_サイズラベル換算はオーバーレイのスケーリングを維持する()
     {
         var finder = new MockElementFinder
@@ -573,7 +572,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_画面_未検出時もサイズラベル換算を維持する()
     {
         // 未検出（MockElementFinder は常に default）
@@ -586,7 +585,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_ウィンドウ_検出時はハイライトを反映する()
     {
         var finder = new MockElementFinder
@@ -607,7 +606,7 @@ public class CaptureOverlayWindowTests
         Assert.Equal("Sample Window", window.SelectionOverlay.InfoTextProvider?.Invoke());
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_ウィンドウ_サイズラベル換算はオーバーレイのスケーリングを維持する()
     {
         var finder = new MockElementFinder
@@ -626,7 +625,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task クリック確定_左押下で固定した矩形で解放時に確定する()
     {
         var finder = new MockElementFinder
@@ -655,7 +654,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task クリック確定_右ボタンの押下では固定されない()
     {
         var finder = new MockElementFinder
@@ -675,12 +674,12 @@ public class CaptureOverlayWindowTests
         InvokeOnClickPressed(window, CreatePointerPressed(window, RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed));
         InvokeOnClickReleased(window, CreatePointerReleased(window));
 
-        await Task.Delay(20);
+        await Task.Delay(20, TestContext.Current.CancellationToken);
         Assert.DoesNotContain(completed, bounds => bounds is not null);
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task クリック確定_退化した検出結果は固定されない()
     {
         // 未検出（矩形が空）→ 固定しない → 解放しても切り出しを行わない（0 サイズの画像を作らない）
@@ -693,12 +692,12 @@ public class CaptureOverlayWindowTests
         InvokeOnClickPressed(window, CreatePointerPressed(window, RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed));
         InvokeOnClickReleased(window, CreatePointerReleased(window));
 
-        await Task.Delay(20);
+        await Task.Delay(20, TestContext.Current.CancellationToken);
         Assert.Empty(completed);
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void OnClickMoved_ハイライトを更新して再描画を要求する()
     {
         var finder = new MockElementFinder
@@ -722,7 +721,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task OnClickReleased_固定矩形があれば確定する()
     {
         var finder = new MockElementFinder
@@ -750,7 +749,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void OnClickReleased_固定矩形がなければ確定しない()
     {
         var completed = new List<EsRectInt?>();
@@ -770,7 +769,7 @@ public class CaptureOverlayWindowTests
     // ウィンドウのキー操作（Enter = 確定 / Escape = キャンセル）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ハイライト型_Escapeでキャンセルされる()
     {
         // 回帰: 内包する選択オーバーレイ（Marquee）も TopLevel のキーを購読して処理済みにするため、
@@ -788,7 +787,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task ハイライト型_確定対象が無いEnterは何もしない()
     {
         // 何も検出していない状態の Enter はキャンセル扱いにしない（コアのキー解釈が単一所有する）
@@ -800,12 +799,12 @@ public class CaptureOverlayWindowTests
 
         window.RaiseEvent(new KeyEventArgs { Key = Key.Enter, RoutedEvent = InputElement.KeyDownEvent });
 
-        await Task.Delay(20);
+        await Task.Delay(20, TestContext.Current.CancellationToken);
         Assert.DoesNotContain(completed, bounds => bounds is not null);
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task ハイライト型_確定対象があるEnterは確定する()
     {
         var finder = new MockElementFinder
@@ -832,7 +831,7 @@ public class CaptureOverlayWindowTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 検出_ウィンドウ_未検出時はハイライトをクリアする()
     {
         var window = CreateWindow(CaptureType.WindowSelect);

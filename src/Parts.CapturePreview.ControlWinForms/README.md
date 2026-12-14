@@ -92,7 +92,7 @@ dotnet build src/Parts.CapturePreview.ControlWinForms/src/Parts.CapturePreview.C
 `tests/` が本プロジェクトの単体テストを持ちます。 描画は `Bitmap` と `Graphics.FromImage` で検証し、ハンドル（ウィンドウ）を生成する操作（`CreateControl` / `PointToScreen` 等）はテストしません。
 
 ```powershell
-dotnet test src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
 ```
 
 ## 6. ドキュメント

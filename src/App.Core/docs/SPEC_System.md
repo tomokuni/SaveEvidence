@@ -110,5 +110,5 @@ sequenceDiagram
 ## 9. テスト
 
 - `src/App.Core/tests`（`App.Core.Tests`）が本プロジェクトのテストを持ちます。
-- UI 初期化が不要なため、すべて `[Fact]`（`AvaloniaFact` ではない）で並列実行されます。
+- UI 初期化が不要なため、すべて `[Fact]` で並列実行されます。
 - UI 依存の検証（ページの描画・入力・画像の表示変換）は `App.AvaloniaUI.Tests`（Avalonia ヘッドレス・直列）が担います。

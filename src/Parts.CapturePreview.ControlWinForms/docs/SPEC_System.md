@@ -33,7 +33,7 @@
 | 描画 API | GDI+（`System.Drawing`） | Skia は `net11.0-windows10.0.17763.0` で解決できないため（`EsUtil.Ui.WinForms.Interop` が同じ理由を持つ） |
 | 依存パッケージ | `Microsoft.Extensions.Logging.Abstractions` | ログの抽象（`ILogger`） |
 | 参照するプロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.WinForms.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Marquee` / `EsUtil.Ui.WinForms.Loupe` | コアの規則・描画のプリミティブ・内包するコントロール |
-| テスト | xUnit v3 | 他プロジェクトと同じ（`テスト規約.md`） |
+| テスト | xUnit v4 / Microsoft Testing Platform | 他プロジェクトと同じ（`テスト規約.md`） |
 
 ## 3. アーキテクチャ
 
@@ -196,7 +196,7 @@ sequenceDiagram
 
 ```powershell
 dotnet build src/Parts.CapturePreview.ControlWinForms/src/Parts.CapturePreview.ControlWinForms.csproj
-dotnet test src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
 ```
 
 合否基準と手順は [`検証手順.md`](../../../.github/検証手順.md) が所有します（ビルドの警告 0・エラー 0、テストの全件合格）。 テストはハンドル（ウィンドウ）を生成する操作を対象外とし、描画はオフスクリーンのビットマップ上で画素を実測します。

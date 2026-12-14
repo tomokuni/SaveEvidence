@@ -53,7 +53,7 @@ VS Code のデバッグ構成（[`.vscode/launch.json`](../../.vscode/launch.jso
 
 ```powershell
 dotnet build src/App.WinUI3/src/App.WinUI3.csproj -c Debug
-dotnet test src/App.WinUI3/tests/App.WinUI3.Tests.csproj -c Debug
+dotnet test --project src/App.WinUI3/tests/App.WinUI3.Tests.csproj -c Debug --no-build
 ```
 
 - Debug / Release の両構成で **警告 0 件・エラー 0 件**、テストは**全件合格**が合否基準です

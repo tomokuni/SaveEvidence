@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -40,7 +39,7 @@ public class CropViewControlTests
         return view;
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Source_設定した画像が取得できる()
     {
         using var bitmap = EsBitmapExtensions.CreateAvaloniaWriteableBitmap(10, 10, Colors.Blue);
@@ -54,7 +53,7 @@ public class CropViewControlTests
     /// ルーペの拡大元はコアの画像（表示中のアダプタが内包する真実）であり、表示用の射影は表示中の画像そのものである<br/>
     /// （射影を渡すと切り出しの複製を作らずに描ける。 0 コピーの描画経路の検証）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void Source_設定するとルーペへ拡大元と表示用の射影が渡される()
     {
         var display = EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Blue);
@@ -65,7 +64,7 @@ public class CropViewControlTests
     }
 
     /// <summary>ルーペの拡大元と表示用の射影を明示的に設定・解除できることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void SetLoupeSource_拡大元と表示用の射影を設定し解除できる()
     {
         var view = new CropViewControl();
@@ -83,7 +82,7 @@ public class CropViewControlTests
         Assert.Null(view.SelectionOverlay.Loupe.DisplaySource);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectionMode_既定値はCropである()
     {
         var view = new CropViewControl();
@@ -95,7 +94,7 @@ public class CropViewControlTests
         Assert.Equal(SelectionOverlayMode.AreaSelect, view.SelectionMode);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Rects_設定した矩形の一覧が取得できる()
     {
         var view = new CropViewControl();
@@ -110,7 +109,7 @@ public class CropViewControlTests
         Assert.Equal(rects, view.Rects);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Rects_破線は背景色の下地とダッシュ配列を持ち太さの下限を適用する()
     {
         var view = CreateView();
@@ -132,7 +131,7 @@ public class CropViewControlTests
         Assert.Equal(200.0, Canvas.GetTop(group));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Rects_実線は背景を塗らずダッシュ配列を持たない()
     {
         var view = CreateView();
@@ -148,7 +147,7 @@ public class CropViewControlTests
         Assert.Equal(200.0, foreground.Width);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Rects_画像未設定なら矩形オーバーレイを描画しない()
     {
         var view = new CropViewControl
@@ -163,7 +162,7 @@ public class CropViewControlTests
     // 強調（ハイライト）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightSourceRect_対象座標をビューポート座標へ写像して強調する()
     {
         var view = CreateView();
@@ -179,7 +178,7 @@ public class CropViewControlTests
         Assert.Equal(100.0, mapped.Value.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightSourceRect_画像未設定なら強調しない()
     {
         var view = new CropViewControl { HighlightSourceRect = new EsRect(1, 1, 2, 2) };
@@ -187,7 +186,7 @@ public class CropViewControlTests
         Assert.Null(view.HighlightMarquee.HighlightSourceRect);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightSourceRect_ビューポート変化で写像を更新する()
     {
         var view = CreateView();
@@ -201,7 +200,7 @@ public class CropViewControlTests
         Assert.Equal(10.0, mapped.Value.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightAppearance_既定は内側の塗りだけを描く()
     {
         var view = new CropViewControl();
@@ -214,7 +213,7 @@ public class CropViewControlTests
         Assert.False(view.HighlightAppearance.ShowBorder);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomPercent_設定した値が取得できる()
     {
         var view = CreateView();
@@ -224,7 +223,7 @@ public class CropViewControlTests
         Assert.Equal(200, view.ZoomPercent);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SourceToClient_対象座標をビューポート座標へ変換する()
     {
         var view = CreateView();
@@ -238,7 +237,7 @@ public class CropViewControlTests
         Assert.Equal(100.0, result.Y);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ClientToSource_ビューポート座標を対象座標へ変換する()
     {
         var view = CreateView();
@@ -254,7 +253,7 @@ public class CropViewControlTests
     // Source（画像なし時の領域選択の無効化）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void Source_未設定の場合は領域選択オーバーレイが不可視でヒットテスト不可になる()
     {
         var view = new CropViewControl();
@@ -266,7 +265,7 @@ public class CropViewControlTests
         Assert.False(view.SelectionOverlay.IsVisible);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Source_画像を設定しても領域選択オーバーレイは自動では可視にならない()
     {
         var view = CreateView();
@@ -278,7 +277,7 @@ public class CropViewControlTests
         Assert.False(view.SelectionOverlay.IsVisible);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetSelectionOverlayVisible_trueでオーバーレイが可視でヒットテスト可能になる()
     {
         var view = CreateView();
@@ -290,7 +289,7 @@ public class CropViewControlTests
         Assert.True(view.SelectionOverlay.IsHitTestVisible);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetSelectionOverlayVisible_falseで不可視になり選択がクリアされる()
     {
         var view = CreateView();
@@ -306,7 +305,7 @@ public class CropViewControlTests
         Assert.False(view.HasSelection);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Source_画像をnullへ戻すと選択がクリアされるがオーバーレイの表示状態は維持される()
     {
         var view = CreateView();
@@ -325,7 +324,7 @@ public class CropViewControlTests
         Assert.True(view.SelectionOverlay.IsHitTestVisible);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Source_画像をnullへ戻した後にSetSelectionOverlayVisible_falseで不可視になる()
     {
         var view = CreateView();
@@ -367,7 +366,7 @@ public class CropViewControlTests
             new PointerPointProperties(raw, PointerUpdateKind.Other), modifiers, new Vector(0, deltaY));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void オーバーレイ上の実ホイールでCrop中もズームする()
     {
         var view = new CropViewControl
@@ -389,7 +388,7 @@ public class CropViewControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void オーバーレイ上の通常ホイールでCrop中もパンする()
     {
         var view = new CropViewControl
@@ -419,7 +418,7 @@ public class CropViewControlTests
     /// （背景を持たない <see cref="Panel"/> は描画内容が無く、押下を受け取れない）。<br/>
     /// 切り出しの選択は可視化したオーバーレイが入力を受けて成立するため、実入力の経路で検証する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ウィンドウ経由のドラッグで切り出しの選択矩形が作成される()
     {
         var view = new CropViewControl
