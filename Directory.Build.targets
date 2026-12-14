@@ -22,9 +22,13 @@
         <Name>%(Filename)</Name>
       </_SeRef>
       <!-- 本リポジトリの外を指す参照（`..\..\..\..\EsUtil\…` のような隣のリポジトリ）。
-           別リポジトリの層は**公開パッケージ**として参照する（ソースの一致は保証できないため）。 -->
+           別リポジトリの層は**公開パッケージ**として参照する（ソースの一致は保証できないため）。
+           **比較は大文字小文字を区別しない**: Windows のパスは区別しないため、同じ場所でも
+           ドライブ文字の表記（`D:` / `d:`）が評価の経路で変わると誤検出する（実測 2026-12-14:
+           `dotnet publish -r win-x64` で復元したあとの評価が `d:` になり、リポジトリ内の参照が
+           外出しと判定された）。 -->
       <_SeOutsideRef Include="@(ProjectReference)"
-                     Condition="!$([System.String]::Copy('%(FullPath)').StartsWith('$(_SeRepoRoot)'))">
+                     Condition="!$([System.String]::Copy('%(FullPath)').StartsWith('$(_SeRepoRoot)', System.StringComparison.OrdinalIgnoreCase))">
         <Name>%(Filename)</Name>
       </_SeOutsideRef>
     </ItemGroup>
