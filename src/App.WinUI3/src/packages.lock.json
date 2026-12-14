@@ -299,6 +299,14 @@
           "Microsoft.WindowsAppSDK.InteractiveExperiences": "2.7.2"
         }
       },
+      "System.Drawing.Common": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "kohT9ZZlkB5R5ifihCBnPJLdIUQGiTj1ZI6z4LKatr+F4MmIJJu7qQpBkqt9280ivtnSvlTx9qZEY+CpJ0zMkA==",
+        "dependencies": {
+          "Microsoft.Win32.SystemEvents": "10.0.0"
+        }
+      },
       "System.Numerics.Tensors": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -314,6 +322,7 @@
           "EsUtil.Feature.TextRecognition.OneOcr": "[0.13.1, )",
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
+          "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Parts.CapturePreview.Core": "[0.10.3, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -453,15 +462,6 @@
           "EsUtil.Ui.WinUI3.Interop": "0.13.1",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
-        }
-      },
-      "System.Drawing.Common": {
-        "type": "CentralTransitive",
-        "requested": "[11.0.1, )",
-        "resolved": "10.0.0",
-        "contentHash": "kohT9ZZlkB5R5ifihCBnPJLdIUQGiTj1ZI6z4LKatr+F4MmIJJu7qQpBkqt9280ivtnSvlTx9qZEY+CpJ0zMkA==",
-        "dependencies": {
-          "Microsoft.Win32.SystemEvents": "10.0.0"
         }
       }
     }
