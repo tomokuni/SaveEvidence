@@ -343,7 +343,7 @@
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Loupe": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )"
+          "Parts.CapturePreview.Core": "[0.10.5, )"
         }
       },
       "parts.capturepreview.core": {

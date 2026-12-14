@@ -853,7 +853,7 @@ internal static class SettingsPage
         var input = new NumericUpDown()
             .Minimum(minimum)
             .Maximum(maximum)
-            .Step(step)
+            .SmallChange(step)
             .IsInteger(isInteger)
             .FontSize(SettingsMetrics.FontSize)
             .Width(width ?? NumberWidth);

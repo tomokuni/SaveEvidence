@@ -410,7 +410,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )",
+          "Parts.CapturePreview.Core": "[0.10.5, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -423,7 +423,7 @@
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Loupe": "[0.13.1, )",
           "EsUtil.Ui.AvaloniaUI.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )"
+          "Parts.CapturePreview.Core": "[0.10.5, )"
         }
       },
       "parts.capturepreview.core": {
@@ -437,7 +437,7 @@
       "SaveEvidence.AvaloniaUI": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.10.4, )",
+          "App.Core": "[0.10.5, )",
           "Avalonia.Desktop": "[12.2.1, )",
           "Avalonia.Themes.Fluent": "[12.2.1, )",
           "AvaloniaUI.DiagnosticsSupport": "[2.2.3, )",
@@ -450,7 +450,7 @@
           "FluentAvaloniaUI": "[3.1.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.ControlAvaloniaUI": "[0.10.4, )",
+          "Parts.CapturePreview.ControlAvaloniaUI": "[0.10.5, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"

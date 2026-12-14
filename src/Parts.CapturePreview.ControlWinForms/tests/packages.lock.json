@@ -181,7 +181,7 @@
           "EsUtil.Ui.WinForms.Interop": "[0.13.1, )",
           "EsUtil.Ui.WinForms.Loupe": "[0.13.1, )",
           "EsUtil.Ui.WinForms.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )"
+          "Parts.CapturePreview.Core": "[0.10.5, )"
         }
       },
       "parts.capturepreview.core": {

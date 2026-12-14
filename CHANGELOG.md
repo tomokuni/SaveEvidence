@@ -3,6 +3,12 @@
 本プロジェクトの**利用者に影響する変更**を時系列で記録します。 版は人が決めます（自動採番しません）。
 リリースの手順は [`.github/RELEASE.md`](.github/RELEASE.md) を参照してください。
 
+## 0.10.5（2026-12-14）
+
+### 変更
+
+- **Aprillz.MewUI 系の依存パッケージを 0.23.0へ更新しました**。 `Aprillz.MewUI.Windows` / `Aprillz.MewUI.Core` / `Aprillz.MewUI.Backend.Gdi` を同じ版へ揃え、推移依存を更新したうえで動作確認を行います。
+
 ## 0.10.4（2026-12-14）
 
 ### 変更

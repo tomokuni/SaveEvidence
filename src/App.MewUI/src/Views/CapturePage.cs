@@ -980,7 +980,7 @@ internal static class CapturePage
             }
         };
         button.MouseUp += _ => RestoreIdleStyle();
-        button.MouseLeave += RestoreIdleStyle;
+        button.MouseLeave += _ => RestoreIdleStyle();
 
         void RestoreIdleStyle()
             => button.StyleName = isSelected?.Invoke() == true

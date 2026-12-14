@@ -323,7 +323,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )",
+          "Parts.CapturePreview.Core": "[0.10.5, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -338,7 +338,7 @@
           "EsUtil.Ui.WinUI3.Marquee": "[0.13.1, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )"
+          "Parts.CapturePreview.Core": "[0.10.5, )"
         }
       },
       "parts.capturepreview.core": {

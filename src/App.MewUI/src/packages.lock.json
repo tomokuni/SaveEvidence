@@ -4,15 +4,15 @@
     "net11.0-windows10.0.17763": {
       "Aprillz.MewUI.Windows": {
         "type": "Direct",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "E8MEySpG6Y/hK1N/S5C/upXd++Aabm0lXY4evw9SqXgr9Na9zsemvMvbyc7603t5Zds2iR3VAvUpXbxbFtAZLA==",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "0jDTYrv4CqQGY9I9lnOMOVs+Z8SG7YZqj9IJsjvRoCp1it7jyhqxZEEV3831iun0z32lt0ei5ZmcGWBkVQ3K7g==",
         "dependencies": {
-          "Aprillz.MewUI.Backend.Direct2D": "0.22.1",
-          "Aprillz.MewUI.Backend.Gdi": "0.22.1",
-          "Aprillz.MewUI.Backend.MewVG.Win32": "0.22.1",
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Backend.Direct2D": "0.23.0",
+          "Aprillz.MewUI.Backend.Gdi": "0.23.0",
+          "Aprillz.MewUI.Backend.MewVG.Win32": "0.23.0",
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "EsUtil.Ui.MewUI.Annotation": {
@@ -127,43 +127,43 @@
       },
       "Aprillz.MewUI.Backend.Direct2D": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "KpvsZ2Y7ZLyXqXjS0eZa67WM9ioid5FbCX7ERuwG/P2o0XMtvM0NEsxtCwGy1wbIgX+tXAz8eTZgq/KV2ATu3Q==",
+        "resolved": "0.23.0",
+        "contentHash": "2g2Rls7Ap7Ov6/iJD0FJTXgsmjCr40Hs5tgKTFdGXNUCD/2pnU1lCb5ZTfpxV8R6vctW0T3gh07biw1ohgZzww==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "Aprillz.MewUI.Backend.MewVG.Win32": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "R97CNSpV8FUWI5ricElEoSqIecW05XmOGv5W/dzj1QQVdlBFFdlhHccNVW++mC3A0Mqa3JjEZwK5AyS91ebvLQ==",
+        "resolved": "0.23.0",
+        "contentHash": "9mDPcQs+8yli3d7XSDFV9bOAkxqRKuRzgPenT3gZqjb+LYV5MgFUZx9eI3uRVuon+M3q4TIgUx1mAYouBxHw1w==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1",
-          "Aprillz.MewVG.Core": "0.10.1",
-          "Aprillz.MewVG.GL": "0.10.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0",
+          "Aprillz.MewVG.Core": "0.11.1",
+          "Aprillz.MewVG.GL": "0.11.1"
         }
       },
       "Aprillz.MewUI.Platform.Win32": {
         "type": "Transitive",
-        "resolved": "0.22.1",
-        "contentHash": "xX1jyqTSq6KGXdUsFNJz8CHdWzUJGWK7Rvbp2FdoXVeHjB+I20PYtB+Apr7Ubh0fF1F2gmBcqgn49EKJ5Q2rCA==",
+        "resolved": "0.23.0",
+        "contentHash": "yfkpFfEjXKg6K5YcqQYoB2+OueT2KrVNxyvJC4U7UxkTMdjXsqLwCHQMO+Qutc05uwH+Ca3prHxCLEuCEpe2Ng==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0"
         }
       },
       "Aprillz.MewVG.Core": {
         "type": "Transitive",
-        "resolved": "0.10.1",
-        "contentHash": "/FYnIokX9hm2COIXfDcQP1qeyGyK47OtqYQ+JLUMrc6Ra9y9yL58qFd00boLaqPd+ydZYlkAh1MNVFZ3j4X60A=="
+        "resolved": "0.11.1",
+        "contentHash": "uSuSQoREiTgaFiQ3eik1HriOjD+SV0WfAa7kLEI8Qdwmm+bcdBRABK4LV7ZsLrOfowmrbu3jflWjSRSLah/Lkg=="
       },
       "Aprillz.MewVG.GL": {
         "type": "Transitive",
-        "resolved": "0.10.1",
-        "contentHash": "UnqUpJgiK0Dgt9KEHgAv4qRSwT7uRbC9s7BNxEE6Gn6yeUF/Qz6T4zUokBhBQ7zYiEvmmjYIXWk455d/F8nbCg==",
+        "resolved": "0.11.1",
+        "contentHash": "zpny7ehUf1gHtHT4hjQBejmVCHANXBviCvieoMFp9tviljgMHyrY/C4vWvDxuPmlXNPL8TlQcOinZMWtMz643Q==",
         "dependencies": {
-          "Aprillz.MewVG.Core": "0.10.1"
+          "Aprillz.MewVG.Core": "0.11.1"
         }
       },
       "EsUtil.Feature.StyledText.Core": {
@@ -217,7 +217,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.1, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )",
+          "Parts.CapturePreview.Core": "[0.10.5, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -226,12 +226,12 @@
       "parts.capturepreview.controlmewui": {
         "type": "Project",
         "dependencies": {
-          "Aprillz.MewUI.Windows": "[0.22.1, )",
+          "Aprillz.MewUI.Windows": "[0.23.0, )",
           "EsUtil.Platform.Core": "[0.13.1, )",
           "EsUtil.Ui.MewUI.Interop": "[0.13.1, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.13.1, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.13.1, )",
-          "Parts.CapturePreview.Core": "[0.10.4, )"
+          "Parts.CapturePreview.Core": "[0.10.5, )"
         }
       },
       "parts.capturepreview.core": {
@@ -244,19 +244,19 @@
       },
       "Aprillz.MewUI.Backend.Gdi": {
         "type": "CentralTransitive",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "fva2n+6vdbEMI22/eFq86bsjlGPyuXMJ2TvwRoauW6sArhTEG3Iqra/Y4GEBRWyX+GU0I+IW4rLKgXZgtvrrZg==",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "dmzPFsFarYi8zsIVG/pqD9/1F/YkMLnyZ4QTf+igrTlsG2rXaRhrrJHIbMw3iwn80TZgRC4sDJWVF1qyjaWGig==",
         "dependencies": {
-          "Aprillz.MewUI.Core": "0.22.1",
-          "Aprillz.MewUI.Platform.Win32": "0.22.1"
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "Aprillz.MewUI.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "+X6xnOzVYtsbSd87Ekku9qphyFvZEcTsxbKQAlj+bseDAqOenbVe1/oOxaqkFzNxlnYO50R4+6+qhzv/tCyv+A=="
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "urhh90nxfLmVzJESAt60MKBXFbbtTdqfQdqpyl+XLjBznzNDxaX18Dz9dnietviOvbNevra8lVF0GiXUYDmoBQ=="
       },
       "CommunityToolkit.Mvvm": {
         "type": "CentralTransitive",
