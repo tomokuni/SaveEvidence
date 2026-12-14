@@ -3,6 +3,16 @@
 本プロジェクトの**利用者に影響する変更**を時系列で記録します。 版は人が決めます（自動採番しません）。
 リリースの手順は [`.github/RELEASE.md`](.github/RELEASE.md) を参照してください。
 
+## 0.10.3（2026-12-14）
+
+### 変更
+
+- **依存パッケージを最新版へ更新しました**。 Avalonia 12.2.1 / Microsoft Extensions 11.0.1 / Serilog 4.4.2 / Windows App SDK 2.7.2 などを反映し、推移依存は直接パッケージの更新で解決しました。 MewUI は EsUtil とのバイナリ互換を優先して 0.22.1を維持し、テストランナーは .NET 10 SDKと競合しない xUnit v3.2.2を維持しました。
+
+### 追加
+
+- **全 UI の配布版を一度に作る `buildScript/publish_All.bat` を追加しました**。 AvaloniaUI / MewUI / WinForms / WinUI 3 の既存 publish バッチを順番に実行し、失敗した UIの配布だけを止めずに終了コードへ反映します。
+
 ## 0.10.2（2026-12-14）
 
 ### 修正
