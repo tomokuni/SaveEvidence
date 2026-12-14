@@ -127,12 +127,17 @@ internal static class CapturePage
 
         void UpdateTextRecognition()
         {
+            // 重ね表示のコントロールは画像ごと描く（WinForms のコントロールは透明にできないため、
+            // 面全体を背景色で塗る）。 重ね表示が不要な間は隠す（隠さないとプレビューが背景色で覆われる）
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
+                textOverlay.Visible = false;
                 textOverlay.Presentation.Clear();
                 textOverlay.ImageDisplayRect = EsRect.Empty;
                 return;
             }
+
+            textOverlay.Visible = true;
 
             var rect = crop.ImageRectViewport();
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、

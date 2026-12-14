@@ -86,7 +86,12 @@ internal static class CapturePage
 
         var viewModel = services.Main;
         var settings = services.Settings.Current;
-        var preview = BuildPreview(services, window, out var cropView, out var captureSession, out var annotation);
+        var preview = BuildPreview(
+            services, window,
+            out var cropView,
+            out var captureSession,
+            out var annotation,
+            out var textOverlay);
 
         // 注釈の付随ファイル（*.annotations.json / *.annotated.*）の書き出しは UI が担う（コアは順序と可否だけを決める）
         viewModel.SaveCompanionFilesAsync = path => SaveAnnotationFilesAsync(annotation, path);
@@ -94,7 +99,8 @@ internal static class CapturePage
         // グローバル ホットキーからの開始経路も同じ撮影セッションを通す（撮影と切り出しの排他を 1 箇所で効かせる）
         viewModel.StartSelectionMode = type => CaptureFlow.Start(type, window, captureSession);
 
-        void ToggleCrop() => ToggleCropSession(captureSession, cropView, viewModel, services, annotation);
+        void ToggleCrop()
+            => ToggleCropSession(captureSession, cropView, viewModel, services, annotation, textOverlay);
 
         // 注釈モードの間は切り出しビューを隠す（入力の取り合いを避ける）
         // 撮影結果の反映（Undo 退避・プレビュー差し替え・ステータス通知）
@@ -239,8 +245,55 @@ internal static class CapturePage
             }
         };
 
+        page.AddHandler(
+            UIElement.KeyDownEvent,
+            new Microsoft.UI.Xaml.Input.KeyEventHandler((_, args) =>
+            {
+                if (!captureSession.IsCropping)
+                {
+                    return;
+                }
+
+                if (ResolveCropSessionKeyAction(args.Key) is not { } cropKeyAction)
+                {
+                    return;
+                }
+
+                switch (cropKeyAction)
+                {
+                    case CropSessionAction.Confirm:
+                        captureSession.Confirm();
+                        break;
+                    case CropSessionAction.Cancel:
+                        captureSession.Cancel();
+                        break;
+                }
+
+                args.Handled = true;
+            }),
+            handledEventsToo: true);
+
         return new PageContent(page, OnKeyDown: args =>
         {
+            if (captureSession.IsCropping)
+            {
+                if (ResolveCropSessionKeyAction(args.Key) is { } cropKeyAction)
+                {
+                    switch (cropKeyAction)
+                    {
+                        case CropSessionAction.Confirm:
+                            captureSession.Confirm();
+                            break;
+                        case CropSessionAction.Cancel:
+                            captureSession.Cancel();
+                            break;
+                    }
+
+                    args.Handled = true;
+                    return;
+                }
+            }
+
             if (!IsControlDown())
             {
                 return;
@@ -723,6 +776,7 @@ internal static class CapturePage
     /// <param name="cropView">生成したプレビュー。</param>
     /// <param name="captureSession">生成した撮影セッション。</param>
     /// <param name="annotation">生成した注釈の編集コントロール（ツールバーと保存から使う）。</param>
+    /// <param name="textOverlay">生成した文字認識の重ね表示（切り出し中は隠す）。</param>
     /// <returns>プレビューのホスト要素。</returns>
     /// <remarks>
     /// 1. 切り出しビューへ画像・中央寄せを与える。<br/>
@@ -734,7 +788,8 @@ internal static class CapturePage
         MainWindow window,
         out CropViewControl cropView,
         out CaptureSessionControl captureSession,
-        out AnnotationEditorPanel annotation)
+        out AnnotationEditorPanel annotation,
+        out TextRecognitionControl textOverlay)
     {
         var viewModel = services.Main;
         var settings = services.Settings.Current;
@@ -789,17 +844,18 @@ internal static class CapturePage
         // 文字の選択をドラッグで行っているかどうか（ページは静的メソッドで組み立てるためローカルに持つ）
         var isSelectingText = false;
         // エンジンを選ぶ仕組みは本アプリの MainViewModel と同じインスタンスを渡す（設定の変更を反映するため）
-        var textOverlay = new TextRecognitionControl(viewModel.TextRecognizerFactory);
-        host.Children.Add(textOverlay);
-        textOverlay.Source = viewModel.PreviewImage;
+        textOverlay = new TextRecognitionControl(viewModel.TextRecognizerFactory);
+        var textOverlayLocal = textOverlay;
+        host.Children.Add(textOverlayLocal);
+        textOverlayLocal.Source = viewModel.PreviewImage;
 
         // 押した位置がどの文字かの判定にも、重ねて描く文字と同じ実測を使う
-        viewModel.TextRecognitionMeasurer = textOverlay;
+        viewModel.TextRecognitionMeasurer = textOverlayLocal;
         viewModel.RecognizeViaControl = viewModel.TextRecognizerFactory is null
             ? null
-            : ct => textOverlay.RecognizeAsync(ct);
-        textOverlay.Changed += (_, _) =>
-            viewModel.TextRecognitionSelection = textOverlay.Selection;
+            : ct => textOverlayLocal.RecognizeAsync(ct);
+        textOverlayLocal.Changed += (_, _) =>
+            viewModel.TextRecognitionSelection = textOverlayLocal.Selection;
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -808,7 +864,7 @@ internal static class CapturePage
                 case nameof(MainViewModel.PreviewImage):
                     crop.Source = viewModel.PreviewImage;
                     // 認識する画像は画像ごとに差し替える（結果は画像に属するため、差し替えると破棄される）
-                    textOverlay.Source = viewModel.PreviewImage;
+                    textOverlayLocal.Source = viewModel.PreviewImage;
                     break;
                 default:
                     break;
@@ -980,7 +1036,7 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textOverlay.Presentation.Clear();
+                textOverlayLocal.Presentation.Clear();
                 return;
             }
 
@@ -988,19 +1044,19 @@ internal static class CapturePage
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
-            if (!ReferenceEquals(textOverlay.Document, document))
+            if (!ReferenceEquals(textOverlayLocal.Document, document))
             {
-                textOverlay.Presentation.SetDocument(document);
+                textOverlayLocal.Presentation.SetDocument(document);
             }
 
-            textOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
-            textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textOverlayLocal.Presentation.ImageDisplayRect = imageDisplayRect;
+            textOverlayLocal.Presentation.Selection = viewModel.TextRecognitionSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）。
         bool TryBeginTextSelection(EsPoint position)
         {
-            if (!textOverlay.BeginSelection(position))
+            if (!textOverlayLocal.BeginSelection(position))
             {
                 return false;
             }
@@ -1012,13 +1068,13 @@ internal static class CapturePage
         // 文字の選択を更新する（ドラッグ中）。
         void ExtendTextSelection(EsPoint position)
         {
-            textOverlay.ExtendSelection(position);
+            textOverlayLocal.ExtendSelection(position);
         }
 
         // 押した位置の語を選ぶ（ダブルクリック）。
         bool TrySelectTextWord(EsPoint position)
         {
-            return textOverlay.SelectWordAt(position);
+            return textOverlayLocal.SelectWordAt(position);
         }
 
         crop.ViewportChanged += (_, _) => UpdateTextRecognition();
@@ -1348,18 +1404,19 @@ internal static class CapturePage
     /// <param name="viewModel">アプリのメイン ViewModel（切り出しの適用先）。</param>
     /// <param name="services">アプリ全体で共有するコア オブジェクト（履歴の所有者）。</param>
     /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
+    /// <param name="textOverlay">文字認識の重ね表示（切り出し中は隠す）。</param>
     /// <remarks>
     /// どの操作を行うかの判断はコア（<c>CropSessionActions</c>）が単一所有する<br/>
     /// （未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）。
     /// </remarks>
     private static void ToggleCropSession(
         CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
-        AnnotationEditorPanel annotation)
+        AnnotationEditorPanel annotation, TextRecognitionControl textOverlay)
     {
         switch (captureSession.ResolveCropAction())
         {
             case CropSessionAction.Start:
-                _ = StartCropSessionAsync(captureSession, cropView, viewModel, services, annotation);
+                _ = StartCropSessionAsync(captureSession, cropView, viewModel, services, annotation, textOverlay);
                 break;
             case CropSessionAction.Confirm:
                 captureSession.Confirm();
@@ -1374,12 +1431,24 @@ internal static class CapturePage
         }
     }
 
+    /// <summary>切り出し中のキーを確定・キャンセル操作へ写す。</summary>
+    /// <param name="key">押下されたキー。</param>
+    /// <returns>Enter は確定、Escape はキャンセル、それ以外は null。</returns>
+    internal static CropSessionAction? ResolveCropSessionKeyAction(VirtualKey key)
+        => key switch
+        {
+            VirtualKey.Enter => CropSessionAction.Confirm,
+            VirtualKey.Escape => CropSessionAction.Cancel,
+            _ => null,
+        };
+
     /// <summary>切り出しセッションを開始し、確定した範囲で画像を切り出す。</summary>
     /// <param name="captureSession">撮影・切り出しの撮影セッション。</param>
     /// <param name="cropView">切り出しを行う複合コントロール。</param>
     /// <param name="viewModel">アプリのメイン ViewModel（切り出しの適用先）。</param>
     /// <param name="services">アプリ全体で共有するコア オブジェクト（履歴の所有者）。</param>
     /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
+    /// <param name="textOverlay">文字認識の重ね表示（切り出し中は隠す）。</param>
     /// <returns>待機タスク。</returns>
     /// <remarks>
     /// 確定（Enter / 確定操作）で切り出し範囲、キャンセルで空の矩形が返る。<br/>
@@ -1387,10 +1456,21 @@ internal static class CapturePage
     /// </remarks>
     private static async Task StartCropSessionAsync(
         CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
-        AnnotationEditorPanel annotation)
+        AnnotationEditorPanel annotation, TextRecognitionControl textOverlay)
     {
-        // 切り出し中は注釈を隠す（注釈が切り出し範囲の選択を妨げないようにする）
+        // 切り出し中は注釈と文字認識の重ね表示を隠し、ヒットテストから外す。
+        // 範囲選択オーバーレイだけがポインターを受け、選択枠・ハンドル・サイズラベルを描く。
+        var annotationVisibility = annotation.Visibility;
+        var annotationHitTestVisible = annotation.IsHitTestVisible;
+        var annotationLayerHitTestVisible = annotation.Layer.IsHitTestVisible;
+        var textOverlayVisibility = textOverlay.Visibility;
+        var textOverlayHitTestVisible = textOverlay.IsHitTestVisible;
+
         annotation.Visibility = Visibility.Collapsed;
+        annotation.IsHitTestVisible = false;
+        annotation.Layer.IsHitTestVisible = false;
+        textOverlay.Visibility = Visibility.Collapsed;
+        textOverlay.IsHitTestVisible = false;
         EsRectInt? bounds;
         try
         {
@@ -1398,7 +1478,11 @@ internal static class CapturePage
         }
         finally
         {
-            annotation.Visibility = Visibility.Visible;
+            annotation.Visibility = annotationVisibility;
+            annotation.IsHitTestVisible = annotationHitTestVisible;
+            annotation.Layer.IsHitTestVisible = annotationLayerHitTestVisible;
+            textOverlay.Visibility = textOverlayVisibility;
+            textOverlay.IsHitTestVisible = textOverlayHitTestVisible;
         }
         if (bounds is not { } rect || rect.IsEmpty)
         {
