@@ -10,7 +10,7 @@
 4. `main`で `release.yml`を手動実行し、`dry-run`または `dry-run-pack`を選ぶ。
 5. `release`モードへ進む前に配布物と実行名を確認する。
 6. `release`環境で承認し、公開、タグ、GitHub Release、配布物の添付を完了する。
-7. 公開後に `sync-dev`が `dev`を公開済みのコミットへ追随できるか確認する。
+7. 公開後に `sync-dev`ジョブが `dev`を公開済みのコミットへ追随できるか確認する。
 
 - バージョンを自動インクリメントしない。
 - `dry-run`は公開しない。
@@ -27,7 +27,7 @@
 
 - CI は `main`向け Pull Requestと手動実行だけで行い、pushでは実行しない。
 - `main`へ直接 pushしない。
-- `release`は別の dry-run 実行を参照せず、自分の実行で同じ検証を行う。
+- `release`は同じコミット SHAの成功した `DryRun*`実行が必要である。 実行名は `DryRun <ブランチ> <SHA>`または `DryRun+Pack <ブランチ> <SHA>`で、別のコミットや失敗実行は参照しない。
 
 ## 3. 配布物
 
