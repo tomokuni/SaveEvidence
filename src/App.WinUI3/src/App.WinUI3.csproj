@@ -51,7 +51,7 @@
     <!-- **要求する Windows App Runtime の版をアプリのビルド版から取る**。 有効にすると
          `Microsoft.WindowsAppSDK.Runtime.Version`（internal）がこのプロジェクトへ生成され、
          WindowsAppRuntimeRequirement が読む。 有効にしないと EsUtil の焼き込んだ版
-         （2.6.4）で初期化してしまい、アプリのマネージド アセンブリ（2.6.5）とネイティブ ランタイムが
+         （EsUtil の焼き込んだ版）で初期化してしまい、アプリのマネージド アセンブリとネイティブ ランタイムが
          食い違って **本文のグリフだけが描かれない**（実測 2026-11-10）。 -->
     <WindowsAppSdkIncludeVersionInfo>true</WindowsAppSdkIncludeVersionInfo>
   </PropertyGroup>

@@ -112,8 +112,7 @@ internal static class Program
         var options = WindowsAppRuntimeBootstrapOptions.Default with
         {
             InstallMode = WindowsAppRuntimeInstallMode.BootstrapUi,
-            // **アプリのビルド版を要求する**: EsUtil は 2.6.4 でビルドされているため、指定しないと
-            // 2.6.5 でビルドした本アプリが 2.6.4 のネイティブ ランタイムで初期化を通り、
+            // **アプリのビルド版を要求する**: EsUtil より新しい本アプリが古いネイティブ ランタイムで初期化されると、
             // レイアウト・画像は正常なまま本文のグリフだけが描かれない（実測 2026-11-10）
             RequiredVersion = WindowsAppRuntimeRequirement.Version,
         };
