@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
-    <!-- xUnit v4/MTP はテスト アセンブリが実行可能であることを要求する -->
+    <!-- xUnit v3 の 4 系/MTP はテスト アセンブリが実行可能であることを要求する -->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 

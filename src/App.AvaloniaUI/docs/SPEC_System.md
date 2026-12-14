@@ -48,7 +48,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **DI** | Microsoft.Extensions.DependencyInjection |
 | **ログ** | Serilog 4.x + Serilog.Sinks.File（ファイル出力 `%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`）+ Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **シリアル化** | System.Text.Json（設定ファイル） |
-| **テスト** | xUnit v4 / Microsoft Testing Platform / Avalonia.Headless |
+| **テスト** | xUnit v3 の 4 系 / Microsoft Testing Platform / Avalonia.Headless |
 | **依存プロジェクト** | Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
 
 ## 3. アーキテクチャ

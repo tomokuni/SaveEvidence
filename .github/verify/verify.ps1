@@ -497,8 +497,6 @@ if (-not $SkipTests) {
     }
     else {
     $testArgs = @('test', '--solution', $Solution, '-c', $Configuration, '--no-build')
-    # UI 操作テストだけを回すときは Trait を含める。 既定は Category=UI を除外する。
-    $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
     if ($Coverage) {
         $testArgs += @('--results-directory-layout', 'per-module', '--coverage', '--coverage-output-format', 'cobertura', '--coverage-output', 'coverage.cobertura.xml', '--results-directory', $coverageDir)

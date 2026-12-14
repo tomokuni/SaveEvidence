@@ -33,7 +33,7 @@
 | 描画 API | GDI+（`System.Drawing`） | Skia は `net11.0-windows10.0.17763.0` で解決できないため（`EsUtil.Ui.WinForms.Interop` が同じ理由を持つ） |
 | 依存パッケージ | `Microsoft.Extensions.Logging.Abstractions` | ログの抽象（`ILogger`） |
 | 参照するプロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.WinForms.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Marquee` / `EsUtil.Ui.WinForms.Loupe` | コアの規則・描画のプリミティブ・内包するコントロール |
-| テスト | xUnit v4 / Microsoft Testing Platform | 他プロジェクトと同じ（`テスト規約.md`） |
+| テスト | xUnit v3 の 4 系 / Microsoft Testing Platform | 他プロジェクトと同じ（`テスト規約.md`） |
 
 ## 3. アーキテクチャ
 

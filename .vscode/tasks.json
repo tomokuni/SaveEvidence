@@ -103,21 +103,21 @@
     {
       "label": "テスト実行（全プロジェクト）",
       "type": "shell",
-      "command": "dotnet test --solution SaveEvidence.slnx -c Debug --no-build --filter-not-trait \"Category=UI\"",
+      "command": "dotnet test --solution SaveEvidence.slnx -c Debug",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（App.AvaloniaUI.Tests）",
       "type": "shell",
-      "command": "dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj --no-build --filter-not-trait \"Category=UI\"",
+      "command": "dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj -c Debug",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（フィルタ指定）",
       "type": "shell",
-      "command": "dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj --no-build --filter \"${input:testFilter}\"",
+      "command": "dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj -c Debug --filter \"${input:testFilter}\"",
       "group": "test",
       "problemMatcher": []
     }

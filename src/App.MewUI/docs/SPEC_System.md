@@ -135,7 +135,7 @@ src/App.MewUI/src/
     ├── SettingsPage.cs               設定ページ（テーマ / 保存 / 画像 / キャプチャ / 選択制限 / ホットキー / 外観）
 
 tests/
-├── App.MewUI.Tests.csproj xUnit v4 / MTP（net11.0-windows）
+├── App.MewUI.Tests.csproj xUnit v3 の 4 系 / MTP（net11.0-windows）
 ├── TestHelper.cs               テスト共通ユーティリティ
 ├── AppLog.Tests.cs             ログ定義の書式と IsEnabled 分岐
 ```

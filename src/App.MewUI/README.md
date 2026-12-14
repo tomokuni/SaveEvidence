@@ -68,7 +68,7 @@ src/App.MewUI/
         ├── UndoPage.cs           # 履歴ページ（サムネイル一覧・表示モード・ダブルクリックで外部表示）
         ├── SettingsPage.cs       # 設定ページ（テーマ / 保存 / キャプチャ / ホットキー / 一覧 / 外観）
     └── tests/
-    ├── App.MewUI.Tests.csproj # xUnit v4 / MTP（net11.0-windows）
+    ├── App.MewUI.Tests.csproj # xUnit v3 の 4 系 / MTP（net11.0-windows）
     ├── TestHelper.cs                    # テスト共通ユーティリティ
     ```
 

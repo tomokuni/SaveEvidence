@@ -5,7 +5,7 @@
     <UseWinUI>true</UseWinUI>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Tests</RootNamespace>
-    <!-- UseWinUI は OutputType を WinExe にするが、xUnit v4/MTP は実行可能（Exe）であることを要する -->
+    <!-- UseWinUI は OutputType を WinExe にするが、xUnit v3 の 4 系/MTP は実行可能（Exe）であることを要する -->
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
