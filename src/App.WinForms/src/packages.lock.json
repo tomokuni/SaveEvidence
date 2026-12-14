@@ -75,18 +75,18 @@
       },
       "Serilog": {
         "type": "Direct",
-        "requested": "[4.4.0, )",
-        "resolved": "4.4.0",
-        "contentHash": "ZC6Le3rr4TVJJjS4KsQAesxeF1EhW9qcZmmG7eP5Y2G3+gTGkJEUXkq4+tZNPtyp05I0wWOxnIjwtxFweJsObw=="
+        "requested": "[4.4.2, )",
+        "resolved": "4.4.2",
+        "contentHash": "EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng=="
       },
       "Serilog.Extensions.Logging": {
         "type": "Direct",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "vx0kABKl2dWbBhhqAfTOk53/i8aV/5VaT3a6il9gn72Wqs2pM7EK2OB6No6xdqK2IaY6Zf9gdjLuK9BVa2rT+Q==",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "yOHX3lLRqGeajJAGxP4/fYXhRAvKt3nLY8L5LX6GXIvTdn0vJExDuK0XKRBI5gvfPUphNLKCCeq7XGYL32f6/Q==",
         "dependencies": {
-          "Microsoft.Extensions.Logging": "10.0.0",
-          "Serilog": "4.2.0"
+          "Microsoft.Extensions.Logging": "11.0.0",
+          "Serilog": "4.4.2"
         }
       },
       "Serilog.Sinks.File": {
@@ -148,8 +148,8 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.0, )",
           "EsUtil.Platform.Core": "[0.13.0, )",
           "Parts.CapturePreview.Core": "[0.10.2, )",
-          "Serilog": "[4.4.0, )",
-          "Serilog.Extensions.Logging": "[10.0.0, )",
+          "Serilog": "[4.4.2, )",
+          "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[7.0.0, )"
         }
       },
