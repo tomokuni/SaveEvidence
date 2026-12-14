@@ -245,6 +245,34 @@ internal static class CapturePage
             }
         };
 
+        page.AddHandler(
+            UIElement.KeyDownEvent,
+            new Microsoft.UI.Xaml.Input.KeyEventHandler((_, args) =>
+            {
+                if (!captureSession.IsCropping)
+                {
+                    return;
+                }
+
+                if (ResolveCropSessionKeyAction(args.Key) is not { } cropKeyAction)
+                {
+                    return;
+                }
+
+                switch (cropKeyAction)
+                {
+                    case CropSessionAction.Confirm:
+                        captureSession.Confirm();
+                        break;
+                    case CropSessionAction.Cancel:
+                        captureSession.Cancel();
+                        break;
+                }
+
+                args.Handled = true;
+            }),
+            handledEventsToo: true);
+
         return new PageContent(page, OnKeyDown: args =>
         {
             if (captureSession.IsCropping)
