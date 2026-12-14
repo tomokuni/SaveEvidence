@@ -229,7 +229,7 @@
           "EsUtil.Feature.TextRecognition.OneOcr": "[0.13.0, )",
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.13.0, )",
           "EsUtil.Platform.Core": "[0.13.0, )",
-          "Parts.CapturePreview.Core": "[0.10.0, )",
+          "Parts.CapturePreview.Core": "[0.10.1, )",
           "Serilog": "[4.4.0, )",
           "Serilog.Extensions.Logging": "[10.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )"
