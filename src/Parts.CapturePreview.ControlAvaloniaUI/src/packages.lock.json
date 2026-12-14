@@ -18,36 +18,36 @@
       },
       "EsUtil.Ui.AvaloniaUI.Interop": {
         "type": "Direct",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "JOrLLHTJlY+ORNCobjJ1HdO5c8sq45e8nwnCbtV0+QtS4hijVN+7+zMBCxVyGvrLvFssSDfzLYcZciAXmJO6rw==",
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "oOnKGRxymZ4eicv+J7K3DdwyuigE1kqq1xqtJZzZ+qceKhX/lzXr7yqf6y+kZuTMHT0b9HR9tGRdbW0jE7Ymug==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Platform.Core": "0.13.0"
+          "EsUtil.Platform.Core": "0.13.1"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Loupe": {
         "type": "Direct",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "uszV/sIRp6xLvh9r4Ki3+pix4QDKN7IdlFcPK5rYGdPZCcNRJs36UVM/mc3rB0+gBw4B689zwLu6zahgetoB9A==",
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "z3l2/fDmi54xTu9zvkoBCkF+Kyx/VBReFrRjK0ZmAtbo9rOb2YCslquScjPYUiV6KMpgzY8RzKYC+OQtbfczRQ==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Loupe.Core": "0.13.0",
-          "EsUtil.Platform.Core": "0.13.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.13.0"
+          "EsUtil.Feature.Loupe.Core": "0.13.1",
+          "EsUtil.Platform.Core": "0.13.1",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.13.1"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Marquee": {
         "type": "Direct",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "MSxq2+X2GA49rZMVkeA1BQzczv8e66k85q/p95alKqGOulSnJqZEH+p0nFhAaoxgJFlYs01Bg0on5iYOmSjhmA==",
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "6kG/fLVduOLYnVH5xJfKFEUI7/zgwF1fWqU3BylAJV7PdFCdgVzFwF3IfNFKVVCgwF9p6+ywunWKPL8rjknpSQ==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Marquee.Core": "0.13.0",
-          "EsUtil.Platform.Core": "0.13.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.13.0"
+          "EsUtil.Feature.Marquee.Core": "0.13.1",
+          "EsUtil.Platform.Core": "0.13.1",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.13.1"
         }
       },
       "Meziantou.Analyzer": {
@@ -210,9 +210,9 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.13.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.13.0, )",
-          "EsUtil.Platform.Core": "[0.13.0, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.1, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.1, )",
+          "EsUtil.Platform.Core": "[0.13.1, )"
         }
       },
       "Avalonia": {
@@ -243,27 +243,27 @@
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "N+Uq0DMf3Fw2lBwz5PzofdQUgJVMN5l+F6wiFvrZ+C+B4vNYQyA47VhA4a43s3PbKZVVf1hn8rps1aU+VmjfVg==",
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "spYFSykD1fWxh8p+qZV4x1rQLAvkgXo0q5eOAYWNA3oR61XUSBr6NSmLgcIFHwWQk4LMnaA3joC8m1DMYrhggg==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.0"
+          "EsUtil.Platform.Core": "0.13.1"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "Mr83fF6lxs9HfeekZZmD56Xz91PG37xrKOn8yZxWzkEdp53IB7kG2avsPjq9vngxjPIVESssCJcEHdr0SWgFnQ==",
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "eKCuRmJCf7yy5wwA8sBmiK91HdOlSK2A9Xb/Y1VvXcMsRDH5igEg7aa/QiQxASOkIWY6wqYKnPWaXIBHosNo7Q==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.0"
+          "EsUtil.Platform.Core": "0.13.1"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+        "requested": "[0.13.1, )",
+        "resolved": "0.13.1",
+        "contentHash": "ERxvpRkq9/s97zB/KDa5dFBPhLdyipS2bRA7E+GcTBDxlhn+hO+7TMxQt7eGcYvlqQ9ZcyCvtxFz6TL5vEm0jA=="
       }
     }
   }
