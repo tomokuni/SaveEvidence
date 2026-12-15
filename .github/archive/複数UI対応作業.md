@@ -1929,12 +1929,12 @@ src/ZoomViewControl.MewUI/tests/ZoomViewControl.Tests.cs      既定値と設定
 ### 28.3 実施内容
 
 1. `.github` を流用元からコピーした（`workflows` 3 種・`actions/read-config`・`scripts` 4 種・`rulesets`・`dependabot.yml`・
-   `RELEASE.md`・`REUSING.md`）。
+   `リリース規約.md`・`REUSING.md`）。
 2. リポジトリ固有の値を置き換えた。
    - `release-config.json`: `product` / `solutionFile` / `releaseNotes` と `uis[]`（MewUI・AvaloniaUI の 2 種）。
    - `dependabot.yml`: `directories` を `PackageReference` を持つ 58 プロジェクトへ列挙（Dependabot は再帰しないため）。
      MewUI は API が安定化中（0.x）のため major / minor を無視リストへ追加した。
-   - `RELEASE.md` / `REUSING.md`: プロダクト名・添付ファイル名・テスト実行基盤の記述を更新した。
+   - `リリース規約.md` / `REUSING.md`: プロダクト名・添付ファイル名・テスト実行基盤の記述を更新した。
 3. `Directory.Build.props`（`<Version>0.1.0</Version>`）と `global.json`（SDK 10.0.100 / `rollForward: latestFeature`）を新設した。
 4. `buildScript` に publish スクリプト 2 種を作った（`uis[].script` が指す）。
 5. スクリプト 3 種を実測で検証した（`set-version.ps1` / `verify-release-version.ps1` / `show-current-versions.ps1`）。
@@ -1954,7 +1954,7 @@ global.json                                            新設（.NET SDK の単�
 .github/scripts/{version,set-version,verify-release-version,show-current-versions}.ps1  流用（変更なし）
 .github/rulesets/tag-version.json                      流用（変更なし）
 .github/dependabot.yml                                 流用 + directories を 58 プロジェクトへ
-.github/RELEASE.md / REUSING.md                        流用 + リポジトリ固有の記述を更新
+.github/リリース規約.md / REUSING.md                        流用 + リポジトリ固有の記述を更新
 buildScript/MewUI_publish_selfcontained.bat            新設（自己完結・フォルダー配布）→ 削除（No.51）
 buildScript/AvaloniaUI_publish_single.bat              新設（単一 exe + ネイティブ DLL 配布）→ 削除（No.62）
 ```
@@ -2430,7 +2430,7 @@ src/app.MewUI/src/Program.cs                      コンテキストの注入
 src/app.Core/tests/SettingsService.Tests.cs       新設（4 件）
 buildScript/MewUI_publish_aot.bat                 新設（Native AOT / 単一 exe）
 .github/release-config.json                       MewUI を AOT スクリプト・出力先へ
-.github/RELEASE.md / REUSING.md                   配布物とスクリプト名の記述
+.github/リリース規約.md / REUSING.md                   配布物とスクリプト名の記述
 ```
 
 ### 35.5 実施結果（検証）

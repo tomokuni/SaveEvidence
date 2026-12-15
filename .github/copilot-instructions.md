@@ -14,10 +14,10 @@
 | 依存関係（プロジェクト参照の許可範囲） | [`.github/依存関係.md`](依存関係.md) |
 | ビルド設定（MSBuild プロパティ・TFM） | 汎用: [`.github/standards/build.md`](standards/build.md) / 固有: [`.github/ビルド設定規約.md`](ビルド設定規約.md) |
 | 例外処理（送出・捕捉・翻訳） | 汎用: [`.github/standards/exceptions.md`](standards/exceptions.md) / 固有: [`.github/例外処理規約.md`](例外処理規約.md) |
-| 検証（ビルド・テスト・lint の手順と合否基準） | 汎用: [`.github/standards/verification.md`](standards/verification.md) / 固有: [`.github/検証手順.md`](検証手順.md) |
+| 検証（ビルド・テスト・lint の手順と合否基準） | 汎用: [`.github/standards/verification.md`](standards/verification.md) / 固有: [`.github/検証規約.md`](検証規約.md) |
 | コミット（メッセージ・ブランチ・タグ・版の上げ方） | 汎用: [`.github/standards/commits.md`](standards/commits.md) / 固有: [`.github/コミット規約.md`](コミット規約.md) |
 | リファクタリングの指針（よくある指摘） | 汎用: [`.github/standards/refactoring.md`](standards/refactoring.md) / 固有: [`.github/リファクタリング指針.md`](リファクタリング指針.md) |
-| リリース（CI・バージョン・配布物） | 汎用: [`.github/standards/release.md`](standards/release.md) / 固有: [`.github/RELEASE.md`](RELEASE.md) |
+| リリース（CI・バージョン・配布物） | 汎用: [`.github/standards/release.md`](standards/release.md) / 固有: [`.github/リリース規約.md`](リリース規約.md) |
 | 他のリポジトリへの流用 | [`.github/REUSING.md`](REUSING.md) |
 | 層の帰属（Core / Presenter / UI のどれに置くか） | [`../src/README.md`](../src/README.md) |
 
@@ -26,14 +26,14 @@
 ## 2. GitHub Copilot の動作に関する指示
 
 - 回答は日本語で行う。
-- GitHub に Pull Request は行わない。
+- GitHub 操作の許可範囲は [`.github/コミット規約.md`](コミット規約.md) と [`.github/リリース規約.md`](リリース規約.md) が所有する。
 - ファイルや出力を生成・編集する場合、文字コードは UTF-8 を使う。
 - C# / .NET の専門家の視点で回答する。
 - **提案が複数ある場合は、おすすめ順で並べて提示する**。
 - コード変更は、Model / ViewModel / View の複数レイヤーを修正する必要がある場合でも実施する。
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
-- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証手順.md`](検証手順.md) が所有する。 手順を手作業で書き起こさない）。
+- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 3. このワークスペース/ソリューションに固有の事項
@@ -81,8 +81,8 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 - **注釈のコントロールは EsUtil リポジトリが所有する**（`EsUtil.Feature.Annotation.Core` / `EsUtil.Ui.<UI>.Annotation`）。 本リポジトリは公開パッケージとして参照し、コントロールの実装・仕様・テストを本リポジトリへ置かない（仕様は EsUtil の各プロジェクトの `README.md` / `docs/SPEC_*.md` が持つ）。
 - **文字認識（OCR）の計算と重ね表示の計画は EsUtil が所有する**（`EsUtil.Feature.TextRecognition.Core`。 認識の実行は `EsUtil.Platform.Core` の `WinOcrTextRecognizer`）。 本リポジトリは「いつ認識するか・結果をどこへ残すか」だけを持つ（状態・コマンド・文言は `App.Core`）。 **重ね表示のコントロールは `EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionOverlayControl` を参照して使う**（本リポジトリに重ね表示のコントロールを置かない）。 結果は画像の上の同じ位置へ文字を重ねて表示し（**画像の位置以外は覆わない**。 右側のパネルは持たない）、保存済みの画像では `<画像名>.ocr.json` へ残す（開き直したら読み込んで再現する）。 認識言語は Windows の OCR 言語（言語オプションの光学式文字認識）に依存する。 **エンジンは 3 つあり、設定（`Settings.TextRecognitionEngine`）で選ぶ**（選択とフォールバックは EsUtil の `TextRecognizerFactory` が単一所有する。 本リポジトリはエンジンを作らない）。 **既定は自動**で、OneOCR → RapidOCR → Windows の OCR の順に利用できるものを試す（EsUtil の `OcrEngineChain`。 可用性は各エンジンがキャッシュする）。 **モデルと DLL はリポジトリにも配布物にも含めない**: RapidOCR は設定画面の「RapidOCR のモデルと DLL を取得」で `%LOCALAPPDATA%\SaveEvidence\ocr\rapidocr` へ取得し、OneOCR は Snipping Tool のファイルを使う（DLL だけ `%LOCALAPPDATA%\EsUtil\ocr\oneocr` へ 1 回コピーする）。
 - **注釈は 4 つの UI 版すべてで使える**（`App.AvaloniaUI` は `EsUtil.Ui.AvaloniaUI.Annotation`、`App.MewUI` は `EsUtil.Ui.MewUI.Annotation`、`App.WinUI3` は `EsUtil.Ui.WinUI3.Annotation`、`App.WinForms` は `EsUtil.Ui.WinForms.Annotation` を参照する）。 キャプチャ ページの「注釈」トグルで編集モードへ入り、`Ctrl+S` の保存時に元画像へ加えて `<画像名>.annotations.json` と `<画像名>.annotated.<拡張子>` を書き出す（注釈が 1 件以上のときだけ）。 注釈の元に戻す・やり直すは `Ctrl+Z` / `Ctrl+Y` と注釈ツールバーのボタンで行う（画像の Undo / Redo とは別の履歴）。 設定画面の「外観設定（注釈）」セクションは**新しく追加する注釈の既定値**を変える（既存の注釈は変わらない）。 「外観設定（キャプチャページ）」「外観設定（注釈）」「初期画像設定」「矩形選択範囲の制限」「ログ」は初期表示を閉じたアコーディオンで、見出しを押すと開閉する（設定ファイルへは保存しない）。
-- **`AVLN3001` は `App.AvaloniaUI` だけが抑止する**（理由は csproj のコメントに記載。 [`検証手順.md`](検証手順.md) §1）。
-- **CI は GitHub Actions で実行する**（`main` 向け PR と手動実行。 **push では実行しない**）。 [`workflows/build.yml`](workflows/build.yml) は `.github/verify/verify.ps1` を Release 構成で実行する（ローカルの既定は Debug 構成。 合否基準は [`検証手順.md`](検証手順.md)）。
+- **`AVLN3001` は `App.AvaloniaUI` だけが抑止する**（理由は csproj のコメントに記載。 [`検証規約.md`](検証規約.md) §1）。
+- **CI は GitHub Actions で実行する**（`main` 向け PR と手動実行。 **push では実行しない**）。 [`workflows/build.yml`](workflows/build.yml) は `.github/verify/verify.ps1` を Release 構成で実行する（ローカルの既定は Debug 構成。 合否基準は [`検証規約.md`](検証規約.md)）。
 - **`EsUtil` 側の検証は EsUtil リポジトリで実行する**（本リポジトリの走査は `src/` 配下だけを対象にし、EsUtil の文書は走査しない）。
 
 ### 3.3 EsUtil との共通化（規約・スクリプト）

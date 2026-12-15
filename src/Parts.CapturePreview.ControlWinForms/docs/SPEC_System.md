@@ -196,7 +196,7 @@ sequenceDiagram
 
 ```powershell
 dotnet build src/Parts.CapturePreview.ControlWinForms/src/Parts.CapturePreview.ControlWinForms.csproj
-dotnet test --project src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlWinForms/uitests/Parts.CapturePreview.ControlWinForms.UiTests.csproj
 ```
 
-合否基準と手順は [`検証手順.md`](../../../.github/検証手順.md) が所有します（ビルドの警告 0・エラー 0、テストの全件合格）。 テストはハンドル（ウィンドウ）を生成する操作を対象外とし、描画はオフスクリーンのビットマップ上で画素を実測します。
+合否基準と手順は [`検証規約.md`](../../../.github/検証規約.md) が所有します（ビルドの警告 0・エラー 0、テストの全件合格）。 テストはハンドル（ウィンドウ）を生成する操作を対象外とし、描画はオフスクリーンのビットマップ上で画素を実測します。

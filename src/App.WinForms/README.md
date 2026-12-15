@@ -185,7 +185,7 @@ App.WinForms/
 - [docs/SPEC_System.md](docs/SPEC_System.md) — システム仕様書（アーキテクチャ・コンポーネント・シーケンス）
 - [`../README.md`](../README.md) — リポジトリ全体の構成
 - [`.github/ドキュメント規約.md`](../../.github/ドキュメント規約.md) — 文書の役割分担
-- [`.github/検証手順.md`](../../.github/検証手順.md) — 検証の手順
+- [`.github/検証規約.md`](../../.github/検証規約.md) — 検証の手順
 
 ## 11. ライセンス
 

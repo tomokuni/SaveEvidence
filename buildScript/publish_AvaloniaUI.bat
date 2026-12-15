@@ -8,7 +8,7 @@ rem
 rem  ASCII only.  cmd.exe reads a batch file with the console code page and counts the read
 rem  position in decoded characters, so non-ASCII text garbles the output and can make cmd
 rem  execute fragments of the file as commands.  The chcp below keeps the UTF-8 log of
-rem  dotnet readable (safe because this file is ASCII).  Rules: .github/RELEASE.md.
+rem  dotnet readable (safe because this file is ASCII).  Rules: release and publish conventions.
 rem
 rem  The mode is restricted to aot (see the SE_MODES line below).
 rem  FluentAvaloniaUI (the Fluent theme, used for the confirmation dialog) references
@@ -40,7 +40,7 @@ rem  exit, losing everything).  The app therefore injects the JSON source genera
 rem  (SettingsJsonContext) into SettingsService.  The context must live in the assembly that
 rem  references Settings (in one compilation the JSON source generator does not see the MVVM
 rem  generator output).  The round trip of the settings is verified by a regression test
-rem  (src\App.AvaloniaUI\tests\SettingsJsonContext.Tests.cs), which runs with the tests of
+rem  (src\App.AvaloniaUI\tests\SettingsJsonContext.Tests.cs), which runs with the UnitTest of
 rem  .github/verify/verify.ps1.
 rem ============================================================
 

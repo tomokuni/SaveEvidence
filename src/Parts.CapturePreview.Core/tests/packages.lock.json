@@ -177,34 +177,34 @@
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.13.2, )",
-          "EsUtil.Feature.Marquee.Core": "[0.13.2, )",
-          "EsUtil.Platform.Core": "[0.13.2, )"
+          "EsUtil.Feature.Loupe.Core": "[0.13.3, )",
+          "EsUtil.Feature.Marquee.Core": "[0.13.3, )",
+          "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.2, )",
-        "resolved": "0.13.2",
-        "contentHash": "JZjCQZO2DyISfVafgtyUiVgD1PhEyMgx0YQ4d+oyq2EVEeSNSrZomK7xd16e2gNbFhPPo+iA7WP/665yLj+W9A==",
+        "requested": "[0.13.3, )",
+        "resolved": "0.13.3",
+        "contentHash": "IX71iOZzjL8MM8RwEdOlmbOuMa1MFun9ZckH5XtEzaBAK5e57s8yFMex/zD5SfdBZSu+iIdWMtjeIyYvd49EQw==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.2"
+          "EsUtil.Platform.Core": "0.13.3"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.2, )",
-        "resolved": "0.13.2",
-        "contentHash": "AP/Me3MWRDicdzAsEetFdgBKH+TBqI2/6vgwC+jAC5uFiiadwcDhgB928erImUZMGZSstOUeof6C8oSQdlwtiA==",
+        "requested": "[0.13.3, )",
+        "resolved": "0.13.3",
+        "contentHash": "wZNevrEkXzv+9vb5Wq8n0BcChx8RbX3zwXpcVA4vDhxbElsaL4nkPfiZZwn7BtQA5tmnb++dkx42ti/na9X0Yg==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.2"
+          "EsUtil.Platform.Core": "0.13.3"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.2, )",
-        "resolved": "0.13.2",
-        "contentHash": "XzftynOjJKz6TbD0T/4mfAl6fFY+HeaCzw2X+JU2DuQlZ9TKAhPrvKzJBH63982oFXVepmYGg7KABf3z9lBPhQ=="
+        "requested": "[0.13.3, )",
+        "resolved": "0.13.3",
+        "contentHash": "V4AZmdWFhlfL2pmX5PSy4U6Z/CJ9J3I5f25UpySLva3N0581g+ECryuQhX6dLoX5qkLZC4KVWQdxQytL3BAxIw=="
       }
     }
   }

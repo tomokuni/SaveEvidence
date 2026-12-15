@@ -58,7 +58,7 @@ dotnet test --project src/App.WinUI3/tests/App.WinUI3.Tests.csproj -c Debug
 ```
 
 - Debug / Release の両構成で **警告 0 件・エラー 0 件**、テストは**全件合格**が合否基準です
-  （基準は [`../../.github/検証手順.md`](../../.github/検証手順.md) が所有します）。
+  （基準は [`../../.github/検証規約.md`](../../.github/検証規約.md) が所有します）。
 - ソリューション全体は `dotnet build SaveEvidence.slnx` で検証します。
 
 ## 5. 配布形態

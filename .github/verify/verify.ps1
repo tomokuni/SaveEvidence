@@ -3,7 +3,7 @@
 リポジトリの検証をすべて実行し、合否を要約する。
 
 .DESCRIPTION
-`.github/検証手順.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
+`.github/検証規約.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
 Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるようにする（手作業の再実装をなくす）。
 
 .PARAMETER Solution
@@ -17,6 +17,9 @@ Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるよ�
 
 .PARAMETER SkipTests
 テストの実行を省略する（ビルドだけを素早く確かめるとき）。
+
+.PARAMETER UiTests
+UIUnitTest（`uitests/`・`Category=UI`）だけを実行する。既定では実行しない。
 
 .PARAMETER SkipBuild
 ビルドを省略し、直前にビルドした出力を使う（文書だけを直したときの往復を短くする）。
@@ -63,6 +66,7 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
+    [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
     [switch]$SkipPackage,
@@ -80,7 +84,7 @@ Set-Location $repoRoot
 # MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
 # 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
 # 本リポジトリは隣の EsUtil リポジトリの検証と同時に走ることがあるため、残留は両方の起動へ影響する。
-# 規則は EsUtil の .github/検証手順.md §14。
+# 規則は EsUtil の .github/検証規約.md §14。
 $env:MSBUILDDISABLENODEREUSE = '1'
 
 . (Join-Path $PSScriptRoot '..\verify\VerifyCommon.ps1')
@@ -219,13 +223,13 @@ if (-not $SkipBuild) {
     # 警告のエラー化は Directory.Build.props の TreatWarningsAsErrors が単一所有する（-warnaserror は付けない）。
     # これで素の `dotnet build` でも規約違反が終了コードに出る（スクリプトの引数に依存しない）。
     # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
-    # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証手順.md §3）。
+    # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証規約.md §3）。
     $buildArgs = @('build', $Solution, '-c', $Configuration, '-tl:off', '-v:q')
     if ($FullBuild) { $buildArgs += '--no-incremental' }
     $buildArgs += $restoreArgs
     $build = Invoke-DotNet $buildArgs
     # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
-    # 規則は EsUtil の .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+    # 規則は EsUtil の .github/検証規約.md §14（やり直したことは合否の詳細へ残す）。
     $retriedBuild = $false
     if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
         $build = Invoke-DotNet $buildArgs
@@ -334,7 +338,7 @@ $analyzerSectionIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
 #     --untracked: 新規ファイル（未コミット）も対象にする（無視対象の obj / bin は走査されない）。
 $callSiteGates = [System.Collections.Generic.List[string]]::new()
 foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\bIsEnabled\s*\(\s*LogLevel\.' -- 'src' 2>$null)) {
-    if ($hit -match '\\tests\\' -or $hit -match '/(tests)/') { continue }
+    if ($hit -match '\\(tests|uitests)\\' -or $hit -match '/(tests|uitests)/') { continue }
     # ログ定義（*LogMessage.cs / AppLog.cs）と、記録用ロガーの実装は対象外
     if ($hit -match '(LogMessage|AppLog)\.cs:') { continue }
     $callSiteGates.Add($hit)
@@ -346,7 +350,7 @@ $callSiteGates | Select-Object -First 8 | ForEach-Object { "      $_" }
 #     版は Central Package Management で 1 ファイルが持つため、依存の置き場所は 1 つである。
 #     プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
 #     時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分）。
-#     規則の所有者は .github/検証手順.md §8。
+#     規則の所有者は .github/検証規約.md §8。
 $dependabotPath = Join-Path $repoRoot '.github/dependabot.yml'
 $packagesPropsRelative = 'Directory.Packages.props'
 # 版のフォルダ（リポジトリ ルートなら '/'。 TrimEnd で '/' が空にならないよう長さで分ける）
@@ -482,7 +486,7 @@ $archIssues | ForEach-Object { "      $_" }
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
-    $testLabel = 'テスト'
+    $testLabel = if ($UiTests) { 'UIUnitTest' } else { 'テスト' }
     # テストの実行基盤は global.json の test.runner が単一所有する。
     # Microsoft.Testing.Platform は `--solution` と拡張オプションを直接渡す。
     $useMtp = $globalJsonText -match '"runner"\s*:\s*"Microsoft\.Testing\.Platform"'
@@ -492,6 +496,7 @@ if (-not $SkipTests) {
     }
     else {
     $testArgs = @('test', '--solution', $Solution, '-c', $Configuration, '--no-build')
+    $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
     if ($Coverage) {
         $testArgs += @('--results-directory-layout', 'per-module', '--coverage', '--coverage-output-format', 'cobertura', '--coverage-output', 'coverage.cobertura.xml', '--results-directory', $coverageDir)

@@ -11,15 +11,16 @@
 # `.github/verify/verify.ps1` か workflow_dispatch を使う。
 #
 # **ジョブは同時に走らせる**（直列だと 1 ジョブでビルドと走査を順に待つ）。
-#   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証手順.md）
+#   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証規約.md）
+#   uitests … UIUnitTest（UI を変更したときだけ。マウス・キー・ウィンドウ操作を許容）
 #   docs   … 文書とコードの走査（ビルドはしない。 文書の型参照検査のため復元だけ行う。 ubuntu で走らせる）
-# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証手順.md が定める。
+# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 #
 # **文書（.md）だけの変更ではビルドもテストも要らない**（走査だけを実行する）。
 # 判定できない場合（手動実行・差分が取れない場合）は**コードの変更として扱う**（取りこぼしを避ける）。
 #
 # **配布物（4 UI の publish）はここでは作らない**。 Native AOT を含む重い処理であり、リリース時の
-# release.yml（publish.yml）が 1 度だけ作る（規則は .github/RELEASE.md）。
+# release.yml（publish.yml）が 1 度だけ作る（規則は .github/リリース規約.md）。
 #
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # **ランナー イメージには .NET 11 SDK がまだ含まれないため、actions/setup-dotnet で導入する**
@@ -52,6 +53,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       code: ${{ steps.kind.outputs.code }}
+      ui: ${{ steps.kind.outputs.ui }}
     steps:
       - name: チェックアウト
         uses: actions/checkout@v7
@@ -82,11 +84,14 @@ jobs:
 
           if ($null -eq $files -or $files.Count -eq 0) {
             "code=true" >> $env:GITHUB_OUTPUT
+            "ui=true" >> $env:GITHUB_OUTPUT
             Write-Host '変更を判定できないため、コードの変更として検証します'
           }
           else {
             $code = @($files | Where-Object { $_ -notmatch '\.md$' })
             "code=$(($code.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+            $ui = @($code | Where-Object { $_ -match '^src/(App\.(AvaloniaUI|MewUI|WinForms|WinUI3)|App\.Core|Parts\.CapturePreview\.Control)' -or $_ -match '/uitests/' }).Count -gt 0
+            "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
             Write-Host "変更 $($files.Count) 件（うちコード $($code.Count) 件）"
           }
 
@@ -130,7 +135,7 @@ jobs:
 
       # WinUI 3 のテストは WinRT 型を使うため、テスト ホストが Windows App Runtime を機械から解決する。
       # SDK の自動初期化は既定で「見つからないとモーダル ダイアログを出す」ため、ランナーに無い版だと
-      # テストが入力待ちで停止する。 規則は .github/検証手順.md §17。
+      # テストが入力待ちで停止する。 規則は .github/検証規約.md §17。
       - name: Windows App Runtime を導入
         shell: pwsh
         run: pwsh -NoProfile -File .github/scripts/installWindowsAppRuntime.ps1
@@ -143,10 +148,42 @@ jobs:
 
       # **走査は docs ジョブが代表して 1 回だけ実行する**（-SkipDocs。 同じ検査を 2 回走らせない）。
       # -FullBuild: ゲートでは警告の取りこぼしを許さない（増分ビルドは前回の生成物を再利用するため、
-      # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証手順.md §3）。
+      # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証規約.md §3）。
       - name: 検証（Release）
         shell: pwsh
         run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -SkipDocs -SkipFormat
+
+  # ────────────────────────────────────────────────────────────
+  # 2a. UIUnitTest（UI を変更したときだけ実行する）
+  # ────────────────────────────────────────────────────────────
+  uitests:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+
+      - name: .NET SDK を導入
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Windows App Runtime を導入
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/installWindowsAppRuntime.ps1
+
+      - name: 対象のソリューション ファイルを読む
+        id: config
+        uses: ./.github/actions/read-config
+
+      - name: 復元
+        run: dotnet restore '${{ steps.config.outputs.solution_file }}' -p:RestoreLockedMode=true
+
+      - name: UIUnitTest（Release）
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -UiTests -SkipDocs -SkipPackage -SkipFormat
 
   # ────────────────────────────────────────────────────────────
   # 3. 文書とコードの走査（ビルドはしない。 verify と同時に走らせる）
@@ -197,7 +234,7 @@ jobs:
         # **Linux でも Windows 向け TFM を復元できるようにする**（既定では `NETSDK1100` で失敗する）
         run: dotnet restore '${{ steps.config.outputs.solution_file }}' -p:EnableWindowsTargeting=true
 
-      # 合否基準は .github/検証手順.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
+      # 合否基準は .github/検証規約.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
       - name: 走査
         shell: pwsh
         run: |
@@ -211,7 +248,7 @@ jobs:
   # `verify` は条件（`if`）でスキップされ得るため、そのまま必須にするとスキップ時に
   # 「Expected」のまま残ってマージできなくなる。 常に走る集約ジョブで受ける。
   ci:
-    needs: [changes, verify, docs]
+    needs: [changes, verify, uitests, docs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -221,11 +258,12 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           VERIFY: ${{ needs.verify.result }}
+          UITESTS: ${{ needs.uitests.result }}
           DOCS: ${{ needs.docs.result }}
         run: |
-          echo "changes=$CHANGES verify=$VERIFY docs=$DOCS"
+          echo "changes=$CHANGES verify=$VERIFY uitests=$UITESTS docs=$DOCS"
           # スキップは「対象が無い」（文書だけの変更）なので合格にする
-          for result in "$VERIFY" "$DOCS"; do
+          for result in "$VERIFY" "$UITESTS" "$DOCS"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "::error::検証が失敗しました（$result）"; exit 1
             fi

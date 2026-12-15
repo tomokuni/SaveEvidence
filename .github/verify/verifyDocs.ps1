@@ -3,7 +3,7 @@
 文書とコードの走査（引用の実在・体裁・命名・抑止の一覧・改行コード・フォルダなど）を実行し、合否を出す。
 
 .DESCRIPTION
-ビルドとテストを必要としない検査だけを持つ。 所有者は .github/検証手順.md であり、入口は
+ビルドとテストを必要としない検査だけを持つ。 所有者は .github/検証規約.md であり、入口は
 .github/verify/verify.ps1 である（単独で実行せず、入口から起動される）。 入口は本スクリプトを
 背景で起動し、ビルド・テストと重ねる（走査は 1 ファイルずつ読む独立した作業のため）。
 `-Fix` のときは入口が直列で起動する（修正と判定の順序が決まっているため）。
@@ -1290,7 +1290,7 @@ foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'SPEC_API
 Add-Result 'SPEC_API の internal 印' ($internalIssues.Count -eq 0) "$($internalIssues.Count) 件"
 $internalIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
-# 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証手順.md）
+# 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証規約.md）
 #     `run:` の中で失敗を無視すると、**検証が通ったように見える**（実測 2026-11-06: 展開済みキャッシュの
 #     削除に失敗しても続行したため、古いパッケージで検証が通った）。 失敗は隠さず、ワークフローを止める。
 $rxSuppressFailure = [regex]'(?i)-ErrorAction\s+(SilentlyContinue|Ignore)|\|\|\s*true(?=\s|$)|2>\s*\$null|continue-on-error:\s*true'

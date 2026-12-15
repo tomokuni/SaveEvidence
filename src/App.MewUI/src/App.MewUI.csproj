@@ -41,6 +41,7 @@
   <ItemGroup>
     <!-- 内部型（サービス・ビュー）をテストから検証できるようにする -->
     <InternalsVisibleTo Include="App.MewUI.Tests" />
+    <InternalsVisibleTo Include="App.MewUI.UiTests" />
   </ItemGroup>
 
 

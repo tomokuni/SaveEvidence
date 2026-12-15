@@ -49,8 +49,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- ヘッドレステスト（App.AvaloniaUI.Tests）から internal メンバーへアクセスできるようにする -->
+    <!-- UnitTest と UIUnitTest から internal メンバーへアクセスできるようにする -->
     <InternalsVisibleTo Include="App.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="App.AvaloniaUI.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

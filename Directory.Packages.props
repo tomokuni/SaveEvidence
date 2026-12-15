@@ -76,7 +76,7 @@
          DWriteCore.dll / Microsoft.ui.xaml.dll / Microsoft.ui.xaml.resources.common.dll の実体は同一。
          Windows Sandbox で文字が出ない現象は 2.6.4 へ下げても解消しなかった）。
          版を動かす理由は「EsUtil が要求するランタイムの版以上にする」ことだけである。
-         EsUtil の版を上げたら本行も追随させる（規則は .github/RELEASE.md「依存関係の更新」）。 -->
+         EsUtil の版を上げたら本行も追随させる（規則は .github/リリース規約.md「依存関係の更新」）。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />

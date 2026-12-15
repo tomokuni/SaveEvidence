@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <UseWindowsForms>true</UseWindowsForms>
-    <RootNamespace>EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Tests</RootNamespace>
+    <RootNamespace>EsUtil.SaveEvidence.App.MewUI.Tests</RootNamespace>
+    <AssemblyName>App.MewUI.UiTests</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
@@ -16,9 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\Parts.CapturePreview.ControlWinForms.csproj" />
-    <!-- 切り出しビューのテストが内包コントロール（ズームビュー・選択オーバーレイ）の公開 API を使う -->
-    <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
+    <ProjectReference Include="..\src\App.MewUI.csproj" />
   </ItemGroup>
 
 </Project>

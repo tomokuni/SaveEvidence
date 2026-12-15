@@ -134,8 +134,8 @@ src/App.MewUI/src/
     ├── UndoPage.cs                   履歴ページ（サムネイル一覧・表示モード・外部表示）
     ├── SettingsPage.cs               設定ページ（テーマ / 保存 / 画像 / キャプチャ / 選択制限 / ホットキー / 外観）
 
-tests/
-├── App.MewUI.Tests.csproj xUnit v3 の 4 系 / MTP（net11.0-windows）
+uitests/
+├── App.MewUI.UiTests.csproj xUnit v3 の 4 系 / MTP（net11.0-windows）
 ├── TestHelper.cs               テスト共通ユーティリティ
 ├── AppLog.Tests.cs             ログ定義の書式と IsEnabled 分岐
 ```
@@ -734,7 +734,7 @@ sequenceDiagram
    （背景色はテーマのページ背景色に従うため、色を決め打ちするとテーマ変更で誤判定する）。
 2. **ルーペが表示されていない**。 カーソルをウィンドウ外へ退避した状態で、設定の枠色の画素が現れないことを確認する
    （通常画面 `CapturePage` はルーペを使わない。 ルーペは切り出しと領域選択のオーバーレイが使う）。
-3. **配布物の起動と設定の往復**は [`.github/検証手順.md`](../../../.github/検証手順.md) §18（`.github/verify/verifyPublish.ps1`）が担う。
+3. **配布物の起動と設定の往復**は [`.github/検証規約.md`](../../../.github/検証規約.md) §18（`.github/verify/verifyPublish.ps1`）が担う。
 
 ### 20.2 端に接する UI の当たり判定（`WM_NCHITTEST` の実測）
 

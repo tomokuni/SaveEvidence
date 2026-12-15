@@ -67,8 +67,8 @@ src/App.MewUI/
         ├── ThumbnailBackground.cs # サムネイルの背景生成（スケジューラ・代替画像・UI スレッドへの反映）
         ├── UndoPage.cs           # 履歴ページ（サムネイル一覧・表示モード・ダブルクリックで外部表示）
         ├── SettingsPage.cs       # 設定ページ（テーマ / 保存 / キャプチャ / ホットキー / 一覧 / 外観）
-    └── tests/
-    ├── App.MewUI.Tests.csproj # xUnit v3 の 4 系 / MTP（net11.0-windows）
+    └── uitests/
+    ├── App.MewUI.UiTests.csproj # xUnit v3 の 4 系 / MTP（net11.0-windows）
     ├── TestHelper.cs                    # テスト共通ユーティリティ
     ```
 
@@ -366,7 +366,7 @@ Avalonia 版と同じ 10 セクションです（縦 1 列。 長さはスクロ
   （文字色は実設定の `LoupeCoordLabelColor` から解決します）。
 - 終了時は `Esc` で切り出しをキャンセルしてからプロセスを終了します。
 
-**配布物の起動と設定の往復**は自動で検証できます（手順の所有者は [`.github/検証手順.md`](../../.github/検証手順.md) §18）。
+**配布物の起動と設定の往復**は自動で検証できます（手順の所有者は [`.github/検証規約.md`](../../.github/検証規約.md) §18）。
 
 ```powershell
 pwsh -NoProfile -File .github/verify/verifyPublish.ps1 -Ui MewUI

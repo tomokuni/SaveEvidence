@@ -31,10 +31,10 @@
     <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinForms" />
     <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3" />
     <InternalsVisibleTo Include="Parts.CapturePreview.Core.Tests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI.Tests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlMewUI.Tests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinForms.Tests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3.Tests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlMewUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinForms.UiTests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3.UiTests" />
   </ItemGroup>
 
 </Project>

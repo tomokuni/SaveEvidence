@@ -89,10 +89,10 @@ dotnet build src/Parts.CapturePreview.ControlWinForms/src/Parts.CapturePreview.C
 
 ## 5. テスト
 
-`tests/` が本プロジェクトの単体テストを持ちます。 描画は `Bitmap` と `Graphics.FromImage` で検証し、ハンドル（ウィンドウ）を生成する操作（`CreateControl` / `PointToScreen` 等）はテストしません。
+`uitests/` が実GUI表示が必要な UIUnitTest を持ちます。 ハンドル（ウィンドウ）を生成する操作（`CreateControl` / `PointToScreen` 等）は UIUnitTest で検証します。
 
 ```powershell
-dotnet test --project src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlWinForms/uitests/Parts.CapturePreview.ControlWinForms.UiTests.csproj
 ```
 
 ## 6. ドキュメント
