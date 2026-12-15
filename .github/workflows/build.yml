@@ -11,15 +11,15 @@
 # `.github/verify/verify.ps1` か workflow_dispatch を使う。
 #
 # **ジョブは同時に走らせる**（直列だと 1 ジョブでビルドと走査を順に待つ）。
-#   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証手順.md）
+#   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証規約.md）
 #   docs   … 文書とコードの走査（ビルドはしない。 文書の型参照検査のため復元だけ行う。 ubuntu で走らせる）
-# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証手順.md が定める。
+# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 #
 # **文書（.md）だけの変更ではビルドもテストも要らない**（走査だけを実行する）。
 # 判定できない場合（手動実行・差分が取れない場合）は**コードの変更として扱う**（取りこぼしを避ける）。
 #
 # **配布物（4 UI の publish）はここでは作らない**。 Native AOT を含む重い処理であり、リリース時の
-# release.yml（publish.yml）が 1 度だけ作る（規則は .github/RELEASE.md）。
+# release.yml（publish.yml）が 1 度だけ作る（規則は .github/リリース規約.md）。
 #
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # **ランナー イメージには .NET 11 SDK がまだ含まれないため、actions/setup-dotnet で導入する**
@@ -130,7 +130,7 @@ jobs:
 
       # WinUI 3 のテストは WinRT 型を使うため、テスト ホストが Windows App Runtime を機械から解決する。
       # SDK の自動初期化は既定で「見つからないとモーダル ダイアログを出す」ため、ランナーに無い版だと
-      # テストが入力待ちで停止する。 規則は .github/検証手順.md §17。
+      # テストが入力待ちで停止する。 規則は .github/検証規約.md §17。
       - name: Windows App Runtime を導入
         shell: pwsh
         run: pwsh -NoProfile -File .github/scripts/installWindowsAppRuntime.ps1
@@ -143,7 +143,7 @@ jobs:
 
       # **走査は docs ジョブが代表して 1 回だけ実行する**（-SkipDocs。 同じ検査を 2 回走らせない）。
       # -FullBuild: ゲートでは警告の取りこぼしを許さない（増分ビルドは前回の生成物を再利用するため、
-      # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証手順.md §3）。
+      # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証規約.md §3）。
       - name: 検証（Release）
         shell: pwsh
         run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -SkipDocs -SkipFormat
@@ -197,7 +197,7 @@ jobs:
         # **Linux でも Windows 向け TFM を復元できるようにする**（既定では `NETSDK1100` で失敗する）
         run: dotnet restore '${{ steps.config.outputs.solution_file }}' -p:EnableWindowsTargeting=true
 
-      # 合否基準は .github/検証手順.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
+      # 合否基準は .github/検証規約.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
       - name: 走査
         shell: pwsh
         run: |

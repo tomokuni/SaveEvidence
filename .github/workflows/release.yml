@@ -22,7 +22,7 @@
 # 前提検証: ブランチ（`releaseBranches`）/ semver / 系列 / タグ未作成 / dry-run の成功。
 # **`build.yml` の成功実行は探さない**（build.yml は Pull Request でだけ走り、マージ後のコミットには
 # 実行が無い。 マージの前提は ruleset の必須チェック `ci` が保証する）。
-# 規則の所有者は .github/RELEASE.md。
+# 規則の所有者は .github/リリース規約.md。
 name: Release
 
 # 実行一覧で dry-run と release を区別する（release 側は dry-run の成功を確認するため、この名前を見る）
@@ -87,7 +87,7 @@ jobs:
         id: config
         uses: ./.github/actions/read-config
 
-      # 公開した版の変更が「未リリース」のまま残らないようにする（規則は .github/RELEASE.md）
+      # 公開した版の変更が「未リリース」のまま残らないようにする（規則は .github/リリース規約.md）
       - name: CHANGELOG の見出しを検証する
         shell: pwsh
         env:
@@ -98,7 +98,7 @@ jobs:
 
           $unreleased = @($lines | Where-Object { $_ -match '^##\s+未リリース' })
           if ($unreleased.Count -gt 0) {
-            throw "CHANGELOG.md に「$($unreleased[0])」が残っています。 見出しを「## <版>（<公開日>）」へ確定してコミットしてください（手順は .github/RELEASE.md）。"
+            throw "CHANGELOG.md に「$($unreleased[0])」が残っています。 見出しを「## <版>（<公開日>）」へ確定してコミットしてください（手順は .github/リリース規約.md）。"
           }
 
           # 版との一致は警告に留める（見出しの書き方は 1 つに決まらない）
@@ -302,7 +302,7 @@ jobs:
           merge-multiple: true
 
       # **由来の証明**（どのワークフロー・どのコミットが作ったかを検証できるようにする）。
-      # 配布物は取り消せないため、後から出所を確かめられる状態にする（規則は .github/RELEASE.md）。
+      # 配布物は取り消せないため、後から出所を確かめられる状態にする（規則は .github/リリース規約.md）。
       - name: 由来を証明
         uses: actions/attest-build-provenance@v4
         with:

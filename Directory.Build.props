@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- リリースバージョン。全プロジェクトで単一所有し、各 .csproj では指定しない。 -->
-    <!-- 自動インクリメントは行わない。リリース時に版を上げてコミットする（.github/RELEASE.md）。 -->
+    <!-- 自動インクリメントは行わない。リリース時に版を上げてコミットする（.github/リリース規約.md）。 -->
     <Version>0.10.6</Version>
 
     <!-- 本リポジトリが使う EsUtil の版（公開済みのパッケージ）。 版の値はここが単一所有し、
@@ -26,7 +26,7 @@
 
   <PropertyGroup>
     <!-- コード スタイルとドキュメントコメントの検証（全プロジェクト共通。 各 .csproj では指定しない）。
-         目的は「機械的に判定できる規約をビルドの警告にする」こと（0 件が合否。 .github/検証手順.md）。 -->
+         目的は「機械的に判定できる規約をビルドの警告にする」こと（0 件が合否。 .github/検証規約.md）。 -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- XML は検証だけに使う（bin へも publish へも出さない）。

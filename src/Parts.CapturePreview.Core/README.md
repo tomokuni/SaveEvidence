@@ -235,7 +235,7 @@ src/
 
 ## 7. テスト
 
-`src/Parts.CapturePreview.Core/tests` が本プロジェクトのテストを持ちます（xUnit v3 の 4 系 + Microsoft Testing Platform）。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
+`src/Parts.CapturePreview.Core/tests` が本プロジェクトのテストを持ちます（xUnit v3 の 4 系 + Microsoft Testing Platform）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
 dotnet test --project src/Parts.CapturePreview.Core/tests/Parts.CapturePreview.Core.Tests.csproj

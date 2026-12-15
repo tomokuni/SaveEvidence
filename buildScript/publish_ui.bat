@@ -26,11 +26,11 @@ rem  distribution (single exe or folder) can be read from the name.  The expecte
 rem  owned by uis[].output in .github/release-config.json (.github/verify/verifyPublish.ps1
 rem  reports a missing folder).
 rem
-rem  Which modes work is decided by the UI and its framework (measured facts: .github/RELEASE.md).
+rem  Which modes work is decided by the UI and its framework (measured facts: release and publish conventions).
 rem
 rem  Warnings are errors (-warnaserror), so trimming and AOT analysis warnings
 rem  (IL2026 / IL2070 / IL3050 ...) fail the publish as well, except for an explicitly
-rem  documented per-UI warning ID exception (currently WinUI 3 IL2026; see .github/RELEASE.md).
+rem  documented per-UI warning ID exception (currently WinUI 3 IL2026; see release and publish conventions).
 rem  Measured: adding it revealed latent defects that the build had not reported.
 rem
 rem  Not shipped:

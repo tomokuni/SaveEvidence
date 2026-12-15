@@ -1,7 +1,7 @@
 # 他のリポジトリへの流用方法
 
 本ドキュメントは、本リポジトリの**ビルド・テスト・リリースの仕組みを別のリポジトリへ展開する**開発者向けの情報です。
-仕組みの設計と使い方は [`RELEASE.md`](RELEASE.md) を参照してください。
+仕組みの設計と使い方は [`リリース規約.md`](リリース規約.md) を参照してください。
 
 ## 何が流用できるか
 
@@ -24,7 +24,7 @@
 | `buildScript/publish_*.bat` | **新規作成** | UI ごとの publish 手順 |
 | `.github/standards/`（汎用規約） | **そのまま（正本から同期する）** | 複数のリポジトリで同じ内容を使う規範。 手で編集せず `pwsh -NoProfile -File .github/verify/syncStandards.ps1 -Target <コピー先>` で配り、`-Check` でドリフトを検出する（規則は `standards/README.md`） |
 | `.github/skills/`（手順） | **コピーして調整** | 作業の順序だけを持つスキル。 規則は `standards/` と各規約が持つ |
-| 本ドキュメント・`RELEASE.md` | コピーして調整 | |
+| 本ドキュメント・`リリース規約.md` | コピーして調整 | |
 
 ## 手順
 
@@ -40,7 +40,7 @@
 │   │   └── read-config/
 │   │       └── action.yml
 │   ├── dependabot.yml
-│   ├── RELEASE.md
+│   ├── リリース規約.md
 │   ├── REUSING.md
 │   ├── rulesets/
 │   │   └── tag-version.json
@@ -152,9 +152,9 @@ MTP モードではテスト対象を `--solution` / `--project` で指定しま
 
 UI ごとに `buildScript/publish_<名前>.bat` を作成します。 仕様は次のとおりです。
 
-- **発行方式（Single AOT / Single / EXE）の選択は [`buildScript/publish_ui.bat`](../buildScript/publish_ui.bat) が単一所有する**。 UI ごとのスクリプトは、その UI のプロジェクトを渡して呼ぶ薄い入口にする（`call "%~dp0publish_ui.bat" <UI 名小文字> "<プロジェクトの相対パス>" %*`）。 方式ごとの可否と実測は **`RELEASE.md` が持つ**（本リポジトリの例）。
+- **発行方式（Single AOT / Single / EXE）の選択は [`buildScript/publish_ui.bat`](../buildScript/publish_ui.bat) が単一所有する**。 UI ごとのスクリプトは、その UI のプロジェクトを渡して呼ぶ薄い入口にする（`call "%~dp0publish_ui.bat" <UI 名小文字> "<プロジェクトの相対パス>" %*`）。 方式ごとの可否と実測は **`リリース規約.md` が持つ**（本リポジトリの例）。
 - **スクリプトの場所（`buildScript/`）からリポジトリルートへ移動してから実行する**（`pushd "%~dp0.."`）。 これにより、呼び出し元のカレントディレクトリに依存しません。
-- **バッチ ファイルは ASCII だけで書く**（`cmd.exe` はバッチ ファイルをコンソールのコードページで読み、読み取り位置を復号後の文字数で数えるため、日本語は化けと行のずれを起こします）。 **`setlocal` の直後に `chcp 65001 >nul` を置く**（ASCII なら安全であり、`dotnet` が出力する UTF-8 のログが読めます）。 根拠と検査は [`検証手順.md`](検証手順.md) §19
+- **バッチ ファイルは ASCII だけで書く**（`cmd.exe` はバッチ ファイルをコンソールのコードページで読み、読み取り位置を復号後の文字数で数えるため、日本語は化けと行のずれを起こします）。 **`setlocal` の直後に `chcp 65001 >nul` を置く**（ASCII なら安全であり、`dotnet` が出力する UTF-8 のログが読めます）。 根拠と検査は [`検証規約.md`](検証規約.md) §19
 - 成功時は終了コード 0、失敗時は非 0 で終了する
 - 出力先は `release-config.json` の `output` と一致させる（方式が名前に入るため、方式が変わったら `output` も更新する）
 - 他のスクリプトを呼ぶ場合は、カレントディレクトリではなく `%~dp0` を基準にする（例: `call "%~dp0publish_MewUI.bat"`）
@@ -198,7 +198,7 @@ dotnet test --solution <ソリューション>.slnx -c Release --no-build
 | **複数系列の保守（バックポート）が不要** | `releaseBranches` を `["main"]` にし、`build.yml` の `release/**` トリガーを外します |
 | **バージョンを自動で決めたい** | 本仕組みは「人が入力する」前提です。 自動化（Conventional Commits からの算出など）を併用する場合は、`verify-release-version.ps1` の検証はそのまま活かせます |
 | **NuGet などにも配布したい** | `release-config.json` に項目を足し、`release.yml` の `release` ジョブへ公開ステップを追加します。 配布物は `publish.yml` の `pack` 相当（`dotnet pack`）に置き換えます |
-| **タグの保護（Tag ruleset）を入れる** | `rulesets/tag-version.json` をそのまま使えます（`v*` の作成・更新・削除を禁止し、bypass に GitHub Actions を指定）。 Settings → Rules → Rulesets → **Import a ruleset** で読み込んでください。 手順は `RELEASE.md` の「リポジトリの設定（初回のみ）」を参照 |
+| **タグの保護（Tag ruleset）を入れる** | `rulesets/tag-version.json` をそのまま使えます（`v*` の作成・更新・削除を禁止し、bypass に GitHub Actions を指定）。 Settings → Rules → Rulesets → **Import a ruleset** で読み込んでください。 手順は `リリース規約.md` の「リポジトリの設定（初回のみ）」を参照 |
 
 ## 変更時の注意事項
 
@@ -212,7 +212,7 @@ dotnet test --solution <ソリューション>.slnx -c Release --no-build
 - **配布物の作成（publish）は、タグ作成とバージョンコミットより前に実行してください。** 失敗してもタグとバージョンを消費しないようにします。
 - **タグは `gh release create --target` に作成させてください**（配布物の作成が成功した後にのみタグが作られます）。
 - **`releaseBranches` のワイルドカードに頼りすぎないでください。** `release/` 配下は `release/<major>.<minor>` に限定され、入力バージョンの系列と一致していることも `verify-release-version.ps1` が検証します。
-- **配布物を作る重い処理を push に戻さないでください。** ゲートはビルドとテストの成功であり、配布物が作成できることはリリース実行時に検証されます（`RELEASE.md` の「失敗した場合の復旧」を参照）。
+- **配布物を作る重い処理を push に戻さないでください。** ゲートはビルドとテストの成功であり、配布物が作成できることはリリース実行時に検証されます（`リリース規約.md` の「失敗した場合の復旧」を参照）。
 
 ## 複数リポジトリでの共通化（同じ CI を使う）
 

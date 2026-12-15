@@ -92,7 +92,7 @@ cmd /c buildScript\publish_WinForms.bat
 
 **EsUtil の参照**: nuget.org の公開パッケージを `PackageReference` で参照します（版は [`Directory.Build.props`](Directory.Build.props) の `EsUtilVersion`。 規則は [`.github/依存関係.md`](.github/依存関係.md) §1）。
 
-出力先は `publish/<UI>-win-x64-<方式>` です（例: `publish/avaloniaui-win-x64-aot`。  **WinUI 3 版だけは AOT と Single の 2 形態**）。  方式の選択と制約は [`.github/RELEASE.md`](.github/RELEASE.md) が単一所有します。
+出力先は `publish/<UI>-win-x64-<方式>` です（例: `publish/avaloniaui-win-x64-aot`。  **WinUI 3 版だけは AOT と Single の 2 形態**）。  方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します。
 
 ### 4.3 検証（変更をコミットする前）
 
@@ -100,7 +100,7 @@ cmd /c buildScript\publish_WinForms.bat
 pwsh -NoProfile -File .github/verify/verify.ps1
 ```
 
-ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証手順.md`](.github/検証手順.md) が単一所有します（CI も同じスクリプトを Release 構成で実行します）。
+ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証規約.md`](.github/検証規約.md) が単一所有します（CI も同じスクリプトを Release 構成で実行します）。
 
 ## 5. クイックスタート
 
@@ -147,7 +147,7 @@ App.AvaloniaUI / App.MewUI / App.WinUI3 / App.WinForms
 ## 10. 開発への参加
 
 - 開発は `dev` ブランチで行い、Pull Request で `main` へマージします（[`.github/コミット規約.md`](.github/コミット規約.md)）。
-- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証手順.md`](.github/検証手順.md)）。
+- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証規約.md`](.github/検証規約.md)）。
 - コード・文書の規約は [`.github/copilot-instructions.md`](.github/copilot-instructions.md) から辿れます。
 
 ## 11. ライセンス

@@ -3,7 +3,7 @@
 デバッグ実行（.vscode/launch.json）の起動前に、対象の UI をビルドする。
 
 .DESCRIPTION
-ファイル ロックで起動が失敗し続けないよう、次の 5 つを行う（規則は EsUtil の `.github/検証手順.md` §14 に
+ファイル ロックで起動が失敗し続けないよう、次の 5 つを行う（規則は EsUtil の `.github/検証規約.md` §14 に
 合わせる。 本スクリプトはその実装で、規則を持たない）。
 
 1. **前回の実行が終わるまで待つ**。 上書きする `bin/` の exe と DLL を、前回起動したアプリ自身が開いたままだと
@@ -45,7 +45,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# 外部コマンド（dotnet）の出力は UTF-8 である。 復号の根拠は .github/検証手順.md §19。
+# 外部コマンド（dotnet）の出力は UTF-8 である。 復号の根拠は .github/検証規約.md §19。
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

@@ -50,7 +50,7 @@ jobs:
     # **push できない Pull Request は対象外**にする（その場合は手元で updateLocks.ps1 を実行する）。
     #   - fork の Pull Request
     #   - **Dependabot 起点の Pull Request**（`GITHUB_TOKEN` が読み取り専用になり、`permissions` を
-    #     書いても push できない。 lock は維持者が手元で更新する。 手順は .github/RELEASE.md）
+    #     書いても push できない。 lock は維持者が手元で更新する。 手順は .github/リリース規約.md）
     if: |
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) &&
       github.actor != 'dependabot[bot]' &&

@@ -3,7 +3,7 @@
 配布物（Native AOT）を作成し、起動と設定の往復を検証する。
 
 .DESCRIPTION
-`.github/検証手順.md` §18 が定める「配布物の検証」を実行する。
+`.github/検証規約.md` §18 が定める「配布物の検証」を実行する。
 対象 UI の定義（publish スクリプト・出力フォルダ・配布名）は `.github/release-config.json` が単一所有し、
 本スクリプトはそれを読む（UI を追加しても本スクリプトの変更は不要）。
 
@@ -13,7 +13,7 @@
 3. ユーザーの設定ファイル（%LOCALAPPDATA% 配下の製品名フォルダー（`release-config.json` の `product`）の settings.json）を退避する。
 4. exe を起動し、メイン ウィンドウが現れるのを待って `WM_CLOSE` で正常終了させる（終了コード 0 を確かめる）。
 5. 終了後の設定ファイルが空（`{}`）でなく、起動前と同じキーを保っていることを確認する（Native AOT のトリミングで
-   設定が全損する不具合の回帰検出。 検証は [`検証手順.md`](../.github/検証手順.md) §18）。
+   設定が全損する不具合の回帰検出。 検証は [`検証規約.md`](../.github/検証規約.md) §18）。
 
 **設定ファイルは必ず元へ戻す**（`try` / `finally`）。 アプリは終了時にウィンドウ配置などを保存するため、
 戻さないとユーザーの実設定が書き換わる。
@@ -26,7 +26,7 @@ publish を省略し、既存の出力フォルダを検証する（CI は publi
 
 .PARAMETER ForcePublish
 publish の入力が前回と同一でも publish する（入力が同一のときは既定で省略する。 基準は
-[`.github/検証手順.md`](../.github/検証手順.md) §18）。
+[`.github/検証規約.md`](../.github/検証規約.md) §18）。
 
 .PARAMETER WindowTimeoutSeconds
 メイン ウィンドウが現れるまでの待ち時間（既定 60 秒）。
@@ -63,7 +63,7 @@ Set-Location $repoRoot
 
 # 結果の記録（Add-Result / Add-Info）とネイティブ コマンドの読み取り（Invoke-NativeText）は
 # .github/verify/VerifyCommon.ps1 が単一所有する（本スクリプトは自前の実装を持たない）。
-# 文字化け対策の根拠は .github/検証手順.md §19。
+# 文字化け対策の根拠は .github/検証規約.md §19。
 . (Join-Path $PSScriptRoot '..\verify\VerifyCommon.ps1')
 
 # メイン ウィンドウへ WM_CLOSE を送るためだけの Win32 呼び出し（強制終了させない）

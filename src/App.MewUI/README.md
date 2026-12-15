@@ -366,7 +366,7 @@ Avalonia 版と同じ 10 セクションです（縦 1 列。 長さはスクロ
   （文字色は実設定の `LoupeCoordLabelColor` から解決します）。
 - 終了時は `Esc` で切り出しをキャンセルしてからプロセスを終了します。
 
-**配布物の起動と設定の往復**は自動で検証できます（手順の所有者は [`.github/検証手順.md`](../../.github/検証手順.md) §18）。
+**配布物の起動と設定の往復**は自動で検証できます（手順の所有者は [`.github/検証規約.md`](../../.github/検証規約.md) §18）。
 
 ```powershell
 pwsh -NoProfile -File .github/verify/verifyPublish.ps1 -Ui MewUI

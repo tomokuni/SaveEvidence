@@ -8,7 +8,7 @@ rem
 rem  ASCII only.  cmd.exe reads a batch file with the console code page and counts the read
 rem  position in decoded characters, so non-ASCII text garbles the output and can make cmd
 rem  execute fragments of the file as commands.  The chcp below keeps the UTF-8 log of
-rem  dotnet readable (safe because this file is ASCII).  Rules: .github/RELEASE.md.
+rem  dotnet readable (safe because this file is ASCII).  Rules: release and publish conventions.
 rem
 rem  This script publishes **two shapes** for this UI (both are release assets):
 rem    - Native AOT in a folder with a framework-dependent Windows App SDK
