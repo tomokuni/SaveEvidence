@@ -170,14 +170,12 @@
                        Condition="'%(Filename)%(Extension)' == 'Microsoft.Web.WebView2.Core.dll'
                                   Or '%(Filename)%(Extension)' == 'WebView2Loader.dll'
                                   Or '%(Filename)%(Extension)' == 'Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll'" />
-      <!-- 本アプリが使わない ML（ONNX Runtime・DirectML）と Windows AI のネイティブ実体。
-           フレームワーク依存の publish はこれらをパッケージの資産としてそのまま出力する
-           ソース参照 0 件であり、除いても起動・終了・設定の往復が通ることを .github/verify/verifyPublish.ps1 が確かめる。
-           除かないと ML・Windows AI のネイティブ実体を配布物が無駄に運ぶ。 -->
+      <!-- 本アプリが使わない DirectML と Windows AI のネイティブ実体。
+           ONNX Runtime の DLL は Directory.Build.targets が全 WinExe の配布物から除く。
+           RapidOCR は利用者が取得した場合だけ %LOCALAPPDATA% に置く。
+           除いても起動・終了・設定の往復が通ることを .github/verify/verifyPublish.ps1 が確かめる。 -->
       <_SEPublishNoise Include="@(ResolvedFileToPublish)"
-                       Condition="'%(Filename)%(Extension)' == 'onnxruntime.dll'
-                                  Or '%(Filename)%(Extension)' == 'onnxruntime_providers_shared.dll'
-                                  Or '%(Filename)%(Extension)' == 'DirectML.dll'
+                       Condition="'%(Filename)%(Extension)' == 'DirectML.dll'
                                   Or '%(Filename)%(Extension)' == 'Microsoft.Windows.AI.MachineLearning.dll'" />
       <ResolvedFileToPublish Remove="@(_SEPublishNoise)" />
     </ItemGroup>

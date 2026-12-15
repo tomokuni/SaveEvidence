@@ -302,6 +302,16 @@ try {
 
         $exe = $exes[0]
 
+        # RapidOCR の ONNX Runtime DLL は利用者の要求時に
+        # %LOCALAPPDATA%\EsUtil\ocr\rapidocr\runtime へ取得するため、配布物へ含めない。
+        # 2 つとも残っている場合は、AOT / framework-dependent / 単一ファイルの差を問わず不合格とする。
+        $rapidOcrNativeDlls = @(Get-ChildItem -LiteralPath $outputDir -Recurse -File |
+            Where-Object { $_.Name -in @('onnxruntime.dll', 'onnxruntime_providers_shared.dll') })
+        Add-Result "$($target.name) RapidOCR DLL" ($rapidOcrNativeDlls.Count -eq 0) "配布物の ONNX Runtime DLL $($rapidOcrNativeDlls.Count) 件"
+        $rapidOcrNativeDlls | ForEach-Object {
+            "      $($_.FullName.Substring($outputDir.Length).TrimStart('\'))"
+        }
+
         # 構成とサイズを実測して出力する（文書には書かない。 コードの変更で変わるため）
         $distFiles = @(Get-ChildItem -LiteralPath $outputDir -File)
         $distBytes = 0.0

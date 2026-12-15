@@ -135,6 +135,20 @@
        発行が失敗する（実測 2026-12-08: WinForms の single が失敗して exe 方式へ落ち、
        古い -single の出力が検査されていた）。
        ============================================================ -->
+  <Target Name="RemoveRapidOcrNativeDllsFromPublish"
+          BeforeTargets="ComputeFilesToPublish"
+          Condition="'$(OutputType)' == 'WinExe'">
+    <ItemGroup>
+      <!-- RapidOCR の ONNX Runtime ネイティブ DLL は利用者の要求時に
+           %LOCALAPPDATA%\EsUtil\ocr\rapidocr\runtimeへ取得する。
+           配布物へ先回りして同封しない（AvaloniaUI / MewUI / WinUI3 / WinForms 全 UI で共通）。 -->
+      <_SeRapidOcrNativeDll Include="@(ResolvedFileToPublish)"
+                            Condition="'%(Filename)%(Extension)' == 'onnxruntime.dll'
+                                       Or '%(Filename)%(Extension)' == 'onnxruntime_providers_shared.dll'" />
+      <ResolvedFileToPublish Remove="@(_SeRapidOcrNativeDll)" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="RemoveNativeImportLibrariesFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib'" />
