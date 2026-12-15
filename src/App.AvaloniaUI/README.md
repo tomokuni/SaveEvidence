@@ -76,6 +76,10 @@ dotnet build SaveEvidence.slnx
 dotnet run --project src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
 
 # テストを実行
+# UnitTest（表示不要）
+dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj
+
+# UIUnitTest（実GUI表示）
 dotnet test --project src/App.AvaloniaUI/uitests/App.AvaloniaUI.UiTests.csproj
 ```
 
@@ -269,9 +273,13 @@ src/App.Core/
 
 ## 17. テスト
 
-`src/App.AvaloniaUI/tests` が本プロジェクトのテストを持ちます（xUnit v3 の 4 系 / Microsoft Testing Platform）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
+`tests/` が表示不要の UnitTest を、`uitests/` が実GUI表示が必要な UIUnitTest を持ちます（xUnit v3 の 4 系 / Microsoft Testing Platform）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
+# UnitTest
+dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj
+
+# UIUnitTest
 dotnet test --project src/App.AvaloniaUI/uitests/App.AvaloniaUI.UiTests.csproj
 ```
 

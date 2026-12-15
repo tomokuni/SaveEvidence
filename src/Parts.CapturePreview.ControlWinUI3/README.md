@@ -50,7 +50,7 @@ dotnet build src/Parts.CapturePreview.ControlWinUI3/src/Parts.CapturePreview.Con
 
 ## 5. テスト
 
-`tests/` が本プロジェクトの単体テストを持ちます。 描画リストの内容と Facade の状態だけを検証するため、
+`uitests/` が実GUI表示が必要な UIUnitTest を持ちます。 描画リストの内容と Facade の状態だけを検証するため、
 XAML の初期化を必要とせず、すべて `[Fact]` / `[Theory]` で並列実行されます。
 
 ```powershell

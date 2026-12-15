@@ -226,6 +226,10 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Windows App Runtime を導入
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/installWindowsAppRuntime.ps1
+
       - name: 対象のソリューション ファイルを読む
         id: config
         uses: ./.github/actions/read-config
