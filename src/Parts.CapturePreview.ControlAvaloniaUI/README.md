@@ -286,7 +286,7 @@ Parts.CapturePreview.ControlAvaloniaUI/
 `src/Parts.CapturePreview.ControlAvaloniaUI/tests` が本プロジェクトのテストを持ちます（xUnit v3 の 4 系 / Microsoft Testing Platform）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
-dotnet test --project src/Parts.CapturePreview.ControlAvaloniaUI/tests/Parts.CapturePreview.ControlAvaloniaUI.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlAvaloniaUI/uitests/Parts.CapturePreview.ControlAvaloniaUI.UiTests.csproj
 ```
 
 ## 12. ライセンス

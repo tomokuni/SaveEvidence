@@ -18,6 +18,9 @@ Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるよ�
 .PARAMETER SkipTests
 テストの実行を省略する（ビルドだけを素早く確かめるとき）。
 
+.PARAMETER UiTests
+UIUnitTest（`uitests/`・`Category=UI`）だけを実行する。既定では実行しない。
+
 .PARAMETER SkipBuild
 ビルドを省略し、直前にビルドした出力を使う（文書だけを直したときの往復を短くする）。
 テストは `--no-build` で実行するため、**一度もビルドしていないと失敗する**（先にビルドを 1 回実行する）。
@@ -63,6 +66,7 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
+    [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
     [switch]$SkipPackage,
@@ -334,7 +338,7 @@ $analyzerSectionIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
 #     --untracked: 新規ファイル（未コミット）も対象にする（無視対象の obj / bin は走査されない）。
 $callSiteGates = [System.Collections.Generic.List[string]]::new()
 foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\bIsEnabled\s*\(\s*LogLevel\.' -- 'src' 2>$null)) {
-    if ($hit -match '\\tests\\' -or $hit -match '/(tests)/') { continue }
+    if ($hit -match '\\(tests|uitests)\\' -or $hit -match '/(tests|uitests)/') { continue }
     # ログ定義（*LogMessage.cs / AppLog.cs）と、記録用ロガーの実装は対象外
     if ($hit -match '(LogMessage|AppLog)\.cs:') { continue }
     $callSiteGates.Add($hit)
@@ -482,7 +486,7 @@ $archIssues | ForEach-Object { "      $_" }
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
-    $testLabel = 'テスト'
+    $testLabel = if ($UiTests) { 'UIUnitTest' } else { 'テスト' }
     # テストの実行基盤は global.json の test.runner が単一所有する。
     # Microsoft.Testing.Platform は `--solution` と拡張オプションを直接渡す。
     $useMtp = $globalJsonText -match '"runner"\s*:\s*"Microsoft\.Testing\.Platform"'
@@ -492,6 +496,7 @@ if (-not $SkipTests) {
     }
     else {
     $testArgs = @('test', '--solution', $Solution, '-c', $Configuration, '--no-build')
+    $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
     if ($Coverage) {
         $testArgs += @('--results-directory-layout', 'per-module', '--coverage', '--coverage-output-format', 'cobertura', '--coverage-output', 'coverage.cobertura.xml', '--results-directory', $coverageDir)

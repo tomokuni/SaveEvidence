@@ -4,6 +4,7 @@
     <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>EsUtil.SaveEvidence.App.WinForms.Tests</RootNamespace>
+    <AssemblyName>App.WinForms.Tests</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>

@@ -76,7 +76,7 @@ dotnet build SaveEvidence.slnx
 dotnet run --project src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
 
 # テストを実行
-dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj
+dotnet test --project src/App.AvaloniaUI/uitests/App.AvaloniaUI.UiTests.csproj
 ```
 
 ### 4.1 配布ビルド（Native AOT）
@@ -272,7 +272,7 @@ src/App.Core/
 `src/App.AvaloniaUI/tests` が本プロジェクトのテストを持ちます（xUnit v3 の 4 系 / Microsoft Testing Platform）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
-dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj
+dotnet test --project src/App.AvaloniaUI/uitests/App.AvaloniaUI.UiTests.csproj
 ```
 
 ## 18. ライセンス

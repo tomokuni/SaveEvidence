@@ -10,6 +10,7 @@
 #
 # 設計の要点:
 #   - **版は人が `Directory.Build.props` へ書いてコミットしておく**（自動採番しない）。
+#   - **dry-run-pack と release は配布・公開の前に UIUnitTest を実行する**（マウス・キー・ウィンドウ操作を許容）。
 #     入力 `version` は確認用であり、ツリーの値と一致しなければ失敗する。
 #   - **`CHANGELOG.md` に「未リリース」の見出しを残さない**（公開した版の変更が未リリースのまま残らないようにする）。
 #   - **タグと GitHub Release は、配布物の作成と承認が終わった後にだけ作る**（`gh release create --target`）。
@@ -209,7 +210,35 @@ jobs:
           ($lines -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
   # ────────────────────────────────────────────────────────────
-  # 2. SBOM（CycloneDX）を作る（dry-run-pack と release で作る）
+  # 2. UIUnitTest（配布・公開の前段。 dry-run-pack と release のみ）
+  # ────────────────────────────────────────────────────────────
+  uitests:
+    needs: verify
+    if: github.event_name != 'pull_request' && inputs.mode != 'dry-run'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+
+      - name: .NET SDK を導入
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 対象のソリューション ファイルを読む
+        id: config
+        uses: ./.github/actions/read-config
+
+      - name: 復元
+        run: dotnet restore '${{ steps.config.outputs.solution_file }}' -p:RestoreLockedMode=true
+
+      - name: UIUnitTest（Release）
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -UiTests -SkipDocs -SkipPackage -SkipFormat
+
+  # ────────────────────────────────────────────────────────────
+  # 3. SBOM（CycloneDX）を作る（dry-run-pack と release で作る）
   # ────────────────────────────────────────────────────────────
   sbom:
     needs: verify
@@ -261,7 +290,7 @@ jobs:
   # ────────────────────────────────────────────────────────────
   # **sbom と並列に走らせる**（配布物は SBOM を使わない。 直列にすると SBOM の約 2 分を毎回待つ。 実測 2026-10-26）
   publish:
-    needs: verify
+    needs: [verify, uitests]
     # Pull Request と dry-run（検証のみ）では作らない
     if: github.event_name != 'pull_request' && inputs.mode != 'dry-run'
     permissions:
@@ -275,7 +304,7 @@ jobs:
   # 4. タグと GitHub Release（release のみ。 承認 → 作成の順）
   # ────────────────────────────────────────────────────────────
   release:
-    needs: [verify, publish, sbom]
+    needs: [verify, uitests, publish, sbom]
     if: github.event_name != 'pull_request' && inputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 30

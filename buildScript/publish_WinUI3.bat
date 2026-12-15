@@ -41,7 +41,7 @@ rem  Settings JSON: the app injects the JSON source generation context (Settings
 rem  into SettingsService.  The context must live in the assembly that references Settings
 rem  (in one compilation the JSON source generator does not see the MVVM generator output).
 rem  The round trip of the settings is verified by a regression test
-rem  (src\App.WinUI3\tests\AppJsonContext.Tests.cs), which runs with the tests of
+rem  (src\App.WinUI3\tests\AppJsonContext.Tests.cs), which runs with the UnitTest of
 rem  .github/verify/verify.ps1.
 rem ============================================================
 

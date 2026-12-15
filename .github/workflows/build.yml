@@ -12,6 +12,7 @@
 #
 # **ジョブは同時に走らせる**（直列だと 1 ジョブでビルドと走査を順に待つ）。
 #   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証規約.md）
+#   uitests … UIUnitTest（UI を変更したときだけ。マウス・キー・ウィンドウ操作を許容）
 #   docs   … 文書とコードの走査（ビルドはしない。 文書の型参照検査のため復元だけ行う。 ubuntu で走らせる）
 # 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 #
@@ -52,6 +53,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       code: ${{ steps.kind.outputs.code }}
+      ui: ${{ steps.kind.outputs.ui }}
     steps:
       - name: チェックアウト
         uses: actions/checkout@v7
@@ -82,11 +84,14 @@ jobs:
 
           if ($null -eq $files -or $files.Count -eq 0) {
             "code=true" >> $env:GITHUB_OUTPUT
+            "ui=true" >> $env:GITHUB_OUTPUT
             Write-Host '変更を判定できないため、コードの変更として検証します'
           }
           else {
             $code = @($files | Where-Object { $_ -notmatch '\.md$' })
             "code=$(($code.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+            $ui = @($code | Where-Object { $_ -match '^src/(App\.(AvaloniaUI|MewUI|WinForms|WinUI3)|App\.Core|Parts\.CapturePreview\.Control)' -or $_ -match '/uitests/' }).Count -gt 0
+            "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
             Write-Host "変更 $($files.Count) 件（うちコード $($code.Count) 件）"
           }
 
@@ -147,6 +152,34 @@ jobs:
       - name: 検証（Release）
         shell: pwsh
         run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -SkipDocs -SkipFormat
+
+  # ────────────────────────────────────────────────────────────
+  # 2a. UIUnitTest（UI を変更したときだけ実行する）
+  # ────────────────────────────────────────────────────────────
+  uitests:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+
+      - name: .NET SDK を導入
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 対象のソリューション ファイルを読む
+        id: config
+        uses: ./.github/actions/read-config
+
+      - name: 復元
+        run: dotnet restore '${{ steps.config.outputs.solution_file }}' -p:RestoreLockedMode=true
+
+      - name: UIUnitTest（Release）
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/verify/verify.ps1 -Solution '${{ steps.config.outputs.solution_file }}' -Configuration Release -NoRestore -FullBuild -UiTests -SkipDocs -SkipPackage -SkipFormat
 
   # ────────────────────────────────────────────────────────────
   # 3. 文書とコードの走査（ビルドはしない。 verify と同時に走らせる）
@@ -211,7 +244,7 @@ jobs:
   # `verify` は条件（`if`）でスキップされ得るため、そのまま必須にするとスキップ時に
   # 「Expected」のまま残ってマージできなくなる。 常に走る集約ジョブで受ける。
   ci:
-    needs: [changes, verify, docs]
+    needs: [changes, verify, uitests, docs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -221,11 +254,12 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           VERIFY: ${{ needs.verify.result }}
+          UITESTS: ${{ needs.uitests.result }}
           DOCS: ${{ needs.docs.result }}
         run: |
-          echo "changes=$CHANGES verify=$VERIFY docs=$DOCS"
+          echo "changes=$CHANGES verify=$VERIFY uitests=$UITESTS docs=$DOCS"
           # スキップは「対象が無い」（文書だけの変更）なので合格にする
-          for result in "$VERIFY" "$DOCS"; do
+          for result in "$VERIFY" "$UITESTS" "$DOCS"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "::error::検証が失敗しました（$result）"; exit 1
             fi

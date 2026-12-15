@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <!-- 単体テストから internal 型へアクセスできるようにする -->
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

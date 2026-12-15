@@ -47,7 +47,7 @@
 
   <ItemGroup>
     <!-- internal 型（切り出しビューの描画・複合コントロールの内部手順）はテストからのみ参照する（指定はアセンブリ名） -->
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3.Tests" />
+    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3.UiTests" />
   </ItemGroup>
 
 </Project>

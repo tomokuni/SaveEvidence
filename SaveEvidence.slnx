@@ -7,10 +7,12 @@
   <Folder Name="/src/App.AvaloniaUI/">
     <Project Path="src/App.AvaloniaUI/src/App.AvaloniaUI.csproj" />
     <Project Path="src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj" />
+    <Project Path="src/App.AvaloniaUI/uitests/App.AvaloniaUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/src/App.MewUI/">
     <Project Path="src/App.MewUI/src/App.MewUI.csproj" />
     <Project Path="src/App.MewUI/tests/App.MewUI.Tests.csproj" />
+    <Project Path="src/App.MewUI/uitests/App.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/src/App.WinForms/">
     <Project Path="src/App.WinForms/src/App.WinForms.csproj" />
@@ -27,18 +29,18 @@
   <Folder Name="/src/Parts.CapturePreview.ControlAvaloniaUI/">
     <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/sample/Parts.CapturePreview.ControlAvaloniaUI.Sample.csproj" />
     <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/src/Parts.CapturePreview.ControlAvaloniaUI.csproj" />
-    <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/tests/Parts.CapturePreview.ControlAvaloniaUI.Tests.csproj" />
+    <Project Path="src/Parts.CapturePreview.ControlAvaloniaUI/uitests/Parts.CapturePreview.ControlAvaloniaUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/src/Parts.CapturePreview.ControlMewUI/">
     <Project Path="src/Parts.CapturePreview.ControlMewUI/src/Parts.CapturePreview.ControlMewUI.csproj" />
-    <Project Path="src/Parts.CapturePreview.ControlMewUI/tests/Parts.CapturePreview.ControlMewUI.Tests.csproj" />
+    <Project Path="src/Parts.CapturePreview.ControlMewUI/uitests/Parts.CapturePreview.ControlMewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/src/Parts.CapturePreview.ControlWinForms/">
     <Project Path="src/Parts.CapturePreview.ControlWinForms/src/Parts.CapturePreview.ControlWinForms.csproj" />
-    <Project Path="src/Parts.CapturePreview.ControlWinForms/tests/Parts.CapturePreview.ControlWinForms.Tests.csproj" />
+    <Project Path="src/Parts.CapturePreview.ControlWinForms/uitests/Parts.CapturePreview.ControlWinForms.UiTests.csproj" />
   </Folder>
   <Folder Name="/src/Parts.CapturePreview.ControlWinUI3/">
     <Project Path="src/Parts.CapturePreview.ControlWinUI3/src/Parts.CapturePreview.ControlWinUI3.csproj" />
-    <Project Path="src/Parts.CapturePreview.ControlWinUI3/tests/Parts.CapturePreview.ControlWinUI3.Tests.csproj" />
+    <Project Path="src/Parts.CapturePreview.ControlWinUI3/uitests/Parts.CapturePreview.ControlWinUI3.UiTests.csproj" />
   </Folder>
 </Solution>

@@ -4,6 +4,7 @@
     <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>EsUtil.SaveEvidence.App.MewUI.Tests</RootNamespace>
+    <AssemblyName>App.MewUI.Tests</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
@@ -16,6 +17,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\App.MewUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\uitests\TestHelper.cs" Link="TestHelper.cs" />
   </ItemGroup>
 
 </Project>

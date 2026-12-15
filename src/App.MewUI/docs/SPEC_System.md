@@ -134,8 +134,8 @@ src/App.MewUI/src/
     ├── UndoPage.cs                   履歴ページ（サムネイル一覧・表示モード・外部表示）
     ├── SettingsPage.cs               設定ページ（テーマ / 保存 / 画像 / キャプチャ / 選択制限 / ホットキー / 外観）
 
-tests/
-├── App.MewUI.Tests.csproj xUnit v3 の 4 系 / MTP（net11.0-windows）
+uitests/
+├── App.MewUI.UiTests.csproj xUnit v3 の 4 系 / MTP（net11.0-windows）
 ├── TestHelper.cs               テスト共通ユーティリティ
 ├── AppLog.Tests.cs             ログ定義の書式と IsEnabled 分岐
 ```

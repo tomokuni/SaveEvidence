@@ -8,6 +8,7 @@
     <UseWinUI>true</UseWinUI>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>EsUtil.SaveEvidence.App.WinUI3.Tests</RootNamespace>
+    <AssemblyName>App.WinUI3.Tests</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>

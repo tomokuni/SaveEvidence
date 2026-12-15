@@ -54,7 +54,7 @@ dotnet build src/Parts.CapturePreview.ControlWinUI3/src/Parts.CapturePreview.Con
 XAML の初期化を必要とせず、すべて `[Fact]` / `[Theory]` で並列実行されます。
 
 ```powershell
-dotnet test --project src/Parts.CapturePreview.ControlWinUI3/tests/Parts.CapturePreview.ControlWinUI3.Tests.csproj
+dotnet test --project src/Parts.CapturePreview.ControlWinUI3/uitests/Parts.CapturePreview.ControlWinUI3.UiTests.csproj
 ```
 
 **検証できない範囲**: WinUI 3 のコントロールは、XAML のランタイムを初期化していないプロセスでは生成できません

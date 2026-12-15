@@ -51,8 +51,10 @@
     <InternalsVisibleTo Include="SaveEvidence.WinUI3" />
     <InternalsVisibleTo Include="SaveEvidence.WinForms" />
     <InternalsVisibleTo Include="App.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="App.AvaloniaUI.UiTests" />
     <InternalsVisibleTo Include="App.Core.Tests" />
     <InternalsVisibleTo Include="App.MewUI.Tests" />
+    <InternalsVisibleTo Include="App.MewUI.UiTests" />
     <InternalsVisibleTo Include="App.WinUI3.Tests" />
     <InternalsVisibleTo Include="App.WinForms.Tests" />
   </ItemGroup>
