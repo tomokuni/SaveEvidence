@@ -64,6 +64,10 @@ jobs:
       - name: チェックアウト
         uses: actions/checkout@v7
 
+      # 隣の EsUtil を参照するプロジェクト参照とソリューションのため取得する
+      - name: EsUtil をチェックアウト
+        uses: ./.github/actions/checkout-es-util
+
       # .NET SDK は global.json が単一所有する（ランナー イメージには .NET 11 SDK がまだ無い）。
       - name: .NET SDK を導入
         uses: actions/setup-dotnet@v6

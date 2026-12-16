@@ -44,7 +44,7 @@
 
 SaveEvidence は Windows デスクトップの画面キャプチャ アプリである（実行ファイルは Avalonia UI 版・MewUI 版・WinUI 3 版・WinForms 版の 4 つ）。
 
-**再利用可能な層（共通基盤と EsUtil 系のコントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションは **nuget.org の公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有し、製品バージョンへ残す。 [`.github/依存関係.md`](依存関係.md) §2）。
+**再利用可能な層（共通基盤と EsUtil 系のコントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションは同じワークスペースの **`EsUtil` プロジェクトを `ProjectReference` で参照する**（版は `EsUtilVersion` が単一所有し、製品バージョンへ残す。 [`.github/依存関係.md`](依存関係.md) §2）。
 
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 ### 3.2 このリポジトリ固有の事実
 
 - **リポジトリは 2 つで、ワークスペースへ両方を載せる**（[`../SaveEvidence.code-workspace`](../SaveEvidence.code-workspace) が `../EsUtil` を含む）。 ライブラリ側の規約は [EsUtil の作業指示](../../EsUtil/.github/copilot-instructions.md) が所有する。
-- **EsUtil は公開パッケージを `PackageReference` で参照する**（版は [`Directory.Build.props`](../Directory.Build.props) の `EsUtilVersion`。 規則は [`依存関係.md`](依存関係.md) §1）。
+- **EsUtil は隣のリポジトリ `EsUtil` のプロジェクトを `ProjectReference` で参照する**（版は [`Directory.Build.props`](../Directory.Build.props) の `EsUtilVersion`。 規則は [`依存関係.md`](依存関係.md) §1）。
 - **パッケージの版は [`Directory.Packages.props`](../Directory.Packages.props) が単一所有し、復元は `packages.lock.json` で固定する**（**コミットする**）。 取得元は [`NuGet.config`](../NuGet.config) の `nuget.org` だけ（`<clear />` でユーザー単位の取得元を打ち消す）。
 - **SBOM（CycloneDX）をリリースへ添付する**（`.github/scripts/generateSbom.ps1`。 ツールの版は [`.config/dotnet-tools.json`](../.config/dotnet-tools.json)）。 配布物から依存を辿れるようにするため。
 - **アプリの製品バージョンは `<Version>+esutil.<EsUtilVersion>`**（使った EsUtil の版を exe から辿れるようにする。 SourceLink のコミットは SDK が後ろへ足す）。
@@ -78,7 +78,7 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 - **文字コードは UTF-8（BOM なし）**で統一する（[`.editorconfig`](../.editorconfig) の `charset = utf-8`。 既存の `.cs` / `.md` / `.ps1` はすべて BOM なし）。
 - **作業ツリーの改行コードは CRLF**（[`.editorconfig`](../.editorconfig) の `end_of_line = crlf`。 リポジトリのブロブは [`.gitattributes`](../.gitattributes) が LF へ正規化する）。
 - **`App.AvaloniaUI`（ホスト）は `CropViewControl` の `Source` を設定し、`ZoomChanged` を購読してズーム率・可否を同期する**（切り出しビューが内包する `ZoomViewControl` へ委譲される）。
-- **注釈のコントロールは EsUtil リポジトリが所有する**（`EsUtil.Feature.Annotation.Core` / `EsUtil.Ui.<UI>.Annotation`）。 本リポジトリは公開パッケージとして参照し、コントロールの実装・仕様・テストを本リポジトリへ置かない（仕様は EsUtil の各プロジェクトの `README.md` / `docs/SPEC_*.md` が持つ）。
+- **注釈のコントロールは EsUtil リポジトリが所有する**（`EsUtil.Feature.Annotation.Core` / `EsUtil.Ui.<UI>.Annotation`）。 本リポジトリはプロジェクト参照で使い、コントロールの実装・仕様・テストを本リポジトリへ置かない（仕様は EsUtil の各プロジェクトの `README.md` / `docs/SPEC_*.md` が持つ）。
 - **文字認識（OCR）の計算と重ね表示の計画は EsUtil が所有する**（`EsUtil.Feature.TextRecognition.Core`。 認識の実行は `EsUtil.Platform.Core` の `WinOcrTextRecognizer`）。 本リポジトリは「いつ認識するか・結果をどこへ残すか」だけを持つ（状態・コマンド・文言は `App.Core`）。 **重ね表示のコントロールは `EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionOverlayControl` を参照して使う**（本リポジトリに重ね表示のコントロールを置かない）。 結果は画像の上の同じ位置へ文字を重ねて表示し（**画像の位置以外は覆わない**。 右側のパネルは持たない）、保存済みの画像では `<画像名>.ocr.json` へ残す（開き直したら読み込んで再現する）。 認識言語は Windows の OCR 言語（言語オプションの光学式文字認識）に依存する。 **エンジンは 3 つあり、設定（`Settings.TextRecognitionEngine`）で選ぶ**（選択とフォールバックは EsUtil の `TextRecognizerFactory` が単一所有する。 本リポジトリはエンジンを作らない）。 **既定は自動**で、OneOCR → RapidOCR → Windows の OCR の順に利用できるものを試す（EsUtil の `OcrEngineChain`。 可用性は各エンジンがキャッシュする）。 **モデルと DLL はリポジトリにも配布物にも含めない**: RapidOCR は設定画面の「RapidOCR のモデルと DLL を取得」で `%LOCALAPPDATA%\SaveEvidence\ocr\rapidocr` へ取得し、OneOCR は Snipping Tool のファイルを使う（DLL だけ `%LOCALAPPDATA%\EsUtil\ocr\oneocr` へ 1 回コピーする）。
 - **注釈は 4 つの UI 版すべてで使える**（`App.AvaloniaUI` は `EsUtil.Ui.AvaloniaUI.Annotation`、`App.MewUI` は `EsUtil.Ui.MewUI.Annotation`、`App.WinUI3` は `EsUtil.Ui.WinUI3.Annotation`、`App.WinForms` は `EsUtil.Ui.WinForms.Annotation` を参照する）。 キャプチャ ページの「注釈」トグルで編集モードへ入り、`Ctrl+S` の保存時に元画像へ加えて `<画像名>.annotations.json` と `<画像名>.annotated.<拡張子>` を書き出す（注釈が 1 件以上のときだけ）。 注釈の元に戻す・やり直すは `Ctrl+Z` / `Ctrl+Y` と注釈ツールバーのボタンで行う（画像の Undo / Redo とは別の履歴）。 設定画面の「外観設定（注釈）」セクションは**新しく追加する注釈の既定値**を変える（既存の注釈は変わらない）。 「外観設定（キャプチャページ）」「外観設定（注釈）」「初期画像設定」「矩形選択範囲の制限」「ログ」は初期表示を閉じたアコーディオンで、見出しを押すと開閉する（設定ファイルへは保存しない）。
 - **`AVLN3001` は `App.AvaloniaUI` だけが抑止する**（理由は csproj のコメントに記載。 [`検証規約.md`](検証規約.md) §1）。

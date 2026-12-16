@@ -142,7 +142,7 @@ src/App.WinUI3/src/
 | `CapturePage` | ツールバー・プレビュー・ステータス バーの組み立てと、撮影・切り出し・履歴・クリップボードの接続 |
 | `FolderViewPage` | 保存先フォルダのサムネイル一覧（表示モード・ソート順・既定アプリで開く） |
 | `UndoPage` | 編集履歴と現在の画像のサムネイル一覧（一時ファイルへ書き出して開く） |
-| `SettingsPage` | 設定のセクションと入力（真偽値 / 数値 / 色 / 選択肢 / ホットキー）とログ（出力ログレベル・ログ ファイルの表示） |
+| `SettingsPage` | 設定のセクションと入力（真偽値 / 数値 / 色 / 選択肢 / ホットキー）とログ（出力ログレベル・ログ ファイル / ログ フォルダの表示） |
 | `ThumbnailView` | 画像を縦横比を保って領域へ収める表示（描画は `EsUtil.Ui.WinUI3.Interop` の画像表示ビューへ委譲する） |
 | `WrapLayoutMath` / `AppStyles` | 一覧の配置の計算・共通の寸法 |
 | `CaptureFlow` | 撮影の開始（多重起動の防止）。 画像の反映は撮影完了イベントの購読側が行う |
@@ -219,7 +219,7 @@ classDiagram
   サムネイル生成のスケジューラ・容量制限付きキャッシュ・拡張子の判定・表示モードの文言・設定の写像は
   **コアの実装が単一所有**であり、本プロジェクトに同じ役割の型を持ちません（§4.2 の一覧）。
   内部型を使う理由は「公開 API を増やさずに UI 実装間で規則を 1 つに保つ」ことです。
-- **`EsUtil` リポジトリのプロジェクト**は公開パッケージ（`PackageReference`）の推移参照で解決します（本プロジェクトから
+- **`EsUtil` リポジトリのプロジェクト**はプロジェクト参照（`ProjectReference`）の推移参照で解決します（本プロジェクトから
   直接参照するのは `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinUI3.Thumbnail` /
   `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CapturePreview.ControlWinUI3` です）。
 

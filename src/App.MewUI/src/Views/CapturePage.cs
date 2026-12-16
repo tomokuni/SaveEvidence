@@ -13,6 +13,7 @@ using EsUtil.SaveEvidence.App.MewUI.Icons;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
 using EsUtil.Ui.MewUI.Annotation;
+using EsUtil.Ui.MewUI.ColorSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
@@ -93,7 +94,7 @@ internal static class CapturePage
     {
         var viewModel = services.Main;
         var settings = services.Settings.Current;
-        var preview = BuildPreview(viewModel, settings, out var crop, out var captureSession, out var annotation);
+        var preview = BuildPreview(services, viewModel, settings, out var crop, out var captureSession, out var annotation);
 
         // 注釈の付随ファイル（*.annotations.json / *.annotated.*）の書き出しは UI が担う（コアは順序と可否だけを決める）
         viewModel.SaveCompanionFilesAsync = path => SaveAnnotationFilesAsync(annotation, path);
@@ -1097,6 +1098,7 @@ internal static class CapturePage
     }
 
     /// <summary>プレビュー（クロップビュー）と切り出しのオーバーレイを重ねた領域を生成する。</summary>
+    /// <param name="services">アプリ全体で共有するコアオブジェクト（履歴の所有者）。</param>
     /// <param name="viewModel">アプリのメイン ViewModel。</param>
     /// <param name="settings">設定（切り出しの外観）。</param>
     /// <param name="crop">生成したクロップビュー（ツールバーから操作するため返す）。</param>
@@ -1109,6 +1111,7 @@ internal static class CapturePage
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
     private static FrameworkElement BuildPreview(
+        AppServices services,
         MainViewModel viewModel,
         Settings settings,
         out CropViewControl crop,
@@ -1119,6 +1122,7 @@ internal static class CapturePage
 
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var cropView = crop;
+        CaptureSessionControl? cropSession = null;
 
         // ズーム操作ログは Avalonia 版と同じくズームビューへ注入する
         cropView.Logger = s_logger;
@@ -1219,6 +1223,7 @@ internal static class CapturePage
         var annotationEditor = new AnnotationEditorPanel
         {
             ColorTextFormat = settings.ColorTextFormat,
+            ConfigureColorSelector = ConfigureAnnotationColorSelectorTabs,
         };
 
         // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
@@ -1227,7 +1232,18 @@ internal static class CapturePage
         // 新規作成する注釈の既定値を設定から反映する（設定ページの「注釈」が効かないと既定色で作られる）
         ApplyAnnotationDraftSettings(settings, annotationEditor.Layer);
 
-        // 右クリック位置へ注釈の追加メニューを出す（プレビューと同じ座標系の host へ重ねる）
+        // プレビュー画像の上のダブルクリックや右クリック メニューから切り出しを開始する
+        void StartCropFromPreview()
+        {
+            if (cropSession is not { IsCropping: false } session || !viewModel.HasPreviewImage)
+            {
+                return;
+            }
+
+            ToggleCropSession(session, cropView, viewModel, services, annotationEditor);
+        }
+
+        // 右クリック位置へ画像のメニュー（切り出し・注釈の追加）を出す（プレビューと同じ座標系の host へ重ねる）
         Border? annotationAddMenu = null;
         long annotationAddMenuOpenedAt = 0;
 
@@ -1257,6 +1273,7 @@ internal static class CapturePage
                 items.Add(button);
             }
 
+            AddItem("切り出し", StartCropFromPreview);
             AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
             AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
             menu = new Border
@@ -1427,6 +1444,11 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(point):
                     return;
+                case AnnotationPreviewGesture.DoubleClick when cropSession is { IsCropping: false }
+                    && viewModel.HasPreviewImage
+                    && cropView.ImageRectViewport().Contains(point):
+                    StartCropFromPreview();
+                    return;
             }
 
             switch (e.Gesture)
@@ -1473,6 +1495,7 @@ internal static class CapturePage
         captureSession = new CaptureSessionControl(
             CaptureSettingsMapper.From(settings, ResolveRenderScaling(cropView)),
             AppLog.CreateLogger(nameof(CaptureSessionControl)));
+        cropSession = captureSession;
         ApplyCaptureSource(captureSession, settings);
 
         // 設定変更を Facade へ即時反映する（部分更新・検証・同値スキップ・適用ログはコアが単一所有する）。
@@ -1811,6 +1834,19 @@ internal static class CapturePage
         var offsetX = view.Bounds.X - target.Bounds.X;
         var offsetY = view.Bounds.Y - target.Bounds.Y;
         return new EsRect(rect.X + offsetX, rect.Y + offsetY, rect.Width, rect.Height);
+    }
+
+    /// <summary>注釈の色選択のタブを標準の「代表」と「Picker」だけにする。</summary>
+    /// <param name="selector">構成する色選択。</param>
+    private static void ConfigureAnnotationColorSelectorTabs(ColorSelectorControl selector)
+    {
+        selector.ShowCustomTabs = false;
+        selector.CustomTabs = [];
+        selector.ShowRepresentativeTab = true;
+        selector.ShowNamedColorTab = false;
+        selector.ShowThemeColorTab = false;
+        selector.ShowPickerTab = true;
+        selector.ShowTabTitles = true;
     }
 
     /// <summary>プレビューの下地色（画像領域の背景色）を反映する。</summary>

@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 
-/// <summary>設定ページから開くログ ファイルの手順（当日分を既定のアプリで開く・無ければフォルダを開く）を単一所有する。</summary>
+/// <summary>設定ページから開くログ ファイルとログ フォルダの手順を単一所有する。</summary>
 /// <remarks>
 /// <b>4 つの UI 版が同じ手順を使う</b>ため、本クラスが手順を単一所有する（UI 版ごとに書くと、
 /// 「当日分が無いときに何を開くか」が版ごとにずれる）。<br/>
@@ -30,6 +30,18 @@ public static class LogFileActions
             return;
         }
 
+        ShowLogFolder();
+    }
+
+    /// <summary>ログ フォルダをエクスプローラーで開く。</summary>
+    /// <exception cref="InvalidOperationException">プロセスを起動できなかった場合。</exception>
+    /// <exception cref="DirectoryNotFoundException">ログ フォルダが無かった場合。</exception>
+    /// <remarks>
+    /// 設定ページの「ログフォルダを表示」が使う。 当日分が無いときの「ログファイルを表示」も同じ手順を使う
+    /// （フォルダが無い場合の扱いを 2 か所に持たない）。
+    /// </remarks>
+    public static void ShowLogFolder()
+    {
         if (!Directory.Exists(AppIdentity.LogsFolder))
         {
             throw new DirectoryNotFoundException($"ログ フォルダが見つかりませんでした: {AppIdentity.LogsFolder}");

@@ -30,12 +30,12 @@
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
     <ProjectReference Include="..\..\Parts.CapturePreview.ControlMewUI\src\Parts.CapturePreview.ControlMewUI.csproj" />
     <!-- 注釈（枠線・吹き出し）の編集レイヤー -->
-    <PackageReference Include="EsUtil.Ui.MewUI.Annotation" />
-    <PackageReference Include="EsUtil.Ui.MewUI.Interop" />
-    <PackageReference Include="EsUtil.Ui.MewUI.Thumbnail" />
-    <PackageReference Include="EsUtil.Ui.MewUI.TextRecognition" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Annotation\src\EsUtil.Ui.MewUI.Annotation.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Interop\src\EsUtil.Ui.MewUI.Interop.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Thumbnail\src\EsUtil.Ui.MewUI.Thumbnail.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\TextRecognition\src\EsUtil.Ui.MewUI.TextRecognition.csproj" />
     <!-- 設定画面の色選択（色名・16 進・ピッカーを 1 つにまとめたコントロール） -->
-    <PackageReference Include="EsUtil.Ui.MewUI.ColorSelector" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\ColorSelector\src\EsUtil.Ui.MewUI.ColorSelector.csproj" />
   </ItemGroup>
 
   <ItemGroup>
