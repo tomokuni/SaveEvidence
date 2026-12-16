@@ -28,7 +28,7 @@ public static class SettingsColorSelectorMetrics
     private const double AdornmentAllowance = 24 + 34 + 14;
 
     /// <summary>色名のうち最も長い語に不透明度を付けた基準の文字列を取得する。</summary>
-    /// <value>例: <c>ベージュ+100%</c>。</value>
+    /// <value>例: <c>極濃青緑+100%</c>。</value>
     public static string NameReferenceText { get; } = ResolveNameReferenceText();
 
     /// <summary>色選択の幅（DIP）を求める。</summary>
