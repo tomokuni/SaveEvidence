@@ -11,19 +11,19 @@ public class SettingsColorSelectorMetricsTests
     public void 代表色の最も長い色名へ不透明度を付ける()
     {
         Assert.EndsWith(SettingsColorSelectorMetrics.OpacitySuffix, SettingsColorSelectorMetrics.NameReferenceText, StringComparison.Ordinal);
-        Assert.Equal(9, SettingsColorSelectorMetrics.NameReferenceText.Length); // 4 文字 + "+100%"
+        Assert.Equal(11, SettingsColorSelectorMetrics.NameReferenceText.Length); // 6 文字（最薄ベージュ）+ "+100%"
     }
 
     /// <summary>幅が、カラーコードと色名の広いほう + 四角と展開ボタンの分になることを検証する。</summary>
     [Fact]
     public void 幅は広いほうの実寸へ余白を足す()
     {
-        // 1 文字 10 DIP のフォントとみなす（どちらも 9 文字 = 90 DIP）
+        // 1 文字 10 DIP のフォントとみなす（カラーコード 9 文字 = 90 DIP、色名 11 文字 = 110 DIP の広いほう）
         static double Advance(string text) => text.Length * 10.0;
 
         var width = SettingsColorSelectorMetrics.ResolveWidth(Advance);
 
-        Assert.Equal(90 + 72, width);
+        Assert.Equal(110 + 72, width);
     }
 
     /// <summary>色名のほうが広ければ色名の実寸で決まることを検証する。</summary>
