@@ -317,6 +317,12 @@
           "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.13.3, )"
+        }
+      },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
@@ -377,6 +383,7 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "EsUtil.Feature.Annotation.Core": "[0.13.3, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Feature.Marquee.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
           "EsUtil.Ui.AvaloniaUI.ColorSelector": "[0.13.3, )",
@@ -389,6 +396,7 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "Avalonia.Controls.ColorPicker": "[12.1.6, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },

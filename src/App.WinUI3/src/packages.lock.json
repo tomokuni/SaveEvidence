@@ -250,6 +250,12 @@
           "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.13.3, )"
+        }
+      },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
@@ -309,6 +315,7 @@
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.Annotation.Core": "[0.13.3, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Feature.Marquee.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
           "EsUtil.Ui.WinUI3.ColorSelector": "[0.13.3, )",
@@ -322,6 +329,7 @@
       "esutil.ui.winui3.colorselector": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
