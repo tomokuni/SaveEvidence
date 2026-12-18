@@ -139,7 +139,7 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` | 環境値（DPI・マルチスクリーン） |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（内包するコントロールへ伝搬する） |
 | `ConfirmRequested` / `CancelRequested` | 確定・キャンセルの要求 |
-| `LoupePositionMoved` | ルーペ中心の更新（対象座標。 ホストの追加制御用フック） |
+| `LoupePositionMoved` | ルーペ中心の更新（対象座標。 ホストの追加制御用フック）。 マウスダウン・アップと、その位置のままのポインター移動では更新せず、異なる座標のポインター移動（実際に動いたとき）で更新する |
 | `MarqueeRendered` | 選択矩形（暗転マスクを含む）の描画完了（描画のたびに発火する） |
 
 | メソッド | 説明 |

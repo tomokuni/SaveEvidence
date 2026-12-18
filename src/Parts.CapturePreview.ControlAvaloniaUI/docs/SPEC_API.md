@@ -412,7 +412,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | --- | --- | --- |
 | `ConfirmRequested` | `EventHandler<SelectionConfirmedEventArgs>` | 確定要求（選択確定後のみ発火） |
 | `CancelRequested` | `EventHandler?` | キャンセル要求 |
-| `LoupePositionMoved` | `EventHandler<LoupePositionEventArgs>` | ルーペ中心の更新（対象座標） |
+| `LoupePositionMoved` | `EventHandler<LoupePositionEventArgs>` | ルーペ中心の更新（対象座標）。 マウスダウン・アップと、その位置のままのポインター移動では更新せず、異なる座標のポインター移動（実際に動いたとき）で更新する |
 | `LoupeRendered` | `EventHandler<LoupeRenderedEventArgs>` | ルーペ描画完了の通知（ホストがルーペ画像へ外部提供矩形を描く用） |
 
 選択領域は**閉区間**（始点・終点を含む）として扱い、暗転マスク（非暗転領域）とルーペの選択枠が一致します。
