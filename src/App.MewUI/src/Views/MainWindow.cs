@@ -601,10 +601,10 @@ internal sealed partial class MainWindow
                     window.WindowState = WindowState.Normal;
                     break;
                 case WindowMenuAction.Move:
-                    SendSystemCommand(SystemWindowCommands.BeginMove);
+                    SendSystemCommand(SystemWindowCommands.TryBeginMove);
                     break;
                 case WindowMenuAction.Size:
-                    SendSystemCommand(SystemWindowCommands.BeginSize);
+                    SendSystemCommand(SystemWindowCommands.TryBeginSize);
                     break;
                 case WindowMenuAction.Minimize:
                     window.Minimize();

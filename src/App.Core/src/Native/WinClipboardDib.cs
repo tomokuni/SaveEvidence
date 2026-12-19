@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native.Win;
 
@@ -6,9 +5,8 @@ namespace EsUtil.SaveEvidence.App.Core.Native;
 
 /// <summary>クリップボードとの画像（<c>CF_DIB</c>）の受け渡しを単一所有する（Windows 実装）。</summary>
 /// <remarks>
-/// <b>クリップボードの開閉は EsUtil が単一所有する</b>（<see cref="WinClipboard.TryReadDib"/>。 解放漏れを作らない）。<br/>
-/// <b>内容の解釈（BITMAPINFOHEADER の解析）は本クラスが行う</b>（32 / 24 / 16 / 8 bpp・上下反転の有無）。<br/>
-/// <b>書き込みは本クラスが行う</b>（読み取りの API しか無いため、<c>SetClipboardData</c> を直接呼ぶ）。<br/>
+/// <b>クリップボードの開閉・移動可能メモリ・所有権の移動は EsUtil が単一所有する</b>（<see cref="WinClipboard.TryReadDib"/> / <see cref="WinClipboard.TryWriteDib"/>）。<br/>
+/// <b>内容の解釈（BITMAPINFOHEADER の解析）と DIB の組み立ては本クラスが行う</b>（32 / 24 / 16 / 8 bpp・上下反転の有無）。<br/>
 /// 失敗は例外にせず戻り値で表す（他アプリがクリップボードを使用中の場合がある）。
 /// </remarks>
 internal static class WinClipboardDib
@@ -28,10 +26,7 @@ internal static class WinClipboardDib
     /// <summary>アルファ マスク付き（<c>BI_ALPHABITFIELDS</c>）。</summary>
     private const uint BI_ALPHABITFIELDS = 6;
 
-    /// <summary>移動可能なメモリとして確保する（<c>SetClipboardData</c> の要件）。</summary>
-    private const uint GMEM_MOVEABLE = 0x0002;
-
-    /// <summary>クリップボードを開閉する（実装は EsUtil が単一所有する）。</summary>
+    /// <summary>クリップボードを読み書きする（実装は EsUtil が単一所有する）。</summary>
     private static readonly WinClipboard s_clipboard = new();
 
     /// <summary>クリップボードの画像を読み取る。</summary>
@@ -58,12 +53,13 @@ internal static class WinClipboardDib
     /// <param name="ownerWindow">クリップボードの所有者にするウィンドウ（<c>OpenClipboard</c> の引数）。</param>
     /// <returns>書き込めた場合は true。 他アプリが使用中・確保できない場合は false。</returns>
     /// <remarks>
-    /// 32bpp・圧縮なし・**下から上**（<c>biHeight</c> が正値）の DIB を書く。<br/>
+    /// 32bpp・圧縮なし・**下から上**（<c>biHeight</c> が正値）の DIB を組み立てて <see cref="WinClipboard.TryWriteDib"/> へ渡す。<br/>
     /// 上から下（負値）は規格上は正しいが、<b>受け取る側が対応していないことがある</b><br/>
     /// （実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、
-    /// Avalonia の `TryGetBitmapAsync` も読めなかった。 下から上にすると両方で読めた）。
+    /// Avalonia の `TryGetBitmapAsync` も読めなかった。 下から上にすると両方で読めた）。<br/>
+    /// クリップボードを開けない状態（他アプリが使用中）に当たることはあるため、短い間隔で数回試す。
     /// </remarks>
-    public static unsafe bool TryWrite(EsReadOnlyBitmap image, IntPtr ownerWindow)
+    public static bool TryWrite(EsReadOnlyBitmap image, IntPtr ownerWindow)
     {
         ArgumentNullException.ThrowIfNull(image);
 
@@ -75,94 +71,30 @@ internal static class WinClipboardDib
         }
 
         var imageSize = width * height * 4;
-        var total = HeaderSize + imageSize;
+        var dib = new byte[HeaderSize + imageSize];
+        WriteHeader(dib.AsSpan(0, HeaderSize), width, height, imageSize);
 
-        if (!TryOpenClipboard(ownerWindow))
+        // 画素は BGRA8888・行幅 = 幅 × 4。 下から上へ並べる
+        var pixels = image.ReadOnlyPixels[..imageSize];
+        var rowBytes = width * 4;
+        for (var y = 0; y < height; y++)
         {
-            return false;
+            var source = pixels.Slice(y * rowBytes, rowBytes);
+            var destination = dib.AsSpan(HeaderSize + ((height - 1 - y) * rowBytes), rowBytes);
+            source.CopyTo(destination);
         }
 
-        try
-        {
-            if (EmptyClipboard() == false)
-            {
-                return false;
-            }
-
-            var memory = GlobalAlloc(GMEM_MOVEABLE, (nuint)total);
-            if (memory == IntPtr.Zero)
-            {
-                return false;
-            }
-
-            var moved = false;
-            try
-            {
-                var target = (byte*)GlobalLock(memory);
-                if (target is null)
-                {
-                    return false;
-                }
-
-                try
-                {
-                    var header = new Span<byte>(target, HeaderSize);
-                    WriteHeader(header, width, height, imageSize);
-
-                    // 画素は BGRA8888・行幅 = 幅 × 4。 下から上へ並べる
-                    var pixels = image.ReadOnlyPixels[..imageSize];
-                    for (var y = 0; y < height; y++)
-                    {
-                        var source = pixels.Slice(y * width * 4, width * 4);
-                        var destination = new Span<byte>(target + HeaderSize + ((height - 1 - y) * width * 4), width * 4);
-                        source.CopyTo(destination);
-                    }
-                }
-                finally
-                {
-                    _ = GlobalUnlock(memory);
-                }
-
-                if (SetClipboardData(CF_DIB, memory) == IntPtr.Zero)
-                {
-                    return false;
-                }
-
-                // 所有権はクリップボードへ移る（解放すると内容が壊れる）
-                moved = true;
-                return true;
-            }
-            finally
-            {
-                if (!moved)
-                {
-                    _ = GlobalFree(memory);
-                }
-            }
-        }
-        finally
-        {
-            _ = CloseClipboard();
-        }
-    }
-
-    /// <summary>クリップボードを開く（他のアプリが使用中の場合は短い間隔で再試行する）。</summary>
-    /// <param name="ownerWindow">クリップボードの所有者にするウィンドウ。</param>
-    /// <returns>開けた場合は true。</returns>
-    /// <remarks>
-    /// 他のアプリがクリップボードを開いている短い間に当たると失敗するため、数回まで試す<br/>
-    /// （失敗したままだと「コピーしても何も起きない」と見える）。
-    /// </remarks>
-    private static bool TryOpenClipboard(IntPtr ownerWindow)
-    {
         for (var attempt = 0; attempt < OpenRetryCount; attempt++)
         {
-            if (OpenClipboard(ownerWindow))
+            if (WinClipboard.TryWriteDib(dib, ownerWindow))
             {
                 return true;
             }
 
-            Thread.Sleep(OpenRetryDelayMs);
+            if (attempt + 1 < OpenRetryCount)
+            {
+                Thread.Sleep(OpenRetryDelayMs);
+            }
         }
 
         return false;
@@ -359,44 +291,4 @@ internal static class WinClipboardDib
     /// <summary>32 ビット符号なし整数を書き込む。</summary>
     private static void WriteUInt32(Span<byte> target, int offset, uint value)
         => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(target[offset..], value);
-
-    /// <summary>クリップボードを開く。</summary>
-    [DllImport("user32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool OpenClipboard(IntPtr owner);
-
-    /// <summary>クリップボードを閉じる。</summary>
-    [DllImport("user32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool CloseClipboard();
-
-    /// <summary>クリップボードの内容を空にする。</summary>
-    [DllImport("user32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool EmptyClipboard();
-
-    /// <summary>クリップボードへ書式を設定する。</summary>
-    [DllImport("user32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern IntPtr SetClipboardData(uint format, IntPtr memory);
-
-    /// <summary>移動可能なメモリを確保する。</summary>
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern IntPtr GlobalAlloc(uint flags, nuint bytes);
-
-    /// <summary>確保したメモリを解放する。</summary>
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern IntPtr GlobalFree(IntPtr memory);
-
-    /// <summary>確保したメモリをロックする。</summary>
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern unsafe void* GlobalLock(IntPtr memory);
-
-    /// <summary>確保したメモリのロックを解除する。</summary>
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern bool GlobalUnlock(IntPtr memory);
 }

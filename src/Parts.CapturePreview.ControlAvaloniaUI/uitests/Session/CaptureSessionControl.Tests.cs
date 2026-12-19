@@ -35,7 +35,7 @@ public class CaptureSessionControlTests
     private sealed class MockWindowService : IWindowService
     {
         public void HideFromTaskSwitcher(EsPlatformHandle handle) { }
-        public bool SetCaptureExclusion(EsPlatformHandle handle, bool exclude) => true;
+        public bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude) => true;
         public void SetBounds(EsPlatformHandle handle, EsRectInt bounds) { }
         public void EvacuateWindow(EsPlatformHandle handle) { }
 

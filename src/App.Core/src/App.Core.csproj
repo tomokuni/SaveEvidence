@@ -30,15 +30,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
     <!-- 注釈ファイルの名前の規則（接尾辞・目印）は注釈のコアが単一所有する -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Annotation.Core\src\EsUtil.Feature.Annotation.Core.csproj" />
+    <PackageReference Include="EsUtil.Feature.Annotation.Core" />
     <!-- 文字認識（OCR）の手順・結果の JSON・重ね表示の描画計画（Windows の OCR は Platform.Core が持つ） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.TextRecognition.Core\src\EsUtil.Feature.TextRecognition.Core.csproj" />
-<ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.TextRecognition.Engines\src\EsUtil.Feature.TextRecognition.Engines.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.TextRecognition.OneOcr\src\EsUtil.Feature.TextRecognition.OneOcr.csproj" />
+    <PackageReference Include="EsUtil.Feature.TextRecognition.Core" />
+<PackageReference Include="EsUtil.Feature.TextRecognition.Engines" />
+    <PackageReference Include="EsUtil.Feature.TextRecognition.OneOcr" />
     <!-- 文字認識の代替エンジン（RapidOCR / ONNX Runtime）。 モデルはアプリの models/rapidocr に置く -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.TextRecognition.RapidOcr\src\EsUtil.Feature.TextRecognition.RapidOcr.csproj" />
+    <PackageReference Include="EsUtil.Feature.TextRecognition.RapidOcr" />
   </ItemGroup>
 
 

@@ -22,3 +22,14 @@ EsUtil\.Ui\.[A-Za-z0-9]+\.ColorComboBox
 # MarqueeAppearance の改名（EsUtil 0.5.0。 実測 2026-11-03）
 MarqueeAppearance\.(OverlayColor|OuterBorderColor|OuterBorderThickness|InnerFillColor|InnerBorderColor|InnerBorderThickness)
 MarqueeAppearance\.Show(Overlay|OuterBorder|InnerFill|InnerBorder|FullOverlay)
+# EsUtil 0.14.0 の破壊的変更で改名・削除した API
+(?<!Try)SetCaptureExclusion
+GdiFill\.(Rect|Rects|RoundRect)\b
+SystemWindowCommands\.Begin(Move|Size)\b
+\bSlotBounds\b
+\bCopySelectedTextAsync\b
+\bBoldSelectedLabel\b
+\bColorApplyPlan\b
+# 旧文書名（規約は「検証規約.md」と「リリース規約.md」）
+検証手順\.md
+リリース手順\.md

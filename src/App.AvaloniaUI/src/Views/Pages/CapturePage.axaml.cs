@@ -644,7 +644,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>（パンを行わない）。</returns>
     private bool TryBeginTextSelection(Point position)
     {
-        if (!TextRecognitionOverlay.BeginSelection(new EsPoint(position.X, position.Y)))
+        if (!TextRecognitionOverlay.TryBeginSelection(new EsPoint(position.X, position.Y)))
         {
             return false;
         }
@@ -665,7 +665,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>。</returns>
     private bool TrySelectTextWord(Point position)
     {
-        return TextRecognitionOverlay.SelectWordAt(new EsPoint(position.X, position.Y));
+        return TextRecognitionOverlay.TrySelectWordAt(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>ツールバーの文字認識ボタンのクリック時に認識の開始と重ね表示の切り替えを行う。</summary>

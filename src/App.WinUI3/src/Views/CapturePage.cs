@@ -1074,7 +1074,7 @@ internal static class CapturePage
         // 文字の選択を開始する（文字の上を押したとき）。
         bool TryBeginTextSelection(EsPoint position)
         {
-            if (!textOverlayLocal.BeginSelection(position))
+            if (!textOverlayLocal.TryBeginSelection(position))
             {
                 return false;
             }
@@ -1092,7 +1092,7 @@ internal static class CapturePage
         // 押した位置の語を選ぶ（ダブルクリック）。
         bool TrySelectTextWord(EsPoint position)
         {
-            return textOverlayLocal.SelectWordAt(position);
+            return textOverlayLocal.TrySelectWordAt(position);
         }
 
         crop.ViewportChanged += (_, _) => UpdateTextRecognition();

@@ -305,7 +305,7 @@ public sealed partial class MainViewModel
     /// <param name="position">位置。</param>
     public void SelectWordAt(TextRecognitionTextPosition position)
     {
-        if (_textRecognitionPresenter.SelectWord(position))
+        if (_textRecognitionPresenter.TrySelectWord(position))
         {
             TextRecognitionSelection = _textRecognitionPresenter.Selection;
         }

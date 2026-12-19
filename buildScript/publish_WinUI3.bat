@@ -56,31 +56,15 @@ rem  Single file publishing requires the .pri (resource index) of the WinUI 3 li
 rem  input, but RuntimeIdentifier does not flow to ProjectReference, so building only the app
 rem  leaves the .pri files in the TFM only folder.  Building the library directly with -r
 rem  produces them in <TFM>\<RID>\ (measured 2026-10-16).
-rem  Only the libraries of this repository are built here.  EsUtil is referenced by project while
-rem  the OCR feature is developed, so its WinUI 3 libraries are built below as well (see the guard).
-rem  With package references the packages carry their .pri, so building the EsUtil projects was
-rem  wrong after the switch to packages (the folder does not exist in CI, and the app then exited
-rem  with 0xC0000409).  Measured 2026-10-26.
+rem  Only the libraries of this repository are built here.  With package references the packages
+rem  carry their .pri, so building the EsUtil projects was wrong after the switch to packages
+rem  (the folder does not exist in CI, and the app then exited with 0xC0000409).  Measured 2026-10-26.
 rem  A failure here does not stop the script (a mode that does not need .pri files can still
 rem  succeed).
 echo [INFO] WinUI 3: generating the .pri files of the libraries (RID: %RID%)
 for %%p in (
   "src\Parts.CapturePreview.ControlWinUI3\src\Parts.CapturePreview.ControlWinUI3.csproj"
 ) do dotnet build %%p -c Release -r %RID% -v q --nologo -p:NuGetLockFilePath=packages.%RID%.lock.json >nul 2>&1
-
-rem  While EsUtil is referenced by project, also build the .pri of the EsUtil WinUI 3 libraries with the RID
-rem  (Not needed with package references: the packages carry their .pri.  Skipped when the folder is absent.)
-if exist ..\EsUtil (
-  for %%p in (
-    "..\EsUtil\EsUtil.Ui.WinUI3\Annotation\src\EsUtil.Ui.WinUI3.Annotation.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\ColorSelector\src\EsUtil.Ui.WinUI3.ColorSelector.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\Interop\src\EsUtil.Ui.WinUI3.Interop.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\Loupe\src\EsUtil.Ui.WinUI3.Loupe.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\Marquee\src\EsUtil.Ui.WinUI3.Marquee.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\StyledText\src\EsUtil.Ui.WinUI3.StyledText.csproj"
-    "..\EsUtil\EsUtil.Ui.WinUI3\Thumbnail\src\EsUtil.Ui.WinUI3.Thumbnail.csproj"
-  ) do dotnet build %%p -c Release -r %RID% -v q --nologo -p:NuGetLockFilePath=packages.%RID%.lock.json >nul 2>&1
-)
 
 rem  Show the lower bound of the Windows App Runtime that the AOT shape needs.
 rem  The value is owned by Directory.Packages.props (Microsoft.WindowsAppSDK); the app asks for the

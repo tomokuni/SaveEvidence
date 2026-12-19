@@ -268,8 +268,8 @@ internal static class UndoPage
                 range = new ThumbnailRange(0, requested.Count - 1);
             }
 
-            var top = list.SlotBounds(range.First).Y;
-            var bottom = list.SlotBounds(range.Last).Bottom;
+            var top = list.GetSlotBounds(range.First).Y;
+            var bottom = list.GetSlotBounds(range.Last).Bottom;
             if (top == lastViewportTop && bottom == lastViewportBottom) return;
 
             lastViewportTop = top;
@@ -278,7 +278,7 @@ internal static class UndoPage
             for (var i = 0; i < requested.Count; i++)
             {
                 var (request, index) = requested[i];
-                var bounds = list.SlotBounds(index);
+                var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty) continue;
 
                 scheduler.Reprioritize(

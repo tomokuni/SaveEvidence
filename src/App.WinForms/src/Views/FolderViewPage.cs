@@ -389,7 +389,7 @@ internal static class FolderViewPage
             for (var i = 0; i < requests.Count; i++)
             {
                 var (index, request) = requests[i];
-                var bounds = list.SlotBounds(index);
+                var bounds = list.GetSlotBounds(index);
                 var priority = ThumbnailPriority.FromRange(
                     bounds.Y, bounds.Bottom, 0, list.ClientSize.Height, i);
                 _ = scheduler.Reprioritize(request, priority);

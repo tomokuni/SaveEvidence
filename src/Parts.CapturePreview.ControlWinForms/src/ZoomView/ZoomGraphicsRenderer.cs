@@ -64,7 +64,7 @@ internal static class ZoomGraphicsRenderer
 
         if (drawTrack)
         {
-            GdiFill.Rect(graphics, value.Track, trackColor);
+            GdiFill.FillRect(graphics, value.Track, trackColor);
         }
 
         if (borderThickness > 0)
@@ -80,6 +80,6 @@ internal static class ZoomGraphicsRenderer
                 (float)Math.Max(0, value.Track.Height - borderThickness));
         }
 
-        GdiFill.Rect(graphics, value.Thumb, thumbColor);
+        GdiFill.FillRect(graphics, value.Thumb, thumbColor);
     }
 }

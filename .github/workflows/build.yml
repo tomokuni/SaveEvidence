@@ -111,10 +111,6 @@ jobs:
       - name: チェックアウト
         uses: actions/checkout@v7
 
-      # 隣の EsUtil を参照するプロジェクト参照とソリューションのため取得する
-      - name: EsUtil をチェックアウト
-        uses: ./.github/actions/checkout-es-util
-
       # .NET SDK は global.json が単一所有する（版をワークフローへ書かない）。
       - name: .NET SDK を導入
         uses: actions/setup-dotnet@v6
@@ -169,10 +165,6 @@ jobs:
       - name: チェックアウト
         uses: actions/checkout@v7
 
-      # 隣の EsUtil を参照するプロジェクト参照とソリューションのため取得する
-      - name: EsUtil をチェックアウト
-        uses: ./.github/actions/checkout-es-util
-
       - name: .NET SDK を導入
         uses: actions/setup-dotnet@v6
         with:
@@ -205,10 +197,6 @@ jobs:
       - name: チェックアウト
         uses: actions/checkout@v7
 
-      # 隣の EsUtil を参照するプロジェクト参照とソリューションのため取得する
-      - name: EsUtil をチェックアウト
-        uses: ./.github/actions/checkout-es-util
-
       # .NET SDK は global.json が単一所有する（版をワークフローへ書かない）。
       - name: .NET SDK を導入
         uses: actions/setup-dotnet@v6
@@ -231,9 +219,9 @@ jobs:
           restore-keys: |
             npm-${{ runner.os }}-
 
-      # **文書の型参照検査は、隣の EsUtil のソースから型を読む**。 復元していないと検査が
-      # 「判定しない」に落ちて素通りするため、ビルドはせず復元だけ行う。
-      # lock の一致は verify ジョブが確かめる（ここでは書き換えを許す）。
+      # **文書の型参照検査は、参照先（EsUtil）の型をパッケージに同封された XML ドキュメントから読む**
+      # （ソースはこのリポジトリに無い）。 復元していないと検査が「判定しない」に落ちて素通りするため、
+      # ビルドはせず復元だけ行う。 lock の一致は verify ジョブが確かめる（ここでは書き換えを許す）。
       - name: NuGet をキャッシュ
         uses: actions/cache@v6
         with:

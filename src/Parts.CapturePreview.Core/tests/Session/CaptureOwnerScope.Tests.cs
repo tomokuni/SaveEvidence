@@ -108,7 +108,7 @@ public class CaptureOwnerScopeTests
 
         public void HideFromTaskSwitcher(EsPlatformHandle handle) => log.Add("task-switcher");
 
-        public bool SetCaptureExclusion(EsPlatformHandle handle, bool exclude)
+        public bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude)
         {
             log.Add($"exclude:{exclude}");
             return CanExclude;
