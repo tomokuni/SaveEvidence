@@ -37,9 +37,9 @@
 | 項目 | 値 |
 | --- | --- |
 | 言語 / ランタイム | C# 14 / .NET 11 |
-| UI フレームワーク | WinUI 3（`Microsoft.WindowsAppSDK` 2.6） |
+| UI フレームワーク | WinUI 3（`Microsoft.WindowsAppSDK` 2.7.2） |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0`（下限は対象フレームワークが持つ） |
-| 配置 | アンパッケージ（`WindowsPackageType=None`）/ Windows App SDK フレームワーク依存（**Windows App Runtime 2.6（x64）** が要り、無ければ起動時に `EsUtil.Ui.WinUI3.Interop` の Bootstrapper が導入する）/ `win-x64` |
+| 配置 | アンパッケージ（`WindowsPackageType=None`）/ Windows App SDK フレームワーク依存（**Windows App Runtime 2.7.2（x64）** が要り、無ければ起動時に `EsUtil.Ui.WinUI3.Interop` の Bootstrapper が導入する）/ `win-x64` |
 | 要求する Windows App Runtime | **このアプリのビルドに使った `Microsoft.WindowsAppSDK` の版**（`WindowsAppRuntimeRequirement`）。 `WindowsAppSdkIncludeVersionInfo` が生成する `Microsoft.WindowsAppSDK.Runtime.Version` から取り、`WindowsAppRuntimeBootstrapOptions.RequiredVersion` へ渡す |
 | 画像処理 | Windows App SDK の WIC（サムネイルの縮小デコード・画像の符号化）と自前の SVG ラスタライズ（アイコン） |
 | ログ | `Serilog` + `Microsoft.Extensions.Logging`（`LoggerMessage` ソース生成） |
@@ -214,7 +214,7 @@ classDiagram
 
 - 依存は一方向です（上位の層から下位の層へのみ参照します）。
 - 参照先は [`../../../.github/依存関係.md`](../../../.github/依存関係.md) §3 の許可一覧に含まれるプロジェクトだけです
-  （`Directory.Build.targets` の `DEP0001`〜`DEP0006` が機械的に検査します）。
+  （`Directory.Build.targets` の `DEP0004`〜`DEP0007` が機械的に検査します）。
 - **`App.Core` の内部型は `InternalsVisibleTo`（`SaveEvidence.WinUI3` / `App.WinUI3.Tests`）で参照します**。
   サムネイル生成のスケジューラ・容量制限付きキャッシュ・拡張子の判定・表示モードの文言・設定の写像は
   **コアの実装が単一所有**であり、本プロジェクトに同じ役割の型を持ちません（§4.2 の一覧）。

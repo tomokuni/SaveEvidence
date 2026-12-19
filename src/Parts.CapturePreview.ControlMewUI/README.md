@@ -50,7 +50,6 @@ Parts.CapturePreview.ControlMewUI
     ├── Parts.CapturePreview.Core（撮影・切り出しの共通規則・複合コントロールの設定とモード・切り出しビューの画像ビューポートの状態と判断・設定 → 外観の写像・付加情報ラベルの配置）
     ├── EsUtil.Ui.MewUI.Interop（コア型 ⇔ MewUI 型の Interop / DIP 変換）
     ├── EsUtil.Platform.Core（ICaptureService / IElementFinder / IWindowService の Win32 実装を Facade が生成する）
-    ├── Platform.Skia（Skia 依存の閉じ込め）
     ├── EsUtil.Ui.MewUI.Marquee（選択矩形と、その外側に描く装飾。 描画計画と外観は EsUtil.Feature.Marquee.Core を推移参照する）
     └── EsUtil.Ui.MewUI.Loupe（拡大鏡。 配置計算と外観は EsUtil.Feature.Loupe.Core を推移参照する）
 ```

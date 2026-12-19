@@ -296,7 +296,7 @@
           "EsUtil.Ui.WinUI3.Marquee": "[0.14.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
-          "Parts.CapturePreview.Core": "[0.10.7, )"
+          "Parts.CapturePreview.Core": "[0.11.0, )"
         }
       },
       "parts.capturepreview.core": {

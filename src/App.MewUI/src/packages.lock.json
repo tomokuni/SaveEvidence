@@ -230,7 +230,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.14.0, )",
           "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.10.7, )",
+          "Parts.CapturePreview.Core": "[0.11.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -244,7 +244,7 @@
           "EsUtil.Ui.MewUI.Interop": "[0.14.0, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.14.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.14.0, )",
-          "Parts.CapturePreview.Core": "[0.10.7, )"
+          "Parts.CapturePreview.Core": "[0.11.0, )"
         }
       },
       "parts.capturepreview.core": {

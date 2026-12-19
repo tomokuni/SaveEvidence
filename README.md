@@ -61,7 +61,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | --- | --- |
 | **OS** | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | **.NET ランタイム** | .NET 11.0 以降（自己完結の配布物は同梱のため不要） |
-| **WinUI 3 版の追加要件** | Windows App Runtime 2.6.5 以降（無い場合は起動時に導入できます） |
+| **WinUI 3 版の追加要件** | Windows App Runtime 2.7.2 以降（無い場合は起動時に導入できます） |
 | **文字認識（OCR）の追加要件** | Windows の OCR 言語（設定 > 時刻と言語 > 言語 > 光学式文字認識）。 無い場合はボタンが無効になり、理由をツールチップで表示します。 **RapidOCR はモデルと DLL を設定画面から取得します**（配布物には含みません。 取得していない状態で RapidOCR を選んだ場合は、利用できるエンジンで認識します。 OneOCR は Snipping Tool が入っていれば追加の配布物なしで使えます） |
 | **アーキテクチャ** | x64 |
 
@@ -76,7 +76,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | MewUI 版 | `SaveEvidence.MewUI.exe` | exe + ネイティブ DLL（Native AOT） |
 | Avalonia UI 版 | `SaveEvidence.AvaloniaUI.exe` | exe + ネイティブ DLL（Native AOT） |
 | WinForms 版 | `SaveEvidence.WinForms.exe` | exe 1 個（自己完結・単一ファイル） |
-| WinUI 3 版 | `SaveEvidence.WinUI3.exe` | **AOT 版**: exe + ネイティブ DLL / `.pri`（Windows App Runtime 2.6.5 以降が必要） / **Single 版**: exe 1 個（Windows App Runtime と .NET を同梱） |
+| WinUI 3 版 | `SaveEvidence.WinUI3.exe` | **AOT 版**: exe + ネイティブ DLL / `.pri`（Windows App Runtime 2.7.2 以降が必要） / **Single 版**: exe 1 個（Windows App Runtime と .NET を同梱） |
 
 ### 4.2 ソースからのビルド
 
