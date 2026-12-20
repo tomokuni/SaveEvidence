@@ -185,6 +185,20 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.selectionoverlay.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.zoomview.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.platform.core": {
         "type": "Project"
       },
@@ -213,11 +227,34 @@
           "EsUtil.Ui.AvaloniaUI.Interop": "[0.15.0, )"
         }
       },
+      "esutil.ui.avaloniaui.selectionoverlay": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.avaloniaui.zoomview": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.15.0, )"
+        }
+      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },

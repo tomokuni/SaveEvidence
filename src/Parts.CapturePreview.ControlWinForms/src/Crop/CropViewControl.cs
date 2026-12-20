@@ -9,10 +9,10 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.ZoomView;
+using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Feature.ZoomView;
+using EsUtil.Ui.WinForms.SelectionOverlay;
+using EsUtil.Ui.WinForms.ZoomView;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Marquee;
 using Microsoft.Extensions.Logging;
@@ -163,8 +163,8 @@ public sealed class CropViewControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool CenterAlign
     {
-        get => _zoomView.CenterAlign;
-        set => _zoomView.CenterAlign = value;
+        get => _zoomView.IsCenterAlign;
+        set => _zoomView.IsCenterAlign = value;
     }
 
     /// <summary>画像の下地（背景色）とスクロールバーの外観を取得または設定する（内包するズームビューの外観の写し）。</summary>

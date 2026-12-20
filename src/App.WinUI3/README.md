@@ -161,7 +161,6 @@ src/App.WinUI3/
 │   ├── Services/
 │   │   ├── AppJsonContext.cs          # 設定の JSON ソース生成コンテキスト
 │   │   ├── CaptureFlow.cs             # 撮影の開始（多重起動の防止）
-│   │   ├── CaptureClipboard.cs        # クリップボードとの画像の受け渡し
 │   │   ├── EditHistory.cs             # 編集履歴（戻す / やり直し）の実行
 │   │   ├── GlobalHotKeyRegistration.cs # グローバル ホットキーの登録と配信
 │   │   ├── WindowPlacementStore.cs    # ウィンドウ配置の保存と復元

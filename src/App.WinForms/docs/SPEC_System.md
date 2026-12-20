@@ -94,7 +94,7 @@ flowchart TD
 ### 3.2 UI 非依存の担保
 
 - **状態と操作の判断はコアが持ちます**。 撮影種別ごとの選択モードの対応、切り出しの 1 操作の決定（開始 / 確定 / キャンセル）、矩形のヒット判定、ファイル名の生成、履歴の段数、設定の検証はいずれもコアの API を呼ぶだけです。
-- **UI 依存の操作はコールバックとして注入します**。 `MainViewModel` はクリップボード操作・上書き確認・編集前の退避を `Func` / `Action` として受け取ります。 本プロジェクトは `ClipboardImageService` と `MessageBox` を割り当てます（コアは WinForms を参照しません）。
+- **UI 依存の操作はコールバックとして注入します**。 `MainViewModel` はクリップボード操作・上書き確認・編集前の退避を `Func` / `Action` として受け取ります。 本プロジェクトは EsUtil の `WinClipboardImage` と `MessageBox` を割り当てます（コアは WinForms を参照しません）。
 - **`internal` の補助は `App.Core` が単一所有します**。 設定の写像（`CaptureSettingsMapper`）・拡張子判定（`EsImageFileExtensions`）・表示モードの表示名（`ViewModeDisplay`）・件数上限付きキャッシュ（`CapacityLimitedCache`。 EsUtil.Platform.Core）。 サムネイル生成のスケジューラと優先度（`ThumbnailScheduler` / `ThumbnailPriority`）は EsUtil の `EsUtil.Feature.Thumbnail` が単一所有します（`App.Core` の `internal` 型ではありません）。`InternalsVisibleTo` を通じて本プロジェクトが**そのまま使います**（同じ表を二重に持たない）。
 
 ### 3.3 境界の変換
@@ -128,7 +128,7 @@ flowchart LR
         CF["CaptureFlow"]
         EH["EditHistory"]
         ITL["ImageThumbnailLoader"]
-        CSI["ClipboardImageService"]
+        CSI["WinClipboardImage"]
         SCM["SettingsColorMath"]
     end
 
@@ -201,7 +201,7 @@ flowchart LR
 | `ImageThumbnailLoader` | 画像ファイルの縮小読み込み（GDI+ の高品質縮小）と結果の共有。 コアの画像を表示用のビットマップへ縮小する入口も持つ |
 | `ThumbnailGeneration` | 1 件分の縮小を背景で実行し、完成した画像を UI スレッドへ戻して項目へ反映する |
 | `ThumbnailListView` / `ThumbnailItem` | サムネイルを格子状に並べる一覧と 1 件分の項目（縦横比を保った表示・下揃えのファイル名・ホバーと選択の枠） |
-| `ClipboardImageService` | クリップボードとの画像の受け渡し（GDI+ へ複製して渡し、貼り付けは書き換え可能なコアの画像として返す） |
+| `WinClipboardImage`（EsUtil.Platform.Core） | クリップボードとの画像の受け渡し（`CF_DIB` として書き込み、貼り付けは書き換え可能なコアの画像として返す） |
 | `SettingsColorMath` / `SettingsJsonContext` | 色文字列の解析と整形（色ダイアログの往復に使う） / 設定の JSON ソース生成 |
 | `AppLog` | ログ定義（接頭辞 `[App.WinForms]` と Serilog のファイル出力） |
 
@@ -223,7 +223,7 @@ classDiagram
     class ThumbnailGeneration
     class ThumbnailListView
     class ThumbnailItem
-    class ClipboardImageService
+    class WinClipboardImage
     class SettingsColorMath
     class SettingsJsonContext
     class AppStyles
@@ -244,6 +244,7 @@ classDiagram
     note for CapacityLimitedCache "EsUtil.Platform.Core（public）"
     note for ThumbnailScheduler "EsUtil（public）"
     note for ThumbnailPriority "EsUtil（public）"
+    note for WinClipboardImage "EsUtil.Platform.Core（public）"
 
     Program --> MainForm : 生成して表示
     Program --> AppServices : 組み立て
@@ -255,7 +256,7 @@ classDiagram
     PageContent --> SettingsPage : 生成
     CapturePage --> CaptureFlow : 撮影の開始
     CapturePage --> EditHistory : 履歴の移動
-    CapturePage --> ClipboardImageService : クリップボード
+    CapturePage --> WinClipboardImage : クリップボード
     CapturePage --> CaptureSettingsMapper : 設定の写像
     FolderViewPage --> ImageThumbnailLoader : 縮小読み込み
     FolderViewPage --> ImageFileExtensions : 画像の判定

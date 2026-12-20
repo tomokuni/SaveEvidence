@@ -14,7 +14,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay;
+using EsUtil.Ui.WinUI3.SelectionOverlay;
 using EsUtil.Ui.WinUI3.Interop;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
 using Microsoft.Extensions.Logging;

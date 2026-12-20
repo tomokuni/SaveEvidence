@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.Feature.SelectionOverlay;
 using Xunit;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Capture;

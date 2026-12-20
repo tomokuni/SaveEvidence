@@ -100,6 +100,14 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.selectionoverlay.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
@@ -142,6 +150,7 @@
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },

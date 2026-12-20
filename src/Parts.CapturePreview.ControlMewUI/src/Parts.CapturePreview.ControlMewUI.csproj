@@ -20,6 +20,10 @@
     <!-- 複合コントロールを構成する内包コントロール -->
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Marquee\src\EsUtil.Ui.MewUI.Marquee.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Loupe\src\EsUtil.Ui.MewUI.Loupe.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\ZoomView\src\EsUtil.Ui.MewUI.ZoomView.csproj" />
+    <!-- 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\SelectionOverlay\src\EsUtil.Ui.MewUI.SelectionOverlay.csproj" />
   </ItemGroup>
 
   <ItemGroup>

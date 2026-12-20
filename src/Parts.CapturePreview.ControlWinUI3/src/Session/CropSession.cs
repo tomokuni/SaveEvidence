@@ -10,7 +10,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay;
+using EsUtil.Ui.WinUI3.SelectionOverlay;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;

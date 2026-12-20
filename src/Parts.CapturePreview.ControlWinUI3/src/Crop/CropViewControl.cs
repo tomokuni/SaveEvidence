@@ -8,10 +8,10 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView;
+using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Feature.ZoomView;
+using EsUtil.Ui.WinUI3.SelectionOverlay;
+using EsUtil.Ui.WinUI3.ZoomView;
 using EsUtil.Ui.WinUI3.Interop;
 using EsUtil.Ui.WinUI3.Marquee;
 using Microsoft.Extensions.Logging;
@@ -111,8 +111,8 @@ public sealed partial class CropViewControl : Grid
     /// <value>true の場合は中央寄せ、false の場合は左上寄せ。</value>
     public bool CenterAlign
     {
-        get => _zoomView.CenterAlign;
-        set => _zoomView.CenterAlign = value;
+        get => _zoomView.IsCenterAlign;
+        set => _zoomView.IsCenterAlign = value;
     }
 
     /// <summary>画像の下地（背景色）の外観を取得または設定する（内包するズームビューの外観の写し）。</summary>

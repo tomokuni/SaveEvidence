@@ -11,14 +11,14 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
+using EsUtil.Ui.AvaloniaUI.SelectionOverlay;
+using EsUtil.Ui.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
+using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Feature.ZoomView;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Loupe;
 using EsUtil.Ui.AvaloniaUI.Marquee;
@@ -458,11 +458,11 @@ public sealed partial class CropViewControl : Panel
     /// <summary>現在のズーム状態でズームアウトが可能かどうか（<see cref="ZoomViewControl.CanZoomOut"/> へ委譲）。</summary>
     public bool CanZoomOut => _zoomView.CanZoomOut;
 
-    /// <summary>画像の中央寄せ / 左上寄せ（<see cref="ZoomViewControl.CenterAlign"/> へ委譲）。</summary>
+    /// <summary>画像の中央寄せ / 左上寄せ（<see cref="ZoomViewControl.IsCenterAlign"/> へ委譲）。</summary>
     public bool CenterAlign
     {
-        get => _zoomView.CenterAlign;
-        set => _zoomView.CenterAlign = value;
+        get => _zoomView.IsCenterAlign;
+        set => _zoomView.IsCenterAlign = value;
     }
 
     /// <summary>画像の表示矩形（ビューポート座標）を取得する（<see cref="ZoomViewControl.ImageRectViewport"/> へ委譲）。</summary>

@@ -23,7 +23,7 @@ using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
+using EsUtil.Ui.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;

@@ -73,7 +73,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _hasInvalidSaveFolder;
 
     /// <summary>Fit 時の画像の中央寄せ / 左上寄せ。</summary>
-    /// <remarks>配置は UI 側のズームビューポート（Avalonia 版は <c>ZoomViewControl.CenterAlign</c>）へ反映される（画像がビューポートより小さい場合）。</remarks>
+    /// <remarks>配置は UI 側のズームビューポート（Avalonia 版は <c>ZoomViewControl.IsCenterAlign</c>）へ反映される（画像がビューポートより小さい場合）。</remarks>
     public bool CenterAlign => Settings.CenterAlign;
 
     /// <summary>プレビュー画像変更前の旧画像（新しい画像が Image.Source へ反映された後に破棄する）。</summary>

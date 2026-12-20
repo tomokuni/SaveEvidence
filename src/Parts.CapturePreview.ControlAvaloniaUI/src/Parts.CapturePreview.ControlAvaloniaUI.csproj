@@ -24,6 +24,10 @@
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Marquee\src\EsUtil.Ui.AvaloniaUI.Marquee.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Loupe\src\EsUtil.Ui.AvaloniaUI.Loupe.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\ZoomView\src\EsUtil.Ui.AvaloniaUI.ZoomView.csproj" />
+    <!-- 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\SelectionOverlay\src\EsUtil.Ui.AvaloniaUI.SelectionOverlay.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,6 @@
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.Marquee;
+using EsUtil.Feature.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;

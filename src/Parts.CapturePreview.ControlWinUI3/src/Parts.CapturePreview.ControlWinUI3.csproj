@@ -43,6 +43,10 @@
     <!-- 複合コントロールを構成する内包コントロール -->
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\Marquee\src\EsUtil.Ui.WinUI3.Marquee.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\Loupe\src\EsUtil.Ui.WinUI3.Loupe.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\ZoomView\src\EsUtil.Ui.WinUI3.ZoomView.csproj" />
+    <!-- 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\SelectionOverlay\src\EsUtil.Ui.WinUI3.SelectionOverlay.csproj" />
   </ItemGroup>
 
   <ItemGroup>

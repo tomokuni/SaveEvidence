@@ -171,6 +171,14 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.selectionoverlay.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
@@ -206,6 +214,12 @@
         }
       },
       "esutil.feature.thumbnail.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Platform.Core": "[0.15.0, )"
@@ -261,6 +275,19 @@
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
         }
       },
+      "esutil.ui.mewui.selectionoverlay": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )"
+        }
+      },
       "esutil.ui.mewui.styledtext": {
         "type": "Project",
         "dependencies": {
@@ -289,14 +316,26 @@
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
         }
       },
+      "esutil.ui.mewui.zoomview": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
       "parts.capturepreview.controlmewui": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.23.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.SelectionOverlay": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.ZoomView": "[0.15.0, )",
           "Parts.CapturePreview.Core": "[0.11.1, )"
         }
       },
@@ -305,6 +344,7 @@
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },

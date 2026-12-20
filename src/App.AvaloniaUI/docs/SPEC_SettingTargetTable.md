@@ -72,6 +72,7 @@ SelectionOverlayControl（_selectionOverlay）
   1. `CaptureOverlayWindow.SelectionOverlay`：画面キャプチャ（領域選択）用
   2. `CropViewControl._selectionOverlay`：プレビュー Crop（切出し）用
 - 両者は独立したインスタンスで、異なる座標系・モードで動作します（画面キャプチャ = 仮想スクリーンピクセル / Crop = 元画像ピクセル）。
+- `SelectionOverlayControl` とそのコア型（`SelectionOverlayOptions` / `SelectionOverlayMode` 等）は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` / `EsUtil.Feature.SelectionOverlay.Core` が提供します（本リポジトリは所有しません）。
 
 ### 2.2 各コントロールが公開する外観プロパティ
 

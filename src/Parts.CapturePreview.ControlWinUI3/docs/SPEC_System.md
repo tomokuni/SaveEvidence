@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinUI3 システム仕様書
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. システム概要](#1-システム概要)
@@ -101,7 +103,8 @@ flowchart LR
 
 | 参照先 | 用途 |
 | --- | --- |
-| `Parts.CapturePreview.Core` | 撮影・切り出し・選択・ズームの規則、設定型、ログ定義、提示の写像 |
+| `Parts.CapturePreview.Core` | 撮影・切り出し・選択の規則、設定型、ログ定義、提示の写像。 画像ビューポートの規則は EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する |
+| `EsUtil.Ui.WinUI3.ZoomView` | 画像ビューポート（`ZoomViewControl`） |
 | `EsUtil.Ui.WinUI3.Interop` | コア型 ⇔ WinUI 3 の型の変換、DIP の換算、画像の表示ビュー、実効倍率の解決 |
 | `EsUtil.Platform.Core` | コアの値型、画像型、Win32 のサービス（画面キャプチャ・要素検出・ウィンドウ操作） |
 | `EsUtil.Ui.WinUI3.Interop` | 描画リストの要素への反映、Composition の画像表示、テキストの実寸測定 |

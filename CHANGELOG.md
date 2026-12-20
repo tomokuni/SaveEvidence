@@ -11,6 +11,8 @@
 
 ### 変更
 
+- **領域選択の複合コントロール（`SelectionOverlayControl`）を EsUtil の `EsUtil.Feature.SelectionOverlay.Core` と 4 UI の `EsUtil.Ui.<UI>.SelectionOverlay` へ移しました**。 本リポジトリの `Parts.CapturePreview.Core`（設定の型・状態・破線の幾何・ラベルの配置）と `Parts.CapturePreview.Control<UI>` にあった実装とテストは削除し、各 UI のホストと `CropViewControl` は EsUtil のコントロールとコア型を使うようになりました（動作は変わりません。 設定（`CaptureSettings`）→ `SelectionOverlayOptions` の写像 `SelectionOverlayOptionsMapper` と色の写像 `CapturePaintMapper` は本リポジトリに残ります）。
+- **ズーム・パン可能な画像ビューポート（`ZoomView`）を EsUtil の `EsUtil.Feature.ZoomView.Core` と 4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）へ移しました**。 本リポジトリの `Parts.CapturePreview.Core` / `Parts.CapturePreview.Control<UI>` にあった実装とテストは削除し、切り出しビュー（`CropViewControl`）は EsUtil のコントロールを内包するようになりました（動作は変わりません）。
 - **サムネイル生成のスケジューラと代替画像を EsUtil の `EsUtil.Feature.Thumbnail`（`ThumbnailScheduler` / `ThumbnailPriority` / `ThumbnailPlaceholder`）へ移しました**。 `App.Core` の `internal` 型とそのテストを削除し、4 つの UI 版は EsUtil の公開型を使います（動作は変わりません）。
 - **Windows シェル操作のネイティブ宣言（ごみ箱への移動・既知フォルダの取得・ファイルを開くダイアログ）を EsUtil の `EsUtil.Platform.Core.Native.Win`（`WinRecycleBin` / `WinKnownFolder` / `WinFileDialog`）へ移しました**。 本リポジトリの独自のネイティブ ラッパーは削除し、使わなくなった `AllowUnsafeBlocks` も外しました（動作は変わりません）。
 - **SVG アイコンの外接矩形を枠いっぱいへ広げる変換を EsUtil の `SvgPathFitMath.Resolve` へ移しました**。 本リポジトリの `IconFit` は削除し、AvaloniaUI 版・WinForms 版のアイコン描画は同じ規則を EsUtil から使います（見た目は変わりません）。

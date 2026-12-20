@@ -9,7 +9,9 @@ using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Ui.AvaloniaUI.Loupe;
+using EsUtil.Ui.AvaloniaUI.SelectionOverlay;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
@@ -59,8 +61,8 @@ public class CropViewControlTests
         var display = EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Blue);
         var view = new CropViewControl { Source = display };
 
-        Assert.Same(display.GetEsBitmap(), view.SelectionOverlay.Loupe.Source);
-        Assert.Same(display, view.SelectionOverlay.Loupe.DisplaySource);
+        Assert.Same(display.GetEsBitmap(), GetLoupe(view.SelectionOverlay).Source);
+        Assert.Same(display, GetLoupe(view.SelectionOverlay).DisplaySource);
     }
 
     /// <summary>ルーペの拡大元と表示用の射影を明示的に設定・解除できることを検証する。</summary>
@@ -72,14 +74,14 @@ public class CropViewControlTests
 
         view.SetLoupeSource(display.GetEsBitmap(), display);
 
-        Assert.Same(display.GetEsBitmap(), view.SelectionOverlay.Loupe.Source);
-        Assert.Same(display, view.SelectionOverlay.Loupe.DisplaySource);
+        Assert.Same(display.GetEsBitmap(), GetLoupe(view.SelectionOverlay).Source);
+        Assert.Same(display, GetLoupe(view.SelectionOverlay).DisplaySource);
 
         // 解除すると拡大元と表示用の射影の両方が外れる（片方だけ残さない）
         view.ClearLoupe();
 
-        Assert.Null(view.SelectionOverlay.Loupe.Source);
-        Assert.Null(view.SelectionOverlay.Loupe.DisplaySource);
+        Assert.Null(GetLoupe(view.SelectionOverlay).Source);
+        Assert.Null(GetLoupe(view.SelectionOverlay).DisplaySource);
     }
 
     [Fact]
@@ -441,4 +443,14 @@ public class CropViewControlTests
         Assert.True(view.HasSelection, "切り出しのドラッグが選択オーバーレイへ届いていない（ヒットテストの欠落）");
         window.Close();
     }
+
+
+    /// <summary>SelectionOverlayControl が内包するルーペ コントロールを取得する（テスト用の内部アクセサ）。</summary>
+    /// <param name="overlay">選択オーバーレイ。</param>
+    /// <returns>内包するルーペ コントロール。</returns>
+    /// <remarks>内包コントロールの取得は内部 API のため、別アセンブリのテストからはリフレクションで参照する。</remarks>
+    private static LoupeControl GetLoupe(SelectionOverlayControl overlay)
+        => (LoupeControl)typeof(SelectionOverlayControl)
+            .GetProperty("Loupe", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(overlay)!;
 }

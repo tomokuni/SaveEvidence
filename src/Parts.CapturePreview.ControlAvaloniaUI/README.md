@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlAvaloniaUI
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. 概要](#1-概要)
@@ -31,7 +33,7 @@
 
 画面キャプチャ（全画面 / ウィンドウ選択 / 範囲選択）と切出し（Crop）を提供する Avalonia UI ライブラリです。 **Facade パターン**の単一エントリポイント `CaptureSessionControl` から利用します。
 
-本アセンブリは、セッションの Facade に加えて 2 つの公開複合コントロール（`CropViewControl`（切り出しビュー）と `SelectionOverlayControl`（領域選択））を同一アセンブリ内に収録します。 `CropViewControl` は画像ビューポート `ZoomViewControl`（[7.3](#73-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します（[7. 収録コントロール](#7-収録コントロール)）。
+本アセンブリは、セッションの Facade に加えて 公開複合コントロール `CropViewControl`（切り出しビュー）を収録します。 領域選択の複合コントロール `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。 `CropViewControl` は画像ビューポート `ZoomViewControl`（[7.3](#73-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します（[7. 収録コントロール](#7-収録コントロール)）。
 
 ## 2. 機能一覧
 
@@ -170,7 +172,7 @@ capture.Dispose();  // リソース解放（以降の操作は ObjectDisposedExc
 
 ## 7. 収録コントロール
 
-本アセンブリは、セッションの Facade に加えて 2 つの公開複合コントロールと、切り出しビューが内包する画像ビューポートを収録します。 いずれも UI 非依存の共通規則を `Parts.CapturePreview.Core` に置き、Avalonia 固有の描画・入力・配置だけを持ちます。
+本アセンブリは、セッションの Facade に加えて公開複合コントロール `CropViewControl` と、切り出しビューが内包する画像ビューポートを収録します。 領域選択の複合コントロール `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。 いずれも UI 非依存の共通規則を `Parts.CapturePreview.Core` に置き、Avalonia 固有の描画・入力・配置だけを持ちます。
 
 ### 7.1 CropViewControl（切り出しビュー）
 
@@ -201,7 +203,7 @@ capture.Dispose();  // リソース解放（以降の操作は ObjectDisposedExc
 
 ### 7.3 ZoomViewControl（切り出しビューの画像ビューポート）
 
-画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CropViewControl` が内包する内部部品**であり、独立した汎用コントロールではなく切り出しビューの表示を成立させるために存在します（`CropViewControl` が `Source` / `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` 等を委譲し、ホストは通常 `CropViewControl` 経由で利用します）。 判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー）は UI 非依存コア `Parts.CapturePreview.Core` の `ZoomViewSession` が単一所有します。
+画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CropViewControl` が内包する内部部品**であり、独立した汎用コントロールではなく切り出しビューの表示を成立させるために存在します（`CropViewControl` が `Source` / `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` 等を委譲し、ホストは通常 `CropViewControl` 経由で利用します）。 判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有します。
 
 - **ズーム遷移**: ⊖⊕ の 23 段階（10, 12, 15, 20, 25, 33, 40, 50, 62, 75, 80, 90, 100, 110, 125, 150, 200, 250, 300, 350, 400, 450, 500）/ Ctrl+ホイールの ×1.1・÷1.1 連続遷移（現在値を基準に四捨五入し、10〜500% へクランプ）
 - **Fit 表示**: ビューポートに収まる Uniform 倍率（アスペクト比維持）。 実効倍率は `min(ビューポート幅 ÷ 画像幅, ビューポート高さ ÷ 画像高さ) × 100` で計算し、リサイズに追従する。 段階遷移の際に Fit 実効倍率が間に挟まる場合はそれを経由する
@@ -230,14 +232,15 @@ capture.Dispose();  // リソース解放（以降の操作は ObjectDisposedExc
 
 | 参照先 | 利用機能 |
 | --- | --- |
-| `Parts.CapturePreview.Core` | 両 UI 共通の規則（`CaptureSettings` / `CaptureResult` / `CaptureSettingsMerge` / `SelectionOverlayOptionsMapper` / `CropBoundsMath` / `CropClipMath` / `CaptureImageHolder` / `CaptureVirtualScreen` / `CaptureHighlightSession` / `CaptureKeyActions` / `CaptureClickSelection` / `CaptureLabelTexts` / `CropLabelTexts` / `CaptureTypeTraits` / `MonitorScalingMath` / `CaptureSessionSlot` / `CaptureOwnerScope` / `OverlayRect` / `OverlayLineStyle` / `SelectionOverlayMode` / `SelectionOverlayOptions` / ログ定義）と、切り出しビューの画像ビューポートの状態と判断（`ZoomViewSession` / `ZoomOptions` / `ZoomState` / `ZoomViewAppearance` / `CapturePreviewLogMessage`）。 さらに `Presentation/` に設定 → 外観の写像（`CapturePaintMapper`）・子コントロールへ適用する値の解決（`SelectionOverlayChildValues`）・付加情報ラベルの配置（`SelectionOverlayLabelRenderer`）を持つ。 UI 非依存 |
+| `Parts.CapturePreview.Core` | 両 UI 共通の規則（`CaptureSettings` / `CaptureResult` / `CaptureSettingsMerge` / `SelectionOverlayOptionsMapper` / `CropBoundsMath` / `CropClipMath` / `CaptureImageHolder` / `CaptureVirtualScreen` / `CaptureHighlightSession` / `CaptureKeyActions` / `CaptureClickSelection` / `CaptureLabelTexts` / `CropLabelTexts` / `CaptureTypeTraits` / `MonitorScalingMath` / `CaptureSessionSlot` / `CaptureOwnerScope` / `OverlayRect` / `OverlayLineStyle` / `SelectionOverlayMode` / `SelectionOverlayOptions` / ログ定義）。 さらに `Presentation/` に設定 → 外観の写像（`CapturePaintMapper`）・子コントロールへ適用する値の解決（`SelectionOverlayChildValues`）・付加情報ラベルの配置（`SelectionOverlayLabelRenderer`）を持つ。 UI 非依存 |
+| `EsUtil.Feature.ZoomView.Core` | 画像ビューポートの状態と判断（`ZoomViewSession` / `ZoomOptions` / `ZoomState` / `ZoomViewAppearance` / `ZoomViewLogMessage`）。 UI 非依存 |
 | `EsUtil.Ui.AvaloniaUI.Interop` | サービス生成 / `ScreenConverter` / 色の相互変換（`ColorAvaloniaInterop`）。 抽象（`ICaptureService` / `IWindowService` / `IElementFinder`）は `EsUtil.Platform.Core.Native`（既定実装は `Native.Win`）、`ICoordTransform` / `CoordTransform` は `EsUtil.Platform.Core` |
 | `EsUtil.Ui.AvaloniaUI.Marquee` | `MarqueeControl`（選択矩形と、その外側に描く装飾（暗転マスク・外枠・ハイライト）） |
 | `EsUtil.Ui.AvaloniaUI.Loupe` | `LoupeControl`（拡大鏡）/ `LoupeRenderedEventArgs` |
 | `EsUtil.Feature.Marquee.Core` | `MarqueeAppearance`（描画にだけ必要な外観）と `MarqueeOptions`（内包コントロール（`EsUtil.Ui.AvaloniaUI.Marquee`）の推移的依存） |
 | `EsUtil.Feature.Loupe.Core` | `LoupeAppearance` / ルーペの配置計算（内包コントロールの推移的依存） |
 
-`CropViewControl` / `SelectionOverlayControl` は本アセンブリが公開する複合コントロールです（別プロジェクトではありません）。 `ZoomViewControl` は `CropViewControl` が内包する画像ビューポートです（独立した汎用コントロールとしてではなく、切り出しビューの内部部品として収録します）。 撮影セッション（`CaptureSessionControl` / `CaptureOverlaySession` / `CaptureOverlayWindow`）は内包コントロール（`MarqueeControl` / `LoupeControl`）を直接参照しません（窓口は `SelectionOverlayControl` のみ。 公開型のカプセル化）。
+`CropViewControl` は本アセンブリが公開する複合コントロールです。 `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。 `ZoomViewControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.ZoomView` が提供するコントロールで、`CropViewControl` が内包する画像ビューポートです。 撮影セッション（`CaptureSessionControl` / `CaptureOverlaySession` / `CaptureOverlayWindow`）は内包コントロール（`MarqueeControl` / `LoupeControl`）を直接参照しません（窓口は `SelectionOverlayControl` のみ。 公開型のカプセル化）。
 
 ## 9. ドキュメント
 
@@ -253,8 +256,6 @@ Parts.CapturePreview.ControlAvaloniaUI/
 │   ├── Crop/                       # 切り出しビュー（画像ビューポート + 矩形オーバーレイ + 強調オーバーレイ）
 │   │   ├── CropViewControl.cs      # 公開複合コントロール
 │   │   └── CropViewImage.cs        # 画像の表示アダプタ（internal）
-│   ├── SelectionOverlay/           # 領域選択（暗転マスク + 選択矩形 + ルーペ）
-│   │   ├── SelectionOverlayControl.cs             # 公開複合コントロール
 │   │   ├── SelectionConfirmedEventArgs.cs         # 確定要求のイベント引数（公開クラス）
 │   │   └── LoupePositionEventArgs.cs              # ルーペ位置のイベント引数（公開クラス）
 │   ├── Session/                    # セッション（Facade と撮影・切り出しの実装）
@@ -265,17 +266,14 @@ Parts.CapturePreview.ControlAvaloniaUI/
 │   │   ├── CaptureOverlayWindow.Capture.cs
 │   │   ├── CaptureOverlayWindow.Highlight.cs
 │   │   └── CropSession.cs                         # 切り出しセッション（internal）
-│   └── ZoomView/                   # 切り出しビューの画像ビューポート
-│       ├── ZoomViewControl.cs / ZoomableView.cs / ZoomChangedEventArgs.cs
 ├── sample/                       # サンプルアプリ（sample/README.md 参照）
 └── tests/                        # 単体テスト（セッション + 収録コントロール）
-    ├── Crop/ / SelectionOverlay/ / Session/ / ZoomView/
     └── AvaloniaHeadlessGroup.cs / TestAppBuilder.cs
 ```
 
 `CaptureType`（キャプチャ種別）は UI 非依存の共通基盤 `EsUtil.Platform.Core`（名前空間 `EsUtil.Platform.Core`）が提供します。 利用側は `using EsUtil.Platform.Core;` を追加してください。
 
-`CaptureSettings`（設定）と `CaptureResult`（結果）は UI 非依存の共通基盤 `Parts.CapturePreview.Core`（名前空間 `EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture`）が提供します（切り出し矩形の計算 `CropBoundsMath` は同プロジェクトの `EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop`）。 利用側はカテゴリごとの名前空間（`Capture` / `Crop` / `Overlay` / `SelectionOverlay` / `ZoomView`）を `using` してください。 **色は `System.Drawing.Color`** で指定します（従来の Avalonia の色型から変更）。
+`CaptureSettings`（設定）と `CaptureResult`（結果）は UI 非依存の共通基盤 `Parts.CapturePreview.Core`（名前空間 `EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture`）が提供します（切り出し矩形の計算 `CropBoundsMath` は同プロジェクトの `EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop`）。 利用側はカテゴリごとの名前空間（`Capture` / `Crop` / `Overlay` / `SelectionOverlay`）を `using` してください。 **色は `System.Drawing.Color`** で指定します（従来の Avalonia の色型から変更）。
 
 設定から描画にだけ必要な外観（`MarqueeAppearance` / `LoupeAppearance`）への写像は、両 UI が共有する `Parts.CapturePreview.Core`（`CapturePaintMapper`）が提供します。 利用側は `using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;` を追加してください。
 

@@ -134,7 +134,6 @@ App.WinForms/
     │   └── AppLog.cs             # ログ定義（接頭辞 [App.WinForms]・Serilog のファイル出力）
     ├── Services/
     │   ├── CaptureFlow.cs            # キャプチャの開始（多重起動の防止）
-    │   ├── ClipboardImageService.cs  # クリップボードとの画像の受け渡し
     │   ├── EditHistory.cs            # 編集履歴（戻す / やり直し）の実行
     │   ├── SettingsColorMath.cs      # 設定の色文字列 ⇔ 色
     │   └── SettingsJsonContext.cs    # 設定の JSON ソース生成（トリミング / Native AOT 対応）

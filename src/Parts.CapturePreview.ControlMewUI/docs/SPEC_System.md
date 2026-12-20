@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlMewUI システム仕様書
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. 概要](#1-概要)
@@ -62,7 +64,6 @@ EsUtil.Platform.Core（Es* 型 / サービス抽象）
 │  RunAsync(owner, services)                              │
 │    ├─ CaptureOwnerScope.Enter(...)   … 除外 + 退避      │
 │    ├─ ICaptureService.CaptureVirtualScreen … 全モニター │
-│    ├─ SelectionOverlayControl（暗転 + 選択 + ルーペ）    │
 │    ├─ SkiaImageView（撮影画像の描画。EsUtil.Ui.MewUI.Interop）    │
 │    ├─ CaptureSessionState（再入禁止・単一完了）           │
 │    ├─ onCaptured（完了の通知。オーナー再表示より前）      │
@@ -80,12 +81,11 @@ EsUtil.Platform.Core（Es* 型 / サービス抽象）
 ┌────────────────────────────────────────────────────────┐
 │ 収録する複合コントロール（公開。独立しても利用できる）      │
 │  ├─ CropViewControl（ZoomViewControl + 領域選択 + 矩形）  │
-│  └─ SelectionOverlayControl（暗転 + 選択 + ルーペ）        │
 └────────────────────────────────────────────────────────┘
 ┌────────────────────────────────────────────────────────┐
 │ 切り出しビューが内包する画像ビューポート（内部部品）        │
 │  └─ ZoomViewControl（拡大・パン・Fit。Skia キャンバスへ描画）│
-│       └─ ZoomViewSession（状態と判断。Parts.CapturePreview.Core）│
+│       └─ ZoomViewSession（状態と判断。EsUtil.Feature.ZoomView.Core）│
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -192,7 +192,7 @@ classDiagram
 
 | 種別 | 依存先 |
 | --- | --- |
-| プロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.MewUI.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Marquee` / `EsUtil.Ui.MewUI.Loupe` |
+| プロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Feature.ZoomView.Core` / `EsUtil.Ui.MewUI.ZoomView` / `EsUtil.Ui.MewUI.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Marquee` / `EsUtil.Ui.MewUI.Loupe` |
 | パッケージ | `Aprillz.MewUI.*`（バージョン固定） |
 
 - **上位（アプリのコア・アプリ）を参照しません**（参照するとライブラリとして成立しないため）。
@@ -244,7 +244,7 @@ sequenceDiagram
 - **ちらつき対策の待機量は本 UI の実測値**: 画面外で待つフレーム数（`FramesBeforePlace`）・画面内へ移してからオーナーを退避するまでのフレーム数（`FramesBeforeHideOwner`）・オーナーの再描画待ち（`OwnerPaintFrames`）は実測に基づく MewUI 固有の実装値である（外観の設定値ではない）。 画面外へ退避する座標は全 UI 共通のためコア（`CaptureTiming`）が単一所有する。 **画面内へ移す前のフレーム待ちの上限は短くする**（`s_revealFrameTimeout` = 60 ms）: 画面外では合成が走らないことがあり、その場合は待っても画像は描かれないまま「アプリが消えてから暗転が掛かるまで」の間だけが伸び、ちらつきとして見える。
 - **選択の破棄は画像の差し替え時だけ行う**: ズーム・パンでは対象座標（元画像ピクセル）が変わらないため、選択矩形は維持する（座標変換ポートの更新のみ）。 画像の差し替えでは座標系が変わるため選択を破棄する。
 - **複合コントロールも同じアセンブリに収録する**: セッション（Facade）・切り出しビュー（`CropViewControl`）・領域選択（`SelectionOverlayControl`）は、同じ設定型（`CaptureSettings` → `SelectionOverlayOptions`）と外観写像（`Parts.CapturePreview.Core`）を共有し、後 2 者は同じ内包コントロール（`ZoomViewControl` / `MarqueeControl` / `LoupeControl`）を使う。 別アセンブリに分けると参照とバージョンの整合が増えるため 1 つにまとめる。 型は `public` のまま維持し、ホストは独立したコントロールとしても利用できる。
-- **画像ビューポートは切り出しビューが内包し、状態と判断はコアが単一所有する**: `CropViewControl` は `ZoomViewControl` を内包し、ズーム操作・座標変換を委譲する。 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは `Parts.CapturePreview.Core` の `ZoomViewSession` が単一所有し、MewUI 実装は入力の変換・効果の適用・Skia への描画・通知の転送だけを担う（Avalonia 版と同一のコアを共有するため、ズーム挙動と設定が両 UI で一致する）。
+- **画像ビューポートは切り出しビューが内包し、状態と判断はコアが単一所有する**: `CropViewControl` は `ZoomViewControl` を内包し、ズーム操作・座標変換を委譲する。 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、MewUI 実装は入力の変換・効果の適用・Skia への描画・通知の転送だけを担う（Avalonia 版と同一のコアを共有するため、ズーム挙動と設定が両 UI で一致する）。
 - **切り出しビューは画像ビューポートと矩形オーバーレイを重ねる**: 画像の描画と入力は下の画像ビューポートが担い、矩形は上の透明なオーバーレイが担う。 1 つのキャンバスに統合すると、画像ビューポートの内部状態へ矩形オーバーレイが依存する。 矩形のダッシュ長・太さの下限・負サイズのクランプはコア（`OverlayLineDash` / `OverlayRectLayout`）が単一所有し、UI はコアの描画入力を描画先へ写すだけにする。
 - **領域選択は配線を内側で完結させる**: 選択の変更・開始・キャンセルを暗転マスクへ同期し、ルーペの中心（**実カーソルから取り直した位置を優先する**。 ポインター移動イベントの座標は入力へ積まれた分だけ古い）を更新する配線は `SelectionOverlayControl` が持つ。 `CropViewControl` は領域選択を内包し、切り出しセッションが必要とする面（選択の設定・座標変換・ルーペソース・確定要求・再描画の要求）を委譲先として公開する（ホストは内包コントロールの型を操作しない）。
 

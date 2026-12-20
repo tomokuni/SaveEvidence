@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinUI3 API リファレンス
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 画面キャプチャの撮影スタックを WinUI 3 で提供する公開 API の仕様です。
 本プロジェクトの公開 API は `Session.CaptureSessionControl`（Facade）と、それが操作するコントロールです。
 
@@ -21,8 +23,8 @@
 | --- | --- | --- |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CaptureSessionControl` | 公開 |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `CropViewControl` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView` | `ZoomViewControl` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView` | `ZoomChangedEventArgs` | 公開 |
+| `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomViewControl` | 公開 |
+| `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomChangedEventArgs` | 公開 |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionOverlayControl` | 公開 |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionConfirmedEventArgs` | 公開 |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `LoupePositionEventArgs` | 公開 |
@@ -33,7 +35,7 @@
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `MonitorDpi`（内部・モニターの DPI 照会） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `RectOverlayCanvas`（内部・矩形オーバーレイ） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `CropSkiaRenderer`（内部・描画） | 単体テストのみ |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView` | `ZoomSkiaRenderer`（内部・描画） | 単体テストのみ |
+| `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomScrollBarShapes`（内部・描画） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionOverlaySkiaRenderer`（内部・描画） | 単体テストのみ |
 
 前提条件（座標系・単位）:
@@ -186,7 +188,7 @@
 | --- | --- |
 | `CropSkiaRenderer` | オーバーレイ矩形の描画入力（配置・太さ・破線・色）を Skia のキャンバスへ写す |
 | `SelectionOverlaySkiaRenderer` | 選択矩形の破線オーバーレイを Skia のキャンバスへ写す |
-| `ZoomSkiaRenderer` | ズーム画像をセッションが確定した矩形へ 1 回で描く |
+| `ZoomScrollBarShapes` | スクロールバーの描画リストを組み立てる |
 | `RectOverlayCanvas` | 外部提供矩形をビューポート座標へ変換して重ねる（入力は下へ通す） |
 | `CaptureOverlay` | 撮影の 1 セッション（ウィンドウの表示・入力の受付・切り出し） |
 | `CropSession` | 切り出しのライフサイクル（確定・キャンセル・ホストの非アクティブ化） |

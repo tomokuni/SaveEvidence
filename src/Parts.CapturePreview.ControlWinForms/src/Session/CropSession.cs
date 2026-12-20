@@ -10,7 +10,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.SelectionOverlay;
+using EsUtil.Ui.WinForms.SelectionOverlay;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

@@ -76,7 +76,7 @@ graph TD
     CapturePage --> CaptureSessionControl
     CapturePage --> CaptureFlow
     CapturePage --> EditHistory
-    CapturePage --> CaptureClipboard
+    CapturePage --> WinClipboardImage
     MainWindow --> GlobalHotKeyRegistration
     MainWindow --> WindowPlacementStore
     FolderViewPage --> ThumbnailScheduler
@@ -112,7 +112,6 @@ src/App.WinUI3/src/
 │   ├── CaptureFlow.cs                  撮影の開始（多重起動の防止）
 │   ├── EditHistory.cs                  編集履歴（戻す / やり直し）の実行
 │   ├── AppJsonContext.cs               設定の JSON ソース生成コンテキスト
-│   ├── CaptureClipboard.cs             クリップボードとの画像の受け渡し
 │   ├── GlobalHotKeyRegistration.cs     グローバル ホットキーの登録と配信
 │   ├── WindowPlacementStore.cs         ウィンドウ配置の保存と復元
 │   ├── ThumbnailBackground.cs          背景生成の共通処理（代替画像・UI スレッド反映）
@@ -149,7 +148,7 @@ src/App.WinUI3/src/
 | `EditHistory` | 編集履歴（戻す / やり直し）の実行 |
 | `ColorSelectorControl` | 設定画面の色選択（EsUtil.Ui.WinUI3.ColorSelector）。 色名・16 進の入力、一覧、ピッカー、検証を持つ |
 | `AppJsonContext` | 設定の JSON ソース生成コンテキスト |
-| `CaptureClipboard` | クリップボードとの画像の受け渡し（PNG として授受する） |
+| `WinClipboardImage`（`EsUtil.Platform.Core`） | クリップボードとの画像の受け渡し（`CF_DIB`。 EsUtil の `WinClipboardImage` を使う） |
 | `GlobalHotKeyRegistration` | グローバル ホットキーの登録・解除と押下の配信 |
 | `WindowPlacementStore` | ウィンドウの位置・サイズ・表示状態の保存と復元 |
 | `ThumbnailBackground` | 背景のサムネイル生成の共通処理（代替画像・UI スレッドへの反映）。 ディスパッチャ キューはウィンドウの生成より前に設定し、**それ以前に届いた反映は保留して設定時に流す**（背景スレッドのまま UI を触ると例外になる） |
@@ -323,7 +322,7 @@ stateDiagram-v2
 | グローバル ホットキーの登録（`GlobalHotKeyRegistration`） | OS のホットキー登録とウィンドウ プロシージャの差し替えを要するため。 代替: 実機でホットキーの押下を確認する |
 | ウィンドウ配置の保存・復元（`WindowPlacementStore`） | `AppWindow` を要するため。 代替: 実機で位置・サイズを変えて再起動し、配置が復元されることを確認する |
 | 色の入力と表示（`SettingsPage` の色ピッカー） | XAML の型を生成できないため。 代替: 設定ファイルの値の往復をテストで確認する |
-| クリップボードの実操作（`CaptureClipboard`） | クリップボードは OS の共有資源であり、テストの並列実行と干渉するため。 代替: エンコード / デコードの経路は他のテストと同じ画像 API を使う |
+| クリップボードの実操作（`WinClipboardImage`） | クリップボードは OS の共有資源であり、テストの並列実行と干渉するため。 代替: エンコード / デコードの経路は他のテストと同じ画像 API を使う |
 | アイコンのラスタライズ（`IconLoader`） | `WriteableBitmap` を要するため。 代替: SVG のパス抽出と画像生成の規則（縮小・色）はコードで確認する |
 
 ### 10.1 テストの分担（コアが提供する型）

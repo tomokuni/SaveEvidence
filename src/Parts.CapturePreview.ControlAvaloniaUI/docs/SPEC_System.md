@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlAvaloniaUI システム仕様書
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. システム概要](#1-システム概要)
@@ -21,7 +23,7 @@
   - [6.7 SelectionOverlayControl](#67-selectionoverlaycontrol)
   - [6.8 ZoomViewControl（切り出しビューの画像ビューポート）](#68-zoomviewcontrol切り出しビューの画像ビューポート)
   - [6.9 ZoomableView](#69-zoomableview)
-  - [6.10 Parts.CapturePreview.Core の画像ビューポートの型（UI 非依存）](#610-partscapturepreviewcore-の画像ビューポートの型ui-非依存)
+  - [6.10 EsUtil の画像ビューポートの型（UI 非依存）](#610-esutil-の画像ビューポートの型ui-非依存)
 - [7. 依存ルール](#7-依存ルール)
 - [8. ライフサイクル](#8-ライフサイクル)
 - [9. ログ](#9-ログ)
@@ -36,7 +38,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 
 本プロジェクト（Parts.CapturePreview.ControlAvaloniaUI）は、このシステムのうち**画面キャプチャ（ScreenSelect / WindowSelect / AreaSelect）と切出し（Crop）のセッション統括**を担います。 上位 AP（app）へは Task ベースの公開 Facade（`CaptureSessionControl`）を提供し、内部でオーバーレイ（`CaptureOverlayWindow`）と複合コントロール（`SelectionOverlayControl`）を組み立てて実行します。
 
-本アセンブリは、セッションの Facade に加えて 2 つの公開複合コントロール（画像表示 + 領域選択の `CropViewControl` と、領域選択の `SelectionOverlayControl`）を同一アセンブリ内に収録します。 `CropViewControl` は画像ビューポート（`ZoomViewControl` / `ZoomableView`）を内包し、その状態と判断は UI 非依存の `Parts.CapturePreview.Core`（`ZoomViewSession`）が単一所有します。
+本アセンブリは、セッションの Facade に加えて 公開複合コントロール `CropViewControl`（画像表示 + 領域選択）を収録します。 領域選択の複合コントロール `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。 `CropViewControl` は画像ビューポート（`ZoomViewControl` / `ZoomableView`）を内包し、その状態と判断は UI 非依存の `EsUtil.Feature.ZoomView.Core`（`ZoomViewSession`）が単一所有します。
 
 ## 2. 技術スタック
 
@@ -52,7 +54,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **テスト** | xUnit v3 の 4 系 / Microsoft Testing Platform / Avalonia.Headless |
 | **依存プロジェクト** | Parts.CapturePreview.Core（撮影セッション・切り出しビュー・領域選択・画像ビューポートの状態と判断、設定 → 外観の写像）/ EsUtil.Ui.AvaloniaUI.Marquee / EsUtil.Ui.AvaloniaUI.Loupe（内包コントロール）/ EsUtil.Ui.AvaloniaUI.Interop（ScreenConverter）/ EsUtil.Platform.Core（抽象・値型／Win32 実装は `Native` 配下） |
 
-撮影セッション（`CaptureSessionControl` / `CaptureOverlaySession` / `CaptureOverlayWindow`）は内包コントロール（MarqueeControl / LoupeControl）を直接参照しません（窓口は `SelectionOverlayControl` のみ。 公開型のカプセル化）。 内包コントロールを参照するのは同一アセンブリ内の複合コントロールだけです。
+撮影セッション（`CaptureSessionControl` / `CaptureOverlaySession` / `CaptureOverlayWindow`）は内包コントロール（MarqueeControl / LoupeControl）を直接参照しません（窓口は `SelectionOverlayControl` のみ。 公開型のカプセル化）。 内包コントロールを参照するのは複合コントロール（本アセンブリの `CropViewControl` と EsUtil の `SelectionOverlayControl`）だけです。
 
 ## 3. アーキテクチャ
 
@@ -194,7 +196,7 @@ flowchart TB
   - 確定 → 論理 Rect（`CropBoundsMath.ComputeCropBounds` で区間の流儀に従い終点のピクセルを加算） / キャンセル → 0x0 の空矩形を返却（いずれもコア型 `EsRectInt`）
   - サイズラベルの文言生成（`CropLabelTexts` に委譲）
 - **可視性**: internal
-- **依存**: CropViewControl / SelectionOverlayControl（同一アセンブリ。 `SelectionOverlayControl` / `SelectionOverlayOptions`）/ EsUtil.Platform.Core（`Native.ICursorOverrideGuard` / ICoordTransform / CoordTransform）/ CropBoundsMath / CropLabelTexts
+- **依存**: CropViewControl / SelectionOverlayControl（EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`。 `SelectionOverlayControl` / `SelectionOverlayOptions`）/ EsUtil.Platform.Core（`Native.ICursorOverrideGuard` / ICoordTransform / CoordTransform）/ CropBoundsMath / CropLabelTexts
 
 ### 6.4 CaptureOverlayWindow
 
@@ -233,7 +235,7 @@ flowchart TB
   - クリック確定 → キャプチャ実行 → 結果コールバック（ウィンドウは閉じない。 オーナーの復帰後にセッションが閉じる）
   - 非アクティブ化 / Close → キャンセル（非アクティブ化・Escape はウィンドウを閉じず、セッションが復帰後に閉じる）
 - **可視性**: internal（クラス。 コンストラクタ等のシグネチャは public）
-- **依存**: SelectionOverlayControl（同一アセンブリ。 `SelectionOverlayControl` / `SelectionOverlayMode`）/ EsUtil.Ui.AvaloniaUI.Interop（ScreenConverter）/ EsUtil.Platform.Core（`Native.ICaptureService` / `Native.IWindowService` / `Native.IElementFinder`）/ CaptureTypeTraits / CropClipMath / CaptureImageHolder / CaptureVirtualScreen / MonitorScalingMath / CaptureClipCache / CaptureHighlightSession / CaptureClickSelection / CaptureKeyActions / CaptureLabelTexts / CaptureTiming / CaptureSessionState / CapturePreviewLogMessage / CaptureResult
+- **依存**: SelectionOverlayControl（EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`。 `SelectionOverlayControl` / `SelectionOverlayMode`）/ EsUtil.Ui.AvaloniaUI.Interop（ScreenConverter）/ EsUtil.Platform.Core（`Native.ICaptureService` / `Native.IWindowService` / `Native.IElementFinder`）/ CaptureTypeTraits / CropClipMath / CaptureImageHolder / CaptureVirtualScreen / MonitorScalingMath / CaptureClipCache / CaptureHighlightSession / CaptureClickSelection / CaptureKeyActions / CaptureLabelTexts / CaptureTiming / CaptureSessionState / CapturePreviewLogMessage / CaptureResult
 
 ### 6.5 公開データ型
 
@@ -254,7 +256,7 @@ flowchart TB
   - `SourceToClient` / `ClientToSource`（対象 ↔ ビューポート。 画像表示矩形の原点基準）とコア確定値の描画先への写像
 - **公開メンバー**: `Source` / `Rects` / `SelectionMode` / `SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` / `Appearance` / `CenterAlign` / `ZoomPercent` / `CanZoomIn` / `CanZoomOut` / `HasSelection` / `SelectionSourceRect` / ラベルプロバイダ / `Logger` / DPI スケーリング、メソッド `ZoomIn` / `ZoomOut` / `ZoomFit` / `SetSelection` / `ClearSelection` / `SetSelectionOverlayVisible` / `SetCoordTransform` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `SetLoupeSource` / `ClearLoupe` / `NotifyViewportChanged` / `ImageRectViewport` / `SourceToClient` / `ClientToSource`、イベント `ConfirmRequested` / `CancelRequested` / `ZoomChanged` / `ViewportChanged`
 - **可視性**: public
-- **依存**: ZoomViewControl / SelectionOverlayControl（同一アセンブリ）/ Parts.CapturePreview.Core（`OverlayRect` / `OverlayRectLayout` / `OverlayRectFrame` / `OverlayRectRasterizer`）/ EsUtil.Ui.AvaloniaUI.Interop（色の相互変換）/ EsUtil.Platform.Core（画像型 / `ICoordTransform`）
+- **依存**: ZoomViewControl（EsUtil の `EsUtil.Ui.AvaloniaUI.ZoomView`）/ SelectionOverlayControl（EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`）/ Parts.CapturePreview.Core（`OverlayRect` / `OverlayRectLayout` / `OverlayRectFrame` / `OverlayRectRasterizer`）/ EsUtil.Ui.AvaloniaUI.Interop（色の相互変換）/ EsUtil.Platform.Core（画像型 / `ICoordTransform`）
 - **備考**: 画像表示・領域選択の状態と判断は内包コントロールとそのコアが単一所有し、本コントロールは配置・転送・写像のみを担う（自身は判断を持たない）
 
 ### 6.7 SelectionOverlayControl
@@ -282,7 +284,7 @@ flowchart TB
 - **非公開メンバー**: `Session`（内部ビューポートが所有するセッションへの参照）/ `ZoomableView`（内包するビューポート）/ `OnSessionNotified`（通知の転送）
 - **公開 API の詳細**: [`SPEC_API.md`](SPEC_API.md) の 5.7 を参照
 - **可視性**: public（`CropViewControl` からは内部部品として扱う）
-- **依存**: `Parts.CapturePreview.Core`（`ZoomViewSession` / `ZoomOptions` / `ZoomNotice` / `ZoomState`）/ EsUtil.Ui.AvaloniaUI.Interop（コア型の相互変換）
+- **依存**: EsUtil の `EsUtil.Feature.ZoomView.Core`（`ZoomViewSession` / `ZoomOptions` / `ZoomNotice` / `ZoomState`）と `EsUtil.Ui.AvaloniaUI.ZoomView`（本体）/ EsUtil.Ui.AvaloniaUI.Interop（コア型の相互変換）
 - **状態と判断の所有者**: `ZoomViewSession`（コア）。 本コントロールは値の委譲と通知の転送のみを行う
 
 ### 6.9 ZoomableView
@@ -291,11 +293,11 @@ flowchart TB
 - **責務**: ScrollViewer 不使用のパン・ズームビューポート。 入力（ポインター・ホイール）をコア型へ変換してセッションへ渡し、返された効果（再描画・ポインタキャプチャ）を適用する。 セッションの値（表示サイズ・原点・オフセット・スクロール可否）を `Image` のレイアウト・`RenderTransform`・標準 `ScrollBar` へ写す。 ビューポートのサイズ（`Bounds`）の所有者であり、変更時にセッションへ通知する
 - **内部実装の詳細**: ScrollViewer を使用せず、RenderTransform ベースで配置する（レイアウトによるオフセット上書きが原理的に発生しない）。 描画位置 = 実効スケール × (コンテンツ座標 − オフセット) であり、値（スケール・オフセット・中央寄せ補正）はコアが確定する。 見た目のスクロールバー太さは標準 `ScrollBar` 固有であり、コアの外観（`ZoomViewAppearance`）は参照しない
 - **可視性**: internal
-- **依存**: `Parts.CapturePreview.Core`（`ZoomViewSession` / `ZoomFeedback` / `ZoomNotice`）/ EsUtil.Ui.AvaloniaUI.Interop（相互変換）
+- **依存**: `EsUtil.Feature.ZoomView.Core`（`ZoomViewSession` / `ZoomFeedback` / `ZoomNotice`）/ EsUtil.Ui.AvaloniaUI.Interop（相互変換）
 
-### 6.10 Parts.CapturePreview.Core の画像ビューポートの型（UI 非依存）
+### 6.10 EsUtil の画像ビューポートの型（UI 非依存）
 
-すべて UI 非依存プロジェクト（名前空間 `EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView`）が提供する。
+すべて EsUtil の `EsUtil.Feature.ZoomView.Core`（名前空間 `EsUtil.Feature.ZoomView`）が提供する。
 
 | コンポーネント | 分類 | 責務 |
 | --- | --- | --- |
@@ -320,7 +322,7 @@ flowchart TB
 - 上位 AP への通知は Task 返却と `CaptureCompleted` イベント（同期型）の併用（Task が完了結果、イベントが画像変更の順序保証）。
 - 選択状態の同期は各コントロールの公開イベントのみ（ポーリングなし）。
 - 収録する複合コントロール（`CropViewControl` / `SelectionOverlayControl`）も同じ向きの依存に従う（複合コントロール → 内包コントロール / コア / 提示層）。 セッションから見た窓口は `SelectionOverlayControl` と `CropViewControl` であり、セッションが内包コントロール（Marquee / Loupe）を直接参照することはない。
-- 画像ビューポート（`ZoomViewControl`）は `CropViewControl` が内包し、`ZoomViewControl` → `ZoomableView` / `Parts.CapturePreview.Core` の一方向に従う。 セッション（`CropSession`）はビューポートを直接参照せず、`CropViewControl` の公開メソッド（`ClientToSource` / `SourceToClient`）に委譲する。
+- 画像ビューポート（`ZoomViewControl`）は `CropViewControl` が内包し、`ZoomViewControl` → `ZoomableView` / `EsUtil.Feature.ZoomView.Core` の一方向に従う。 セッション（`CropSession`）はビューポートを直接参照せず、`CropViewControl` の公開メソッド（`ClientToSource` / `SourceToClient`）に委譲する。
 
 ## 8. ライフサイクル
 
@@ -385,7 +387,7 @@ sequenceDiagram
 | `Debug` | `CapturePreviewLogMessage.LogCropCancelled` | Crop キャンセル（Esc・非アクティブ化・ウィンドウクローズ等） |
 | `Debug` | `CapturePreviewLogMessage.LogSettingApplied` | 設定の適用（変化時の 1 回のみ） |
 
-切り出しビューの画像ビューポート（`ZoomViewControl`）の操作ログは UI 非依存コア `Parts.CapturePreview.Core`（`CapturePreviewLogMessage`）が単一所有する（書式を両 UI で揃え、本 UI は定義を持たない）。 `ZoomViewControl.Logger` へ注入された `ILogger` へ出力する（未設定時は `NullLogger`）。
+切り出しビューの画像ビューポート（`ZoomViewControl`）の操作ログは EsUtil の `EsUtil.Feature.ZoomView.Core`（`ZoomViewLogMessage`）が単一所有する（書式を両 UI で揃え、本 UI は定義を持たない）。 `ZoomViewControl.Logger` へ注入された `ILogger` へ出力する（未設定時は `NullLogger`）。
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |

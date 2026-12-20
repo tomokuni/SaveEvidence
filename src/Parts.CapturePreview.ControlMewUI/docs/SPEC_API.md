@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlMewUI API リファレンス
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 MewUI 版の撮影セッションが提供する**公開 API** を記載します。 内部実装（描画手順・キャッシュ等）は記載しません。
 
 ## 目次 <!-- omit from toc -->
@@ -350,9 +352,9 @@ Facade は次のサービスをコンストラクタで生成し、撮影セッ�
 
 ### 7.1 役割
 
-画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CropViewControl` が内包する内部部品**であり、独立した汎用コントロールとしてではなく切り出しビューの表示を成立させるために存在します。 ホストは通常 `CropViewControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CropViewControl.ZoomView` で参照できるのは、重ねた要素の座標変換に必要となる場合のためです）。
+画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **EsUtil の `EsUtil.Ui.MewUI.ZoomView` が提供するコントロール**であり（本アセンブリは所有しない）、`CropViewControl` が内包します。 ホストは通常 `CropViewControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CropViewControl.ZoomView` で参照できるのは、重ねた要素の座標変換に必要となる場合のためです）。
 
-判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー・Fit 復帰）は UI 非依存コア `Parts.CapturePreview.Core` の `ZoomViewSession` が単一所有し、入力の変換・効果の適用・描画・通知の転送だけを担います。
+判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー・Fit 復帰）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、入力の変換・効果の適用・描画・通知の転送だけを担います。
 
 ### 7.2 ズーム遷移ルール
 

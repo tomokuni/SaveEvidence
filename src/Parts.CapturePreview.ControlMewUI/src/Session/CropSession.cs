@@ -11,7 +11,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.SelectionOverlay;
+using EsUtil.Ui.MewUI.SelectionOverlay;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

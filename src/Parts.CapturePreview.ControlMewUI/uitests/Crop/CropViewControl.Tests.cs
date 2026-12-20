@@ -1,9 +1,9 @@
 using Aprillz.MewUI;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
+using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.ZoomView;
+using EsUtil.Ui.MewUI.ZoomView;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
@@ -266,7 +266,7 @@ public class CropViewControlTests
         control.CenterAlign = false;
 
         Assert.False(control.CenterAlign);
-        Assert.False(control.ZoomView.CenterAlign);
+        Assert.False(control.ZoomView.IsCenterAlign);
     }
 
     /// <summary>子要素（ズームビュー・領域選択オーバーレイ・矩形オーバーレイ・強調オーバーレイ）が 4 つ配置されることを検証する。</summary>

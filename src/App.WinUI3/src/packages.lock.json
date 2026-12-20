@@ -268,6 +268,14 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.selectionoverlay.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
@@ -303,6 +311,12 @@
         }
       },
       "esutil.feature.thumbnail.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Platform.Core": "[0.15.0, )"
@@ -364,6 +378,20 @@
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       },
+      "esutil.ui.winui3.selectionoverlay": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Marquee": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
       "esutil.ui.winui3.styledtext": {
         "type": "Project",
         "dependencies": {
@@ -395,13 +423,26 @@
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       },
+      "esutil.ui.winui3.zoomview": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
       "parts.capturepreview.controlwinui3": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
           "EsUtil.Ui.WinUI3.Loupe": "[0.15.0, )",
           "EsUtil.Ui.WinUI3.Marquee": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.SelectionOverlay": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.ZoomView": "[0.15.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
           "Parts.CapturePreview.Core": "[0.11.1, )"
@@ -412,6 +453,7 @@
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },

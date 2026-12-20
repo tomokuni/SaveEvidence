@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinForms API リファレンス
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 `Parts.CapturePreview.ControlWinForms` は撮影スタックの UI 層を WinForms で提供します。 名前空間は `EsUtil.SaveEvidence.Parts.CapturePreview.WinForms` 配下（`ZoomView` / `Crop` / `SelectionOverlay` / `Session` / `Overlay`）です。
 
 ## 目次 <!-- omit from toc -->
@@ -30,7 +32,7 @@
 
 | 名前空間 | 公開型 | 内部型 |
 | --- | --- | --- |
-| `...WinForms.ZoomView` | `ZoomViewControl` / `ZoomChangedEventArgs` | `ZoomGraphicsRenderer` |
+| `EsUtil.Ui.WinForms.ZoomView`（EsUtil の `EsUtil.Ui.WinForms.ZoomView` プロジェクト） | `ZoomViewControl` / `ZoomChangedEventArgs` | `ZoomGraphicsRenderer`（EsUtil） |
 | `...WinForms.Crop` | `CropViewControl` | `RectOverlayCanvas` / `RectOverlayGraphicsRenderer` |
 | `...WinForms.SelectionOverlay` | `SelectionOverlayControl` / `LoupePositionEventArgs` / `SelectionConfirmedEventArgs` | `SelectionOverlayGraphicsRenderer` |
 | `...WinForms.Session` | `CaptureSessionControl` | `CaptureOverlay` / `CaptureOverlayServices` / `CropSession` |

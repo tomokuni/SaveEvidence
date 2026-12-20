@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinUI3
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 画面キャプチャの撮影スタック（撮影セッション・切り出しビュー・領域選択・ズーム表示）を **WinUI 3** で提供する複合コントロール集です。
 UI 非依存のコア（`Parts.CapturePreview.Core`）と同じ規則を使い、表示だけを Composition と XAML の要素で行います。
 

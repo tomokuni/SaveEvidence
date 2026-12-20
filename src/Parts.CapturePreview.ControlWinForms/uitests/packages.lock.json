@@ -186,6 +186,20 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.selectionoverlay.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.zoomview.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.platform.core": {
         "type": "Project"
       },
@@ -211,13 +225,36 @@
           "EsUtil.Ui.WinForms.Interop": "[0.15.0, )"
         }
       },
+      "esutil.ui.winforms.selectionoverlay": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.winforms.zoomview": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )"
+        }
+      },
       "parts.capturepreview.controlwinforms": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.SelectionOverlay": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.ZoomView": "[0.15.0, )",
           "Parts.CapturePreview.Core": "[0.11.1, )"
         }
       },
@@ -226,6 +263,7 @@
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       }

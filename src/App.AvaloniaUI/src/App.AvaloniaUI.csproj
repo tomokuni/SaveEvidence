@@ -86,5 +86,11 @@
     <Using Include="EsUtil.Feature.Annotation" />
     <Using Include="EsUtil.Feature.ColorSelector" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- ズームビュー（画像の表示・ズーム・パン） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\ZoomView\src\EsUtil.Ui.AvaloniaUI.ZoomView.csproj" />
+  </ItemGroup>
+
 </Project>
 

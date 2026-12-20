@@ -19,10 +19,10 @@ using EsUtil.Ui.MewUI.ColorSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
+using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.ZoomView;
+using EsUtil.Ui.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Core.Contract;
 

@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinForms システム仕様書
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. 概要](#1-概要)
@@ -32,7 +34,7 @@
 | UI フレームワーク | WinForms（`UseWindowsForms`） | 本層が提供する対象 |
 | 描画 API | GDI+（`System.Drawing`） | Skia は `net11.0-windows10.0.17763.0` で解決できないため（`EsUtil.Ui.WinForms.Interop` が同じ理由を持つ） |
 | 依存パッケージ | `Microsoft.Extensions.Logging.Abstractions` | ログの抽象（`ILogger`） |
-| 参照するプロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.WinForms.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Marquee` / `EsUtil.Ui.WinForms.Loupe` | コアの規則・描画のプリミティブ・内包するコントロール |
+| 参照するプロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Feature.ZoomView.Core` / `EsUtil.Ui.WinForms.ZoomView` / `EsUtil.Ui.WinForms.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Marquee` / `EsUtil.Ui.WinForms.Loupe` | コアの規則・画像ビューポート・描画のプリミティブ・内包するコントロール |
 | テスト | xUnit v3 の 4 系 / Microsoft Testing Platform | 他プロジェクトと同じ（`テスト規約.md`） |
 
 ## 3. アーキテクチャ

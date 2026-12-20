@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlAvaloniaUI API リファレンス
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 ## 目次 <!-- omit from toc -->
 
 - [1. 文書概要](#1-文書概要)
@@ -421,9 +423,9 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 
 ### 5.7 ZoomViewControl（切り出しビューの画像ビューポート）
 
-画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CropViewControl` が内包する内部部品**であり、独立した汎用コントロールとしてではなく切り出しビューの表示を成立させるために存在します。 ホストは通常 `CropViewControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CropViewControl` は同じ値・操作を透過します）。
+画像の拡大・パン・Fit 表示を担う画像ビューポートです。 ***EsUtil の `EsUtil.Ui.AvaloniaUI.ZoomView` が提供するコントロール**であり（本アセンブリは所有しない）、`CropViewControl` が内包します。ます。 ホストは通常 `CropViewControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CropViewControl` は同じ値・操作を透過します）。
 
-判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー・Fit 復帰）は UI 非依存コア `Parts.CapturePreview.Core` の `ZoomViewSession` が単一所有し、本コントロールは入力の変換・効果の適用・描画・通知の転送だけを担います。
+判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー・Fit 復帰）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、本コントロールは入力の変換・効果の適用・描画・通知の転送だけを担います。
 
 **描画**: 画像は `Image` の `RenderTransform`（`ScaleTransform` + `TranslateTransform`）で配置します。 補間はズーム時の画質を優先して高品質（`BitmapInterpolationMode.HighQuality`）とし、**画素の端はアンチエイリアスしません**（`EdgeMode.Aliased`）。 端を半透明で描くと、ホストが画像の外側へ影を置いたときに画像との間に白い線として見えるためです（他の UI 版の描画（Skia / GDI+）も端をぼかさない）。
 
@@ -558,7 +560,7 @@ Marquee の選択矩形（範囲選択）は半開区間（`幅 = 終点 − 始
 - 実行中の再呼び出しは `null` を返します（既存セッションを継続）。 呼び出し側は null を「進行中のため開始できない」と解釈してください。
 - `Dispose()` 後の公開操作は `ObjectDisposedException` を投げます。
 - `StartCropAsync` の `cropView` は `CropViewControl`（ズーム + 領域選択 + ルーペを内包した複合コントロール）です。 選択矩形のオーバーレイ（Marquee / Loupe）はセッションが `CropViewControl.Rects` へ配置するため、利用側での配置は不要です（ズーム・パン・Fit・座標変換は内包する `ZoomViewControl` が単一所有）。 切り出しの対象画像は `cropView.Source` に `EsBitmapAvaloniaAdapter` として設定しておく必要があります（未設定・非対応の場合は開始せず結果 null。 `EsBitmapAvaloniaAdapter` は `IImage` の非所有契約のため、差し替え時に旧アダプタを破棄するのは画像を設定する側です）。
-- `CropViewControl` / `SelectionOverlayControl` は本アセンブリが公開する複合コントロールです（別プロジェクトではありません）。
+- `CropViewControl` は本アセンブリが公開する複合コントロールです。 `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。
 - `CaptureSettings` の数値メンバーは `Validate()` で範囲チェックされ、範囲外は `ArgumentOutOfRangeException` を投げます。
 - キャプチャ画像へのオーバーレイ写り込みは `IWindowService.TrySetCaptureExclusion`（Windows 10 2004 以降の API）で防止します。 **本アプリの下限（Windows 10 バージョン 1809 / ビルド 17763）では使えない環境がある**ため、戻り値の `false`（非対応）を許容し、写り込んでも撮影は続行します。
 - `ZoomPercent`（実効ズーム率）は 0 にならない（`ZoomPercent` setter に 0 以下を設定しても無視される）。 Fit 表示は `ZoomFit` で行います。

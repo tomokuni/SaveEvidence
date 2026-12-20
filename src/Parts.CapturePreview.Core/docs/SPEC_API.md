@@ -50,7 +50,7 @@
   - [10.4 `ZoomMath`（内部・純粋関数）](#104-zoommath内部純粋関数)
   - [10.5 `ZoomViewAppearance`（外観）](#105-zoomviewappearance外観)
   - [10.6 `ZoomScrollBar` / `ZoomScrollBarMetrics` / `ZoomScrollBarGeometry` / `ZoomAvailability`](#106-zoomscrollbar--zoomscrollbarmetrics--zoomscrollbargeometry--zoomavailability)
-  - [10.7 `CapturePreviewLogMessage`（ズーム操作のログ）](#107-capturepreviewlogmessageズーム操作のログ)
+  - [10.7 `ZoomViewLogMessage`（ズーム操作のログ）](#107-zoomviewlogmessageズーム操作のログ)
   - [10.8 `ZoomState` / `ZoomFeedback` / `ZoomNotice`（契約）](#108-zoomstate--zoomfeedback--zoomnotice契約)
   - [10.9 `ZoomWheelIntent`（ホイールの解釈）](#109-zoomwheelintentホイールの解釈)
 - [11. 提示の写像（`Presentation` 系）](#11-提示の写像presentation-系)
@@ -105,7 +105,7 @@
 | `SelectionOverlayChildValues` | record struct | 設定とモードから内包コントロールへ適用する値（設定・外観・オフセット・入力の可否）の解決 |
 | `SelectionOverlayLabelRenderer` | 静的クラス | 付加情報ラベル（操作・情報）の縦積みの配置指示の解決（表示可否の判定を含む） |
 | `MarqueeHostLabelRenderer` | 静的クラス | ラベル 1 行の体裁（背景 = 文字の実寸 + 内側余白 × 2）の配置指示の解決 |
-| `ZoomViewSession` | クラス | 切り出しビューの画像ビューポートの状態（ズーム・オフセット・設定・表示条件）を保持し、入力の解釈と判断を単一所有する |
+| `ZoomViewSession`（EsUtil） | クラス | 切り出しビューの画像ビューポートの状態（EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する） |
 | `ZoomOptions` | クラス | ズーム遷移のパラメータ（`MinZoom` / `MaxZoom` / `WheelFactor` / `ButtonZoomLevels`）をまとめた検証付き不変値 |
 | `ZoomState` | record struct | 通知する 4 値（実効ズーム率・Fit 状態・ズーム可否） |
 | `ZoomFeedback` | record struct | セッションから UI へ返す効果（再描画・ポインタキャプチャ）。 適用順を単一所有する |
@@ -116,9 +116,9 @@
 | `ZoomTransition` | 静的クラス | ⊖⊕ の段階遷移・Ctrl+ホイールの遷移・ズーム可否の判定（純粋関数） |
 | `ZoomMath` | 静的クラス | Fit 実効倍率・ズーム中心維持・スクロール範囲クランプ・座標変換・% ⇔ 倍率の換算（純粋関数） |
 | `ZoomAvailability` | record struct | ズーム可否（ズームイン・ズームアウト）を単一に保持する値オブジェクト |
-| `CapturePreviewLogMessage`（ズーム） | 静的クラス | 画像ビューポートの操作ログの定義（両 UI 共通の書式・丸め） |
+| `ZoomViewLogMessage`（EsUtil） | 静的クラス | 画像ビューポートの操作ログの定義（EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する） |
 
-`ZoomTransition` / `ZoomMath` / `ZoomAvailability` / `ZoomScrollBarGeometry` / `CapturePaintMapper` は `internal` です（UI 実装とテストへ `InternalsVisibleTo` で公開し、ホストは `ZoomViewSession` 経由で間接利用します）。
+`CapturePaintMapper` は本プロジェクトの `internal` です（UI 実装とテストへ `InternalsVisibleTo` で公開します）。 `ZoomView` 系の型は EsUtil の `EsUtil.Feature.ZoomView.Core` が提供します。
 
 名前空間は `Parts.CapturePreview.Core` です。
 
@@ -129,9 +129,9 @@
 | 区分 | 内容 |
 | --- | --- |
 | 状態 | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`） |
-| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、退避と除外の順序（`CaptureOwnerScope`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、取得の打ち切り（`CaptureVirtualScreen`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`）、切り出しビューの画像ビューポートの状態と判断（`ZoomViewSession`） |
-| 契約 | `ICaptureOwnerWindow`（退避対象）、`CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数）、`ZoomFeedback` / `ZoomNotice`（画像ビューポートのコア⇔UI の契約） |
-| ログ定義 | `CapturePreviewLogMessage`（接頭辞・書式・レベル・値の整形・完了時の出力の組・設定適用・ズーム操作を含む。 呼び出しは UI） |
+| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、退避と除外の順序（`CaptureOwnerScope`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、取得の打ち切り（`CaptureVirtualScreen`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`） |
+| 契約 | `ICaptureOwnerWindow`（退避対象）、`CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数） |
+| ログ定義 | `CapturePreviewLogMessage`（接頭辞・書式・レベル・値の整形・完了時の出力の組・設定適用を含む。 呼び出しは UI） |
 | ログ以外の正規化 | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義の外に置く） |
 | 提示の写像 | 設定 → 外観の写像（`CapturePaintMapper`）、子コントロールへ適用する値の解決（`SelectionOverlayChildValues`）、付加情報ラベルの配置指示（`SelectionOverlayLabelRenderer` / `MarqueeHostLabelRenderer`）。 製品の設定型と提示層の外観型を橋渡しする（UI は同じ写像を共有する） |
 | UI 層に残すもの | Window の生成と表示、`Screens` / DPI の取得、ポインタ・キーの購読、`Dispatcher`、カーソル、レイアウト、Bitmap のライフサイクル |
@@ -514,6 +514,8 @@ public readonly record struct OverlayRect(
 
 ## 9. 領域選択の複合コントロール（`SelectionOverlay` 系）
 
+> **移設済み**: 以下の型は EsUtil の `EsUtil.Feature.SelectionOverlay.Core`（名前空間 `EsUtil.Feature.SelectionOverlay`）が提供します。 本プロジェクトは所有しないため、利用側は EsUtil のパッケージを参照します。 以下は設定の写像との対応を確認するための一覧です。
+
 領域選択の複合コントロール（Avalonia 版 / MewUI 版）が共有する型と設定を提供します。 **動作モードの型・設定の単一値・モードから導出する表示可否・選択矩形の可否判定・ルーペ画像への破線描画**を単一所有します。
 
 ### 9.1 `SelectionOverlayMode`（列挙型）
@@ -563,7 +565,7 @@ public readonly record struct OverlayRect(
 
 ## 10. 切り出しビューの画像ビューポート（`ZoomView` 系）
 
-切り出しビューが内包する画像ビューポート（拡大・パン・Fit 表示）の規則です。 **状態と判断は `ZoomViewSession` が単一所有**し、UI 層は入力の変換・効果の適用・描画だけを担います。
+切り出しビューが内包する画像ビューポート（拡大・パン・Fit 表示）の規則です。 **状態と判断は EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有**し、UI 層は入力の変換・効果の適用・描画だけを担います（本プロジェクトは所有しません）。
 
 ### 10.1 `ZoomViewSession`（状態と判断）
 
@@ -669,9 +671,9 @@ public readonly record struct OverlayRect(
 | `ZoomScrollBarGeometry`（internal） | `Compute`（トラック・サムの矩形）・`MovableThumbRange`（可動範囲）・`SourceOffsetFromThumbInRange`（サム位置からのオフセット逆算）。 最大スクロール量は `EsUtil.Platform.Core.Coord.ScrollMath.MaxOffset` を使う |
 | `ZoomAvailability`（internal） | ズーム可否（`CanZoomIn` / `CanZoomOut`）を単一に保持する値オブジェクト |
 
-### 10.7 `CapturePreviewLogMessage`（ズーム操作のログ）
+### 10.7 `ZoomViewLogMessage`（ズーム操作のログ）
 
-ズーム操作の実行前後を Information で記録します。 書式は両 UI で同一です（例: `[CapturePreview] ZoomIn: 50% -> 62%`）。 **変更前の値は実効ズーム率**（Fit 中は実効倍率）を記録し、丸め（四捨五入）は `CapturePreviewLogMessage.Percent` が単一所有します。 カテゴリは各 UI が与えます。
+ズーム操作の実行前後を Information で記録します。 定義は EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewLogMessage` が提供します（接頭辞 `[ZoomView]`）。 **変更前の値は実効ズーム率**（Fit 中は実効倍率）を記録し、丸め（四捨五入）はログ定義が単一所有します。
 
 | メソッド | 内容 |
 | --- | --- |
@@ -680,7 +682,7 @@ public readonly record struct OverlayRect(
 | `LogZoomInWheel(double current, double target)` | ホイールによるズームイン |
 | `LogZoomOutWheel(double current, double target)` | ホイールによるズームアウト |
 
-引数は実効ズーム率（%）です。 **丸めは `Percent` が 1 箇所で行う**ため、呼び出し側は丸めを書かず、Information が無効な場合は `IsEnabled` で早期に戻します。
+引数は実効ズーム率（%）です。 **丸めはログ定義が 1 箇所で行う**ため、呼び出し側は丸めを書かず、Information が無効な場合は `IsEnabled` で早期に戻します。
 
 ### 10.8 `ZoomState` / `ZoomFeedback` / `ZoomNotice`（契約）
 
@@ -715,9 +717,13 @@ public readonly record struct OverlayRect(
 
 ### 11.2 SelectionOverlayChildValues
 
+> **移設済み**: 本型は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供します（本プロジェクトは所有しません）。
+
 設定（`SelectionOverlayOptions`）とモード（`SelectionOverlayMode`）から、内包コントロール（選択矩形・ルーペ）へ適用する値を解決します。 モードの解釈はコアの `SelectionOverlayState.Resolve` が単一所有し、本型は「設定の値を写し、モードから導出する項目（ハンドルの表示可否・全面暗転の可否・入力の可否）だけを上書きする」手順を単一所有します。 **ハイライト矩形は実行時状態**のため本値に含めません（子コントロールが現在値を持ち続けます）。
 
 ### 11.3 SelectionOverlayLabelRenderer / MarqueeHostLabelRenderer
+
+> **移設済み**: 本型は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供します（本プロジェクトは所有しません）。
 
 付加情報ラベル（操作・情報）の配置指示を解決します（**描画は行いません**。 実寸測定はデリゲートで受け取ります）。
 

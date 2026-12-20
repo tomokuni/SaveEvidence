@@ -51,12 +51,12 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 
 | 区分 | 所有者 | 内容 |
 | --- | --- | --- |
-| 状態 | Core | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`）、切り出しビューの画像ビューポート（`ZoomViewSession`） |
+| 状態 | Core | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`）。 切り出しビューの画像ビューポート（`ZoomViewSession`）は EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する |
 | 判断 | Core | 切り出し範囲・ハイライトの反映・キー操作・クリック確定・種別の性質・モニタ倍率・設定のマージ・退避と除外の順序・画像配置・平均色・取得の打ち切り（`CaptureVirtualScreen`）・画像ビューポートの状態と判断（Fit の表現・実効ズーム率・可否・遷移の適用・パン・スクロールバー） |
 | 契約 | Core | `ICaptureOwnerWindow` / `CaptureSessionSlot` / `CaptureCompletion` / `CaptureCompletedEventArgs` / `ZoomFeedback` / `ZoomNotice` |
 | ログ定義 | Core | `CapturePreviewLogMessage`（撮影・切り出し・設定・ズーム・例外） |
 | ログ以外の正規化 | Core | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義とは別の型） |
-| 提示の写像 | Core | 設定 → 外観の写像（`CapturePaintMapper`）、子コントロールへ適用する値の解決（`SelectionOverlayChildValues`）、付加情報ラベルの配置指示（`SelectionOverlayLabelRenderer` / `MarqueeHostLabelRenderer`）。 製品の設定型と提示層の外観型を橋渡しする |
+| 提示の写像 | Core | 設定 → 外観の写像（`CapturePaintMapper`）と強調の既定（`HighlightAppearanceDefaults`）。 製品の設定型と提示層の外観型を橋渡しする。 領域選択の複合コントロールの設定・状態・破線・ラベル配置は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供する（本プロジェクトは所有しない） |
 | 入力ブリッジ | UI | ポインタ・キー・ホイールの購読とコア型への変換、返された効果の適用 |
 | 描画 | UI | 外観値を持たず、設定とコア共有値を読んで描く |
 | ホスト結線 | UI | Window の生成と表示、`Screens` / DPI の取得、`Dispatcher`、カーソル、レイアウト、Bitmap のライフサイクル |
@@ -138,7 +138,7 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 │ Image: EsBitmap? / SourceBounds: EsRectInt? │
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
-│ 切り出しビューの画像ビューポート（クラス・静的クラス）    │
+│ 切り出しビューの画像ビューポート（EsUtil.Feature.ZoomView.Core） │
 │  ZoomViewSession（状態と判断を単一所有）                 │
 │    SetSource / SetViewport / SetCenterAlign / SetAppearance │
 │    ApplyConfig / SetZoom / SetFixedZoom / SetOffset     │
@@ -150,7 +150,7 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 │  ZoomAvailability / ZoomViewAppearance                  │
 │  ZoomOptions / ZoomState / ZoomFeedback / ZoomNotice      │
 │  ZoomScrollBar / ZoomScrollBarMetrics                  │
-│  CapturePreviewLogMessage（ズーム操作のログ）          │
+│  ZoomViewLogMessage（ zoom 操作のログ）                  │
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
 │ 提示の写像（静的クラス・record struct）                 │
@@ -367,7 +367,7 @@ classDiagram
 
 | 種別 | 依存先 |
 | --- | --- |
-| プロジェクト | `EsUtil.Platform.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Feature.Loupe.Core` |
+| プロジェクト | `EsUtil.Platform.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Feature.Loupe.Core`（画像ビューポートは EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する） |
 | パッケージ | `Microsoft.Extensions.Logging.Abstractions`（ログ定義のソース生成） |
 
 - **依存は一方向**です（UI 非依存の本コア → 各機能コア → `EsUtil.Platform.Core`）。 **UI フレームワーク（Avalonia / MewUI）を参照しません**。
@@ -426,12 +426,12 @@ sequenceDiagram
 - **丸めは 0.5 を切り上げ**: `Math.Round` の既定（銀行丸め）はピクセル座標の直感に反するため `MidpointRounding.AwayFromZero` を使う。
 - **矩形の描画判断を 1 箇所に置く**: 負サイズのクランプ・太さの 1 ピクセル下限・破線かどうか・背景色を使うかは `OverlayRectLayout` が単一所有する。 経路（ベクターの図形要素 / ラスタライズ）ごとに判断すると見た目がずれる。
 - **モードの解釈を 1 箇所に置く**: モードと表示可否（選択矩形・破線・ルーペ）の対応は `SelectionOverlayState` が単一所有する。 UI が `switch` を書くと片方の UI だけ挙動がずれる。 暗転マスクの可否は設定（暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側の暗転の切り替えは描画計画が注目矩形の有無で行う（ハイライトのみのモードでも設定した暗転色を反映する）。
-- **画像ビューポートの状態と判断を 1 箇所に置く**: 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは `ZoomViewSession` が単一所有し、純粋計算（`ZoomTransition` / `ZoomMath` / `ZoomScrollBarGeometry`）へ委譲する。 UI が判断を持つと、ズーム挙動と設定が両 UI でずれる。
+- **画像ビューポートの状態と判断は EsUtil が所有する**: 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有する（本プロジェクトは所有しない）。
 - **市松模様は画像の表示矩形の内側に限る**: 透明部分の背景は画像の内側だけに描き、画像の外（ペーストボード）は下地色の単色にする。 タイルの格子をビューポート原点基準に固定することで、パンしても模様が這わない。
 - **設定 → 選択オーバーレイの写像は写像先のカテゴリ（`SelectionOverlay/`）が持つ**: `SelectionOverlayOptionsMapper` は写像元が `Setting/` の `CaptureSettings` だが、組み立てるのは選択オーバーレイの設定値であり、「どの設定が自分の設定値になるか」は**写像先が所有する規則**である（写像元へ置くと、写像先を増やすたびに設定側のカテゴリが膨らむ）。 `Setting/` が持つのは「設定値そのもののマージ・検証」（`CaptureSettingsMerge`）に限る。
 - **一方の UI だけが使うコア型もコアに置く**: `ImageColorMath`（撮影の下地色の決定。 現在は MewUI が使用）と `OverlayRectRasterizer`（ルーペ画像への矩形ラスタライズ。 現在は Avalonia が使用）は、**UI フレームワークに依存しない規則**であり、コアに置く（UI 側へ移すと、もう一方の UI が同じ必要を持った時点で再びコピーになる。 「どちらの UI が使うか」は配置の基準にしない）。
 - **ズームの表示規則（中央寄せ・スクロールバー値の範囲）はコアが単一所有する**: 中央寄せ補正は `ZoomMath.MaxCentered`（Fit 中は `ComputeImageOrigin`）、スクロールバー値の [0, 最大オフセット] へのクランプは `ZoomScrollBarMetrics.ClampOffset` が持ち、UI は自前の式を書かない（UI ごとに条件を書くと、画像がビューポートに収まる軸の扱いがずれる）。
-- **ログ定義は本アセンブリで 1 つ**: 撮影・切り出し・ズーム・設定のログは `CapturePreviewLogMessage` が同居する（[`.github/ログ規約.md`](../../../.github/ログ規約.md) の「定義クラスはアセンブリごとに 1 つ」に従う）。 カテゴリ別に分割しない。
+- **ログ定義は本アセンブリで 1 つ**: 撮影・切り出し・設定のログは `CapturePreviewLogMessage` が同居する（[`.github/ログ規約.md`](../../../.github/ログ規約.md) の「定義クラスはアセンブリごとに 1 つ」に従う）。 ズーム操作のログは EsUtil の `EsUtil.Feature.ZoomView.Core` が持つ。
 - **依存の宣言は推移参照で省略しない**: 本プロジェクトは機能アセンブリ（`EsUtil.Feature.Marquee.Core` / `EsUtil.Feature.Loupe.Core`）を**直接宣言する**（`Parts.CapturePreview.Core.csproj`）。 本プロジェクトは UI 非依存のコアであり、UI コントロール（`EsUtil.Ui.*`）の**参照元ではない**ため、推移参照では解決できない（[`.github/依存関係.md`](../../../.github/依存関係.md) §1）。 外観型とコアの設定型（`MarqueeOptions` / `LoupeOptions`）は同じパッケージが公開するため、宣言は機能ごとに 1 つで足りる。
 
 ## 8. 検証

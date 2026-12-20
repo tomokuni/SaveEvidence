@@ -1,5 +1,7 @@
 # Parts.CapturePreview.ControlWinForms
 
+> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+
 撮影スタック（`Parts.CapturePreview.Core`）を **WinForms / GDI+** で使うためのコントロール層です。 `Parts.CapturePreview.ControlMewUI` の WinForms 版であり、`Parts.CapturePreview.ControlAvaloniaUI` / `Parts.CapturePreview.ControlMewUI` と同じ UI 非依存コアを使います。
 
 ## 1. 目的
@@ -31,12 +33,10 @@ Parts.CapturePreview.ControlWinForms/
     Overlay/
     SelectionOverlay/
     Session/
-    ZoomView/
   tests/
     Crop/
     SelectionOverlay/
     Session/
-    ZoomView/
 ```
 
 ## 3. 使い方
