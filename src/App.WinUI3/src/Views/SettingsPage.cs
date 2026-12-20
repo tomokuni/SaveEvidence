@@ -1100,6 +1100,7 @@ internal static class SettingsPage
     /// <param name="selector">構成する色選択。</param>
     private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
     {
+        selector.TabSettingsGroup = ColorSelectorTabSettingsGroup.Value;
         selector.ShowCustomTabs = false;
         selector.CustomTabs = [];
         selector.ShowRepresentativeTab = true;
