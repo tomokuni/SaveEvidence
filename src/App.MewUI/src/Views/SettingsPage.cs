@@ -898,7 +898,6 @@ internal static class SettingsPage
         // MewUI の要素は文字サイズを継承しないため、明示的に渡さないと 1 回り小さく表示される
         var control = new ColorSelectorControl
         {
-            Tag = ColorSelectorSharedTag.Value,
             SelectedColor = initial,
             TextFormat = settings.ColorTextFormat,
             TextFontSize = SettingsMetrics.FontSize,
@@ -923,7 +922,7 @@ internal static class SettingsPage
     /// <param name="selector">構成する色選択。</param>
     private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
     {
-        selector.Tag = ColorSelectorSharedTag.Value;
+        selector.TabSettingsGroup = ColorSelectorTabSettingsGroup.Value;
         selector.ShowCustomTabs = false;
         selector.CustomTabs = [];
         selector.ShowRepresentativeTab = true;

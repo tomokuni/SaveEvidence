@@ -52,7 +52,7 @@
 - [40. `Enums.LogOutputLevel`（列挙型）](#40-enumslogoutputlevel列挙型)
 - [41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）](#41-modelsfolderalias--modelsfolderaliascollection--modelsfolderaliasdefaultsクラス)
 - [42. `Services.FolderAliasResolver`（静的クラス）](#42-servicesfolderaliasresolver静的クラス)
-- [43. `Services.ColorSelectorSharedTag`（静的クラス）](#43-servicescolorselectorsharedtag静的クラス)
+- [43. `Services.ColorSelectorTabSettingsGroup`（静的クラス）](#43-servicescolorselectortabsettingsgroup静的クラス)
 
 ## 1. 公開 API の可視性
 
@@ -67,7 +67,7 @@
 | `Services.IImageWriter` | `public` | 任意 |
 | `Services.FileSystemActions` | `public` | 任意 |
 | `Services.LogFileActions` | `public` | 任意 |
-| `Services.ColorSelectorSharedTag` | `public` | 任意 |
+| `Services.ColorSelectorTabSettingsGroup` | `public` | 任意 |
 | `Services.ClipboardImage` | `public` | 任意（MewUI 版が使う。 画像クリップボードの API を持たない UI のため） |
 | `Models.ThumbnailScheduler` | `internal` | 同上 |
 | `Models.ThumbnailPriority` | `internal` | 同上 |
@@ -801,10 +801,10 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（誤りに気付ける）。
 - **設定に `/` を書いた場合**: 区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。
 
-## 43. `Services.ColorSelectorSharedTag`（静的クラス）
+## 43. `Services.ColorSelectorTabSettingsGroup`（静的クラス）
 
-SaveEvidence の色選択（`ColorSelector`）がタブ設定を共有するための `Tag` の値を保持します。 設定ページの色選択とキャプチャ ページの注釈の色選択（右クリックの外観と書式バー）はすべてこの値を `Tag` に設定し、**どの色選択から変更しても同じタブ設定を使います**。 共有の仕組みは EsUtil の `ColorSelectorTabSettingsStore` が単一所有します（プロセス内で共有し、永続化しない）。
+SaveEvidence の色選択（`ColorSelector`）がタブ設定を共有するための `TabSettingsGroup` の値を保持します。 設定ページの色選択とキャプチャ ページの注釈の色選択（右クリックの外観と書式バー）はすべてこの値を `TabSettingsGroup` に設定し、**どの色選択から変更しても同じタブ設定を使います**。 共有の仕組みは EsUtil の `ColorSelectorTabSettingsStore` が単一所有します（プロセス内で共有し、永続化しない）。
 
 | メンバー | 値・説明 |
 | --- | --- |
-| `Value` | `SaveEvidenceCommon`（タブ設定を共有するための `Tag` の値） |
+| `Value` | `SaveEvidenceCommon`（タブ設定を共有するための `TabSettingsGroup` の値） |

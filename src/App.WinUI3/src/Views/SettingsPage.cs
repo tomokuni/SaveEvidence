@@ -1077,7 +1077,6 @@ internal static class SettingsPage
     {
         var control = new ColorSelectorControl
         {
-            Tag = ColorSelectorSharedTag.Value,
             SelectedColor = initial,
             TextFormat = settings.ColorTextFormat,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -1101,7 +1100,7 @@ internal static class SettingsPage
     /// <param name="selector">構成する色選択。</param>
     private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
     {
-        selector.Tag = ColorSelectorSharedTag.Value;
+        selector.TabSettingsGroup = ColorSelectorTabSettingsGroup.Value;
         selector.ShowCustomTabs = false;
         selector.CustomTabs = [];
         selector.ShowRepresentativeTab = true;
