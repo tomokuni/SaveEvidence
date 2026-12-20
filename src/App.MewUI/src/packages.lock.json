@@ -15,68 +15,6 @@
           "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
-      "EsUtil.Ui.MewUI.Annotation": {
-        "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "ZiIQKm8rKbybmHhavZ9Gnn+XdAoe6mRhNsI797qhgMCavoz5EebZ5mG4NOMhp8M51LL3ypWf0Qgv9Q3IleKvxw==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.Annotation.Core": "0.15.0",
-          "EsUtil.Feature.ColorSelector.Core": "0.15.0",
-          "EsUtil.Feature.Marquee.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.ColorSelector": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0",
-          "EsUtil.Ui.MewUI.StyledText": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.ColorSelector": {
-        "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "FjaL8duqkfaZNj+NZXzPcO3LbhX1Njm/GXt8NAv60eDDzVexKasJftzCgVedE+55ez+DAG4TckXR80m3XWnf1g==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.ColorSelector.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.Interop": {
-        "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "aMgOGBqxkeemzgJeL6Mn1q6SO2U4Gx+KyXkdfsGmpJnx41CJApiMVcmKolsGe7LaSYlESD8uyf27uidd5gnw8g==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.TextRecognition": {
-        "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "DogSck35Izk4PW/WZALFOoZ19MngGpe3/1GWZpRwiEdWU3iLfo86gSE2C8dJxvFXJDjCLnQQS7zJjFL63jXVKA==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.TextRecognition.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.Thumbnail": {
-        "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "ghEShq9BLMctAbJvjmqy/zCT5ah9FndDEbtjOToKFGqT4zldwQSl1nlfeFeqx1L4ina8KXG7LixlumR7AxMJTQ==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.Thumbnail.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
-      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.357, )",
@@ -170,34 +108,6 @@
           "Aprillz.MewVG.Core": "0.11.1"
         }
       },
-      "EsUtil.Feature.ColorSelector.Core": {
-        "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "0zSEcDmDHWQl5ByHbQEre2qb9PxlaoLP/jkIZw0MkS6v/9rbvgEvYeBWSPWIsQNlefREVskoNXYzS3GdCs91Aw==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.StyledText.Core": {
-        "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "+6gDrlkQOVWDL+aKlQJTWfkinCpKAm+WbS/ny49rX7kgctOmqv3mXwhJApseGo0PXK7RGCavlSlgOGA0wtDE0Q==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.StyledText": {
-        "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "xuV+rsQW0SSiewL+VfuECCqvoxkLTf6h2XeqVCF9txc0okMM7SIvqWjT3aIkreSg072vs2YiAax4aC9dGneCaQ==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.StyledText.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.ColorSelector": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
-      },
       "Microsoft.ML.OnnxRuntime": {
         "type": "Transitive",
         "resolved": "1.32.0",
@@ -234,6 +144,149 @@
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
+        }
+      },
+      "esutil.feature.annotation.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.StyledText.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.loupe.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.marquee.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.styledtext.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.engines": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.TextRecognition.Core": "[0.15.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.15.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.oneocr": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.textrecognition.rapidocr": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
+        }
+      },
+      "esutil.feature.thumbnail.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
+      "esutil.ui.mewui.annotation": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.15.0, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.ColorSelector": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.StyledText": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.colorselector": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.loupe": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.marquee": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.styledtext": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.ColorSelector": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.textrecognition": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.thumbnail": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.Thumbnail.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
         }
       },
       "parts.capturepreview.controlmewui": {
@@ -276,113 +329,6 @@
         "requested": "[8.4.2, )",
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
-      },
-      "EsUtil.Feature.Annotation.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "Xexc/uMDZB/au3dZYSuIy+Ewnr1lj1zzfQdqxDxc0TEds/lRhxNN+gokqvmJw62abfIkqX9XXyEG32ksV1CLlg==",
-        "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.Loupe.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "B7tU1yp0lJoB/ufUtPoFaLdKWZrUePAugbHFlxxuv4I6udhiaItEYKGe6ygJy8/eezpzrGLapdUUGqCfcJQrtw==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.Marquee.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "s5V0GBYYyl2dVWnAJGaqS1YFi/gj67MBKBbcQ/7pADwFldWQiWftLeOce7sK43j0ZTNPBOlye+JkOFQUlMfnGg==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.TextRecognition.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "qIXF0bEw+5EofHA+kn2atqHjGI0uOL9GdMg5m0RqOmoIpY/DYa2MDeE51cM3PgfHHbxbPcIMT5RFWELqSMKczg==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.TextRecognition.Engines": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "5d6E4CQb91/pqQ5ZtV6r/NpB1xXra37cwVKKnPr1S7MaxnuuPpjXBJbCKEPVxhWNqUeaCYCM9iF+Eezwr99DXA==",
-        "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "0.15.0",
-          "EsUtil.Feature.TextRecognition.OneOcr": "0.15.0",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.TextRecognition.OneOcr": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "cjOCAfSJ3MNtRaxwOcsCfN6g1Ijwg5vuSf+XB435XXy4gmEp5LlfrKf5TBdoW7AfaO0zLoh86L/0nN6b0jVokw==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Feature.TextRecognition.RapidOcr": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "aLgUZU7SUSCCfHJF+eGu3idpHyV1ST/Z5sud9pwvdeWygb8mZJSzTgJJAVAJu1nPSnYRjC/FWTgLkmGhfn+TPg==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0",
-          "Microsoft.ML.OnnxRuntime": "1.32.0"
-        }
-      },
-      "EsUtil.Feature.Thumbnail.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "5oSwPm1ZGLSG87Rj2T+vLXyZVhGZVR+tE85N5Nhi/S6vX8fNTXOD2Fs2q6VcLUAjWwTa94/EqUfCnO2Pt/VLmw==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
-        }
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "wUZzWd8yMdXNTDXy9q5ntWIBqNQPhMpEGBmoYcyjBNDUkKSldfw0hPHrix2/bs/J2zh8NIvGO2lciMj7KoWXmA=="
-      },
-      "EsUtil.Ui.MewUI.Loupe": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "IcFPcAMZgBWBDdHpoe076kU5w2TdgqVe+dPZTh2YKifQSyE4vJ/IQbCcza2sG2vRCg60B7NAwhXLNp+6z0KT4w==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.Loupe.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.Marquee": {
-        "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "Gaj/5QtT/f4RmHjD27ILH+W2D32vV0p7R6RG/Phtn22O/8vqnOPx8kCWbC02zgchukkkmIWS4SzNYJO0GxPMDA==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.Marquee.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.MewUI.Interop": "0.15.0"
-        }
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",
