@@ -275,7 +275,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.11.0, )",
+          "Parts.CapturePreview.Core": "[0.11.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -289,7 +289,7 @@
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )",
-          "Parts.CapturePreview.Core": "[0.11.0, )"
+          "Parts.CapturePreview.Core": "[0.11.1, )"
         }
       },
       "parts.capturepreview.core": {
@@ -303,7 +303,7 @@
       "SaveEvidence.MewUI": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.11.0, )",
+          "App.Core": "[0.11.1, )",
           "Aprillz.MewUI.Windows": "[0.23.0, )",
           "EsUtil.Ui.MewUI.Annotation": "[0.15.0, )",
           "EsUtil.Ui.MewUI.ColorSelector": "[0.15.0, )",
@@ -311,8 +311,8 @@
           "EsUtil.Ui.MewUI.TextRecognition": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Thumbnail": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.ControlMewUI": "[0.11.0, )",
-          "Parts.CapturePreview.Core": "[0.11.0, )",
+          "Parts.CapturePreview.ControlMewUI": "[0.11.1, )",
+          "Parts.CapturePreview.Core": "[0.11.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
