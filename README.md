@@ -83,6 +83,8 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 ```powershell
 git clone https://github.com/tomokuni/SaveEvidence.git
 cd SaveEvidence
+# 全 UI の配布物をまとめて作る（最初に中間ファイル bin / obj をすべて削除する）
+cmd /c buildScript\publish_All.bat
 # UI ごとの配布物を作る（方式は可能なものが自動で選ばれる）
 cmd /c buildScript\publish_AvaloniaUI.bat
 cmd /c buildScript\publish_MewUI.bat
@@ -93,6 +95,9 @@ cmd /c buildScript\publish_WinForms.bat
 **EsUtil の参照**: nuget.org の公開パッケージを `PackageReference` で参照します（版は [`Directory.Build.props`](Directory.Build.props) の `EsUtilVersion`。 規則は [`.github/依存関係.md`](.github/依存関係.md) §1）。
 
 出力先は `publish/<UI>-win-x64-<方式>` です（例: `publish/avaloniaui-win-x64-aot`。  **WinUI 3 版だけは AOT と Single の 2 形態**）。  方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します。
+
+- `publish_All.bat` は実行の最初に全プロジェクトの中間ファイル（`bin` / `obj`）を削除します（[`buildScript/clean_intermediates.ps1`](buildScript/clean_intermediates.ps1)）。 各 `publish_<UI>.bat` のビルドと VS Code のデバッグ実行（[`.vscode/launch.json`](.vscode/launch.json) の `preLaunchTask`）は増分ビルド（`dotnet publish` / `dotnet build` の既定）で行います。
+- 中間ファイルだけを削除したい場合は `pwsh -NoProfile -File buildScript\clean_intermediates.ps1` を実行するか、`.vscode/launch.json` の先頭にある「クリーン: 中間ファイルをすべて削除」を実行します。
 
 ### 4.3 検証（変更をコミットする前）
 

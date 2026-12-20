@@ -2,6 +2,16 @@
     "version": "0.2.0",
     "configurations": [
         {
+            // すべてのプロジェクトの bin / obj を削除する（buildScript/clean_intermediates.ps1）。
+            // 実行には推奨拡張機能の PowerShell（ms-vscode.powershell）を使う。
+            // デバッグ実行（下の 4 構成）の preLaunchTask は増分ビルドのまま。
+            "name": "クリーン: 中間ファイルをすべて削除",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "${workspaceFolder}/buildScript/clean_intermediates.ps1",
+            "cwd": "${workspaceFolder}"
+        },
+        {
             // **coreclr で起動する**: デバッガーの設定（logging / justMyCode）は coreclr の起動構成でだけ
             // 確実に効く。 `dotnet` 種別はプロジェクトの起動を包むため、指定がデバッガーまで届かないことがある
             // （「モジュールが読み込まれました…」「シンボルの読み込みをスキップしました…」が消えない。 実測 2026-10-25）

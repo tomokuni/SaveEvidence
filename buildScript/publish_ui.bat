@@ -154,6 +154,9 @@ if "%TRY_MODE%"=="exe" set "ARGS=%SE_EXE_ARGS%"
 rem SelfContained is not passed explicitly (-r implies it).  Passing it also flows to the
 rem referenced projects, which then demand EnableMsixTooling and WindowsAppSDKSelfContained
 rem from the WinUI 3 libraries and fail (measured).
+rem `dotnet publish` builds incrementally by default (do not pass --no-incremental).  The UI
+rem scripts keep that default so repeated publishes reuse the previous build.  Only
+rem publish_All.bat deletes all bin / obj folders once at the start.
 rem The publish restore uses its own lock file (NuGetLockFilePath).  A restore with a RID records
 rem the RID in the lock, and the build / test restore (no RID) then fails with NU1004 ("runtime
 rem identifiers differ").  RestorePackagesWithLockFile=false is not an option either (NU1005 while
