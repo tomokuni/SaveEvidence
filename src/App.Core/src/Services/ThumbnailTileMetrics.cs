@@ -9,7 +9,7 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <b>名前の行を固定高にする理由</b>: 行内でアイテムの下端を揃えるため。 名前が 1 行でも 2 行でも<br/>
 /// 高さを変えないので、同じ行のアイテムの名前の 1 文字目が同じ高さに並ぶ。<br/>
 /// <br/>
-/// <b>影</b>: 色・幅・濃さの変化は <see cref="ShadowPlan"/> が単一所有する（本クラスは持たない）。
+/// <b>影</b>: 色・幅・濃さの変化は <c>EsUtil.Feature.Thumbnail.ThumbnailShadowPlan</c> が単一所有する（本クラスは持たない）。
 /// </remarks>
 public static class ThumbnailTileMetrics
 {

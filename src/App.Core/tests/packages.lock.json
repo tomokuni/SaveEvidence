@@ -274,12 +274,6 @@
           "Microsoft.ML.OnnxRuntime": "[1.32.0, )"
         }
       },
-      "esutil.feature.thumbnail.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )"
-        }
-      },
       "esutil.platform.core": {
         "type": "Project"
       },

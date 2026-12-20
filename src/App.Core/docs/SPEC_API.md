@@ -485,36 +485,11 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 
 幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります（AvaloniaUI 版の `BottomAlignWrapPanel` と同じ並べ方）。
 
-**影は `Services.ShadowPlan` が単一所有します**（下記「`Services.ShadowPlan`」）。 履歴も同じ寸法を使い、現在表示中の画像は**枠を変えずに名前を太字にする**ため、影・ホバーが保存フォルダと一致します。
+**影は EsUtil の `ThumbnailShadowPlan` が単一所有します**（`EsUtil.Feature.Thumbnail.ThumbnailShadowPlan.Default`。 2026-12-20 に本プロジェクトの `ShadowPlan` 一式から移設）。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルは、すべてこの既定の計画から影を描きます。
 
-**`Services.ShadowPlan`（静的クラス）と影の計画**
-
-画像の 4 辺と 4 隅へ落とす影の**唯一の定義**です（キャプチャページの画像・保存フォルダ・履歴のサムネイルが同じ影になる）。 値は AvaloniaUI 版の `BoxShadow`（ぼかし 10 DIP・黒 54%）を実測して写したものです。
-
-| メンバー | 値 | 意味 |
-| --- | --- | --- |
-| `BlurRadius` | 10 DIP | 影の広がり（画像の端からこの距離まで落とす） |
-| `ColorArgb` | `#8A000000` | 影の色（黒 54%） |
-| `Insets` | 4 辺とも 10 DIP | 画像の外側へ確保する影の余白 |
-| `Edges` / `Edge(ShadowSide)` | 4 辺 | 辺ごとの計画（幅・濃さの停止点・グラデーションの向き） |
-| `CornerStops` | 11 件 | 隅の放射グラデーションの停止点（中心が最も濃い。 隅を 1 つの要素で塗る WinUI 3 の一覧だけが使う） |
-| `AlphaAtDistance(double)` | 端 0.245 → 10 DIP で 0.005 | 画像の端から指定距離の不透明度（実測プロファイル） |
-| `ColorAtDistance(double)` | 黒 + 上記の透過度 | 指定距離の色（`0xAARRGGBB`） |
-| `BuildDeviceBands(x, y, w, h, scaling)` | 4 × 画素数 + 4 + 隅の行数 | 4 辺と 4 隅を**1 画素の帯**（`ShadowBand`）へ落とした計画。 各 UI 版は単色で塗るだけ（隅の濃さは画像の隅の頂点からの斜めの距離で決める） |
-
-**型（1 型 1 ファイル）**: `ShadowSide`（辺）・`ShadowStop`（停止点 = 位置と色）・`ShadowInsets`（余白）・`ShadowEdgePlan`（辺の計画）・`ShadowBand`（1 画素の帯）・`ShadowPlan`（上表）。
-
-**4 辺を同じ濃さにする理由**: 影を下方向へずらすと上辺だけが薄くなり、画像と影の間に白っぽい隙間が見えます。 4 辺とも画像の端で最も濃く、外側へ向けて同じ割合で薄くします。
-
-**描き方**は 1 通りです。 `BuildDeviceBands` の帯（1 画素）を**単色で塗るだけ**です（4 辺も 4 隅も同じ帯。 隅の帯は行ごとに同じ濃さの画素をまとめて 1 本にしてあります）。 各 UI 版は自分の描画 API へ写します（AvaloniaUI は `DrawRectangle` と `BoxShadow`（一覧のサムネイル）、WinUI 3 は `Border` / Skia の `DrawRect` と `RadialGradientBrush`（一覧の隅だけ）、WinForms と MewUI は GDI+ / Skia の `FillRectangle`）。
-
-**隅に放射グラデーションを使わない理由**: 放射グラデーションは描画 API ごとに半径・中心の解釈が揺れ、隅だけ濃い点や薄い筋として見えました（実測）。 隅の画素の濃さは**画像の隅の頂点からの距離**（斜めの距離 `√(dx²+dy²)`）で決めます。 辺と同じ濃さの変化が斜めにもそのまま続くため、四角い塊や濃い点になりません（辺の帯と隅の帯は重ねません。 重ねると隅だけ濃くなります）。
-
-**重ねない**: 辺の帯どうし・辺と隅の帯・画像の端を覆う帯は重なりません（重なるとその画素だけ濃くなります。 実測: 隅の 1 画素が濃い点になった）。
-
-**画像と影の間**には枠線・余白を置きません（辺と隅の矩形は画像の境界から外側へ連続します）。 画像の外側に影の余地が無い場合（画像が領域の端まで達している場合）は、その辺の影は見えません。
-
-**画素の格子へ揃える**（キャプチャページの画像）: 画像は端数のある位置へ描かれるため、影の矩形を端数のまま描くと端の画素が半透明になり、画像との間に「白い線」または「黒い線」として見えます。 `BuildDeviceBands` が**物理ピクセルの整数矩形**を返すため、各 UI 版は丸めを持ちません（DIP へ戻すときだけ倍率で割ります）。 アンチエイリアスは切って画像の端と隙間なく接させます。 さらに**画像の端の画素（切り捨てた行・列）も帯で覆い**ます: 画像の描画側は端の画素を切り捨てたり切り上げたりするため、`floor` の行・列が画像でも影でも塗られず**背景（白）が残る**ことがあります（実測: 拡大率によって画像の上辺に 1 画素の白い線）。 覆った分は画像が塗る場合は画像に隠れます。
+- 値は `BlurRadius`（10 DIP）・`ColorArgb`（`#C0808080`。 50% の灰色 75%）・`Insets`・`Edges` / `GetEdge`・`CornerStops`・`AlphaAtDistance`・`ColorAtDistance`・`BuildDeviceBands` です。 各 UI 版は `ThumbnailShadowPlan.Default` の帯（`ThumbnailShadowBand`）を単色で塗るだけです（AvaloniaUI 版は `BlurRadius` / `ColorArgb` から `BoxShadow` を作ります）。
+- 濃さのプロファイル（端 0.245 → 10 DIP で 0.005）・4 辺と 4 隅の規則（隅は画像の隅の頂点からの斜めの距離で決める）・帯を画像の端の画素まで覆う規則は EsUtil の `ThumbnailShadowPlan` が単一所有します（仕様は `EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md`）。
+- 影の余地（`BlurRadius`）はズーム ビューの `FitInset` へ渡し、サムネイルの寸法は `ThumbnailTileMetrics` が持ちます。
 
 ## 26. `Services.AppIdentity`（静的クラス）
 

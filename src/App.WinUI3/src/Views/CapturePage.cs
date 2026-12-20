@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Icons;
@@ -1048,9 +1049,9 @@ internal static class CapturePage
             }
         };
 
-        // 画像の 4 辺・4 隅の影（ぼかしの広がりと濃さは App.Core の ShadowPlan が単一所有する）。
+        // 画像の 4 辺・4 隅の影（ぼかしの広がりと濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // Composition の DropShadow を使うため、画像と同じ面に合成され、要素を増やさない
-        crop.ZoomView.SetShadow(ShadowPlan.BlurRadius, ShadowPlan.ColorArgb);
+        crop.ZoomView.SetShadow(ThumbnailShadowPlan.Default.BlurRadius, ThumbnailShadowPlan.Default.ColorArgb);
 
         // 起動直後は XamlRoot が無くスケーリングを取得できないため、読み込み後に外観を反映し直す
         crop.Loaded += (_, _) => session.AppearanceSettings = CaptureSettingsMapper.From(settings, ReadRenderScaling(crop));
@@ -1405,7 +1406,7 @@ internal static class CapturePage
         crop.Appearance = crop.Appearance with
         {
             BackgroundColor = AppPalette.ImageAreaDrawingColor(AppStyles.IsDarkTheme),
-            FitInset = ShadowPlan.BlurRadius,
+            FitInset = ThumbnailShadowPlan.Default.BlurRadius,
         };
     }
 

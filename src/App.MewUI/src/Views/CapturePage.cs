@@ -1,5 +1,6 @@
 using MewUIColor = Aprillz.MewUI.Color;
 using Aprillz.MewUI;
+using EsUtil.Feature.Thumbnail;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Coord;
@@ -1452,7 +1453,7 @@ internal static class CapturePage
             }
         };
 
-        // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
+        // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
         cropView.ZoomView.SurroundRenderer = ShadowRenderer.Render;
 
@@ -1925,7 +1926,7 @@ internal static class CapturePage
         cropView.Appearance = ZoomViewAppearance.Default with
         {
             BackgroundColor = System.Drawing.Color.FromArgb(background.A, background.R, background.G, background.B),
-            FitInset = ShadowPlan.BlurRadius,
+            FitInset = ThumbnailShadowPlan.Default.BlurRadius,
         };
     }
 
