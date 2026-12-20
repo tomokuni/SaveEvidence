@@ -22,7 +22,7 @@ SaveEvidence の **WinUI 3 版アプリ**（実行ファイル `SaveEvidence.Win
 ## 2. 前提
 
 - .NET 11 / Windows 10 バージョン 1809（ビルド 17763）以降
-- `Microsoft.WindowsAppSDK` 2.6（アンパッケージ / フレームワーク依存）と **Windows App Runtime 2.6（x64）**
+- `Microsoft.WindowsAppSDK` 2.7.2（アンパッケージ / フレームワーク依存）と **Windows App Runtime 2.7.2（x64）**
   （PC に無ければ起動時に案内を出して導入します）
 - WinUI 3 の `App.xaml` 以外に XAML ファイルを持たず、**画面は C# のマークアップで組む**
   （MewUI 版と同じ方針。 ページごとの XAML とコードビハインドの二重管理を避ける）
@@ -34,7 +34,7 @@ dotnet run --project src/App.WinUI3/src/App.WinUI3.csproj
 ```
 
 アンパッケージ（MSIX なし）で起動します。 **Windows App SDK は同梱しない**（フレームワーク依存）ため、
-**Windows App Runtime 2.6（x64）** が要ります。 無い場合は起動時に案内（「自動インストールする /
+**Windows App Runtime 2.7.2（x64）** が要ります。 無い場合は起動時に案内（「自動インストールする /
 ダウンロードページを表示する / インストールせずにアプリを終了する」）を出します（§5）。
 
 **起動は実行ファイル（アプリ ホスト）から行います**。 アンパッケージの WinUI 3 アプリは、
@@ -67,7 +67,7 @@ dotnet test --project src/App.WinUI3/tests/App.WinUI3.Tests.csproj -c Debug
 | --- | --- |
 | 出力 | `SaveEvidence.WinUI3.exe`（`<AssemblyName>` で製品名を明示する） |
 | パッケージ | アンパッケージ（`<WindowsPackageType>None</WindowsPackageType>`） |
-| Windows App SDK | フレームワーク依存（`<WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>`）。 **Windows App Runtime 2.6（x64）** が要り、無ければ起動時に導入する（下記） |
+| Windows App SDK | フレームワーク依存（`<WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>`）。 **Windows App Runtime 2.7.2（x64）** が要り、無ければ起動時に導入する（下記） |
 | 実行時識別子 | `win-x64`（publish の `-r` で渡す。 Native AOT はアーキテクチャの指定を要求する。 `.csproj` へは書かない） |
 | DPI 認識 | `app.manifest` で PerMonitorV2 を宣言する |
 | 発行方式 | Native AOT のフォルダー配布（単一ファイル化はできない。 理由は [`buildScript/publish_WinUI3.bat`](../../buildScript/publish_WinUI3.bat) のコメント） |
@@ -113,7 +113,7 @@ Common-Controls v6 を宣言しています。
 **Windows App Runtime の状態は起動時のログに残ります**（成否・必要版・導入前後の版）。
 
 ```text
-11:11:14.417 [INF] [Program] [App.WinUI3] Windows App Runtime を用意しました (required=2.6.5, before=2.6.5.0, 2.6.4.0, after=2.6.5.0, 2.6.4.0, initialized=true)
+11:11:14.417 [INF] [Program] [App.WinUI3] Windows App Runtime を用意しました (required=2.7.2, before=2.7.2.0, 2.6.5.0, after=2.7.2.0, 2.6.5.0, initialized=true)
 ```
 
 Single 版では `before` / `after` が `(なし)` のままです（同梱したランタイムを使うため）。
@@ -125,7 +125,7 @@ Single 版では `before` / `after` が `(なし)` のままです（同梱し�
 | 撮影 | スクリーン選択 / ウィンドウ選択 / 範囲選択（撮影スタック `Parts.CapturePreview.ControlWinUI3` へ委譲） |
 | プレビュー | ズーム・パン・Fit 表示、カーソル座標の表示 |
 | ショートカット | 保存 `Ctrl+S` / コピー `Ctrl+C` / 貼り付け `Ctrl+V` / 元に戻す `Ctrl+Z` / やり直す `Ctrl+Y` / 切り出し `Ctrl+R`（メニューを開かずに効く。 `Ctrl+Z` / `Ctrl+Y` は注釈の履歴を先に戻し、尽きたら画像の履歴を戻す） |
-| 切り出し | プレビューのドラッグで切り出し（`Ctrl+R` / ツールバー / メニュー） |
+| 切り出し | プレビューのドラッグで切り出し（`Ctrl+R` / ツールバー / メニュー。 非切り出しモードではプレビュー画像のダブルクリック / 画像の右クリック メニューの「切り出し」でも開始） |
 | クリップボード | プレビューのコピーと、クリップボードからの貼り付け |
 | 保存 | ファイル名テンプレートから生成した名前で保存（上書き確認付き）。 画像が変わっていない間・初期画像・テンプレートが無効な間は無効 |
 | 自動保存 | ツールバーの「自動保存」トグルが有効な間は、画像が変わるたびに自動で保存 |

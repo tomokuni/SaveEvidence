@@ -34,7 +34,13 @@
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
 - **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
+- **手動確認書（`uitests/SPEC_ManualTest.md`）の実施は AI モデルを基本とする**（画面キャプチャとキー・ポインターの自動入力で実施し、AI では実施できない項目だけ人が実施する場合がある。 規則の所有者は [`.github/standards/documentation.md`](standards/documentation.md) §12）。
+- **リリースできる状態に整えるときは、版の確定と `CHANGELOG.md` の更新だけでなく、各ドキュメントとコード中のドキュメント コメント・コード コメントが陳腐化していないかを AI にてチェックする**（[`リリース規約.md`](リリース規約.md) §1。 ドキュメントの直し方は [`ドキュメント規約.md`](ドキュメント規約.md)、コメントの直し方は [`コーディング規約.md`](コーディング規約.md)）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
+- **PR レビューとローカル差分レビューには同じ観点を使う**（`.github/skills/dotnet-app-code-review/SKILL.md`。 GitHub の PR レビューは head ブランチのリポジトリ指示とスキルを読み、ローカルレビューは作業ツリーの差分へ同じ指示と規約を適用する）。
+- **レビューは差分だけを対象にする**（変更のない既存コードへ指摘しない。 High / Medium / Low の重大度、影響、ファイルと行、最小の修正案を示す）。
+- **指摘は再現可能な不具合に限定する**（推測、好み、経緯、修正前の形、微細なスタイルだけの指摘はしない。 指摘できる根拠がない項目は「未確認」とする）。
+- **レビュー後の報告は指摘と未確認だけを持つ**（指摘なしの場合は「指摘なし」とする。 テストや検証を省略した場合は省略箇所を明示する）。
 
 ## 3. このワークスペース/ソリューションに固有の事項
 
@@ -49,7 +55,7 @@ SaveEvidence は Windows デスクトップの画面キャプチャ アプリで
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |
 | 共通基盤（可搬） | `EsUtil.Platform.Core` / `.Windows` | `../EsUtil` |
-| 再利用可能なコントロール（可搬） | `EsUtil.Feature.Marquee.Core` / `EsUtil.Ui.<UI>.Marquee`、`EsUtil.Feature.Loupe.Core` / `EsUtil.Ui.<UI>.Loupe`、`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Ui.<UI>.Thumbnail`、`EsUtil.Feature.Annotation.Core` / `EsUtil.Ui.<UI>.Annotation`（`<UI>` = `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms`）、`EsUtil.Ui.AvaloniaUI.ColorSelector` / `EsUtil.Ui.MewUI.ColorSelector` / `EsUtil.Ui.WinUI3.ColorSelector` | `../EsUtil` |
+| 再利用可能なコントロール（可搬） | `EsUtil.Feature.Marquee.Core` / `EsUtil.Ui.<UI>.Marquee`、`EsUtil.Feature.Loupe.Core` / `EsUtil.Ui.<UI>.Loupe`、`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Ui.<UI>.Thumbnail`、`EsUtil.Feature.Annotation.Core` / `EsUtil.Ui.<UI>.Annotation`（`<UI>` = `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms`）、`EsUtil.Feature.ColorSelector.Core` / `EsUtil.Ui.AvaloniaUI.ColorSelector` / `EsUtil.Ui.MewUI.ColorSelector` / `EsUtil.Ui.WinUI3.ColorSelector` | `../EsUtil` |
 | 文字認識（OCR。 Windows の OCR と RapidOCR） | `EsUtil.Feature.TextRecognition.Core`（Core + Presenter。 UI を持たない）/ `EsUtil.Feature.TextRecognition.RapidOcr`（ONNX Runtime 版）/ `EsUtil.Platform.Core` の `Ocr.*` と `Native.Win.WinOcrTextRecognizer` | `../EsUtil` |
 | ブリッジ（可搬） | `EsUtil.Ui.AvaloniaUI.Interop` / `EsUtil.Ui.MewUI.Interop` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinForms.Interop` | `../EsUtil` |
 | 撮影スタック（製品固有） | `Parts.CapturePreview.Core` / `.ControlAvaloniaUI` / `.ControlMewUI` / `.ControlWinUI3` / `.ControlWinForms` | 本リポジトリ |

@@ -47,7 +47,7 @@ Windows デスクトップ上の画面をキャプチャし、プレビュー・
 ## 2. 機能一覧
 
 - **キャプチャ**: 全画面（`ScreenSelect`）/ ウィンドウ選択（`WindowSelect`）/ 範囲選択（`AreaSelect`）の 3 モード
-- **切出し（Crop）**: プレビュー画像上の選択矩形で元画像から切り出し
+- **切出し（Crop）**: プレビュー画像上の選択矩形で元画像から切り出し（ツールバー・`Ctrl+R`・`Crop - 切り出し` メニューのほか、非切り出しモードでプレビュー画像をダブルクリックするか、画像の右クリック メニューの「切り出し」からも開始）
 - **ズーム・パン**: Fit 表示・固定倍率（10〜500%）・パン・マウスホイールズーム（`CropViewControl` が内包する `ZoomViewControl` に委譲）
 - **注釈**: 枠線・吹き出しの追加・移動・サイズ変更・本文のその場編集（文字単位の書式）・削除（メニューの「Annotation - 選択中の削除」または `Delete` キー）・元に戻す / やり直す。 保存時に元画像へ加えて `*.annotations.json` と `*.annotated.*` を書き出す
 - **保存**: ファイル名テンプレート（日時プレースホルダ・オートインクリメント）・上書き確認。 画像が変わっていない間・起動直後の初期画像・テンプレートが無効な間は保存できない（ボタンとメニューを無効表示）
@@ -228,6 +228,7 @@ buildScript\publish_AvaloniaUI.bat
 - 場所: `%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`（UI 版ごとに分かれる）
 - 保持: 7 日で自動アーカイブ・削除（日次ローテーション）
 - 設定ファイル: `%LOCALAPPDATA%\SaveEvidence\settings.json`（JSON・enum は文字列で保存）
+- 設定ページの「ログ」で「ログファイルを表示」（当日のログ ファイルを既定のアプリで開く。 無い場合はログ フォルダを開く）と「ログフォルダを表示」（ログ フォルダをエクスプローラーで開く）を押せます
 
 ## 14. 依存関係
 
@@ -235,7 +236,7 @@ buildScript\publish_AvaloniaUI.bat
 | --- | --- |
 | `App.Core` | UI 非依存のモデル・設定・ユーティリティ・表示用 ViewModel（設定モデル / 設定サービス / ファイル名テンプレート / Undo スタック / ホットキー解析 / 表示文字列） |
 | `Parts.CapturePreview.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CropViewControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
-| `EsUtil.Ui.AvaloniaUI.ColorSelector` | 色選択コントロール（設定画面の色入力。 EsUtil のパッケージ） |
+| `EsUtil.Ui.AvaloniaUI.ColorSelector` | 色選択コントロール（設定画面の色入力。 EsUtil の公開パッケージ） |
 | `EsUtil.Ui.AvaloniaUI.Interop` | プラットフォーム抽象（キャプチャ・要素検出・ウィンドウ操作・ホットキー） |
 
 ## 15. ドキュメント

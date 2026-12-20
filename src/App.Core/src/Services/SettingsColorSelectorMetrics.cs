@@ -1,4 +1,4 @@
-using EsUtil.Feature.Annotation.Presenter.Editor;
+using EsUtil.Platform.Core;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 
@@ -6,7 +6,7 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <remarks>
 /// <b>横幅いっぱいへ広げない</b>: 入力欄が広いと、右側に押せない余白が空いて行の右端が揃わない。<br/>
 /// <b>幅は表記から決める</b>: <c>#FFFFFFFF</c>（カラーコード）と、代表色の色名のうち最も長い語 + <c>+100%</c>
-/// （色名 + 不透明度）の広いほうが描画できる幅にする（代表色の定義は <see cref="AnnotationPaletteCatalog"/> が
+/// （色名 + 不透明度）の広いほうが描画できる幅にする（代表色の定義は <see cref="EsColor.GetRepresentativePalette"/> が
 /// 単一所有する）。<br/>
 /// <b>文字の実寸は UI が測る</b>: 送り幅はフォントと文字整形の実装で決まるため、コアは測れない
 /// （<see cref="StatusBarMetrics.ResolveFieldWidths"/> と同じ分担）。
@@ -28,7 +28,7 @@ public static class SettingsColorSelectorMetrics
     private const double AdornmentAllowance = 24 + 34 + 14;
 
     /// <summary>色名のうち最も長い語に不透明度を付けた基準の文字列を取得する。</summary>
-    /// <value>例: <c>薄い灰色+100%</c>。</value>
+    /// <value>例: <c>最薄ベージュ+100%</c>。</value>
     public static string NameReferenceText { get; } = ResolveNameReferenceText();
 
     /// <summary>色選択の幅（DIP）を求める。</summary>
@@ -50,7 +50,7 @@ public static class SettingsColorSelectorMetrics
     private static string ResolveNameReferenceText()
     {
         var longest = string.Empty;
-        foreach (var color in AnnotationPaletteCatalog.RepresentativeColors)
+        foreach (var color in EsColor.GetRepresentativePalette())
         {
             if (color.Name.Length > longest.Length)
             {

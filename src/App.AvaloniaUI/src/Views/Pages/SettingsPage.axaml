@@ -605,7 +605,10 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
-                        <Button Content="ログファイルを表示" Click="OnShowLogFileClick" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5" Margin="0,5,0,0" HorizontalAlignment="Left">
+                            <Button Grid.Column="0" Content="ログファイルを表示" Click="OnShowLogFileClick"/>
+                            <Button Grid.Column="1" Content="ログフォルダを表示" Click="OnShowLogFolderClick"/>
+                        </Grid>
                         <!-- ボタンの動作の説明（文言は SettingsMetrics（App.Core）が単一所有する） -->
                         <TextBlock x:Name="LogFileHint"
                                    FontSize="11"

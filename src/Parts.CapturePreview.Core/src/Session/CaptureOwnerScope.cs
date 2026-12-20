@@ -66,7 +66,7 @@ public sealed class CaptureOwnerScope : IDisposable
         }
 
         // 1. 撮影より先にキャプチャ除外を設定する（画面キャプチャへ自ウィンドウを写さない）
-        _excluded = windowService.SetCaptureExclusion(handle, exclude: true);
+        _excluded = windowService.TrySetCaptureExclusion(handle, exclude: true);
         IsExcluded = _excluded;
 
         // 2. 退避する。 除外が効いている場合は<b>予約だけ</b>し、オーバーレイが画面を覆ってから
@@ -138,7 +138,7 @@ public sealed class CaptureOwnerScope : IDisposable
         // 5. キャプチャ除外を解除する
         if (_excluded)
         {
-            _windowService.SetCaptureExclusion(_handle, exclude: false);
+            _windowService.TrySetCaptureExclusion(_handle, exclude: false);
         }
     }
 }

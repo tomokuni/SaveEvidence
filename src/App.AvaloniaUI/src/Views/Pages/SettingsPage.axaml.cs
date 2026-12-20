@@ -15,7 +15,6 @@ using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
-using EsUtil.Ui.AvaloniaUI.Annotation;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using Microsoft.Extensions.DependencyInjection;
@@ -117,7 +116,7 @@ public sealed partial class SettingsPage : UserControl
 
     /// <summary>色選択のタブと幅を揃える。</summary>
     /// <remarks>
-    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// タブは標準の「代表」と「Picker」だけを出す（カスタム・色名・テーマのタブは出さない）。<br/>
     /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
     /// <b>外観設定の数値入力も同じ幅にする</b>: 色選択と数値入力が同じ列に並ぶため、幅が違うと行の右端が
     /// ずれて見える（キャプチャページの外観設定と注釈の外観設定の両方）。<br/>
@@ -135,7 +134,7 @@ public sealed partial class SettingsPage : UserControl
         {
             foreach (var selector in root.GetVisualDescendants().OfType<ColorSelectorControl>())
             {
-                AnnotationPalette.Configure(selector, showPicker: true);
+                ConfigureColorSelectorTabs(selector);
                 selector.HorizontalAlignment = HorizontalAlignment.Left;
                 selector.Width = width;
             }
@@ -146,6 +145,19 @@ public sealed partial class SettingsPage : UserControl
                 box.MinWidth = width;
             }
         }
+    }
+
+    /// <summary>設定ページの色選択のタブを標準の「代表」と「Picker」だけにする。</summary>
+    /// <param name="selector">構成する色選択。</param>
+    private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
+    {
+        selector.ShowCustomTabs = false;
+        selector.CustomTabs = [];
+        selector.ShowRepresentativeTab = true;
+        selector.ShowNamedColorTab = false;
+        selector.ShowThemeColorTab = false;
+        selector.ShowPickerTab = true;
+        selector.ShowTabTitles = true;
     }
 
     /// <summary>色の入力欄の文字の送り幅を測る。</summary>
@@ -350,6 +362,25 @@ public sealed partial class SettingsPage : UserControl
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             s_logger.LogOpenLogFileError(ex);
+        }
+    }
+
+    /// <summary>ログ フォルダをエクスプローラーで開く（設定ページの「ログフォルダを表示」）。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">イベント引数。</param>
+    /// <remarks>
+    /// 手順は <see cref="LogFileActions.ShowLogFolder"/> が単一所有する。<br/>
+    /// 失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。
+    /// </remarks>
+    private void OnShowLogFolderClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            LogFileActions.ShowLogFolder();
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenFolderError(ex, AppIdentity.LogsFolder);
         }
     }
 

@@ -16,6 +16,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.ZoomView;
 using EsUtil.Ui.WinUI3.TextRecognition;
 using EsUtil.Ui.WinUI3.Annotation;
+using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
@@ -887,6 +888,7 @@ internal static class CapturePage
         var annotationEditor = new AnnotationEditorPanel
         {
             ColorTextFormat = settings.ColorTextFormat,
+            ConfigureColorSelector = ConfigureAnnotationColorSelectorTabs,
         };
 
         // 選択枠の色は新規作成の既定値とは違い、既存の注釈にも適用する（レイヤーが 1 つだけ持つ表示の設定）
@@ -898,12 +900,23 @@ internal static class CapturePage
         // 注釈はプレビューの上へ重ねる（画像・影はプレビューが描く）。 ズーム・パンへ追従させる
         annotationEditor.Layer.ShowImage = false;
 
+        // プレビュー画像の上のダブルクリックや右クリック メニューから切り出しを開始する
+        void StartCropFromPreview()
+        {
+            if (session.IsCropping || !viewModel.HasPreviewImage)
+            {
+                return;
+            }
+
+            ToggleCropSession(session, crop, viewModel, services, annotationEditor, textOverlayLocal);
+        }
+
         // 注釈の無い場所の操作（パン・ズーム・ホバー・ダブルクリック・右クリック）は、注釈レイヤーが
         // 受け取ってここへ渡す（入力の所有者は注釈レイヤー。 座標系はプレビューと同じ）。
         annotationEditor.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
         // 追加メニューを出すかの判断（画像の内側か）は注釈レイヤーが行う（規則はコアが単一所有する）
         annotationEditor.Layer.AddMenuRequested += (_, e) =>
-            ShowAnnotationAddMenu(annotationEditor, new Windows.Foundation.Point(e.X, e.Y), host);
+            ShowAnnotationAddMenu(annotationEditor, new Windows.Foundation.Point(e.X, e.Y), host, StartCropFromPreview);
 
         void ForwardAnnotationGesture(AnnotationPreviewGestureEventArgs e)
         {
@@ -931,6 +944,11 @@ internal static class CapturePage
                     isSelectingText = false;
                     return;
                 case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(position):
+                    return;
+                case AnnotationPreviewGesture.DoubleClick when !session.IsCropping
+                    && viewModel.HasPreviewImage
+                    && crop.ImageRectViewport().Contains(position):
+                    StartCropFromPreview();
                     return;
             }
 
@@ -1056,7 +1074,7 @@ internal static class CapturePage
         // 文字の選択を開始する（文字の上を押したとき）。
         bool TryBeginTextSelection(EsPoint position)
         {
-            if (!textOverlayLocal.BeginSelection(position))
+            if (!textOverlayLocal.TryBeginSelection(position))
             {
                 return false;
             }
@@ -1074,7 +1092,7 @@ internal static class CapturePage
         // 押した位置の語を選ぶ（ダブルクリック）。
         bool TrySelectTextWord(EsPoint position)
         {
-            return textOverlayLocal.SelectWordAt(position);
+            return textOverlayLocal.TrySelectWordAt(position);
         }
 
         crop.ViewportChanged += (_, _) => UpdateTextRecognition();
@@ -1093,16 +1111,17 @@ internal static class CapturePage
         return host;
     }
 
-    /// <summary>プレビューの右クリック位置へ注釈を追加するメニューを出す。</summary>
+    /// <summary>プレビューの右クリック位置へ画像のメニュー（切り出し・注釈の追加）を出す。</summary>
     /// <param name="annotation">注釈の編集コントロール。</param>
     /// <param name="position">右クリックした位置（プレビューの座標）。</param>
     /// <param name="target">メニューを載せる要素（プレビューと同じ座標系）。</param>
+    /// <param name="startCrop">「切り出し」を選んだときの処理。</param>
     /// <remarks>
     /// <b>メニューは重ねた要素として出す</b>: <see cref="MenuFlyout"/> はウィンドウの制約を外すと項目を
     /// 押せなくなる（実測 2026-11-20）。 追加メニューは他の UI 版と同じく、押した場所へ重ねる。
     /// </remarks>
     private static void ShowAnnotationAddMenu(
-        AnnotationEditorPanel annotation, Windows.Foundation.Point position, Panel target)
+        AnnotationEditorPanel annotation, Windows.Foundation.Point position, Panel target, Action startCrop)
     {
         CloseAnnotationAddMenu();
 
@@ -1129,6 +1148,7 @@ internal static class CapturePage
             items.Children.Add(button);
         }
 
+        AddItem("切り出し", startCrop);
         AddItem("枠線を追加", () => annotation.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
         AddItem("吹き出しを追加", () => annotation.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
 
@@ -1701,6 +1721,19 @@ internal static class CapturePage
     /// <param name="viewModel">アプリのメイン ViewModel。</param>
     private static void UpdateSaveToolTip(Button save, MainViewModel viewModel)
         => ToolTipService.SetToolTip(save, $"画像を保存（保存先: {viewModel.SaveFolderPathResolved}）");
+
+    /// <summary>注釈の色選択のタブを標準の「代表」と「Picker」だけにする。</summary>
+    /// <param name="selector">構成する色選択。</param>
+    private static void ConfigureAnnotationColorSelectorTabs(ColorSelectorControl selector)
+    {
+        selector.ShowCustomTabs = false;
+        selector.CustomTabs = [];
+        selector.ShowRepresentativeTab = true;
+        selector.ShowNamedColorTab = false;
+        selector.ShowThemeColorTab = false;
+        selector.ShowPickerTab = true;
+        selector.ShowTabTitles = true;
+    }
 
     /// <summary>プレビューのスケーリング（DIP → 物理ピクセル）を取得する。</summary>
     /// <param name="cropView">対象のプレビュー。</param>

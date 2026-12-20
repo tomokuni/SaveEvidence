@@ -24,6 +24,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.DependencyInjection;
@@ -184,6 +185,7 @@ public sealed partial class CapturePage : UserControl
         _viewModel.SaveCompanionFilesAsync = SaveAnnotationFilesAsync;
         AnnotationEditor.Layer.DocumentChanged += OnAnnotationDocumentChanged;
         AnnotationEditor.Layer.SelectionChanged += (_, _) => UpdateAnnotationDeleteAvailability();
+        AnnotationEditor.ConfigureColorSelector = ConfigureAnnotationColorSelectorTabs;
         ApplyAnnotationSettings();
 
         // CropViewControl（自己完結型複合コントロール）にロガーを注入する
@@ -642,7 +644,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>（パンを行わない）。</returns>
     private bool TryBeginTextSelection(Point position)
     {
-        if (!TextRecognitionOverlay.BeginSelection(new EsPoint(position.X, position.Y)))
+        if (!TextRecognitionOverlay.TryBeginSelection(new EsPoint(position.X, position.Y)))
         {
             return false;
         }
@@ -663,7 +665,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>文字の上だった場合は <see langword="true"/>。</returns>
     private bool TrySelectTextWord(Point position)
     {
-        return TextRecognitionOverlay.SelectWordAt(new EsPoint(position.X, position.Y));
+        return TextRecognitionOverlay.TrySelectWordAt(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>ツールバーの文字認識ボタンのクリック時に認識の開始と重ね表示の切り替えを行う。</summary>
@@ -818,7 +820,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>注釈の本文の編集を終える（注釈は保持し、保存に使う）。</summary>
     private void EndAnnotationTextEditing() => AnnotationEditor.Layer.EndEdit();
 
-    /// <summary>プレビューの右クリック位置を左上として注釈を追加するメニューを出す。</summary>
+    /// <summary>プレビューの右クリック位置を左上として画像のメニュー（切り出し・注釈の追加）を出す。</summary>
     /// <param name="viewportPosition">右クリックした位置（ズーム ビューの座標）。</param>
     private void ShowAnnotationAddMenu(Point viewportPosition)
     {
@@ -831,6 +833,9 @@ public sealed partial class CapturePage : UserControl
         ApplyAnnotationOverlayTransform();
 
         var menu = new ContextMenu();
+        var cropItem = new MenuItem { Header = "切り出し" };
+        cropItem.Click += (_, _) => StartCropFromPreview();
+        menu.Items.Add(cropItem);
         var frame = new MenuItem { Header = "枠線を追加" };
         frame.Click += (_, _) => AnnotationEditor.Layer.AddFrameAt(new EsPoint(viewportPosition.X, viewportPosition.Y));
         var bubble = new MenuItem { Header = "吹き出しを追加" };
@@ -1072,6 +1077,10 @@ public sealed partial class CapturePage : UserControl
     // ====================================================================
 
     private async void OnCropButtonClick(object? sender, RoutedEventArgs e)
+        => await ToggleCropAsync();
+
+    /// <summary>切り出しの操作（開始・確定・キャンセル）を切り替える。</summary>
+    private async Task ToggleCropAsync()
     {
         // 注釈モード中は先に切り出しビューへ戻す（注釈レイヤーの上で切り出しの選択はできない）
         EndAnnotationTextEditing();
@@ -1092,6 +1101,27 @@ public sealed partial class CapturePage : UserControl
                 CancelCropSession();
                 break;
         }
+    }
+
+    /// <summary>プレビュー画像の上のダブルクリックや右クリック メニューから切り出しを開始する。</summary>
+    private void StartCropFromPreview()
+    {
+        if (_viewModel.PreviewImage is null || _captureSessionControl.IsCropping)
+        {
+            return;
+        }
+
+        _ = ToggleCropAsync();
+    }
+
+    /// <summary>プレビューの位置が画像の表示矩形の内側かどうかを判定する。</summary>
+    /// <param name="position">プレビューの座標（DIP）。</param>
+    /// <returns>画像の内側の場合は <see langword="true"/>。</returns>
+    private bool IsPreviewImagePoint(Point position)
+    {
+        var rect = CropView.ImageRectViewport();
+        return new EsRect(rect.X, rect.Y, rect.Width, rect.Height)
+            .Contains(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>切出しセッションを開始し、確定・キャンセルを待機する。</summary>
@@ -1458,6 +1488,9 @@ public sealed partial class CapturePage : UserControl
                 return;
             case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(position):
                 return;
+            case AnnotationPreviewGesture.DoubleClick when IsPreviewImagePoint(position):
+                StartCropFromPreview();
+                return;
         }
 
         switch (e.Gesture)
@@ -1538,6 +1571,19 @@ public sealed partial class CapturePage : UserControl
 
     /// <summary>切出しモードを終了する。</summary>
     public void ExitCropMode() => CancelCropSession();
+
+    /// <summary>注釈の色選択のタブを標準の「代表」と「Picker」だけにする。</summary>
+    /// <param name="selector">構成する色選択。</param>
+    private static void ConfigureAnnotationColorSelectorTabs(ColorSelectorControl selector)
+    {
+        selector.ShowCustomTabs = false;
+        selector.CustomTabs = [];
+        selector.ShowRepresentativeTab = true;
+        selector.ShowNamedColorTab = false;
+        selector.ShowThemeColorTab = false;
+        selector.ShowPickerTab = true;
+        selector.ShowTabTitles = true;
+    }
 
     /// <summary>キャプチャリソースを解放する（Closing 時に MainWindow から呼ばれる）。</summary>
     public void CleanupCaptureResources()

@@ -170,7 +170,7 @@
 | `void RequestRedraw()` / `void NotifyViewportChanged()` | 再描画の要求とビューポート変化への追従 |
 | `event EventHandler<SelectionConfirmedEventArgs>? ConfirmRequested` | 選択の確定要求 |
 | `event EventHandler? CancelRequested` | 選択のキャンセル要求 |
-| `event EventHandler<LoupePositionEventArgs>? LoupePositionMoved` | ルーペ中心の更新 |
+| `event EventHandler<LoupePositionEventArgs>? LoupePositionMoved` | ルーペ中心の更新。 マウスダウン・アップと、その位置のままのポインター移動では更新せず、異なる座標のポインター移動（実際に動いたとき）で更新する |
 
 ## 6. イベント引数
 

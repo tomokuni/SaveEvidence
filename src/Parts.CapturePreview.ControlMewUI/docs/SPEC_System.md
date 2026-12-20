@@ -192,11 +192,11 @@ classDiagram
 
 | 種別 | 依存先 |
 | --- | --- |
-| プロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.MewUI.Interop` / `Platform.Skia` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Marquee` / `EsUtil.Ui.MewUI.Loupe` |
+| プロジェクト | `Parts.CapturePreview.Core` / `EsUtil.Ui.MewUI.Interop` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Marquee` / `EsUtil.Ui.MewUI.Loupe` |
 | パッケージ | `Aprillz.MewUI.*`（バージョン固定） |
 
 - **上位（アプリのコア・アプリ）を参照しません**（参照するとライブラリとして成立しないため）。
-- 参照の許可範囲は [依存関係.md](../../../.github/依存関係.md) が所有し、ビルドの `DEP0001`〜`DEP0006` が強制します。
+- 参照の許可範囲は [依存関係.md](../../../.github/依存関係.md) が所有し、ビルドの `DEP0004`〜`DEP0007` が強制します。
 
 ## 6. 撮影の処理フロー
 

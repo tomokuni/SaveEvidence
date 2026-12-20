@@ -308,7 +308,7 @@ public sealed partial class UndoPage : ViewModePageBase
         {
             if (_thumbnailRequests[i] is not { } request) continue;
 
-            var bounds = UndoListBox.SlotBounds(i);
+            var bounds = UndoListBox.GetSlotBounds(i);
             if (bounds.IsEmpty) continue;
 
             _thumbnailScheduler.Reprioritize(

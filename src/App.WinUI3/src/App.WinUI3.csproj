@@ -184,5 +184,6 @@
 
   <ItemGroup>
     <Using Include="EsUtil.Feature.Annotation" />
+    <Using Include="EsUtil.Feature.ColorSelector" />
   </ItemGroup>
 </Project>

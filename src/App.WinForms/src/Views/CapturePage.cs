@@ -155,7 +155,7 @@ internal static class CapturePage
         // 文字の選択を開始する（文字の上を押したとき）
         bool TryBeginTextSelection(EsPoint position)
         {
-            if (!textOverlay.BeginSelection(position))
+            if (!textOverlay.TryBeginSelection(position))
             {
                 return false;
             }
@@ -173,7 +173,7 @@ internal static class CapturePage
         // 押した位置の語を選ぶ（ダブルクリック）
         bool TrySelectTextWord(EsPoint position)
         {
-            return textOverlay.SelectWordAt(position);
+            return textOverlay.TrySelectWordAt(position);
         }
 
         crop.ZoomChanged += (_, _) => UpdateTextRecognition();
@@ -518,6 +518,11 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when TrySelectTextWord(esPoint):
                     return;
+                case AnnotationPreviewGesture.DoubleClick when !captureSession.IsCropping
+                    && viewModel.HasPreviewImage
+                    && crop.ImageRectViewport().Contains(esPoint):
+                    ToggleCrop();
+                    return;
             }
 
             switch (e.Gesture)
@@ -559,10 +564,19 @@ internal static class CapturePage
             }
 
             var addMenu = new ContextMenuStrip();
+            var cropItem = new ToolStripMenuItem("切り出し");
+            cropItem.Click += (_, _) =>
+            {
+                if (!captureSession.IsCropping)
+                {
+                    ToggleCrop();
+                }
+            };
             var frame = new ToolStripMenuItem("枠線を追加");
             frame.Click += (_, _) => annotation.Layer.AddFrameAt(new EsPoint(location.X, location.Y));
             var bubble = new ToolStripMenuItem("吹き出しを追加");
             bubble.Click += (_, _) => annotation.Layer.AddBubbleAt(new EsPoint(location.X, location.Y));
+            addMenu.Items.Add(cropItem);
             addMenu.Items.Add(frame);
             addMenu.Items.Add(bubble);
             addMenu.Show(annotation, location);

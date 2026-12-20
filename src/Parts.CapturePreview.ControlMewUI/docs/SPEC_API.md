@@ -315,7 +315,7 @@ Facade は次のサービスをコンストラクタで生成し、撮影セッ�
 | --- | --- | --- |
 | `ConfirmRequested` | `SelectionConfirmedEventArgs` | 矩形内ダブルクリック・Enter・`RequestConfirm`（選択確定後のみ） |
 | `CancelRequested` | `EventArgs` | 矩形外ダブルクリック・Escape・`RequestCancel` |
-| `LoupePositionMoved` | `LoupePositionEventArgs` | ルーペ中心の更新（対象座標） |
+| `LoupePositionMoved` | `LoupePositionEventArgs` | ルーペ中心の更新（対象座標）。 マウスダウン・アップと、その位置のままのポインター移動では更新せず、異なる座標のポインター移動（実際に動いたとき）で更新する |
 
 座標はすべて対象座標です。
 

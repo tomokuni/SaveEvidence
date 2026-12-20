@@ -179,13 +179,17 @@ if ($mdIssues -gt 0) { $mdText -split "`r?`n" | Where-Object { $_ -match 'error|
 # ============================================================
 Write-Output '== 6. 相対リンク =='
 $brokenLinks = [System.Collections.Generic.List[string]]::new()
+# リポジトリの外を指す相対リンクのうち、隣の EsUtil リポジトリ以外へ出るもの（パスの段数が 1 つ多い誤り）。
+# 既定では隣接リポジトリ向けとして対象外にしてしまうため、明示的に違反として報告する。
+$escapingLinks = [System.Collections.Generic.List[string]]::new()
 # リポジトリ外（隣接リポジトリ）への参照のうち、そのリポジトリが無い環境で飛ばした件数
 $externalLinks = 0
 $repoParent = Split-Path $repoRoot -Parent
+$esUtilRoot = (Join-Path $repoParent 'EsUtil').TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
 $rxLink = [regex]'\]\((?<t>[^)\s]+)\)'
 # `](パス)` がリンクかどうかを、左側の同じ行に釣り合う `[` があるかで判定する（入れ子は深さで数える）。
 # **`](...)` だけの並びは文書の例示であり、リンクではない**（コード片の対応が崩れた文書に残る `]` を
-# 存在しないパスとして報告しないため。 実測 2026-11-08: 検証手順の `` `](...)` `` で誤検出し、Windows は
+# 存在しないパスとして報告しないため。 実測 2026-11-08: 検証規約の `` `](...)` `` で誤検出し、Windows は
 # `Test-Path` が末尾の `.` を落として `...` を存在扱いしたため、CI（Linux）だけが不合格になった）。
 function Test-Link([string]$Text, [int]$CloseBracket) {
     $depth = 0
@@ -258,17 +262,24 @@ foreach ($f in $docs) {
         if ($path -notmatch '[./]') { continue }
         $full = [IO.Path]::GetFullPath((Join-Path $f.DirectoryName $path))
         if (Test-Path -LiteralPath $full) { continue }
-        # 隣接リポジトリ（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
-        # （CI の単一リポジトリ チェックアウト）では解決できない。 **隣接リポジトリ自体が無い場合は
+        # 隣接リポジトリ `EsUtil`（`../../EsUtil/...`）への参照は許可する。 そのリポジトリを取得していない
+        # 環境（CI の単一リポジトリ チェックアウト）では解決できないため、**隣接リポジトリ自体が無い場合は
         # 対象外**にし、ある場合はリンク切れとして報告する（ローカルでは従来どおり検証する。 実測 2026-10-26）。
+        # それ以外のリポジトリ外を指すリンクはパスの段数が 1 つ多い誤り（実測: 余分な `..` が
+        # 「隣接リポジトリが無い」として見逃されていた）ため違反として報告する。
         if (-not $full.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
-            $sibling = Join-Path $repoParent ([IO.Path]::GetRelativePath($repoParent, $full).Split([IO.Path]::DirectorySeparatorChar)[0])
-            if (-not (Test-Path -LiteralPath $sibling)) { $externalLinks++; continue }
+            if (-not $full.StartsWith($esUtilRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                $escapingLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
+                continue
+            }
+            if (-not (Test-Path -LiteralPath (Join-Path $repoParent 'EsUtil'))) { $externalLinks++; continue }
         }
         $brokenLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
     }
 }
 Add-Result '相対リンク' ($brokenLinks.Count -eq 0) "$($brokenLinks.Count) 件"
+Add-Result '文書のリポジトリ外リンク' ($escapingLinks.Count -eq 0) "$($escapingLinks.Count) 件"
+$escapingLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 if ($externalLinks -gt 0) { Add-Info '相対リンク（隣接リポジトリ）' "対象外 $externalLinks 件（隣接リポジトリを取得していないため検証しない）" }
 $brokenLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 
@@ -387,8 +398,8 @@ foreach ($hit in $staleHits) {
     # バイナリ（バンドル・パッケージ・画像等）は対象外にする（`--untracked` は作業ツリーの
     # 非テキスト ファイルも走査するため、圧縮データの中身がたまたま一致することがある）
     if ($hit -match '\.(bundle|nupkg|snupkg|zip|dll|exe|pdb|png|jpg|jpeg|gif|ico|pdf|snk|pfx|ttf|woff|woff2)(:\d+)?:') { continue }
-    # 検証手順と本スクリプトは、この検査の説明としてこれらの名前を引用するため対象外にする
-    if ($hit -match '検証手順\.md') { continue }
+    # 検証規約と本スクリプトは、この検査の説明としてこれらの名前を引用するため対象外にする
+    if ($hit -match '検証規約\.md') { continue }
     # 本検査の実装（パターンそのものを書く）は対象外にする
     if ($hit -match ([regex]::Escape($verifyDir) + '/(verify|verifyDocs|VerifyCommon)\.ps1')) { continue }
     $matched = $rxStale.Match($hit)
@@ -420,7 +431,7 @@ $rxStatistic = [regex]'（[1-9]\d* 件）|テストは \*\*[1-9]\d* 件'
 $statistic = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $docs) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
-    if ($rel -match '検証手順\.md$') { continue }
+    if ($rel -match '検証規約\.md$') { continue }
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($rxStatistic.IsMatch($lines[$i])) { $statistic.Add(("{0}:{1}  {2}" -f $rel, ($i + 1), $lines[$i].Trim())) }
@@ -468,7 +479,7 @@ $typeRefIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $(if ($externalTypesAvailable) { $docs } else { @() })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     # 本検査の説明（不合格の例を引用する）は対象外にする（8c と同じ扱い）
-    if ($rel -match '検証手順\.md$') { continue }
+    if ($rel -match '検証規約\.md$') { continue }
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
         foreach ($m in $rxTypeRef.Matches($lines[$i])) {
@@ -632,7 +643,7 @@ $pathNotation = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $docs) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     # 本検査の説明（規則が反例を引用する）は対象外にする（8c / 8e と同じ扱い）
-    if ($rel -match '(検証手順|ドキュメント規約)\.md$') { continue }
+    if ($rel -match '(検証規約|ドキュメント規約)\.md$') { continue }
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i].StartsWith('```')) { continue }
@@ -931,6 +942,18 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\
 }
 Add-Result 'イベントの発火' ($invokeIssues.Count -eq 0) "event への ?.Invoke $($invokeIssues.Count) 件（Raise ヘルパーへ集約する）"
 $invokeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8k-2) 意図的なインライン化・最適化の指定を行わない（JIT / NativeAOT に任せ、規則の単一所有を優先する。 コーディング規約 §1）
+$inlineIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $lines = Get-Lines $f.FullName
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match 'MethodImplOptions\.(AggressiveInlining|AggressiveOptimization)') { $inlineIssues.Add(("{0}:{1}  {2}" -f $rel, ($i + 1), $lines[$i].Trim())) }
+    }
+}
+Add-Result '意図的なインライン化' ($inlineIssues.Count -eq 0) "MethodImpl の指定 $($inlineIssues.Count) 件（JIT / NativeAOT に任せる）"
+$inlineIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
@@ -1409,7 +1432,7 @@ $solutionMissing | Select-Object -First 10 | ForEach-Object { "      $_（.slnx 
 #      作った `{対象}Tests.cs` は、ファイル名とクラス名の対応が崩れる（実測: 17 ファイルを統一した）
 $testNameIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files'))) {
-    if ($f -notmatch '/tests/' -or $f -notmatch '\.cs$') { continue }
+    if ($f -notmatch '/(tests|uitests)/' -or $f -notmatch '\.cs$') { continue }
     $name = [IO.Path]::GetFileName($f)
     if (-not $name.EndsWith('Tests.cs')) { continue }
     if ($name.EndsWith('.Tests.cs')) { continue }
@@ -1454,15 +1477,19 @@ $testPairs = 0
 $testTotal = 0
 foreach ($proj in (Get-ChildItem -Path $rootPaths -Directory)) {
     $srcDir = Join-Path $proj.FullName 'src'
-    $testDir = Join-Path $proj.FullName 'tests'
-    if (-not (Test-Path -LiteralPath $srcDir) -or -not (Test-Path -LiteralPath $testDir)) { continue }
+    $testDirs = @((Join-Path $proj.FullName 'tests'), (Join-Path $proj.FullName 'uitests')) | Where-Object { Test-Path -LiteralPath $_ }
+    if (-not (Test-Path -LiteralPath $srcDir) -or $testDirs.Count -eq 0) { continue }
     foreach ($f in (Get-ChildItem -Path $srcDir -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
         $testTotal++
         $rel = $f.FullName.Substring($srcDir.Length + 1)
         $fileName = [IO.Path]::GetFileNameWithoutExtension($rel) + '.Tests.cs'
         $dir = [IO.Path]::GetDirectoryName($rel)
-        $expected = if ([string]::IsNullOrEmpty($dir)) { Join-Path $testDir $fileName } else { Join-Path (Join-Path $testDir $dir) $fileName }
-        if (Test-Path -LiteralPath $expected) { $testPairs++ }
+        $found = $false
+        foreach ($testDir in $testDirs) {
+            $expected = if ([string]::IsNullOrEmpty($dir)) { Join-Path $testDir $fileName } else { Join-Path (Join-Path $testDir $dir) $fileName }
+            if (Test-Path -LiteralPath $expected) { $found = $true; break }
+        }
+        if ($found) { $testPairs++ }
     }
 }
 Add-Info 'ソースとテストの対応' "専用ファイルあり $testPairs / ソース $testTotal（参考値。 公開 API 経由で検証する型は専用ファイルを持たない）"

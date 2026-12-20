@@ -8,7 +8,6 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
-using EsUtil.Ui.WinUI3.Annotation;
 using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
@@ -745,7 +744,8 @@ internal static class SettingsPage
     /// <remarks>
     /// 出力ログレベルを選ぶと、以後の記録の下限が変わる（切り替えは <c>AppLogging</c> が単一所有する）。<br/>
     /// 「ログファイルを表示」は当日のログ ファイルを既定のアプリで開く
-    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。
+    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。<br/>
+    /// 「ログフォルダを表示」はログ フォルダをエクスプローラーで開く（手順は <see cref="LogFileActions.ShowLogFolder"/> が単一所有する）。
     /// </remarks>
     private static FrameworkElement BuildLogSection(Settings settings)
     {
@@ -755,6 +755,14 @@ internal static class SettingsPage
 
         var show = new Button { Content = "ログファイルを表示", FontSize = SettingsMetrics.FontSize };
         show.Click += (_, _) => ShowLogFile();
+        var showFolder = new Button { Content = "ログフォルダを表示", FontSize = SettingsMetrics.FontSize };
+        showFolder.Click += (_, _) => ShowLogFolder();
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 5,
+            Children = { show, showFolder },
+        };
 
         var hint = new TextBlock
         {
@@ -767,7 +775,7 @@ internal static class SettingsPage
         return Accordion(
             "ログ",
             Row("出力ログレベル", ChoiceRow(options, selected, index => settings.LogOutputLevel = levels[index])),
-            show,
+            buttons,
             hint);
     }
 
@@ -782,6 +790,20 @@ internal static class SettingsPage
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             s_logger.LogOpenLogFileError(ex);
+        }
+    }
+
+    /// <summary>ログ フォルダをエクスプローラーで開く。</summary>
+    /// <remarks>失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。</remarks>
+    private static void ShowLogFolder()
+    {
+        try
+        {
+            LogFileActions.ShowLogFolder();
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenFolderError(ex, AppIdentity.LogsFolder);
         }
     }
 
@@ -1046,7 +1068,7 @@ internal static class SettingsPage
     /// 色の入力・一覧・カラーピッカーは <see cref="ColorSelectorControl"/>（EsUtil.Ui.WinUI3.ColorSelector）が担う。<br/>
     /// 受理する入力と保存値の形式はコア（<c>EsUtil.Platform.Core.Palette</c>）が単一所有するため、
     /// 設定画面は値を受け渡すだけでよい（4 つの UI 版で同じ解釈になる）。<br/>
-    /// タブは注釈の色選択と同じ「代表色」と「ColorPicker」にする（定義は <see cref="AnnotationPalette"/> が単一所有する）。<br/>
+    /// タブは標準の「代表」と「Picker」だけを出す（カスタム・色名・テーマのタブは出さない）。<br/>
     /// 幅は <see cref="SettingsColorSelectorMetrics"/> が決める（入力欄を横幅いっぱいへ広げない）。<br/>
     /// 入力欄の表記は <c>Models.Settings.ColorTextFormat</c> に従い、設定の変更へ追従する
     /// （設定画面を作り直さずに全行の表記が変わる）。
@@ -1060,7 +1082,7 @@ internal static class SettingsPage
             HorizontalAlignment = HorizontalAlignment.Left,
             Width = ResolveColorSelectorWidth(),
         };
-        AnnotationPalette.Configure(control, showPicker: true);
+        ConfigureColorSelectorTabs(control);
         control.SelectedColorChanged += (_, _) => apply(control.SelectedColor);
 
         settings.PropertyChanged += (_, e) =>
@@ -1072,6 +1094,19 @@ internal static class SettingsPage
         };
 
         return control;
+    }
+
+    /// <summary>設定ページの色選択のタブを標準の「代表」と「Picker」だけにする。</summary>
+    /// <param name="selector">構成する色選択。</param>
+    private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
+    {
+        selector.ShowCustomTabs = false;
+        selector.CustomTabs = [];
+        selector.ShowRepresentativeTab = true;
+        selector.ShowNamedColorTab = false;
+        selector.ShowThemeColorTab = false;
+        selector.ShowPickerTab = true;
+        selector.ShowTabTitles = true;
     }
 
     /// <summary>色選択の幅（DIP）を求める。</summary>

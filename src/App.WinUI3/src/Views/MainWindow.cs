@@ -911,10 +911,10 @@ internal sealed class MainWindow : Window
                 presenter?.Restore();
                 break;
             case WindowMenuAction.Move:
-                SendSystemCommand(SystemWindowCommands.BeginMove);
+                SendSystemCommand(SystemWindowCommands.TryBeginMove);
                 break;
             case WindowMenuAction.Size:
-                SendSystemCommand(SystemWindowCommands.BeginSize);
+                SendSystemCommand(SystemWindowCommands.TryBeginSize);
                 break;
             case WindowMenuAction.Minimize:
                 presenter?.Minimize();

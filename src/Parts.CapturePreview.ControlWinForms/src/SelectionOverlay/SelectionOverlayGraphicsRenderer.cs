@@ -40,7 +40,7 @@ internal static class SelectionOverlayGraphicsRenderer
         foreach (var dash in SelectionOutlineRasterizer.EnumerateVisibleDashes(
             selectionSourceRect, captureTopLeft, scale, pixelSize))
         {
-            GdiFill.Rect(graphics, dash.Bounds, dash.IsColorA ? colorA : colorB);
+            GdiFill.FillRect(graphics, dash.Bounds, dash.IsColorA ? colorA : colorB);
         }
     }
 }

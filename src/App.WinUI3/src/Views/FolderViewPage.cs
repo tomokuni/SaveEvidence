@@ -251,12 +251,12 @@ internal static class FolderViewPage
                 range = new ThumbnailRange(0, pending.Count - 1);
             }
 
-            var top = list.SlotBounds(range.First).Y;
-            var bottom = list.SlotBounds(range.Last).Bottom;
+            var top = list.GetSlotBounds(range.First).Y;
+            var bottom = list.GetSlotBounds(range.Last).Bottom;
 
             foreach (var (request, index) in pending)
             {
-                var bounds = list.SlotBounds(index);
+                var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty)
                 {
                     continue;

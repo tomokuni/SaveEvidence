@@ -1093,7 +1093,8 @@ internal static class SettingsPage
     /// <remarks>
     /// 出力ログレベルを選ぶと、以後の記録の下限が変わる（切り替えは <c>AppLogging</c> が単一所有する）。<br/>
     /// 「ログファイルを表示」は当日のログ ファイルを既定のアプリで開く
-    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。
+    /// （手順（当日分が無いときにフォルダを開く）は <see cref="LogFileActions.ShowCurrentLogFile"/> が単一所有する）。<br/>
+    /// 「ログフォルダを表示」はログ フォルダをエクスプローラーで開く（手順は <see cref="LogFileActions.ShowLogFolder"/> が単一所有する）。
     /// </remarks>
     private static Control BuildLogSection(ISettingsService settingsService)
     {
@@ -1132,9 +1133,29 @@ internal static class SettingsPage
             AutoSize = true,
             FlatStyle = FlatStyle.Flat,
             TabStop = false,
+            Margin = new Padding(0),
         };
         show.Click += (_, _) => ShowLogFile();
-        section.Body.Controls.Add(show);
+        var showFolder = new Button
+        {
+            Text = "ログフォルダを表示",
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            TabStop = false,
+            Margin = new Padding(6, 0, 0, 0),
+        };
+        showFolder.Click += (_, _) => ShowLogFolder();
+
+        var buttons = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight,
+            Margin = new Padding(0, 2, 0, 2),
+            Padding = new Padding(0),
+        };
+        buttons.Controls.AddRange([show, showFolder]);
+        section.Body.Controls.Add(buttons);
 
         // ボタンの動作の説明（文言は SettingsMetrics（App.Core）が単一所有する）
         section.Body.Controls.Add(new Label
@@ -1163,6 +1184,20 @@ internal static class SettingsPage
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             s_logger.LogOpenLogFileError(ex);
+        }
+    }
+
+    /// <summary>ログ フォルダをエクスプローラーで開く。</summary>
+    /// <remarks>失敗はログへ記録して続行する（ボタンの操作で他の設定を壊さない）。</remarks>
+    private static void ShowLogFolder()
+    {
+        try
+        {
+            LogFileActions.ShowLogFolder();
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            s_logger.LogOpenFolderError(ex, AppIdentity.LogsFolder);
         }
     }
 

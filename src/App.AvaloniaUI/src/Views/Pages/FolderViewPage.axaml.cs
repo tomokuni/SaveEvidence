@@ -142,13 +142,13 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <summary>一覧の中で指定した位置にある項目の添字を返す。</summary>
     /// <param name="position">一覧（スクロール領域）内の位置。</param>
     /// <returns>項目の添字。 項目が無い位置の場合は -1。</returns>
-    /// <remarks>項目の配置（<see cref="ThumbnailControl.SlotBounds"/>）は内容座標のため、スクロール量を足して比べる。</remarks>
+    /// <remarks>項目の配置（<see cref="ThumbnailControl.GetSlotBounds"/>）は内容座標のため、スクロール量を足して比べる。</remarks>
     private int FindFileIndexAt(Point position)
     {
         var content = position + FileListBox.Offset;
         for (var i = 0; i < FileListBox.ItemCount; i++)
         {
-            var bounds = FileListBox.SlotBounds(i);
+            var bounds = FileListBox.GetSlotBounds(i);
             if (content.X >= bounds.X && content.X <= bounds.Right && content.Y >= bounds.Y && content.Y <= bounds.Bottom) return i;
         }
 
@@ -474,7 +474,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         {
             if (_thumbnailRequests[i] is not { } request) continue;
 
-            var bounds = FileListBox.SlotBounds(i);
+            var bounds = FileListBox.GetSlotBounds(i);
             if (bounds.IsEmpty) continue;
 
             _thumbnailScheduler.Reprioritize(

@@ -371,7 +371,7 @@ classDiagram
 | パッケージ | `Microsoft.Extensions.Logging.Abstractions`（ログ定義のソース生成） |
 
 - **依存は一方向**です（UI 非依存の本コア → 各機能コア → `EsUtil.Platform.Core`）。 **UI フレームワーク（Avalonia / MewUI）を参照しません**。
-- 参照の許可範囲は [依存関係.md](../../../.github/依存関係.md) が所有し、ビルドの `DEP0001`〜`DEP0006` が強制します。
+- 参照の許可範囲は [依存関係.md](../../../.github/依存関係.md) が所有し、ビルドの `DEP0004`〜`DEP0007` が強制します。
 
 ## 5. 処理フロー
 
