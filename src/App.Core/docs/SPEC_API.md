@@ -75,8 +75,6 @@
 | `Icons.AppIcons` | `internal` | 同上 |
 | `ViewModels.ViewModeDisplay` | `internal` | 同上 |
 | `Services.LogLevelText` | `internal` | 同上（4 つの UI 版の `AppLog` が使う） |
-| `Native.WinRecycleBin` | `internal` | 同上（`Services.FileSystemActions` だけが使う） |
-| `Native.WinKnownFolder` | `internal` | 同上（`Services.FolderAliasResolver` だけが使う。 既知フォルダのパスを `SHGetKnownFolderPath` で取得する） |
 | `ViewModels.FolderViewViewModel` / `ViewModels.UndoViewModel` / `ViewModels.MainViewModel` | `public` | 任意 |
 
 ## 2. `Enums.AppPage`（列挙型）
@@ -637,7 +635,7 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | `OpenInExplorer(string folderPath)` | フォルダをエクスプローラーで開く（`explorer.exe` を明示する。 パスは 1 つの引数として引用符で囲む） |
 | `DeleteToRecycleBin(string filePath)` | ファイルをごみ箱へ移動する（**完全削除しない**。 確認は UI のダイアログが行う）。 移動できなかった場合は `IOException` |
 
-- ごみ箱への移動は `SHFileOperationW`（`Native.WinRecycleBin`）が行います。 **シェル側の確認・進行・エラーのダイアログは出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認はアプリのダイアログが担う）。
+- ごみ箱への移動は EsUtil の `WinRecycleBin.TryDelete`（`EsUtil.Platform.Core.Native.Win`。 `SHFileOperationW`）が行います。 **シェル側の確認・進行・エラーのダイアログは出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認はアプリのダイアログが担う）。
 - エクスプローラーの起動は `InvalidOperationException`（プロセスを起動できなかった場合）を投げます。
 
 ## 37. クリップボードの画像（EsUtil.Platform.Core へ移設）
@@ -768,7 +766,7 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - **パスの解決の順序**: 環境変数の展開 → 既知フォルダ名（`Downloads` / `OneDrive`）→ `Environment.SpecialFolder` の名前（`MyPictures` など）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
 - **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。
 - **プロファイル直下の名前を寄せる理由**: `%USERPROFILE%\Pictures` は OneDrive などへ移動すると実在しない（実際のピクチャは `%USERPROFILE%\OneDrive\Pictures` にある）。 名前（Desktop / Documents / Pictures / Music / Videos）を見て `Environment.GetFolderPath` から実際の場所を引き直す。
-- **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは `Native.WinKnownFolder`（`SHGetKnownFolderPath`）が取得します。
+- **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは EsUtil の `WinKnownFolder.FindPath`（`EsUtil.Platform.Core.Native.Win`。 `SHGetKnownFolderPath`）が取得します。
 - **未定義の環境変数**: 展開できない変数が残る場合は未解決（空）にします（`%OneDrive%` が無い環境など）。 別名は展開されず、存在しない保存先として設定ページの枠が赤くなります。
 - **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（誤りに気付ける）。
 - **設定に `/` を書いた場合**: 区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。

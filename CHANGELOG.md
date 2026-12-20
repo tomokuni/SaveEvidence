@@ -11,6 +11,7 @@
 
 ### 変更
 
+- **Windows シェル操作のネイティブ宣言（ごみ箱への移動・既知フォルダの取得・ファイルを開くダイアログ）を EsUtil の `EsUtil.Platform.Core.Native.Win`（`WinRecycleBin` / `WinKnownFolder` / `WinFileDialog`）へ移しました**。 本リポジトリの独自のネイティブ ラッパーは削除し、使わなくなった `AllowUnsafeBlocks` も外しました（動作は変わりません）。
 - **SVG アイコンの外接矩形を枠いっぱいへ広げる変換を EsUtil の `SvgPathFitMath.Resolve` へ移しました**。 本リポジトリの `IconFit` は削除し、AvaloniaUI 版・WinForms 版のアイコン描画は同じ規則を EsUtil から使います（見た目は変わりません）。
 - **画像の影の描画計画（`ShadowPlan` 一式）を削除し、EsUtil の `ThumbnailShadowPlan.Default` へ統一しました**。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルの影は同じ値（ぼかし 10 DIP・色 `#C0808080`）のまま、実装を 1 か所にしました。
 - **画像クリップボード（`CF_DIB` の解析・組み立てと書き込みの再試行）の実装を EsUtil へ移しました**（`EsUtil.Platform.Core` の `WinClipboardImage`。 AvaloniaUI 版・MewUI 版が使います）。 本リポジトリにあった同じ実装（`ClipboardImage` / `WinClipboardDib`）は削除しました。 画素はコアの画像の形式（アルファ乗算済み）へ揃えます。

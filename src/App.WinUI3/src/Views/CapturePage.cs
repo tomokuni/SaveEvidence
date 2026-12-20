@@ -2,6 +2,7 @@ using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Models;
@@ -1301,7 +1302,7 @@ internal static class CapturePage
         try
         {
             // 既定のフォルダは保存フォルダ（WinRT の FileOpenPicker はフォルダを指定できないため COM を使う）
-            filePath = NativeFileDialog.ShowOpenFile(
+            filePath = WinFileDialog.ShowOpenFile(
                 window.ToEsPlatformHandle().Handle,
                 viewModel.SaveFolderPathResolved,
                 "注釈を開く",
