@@ -418,7 +418,7 @@ sequenceDiagram
     participant MW as MewUI（NavigationView）
     participant FW as FolderViewPage
     participant ST as 設定（ISettingsService）
-    participant TS as ThumbnailScheduler（App.Core）
+    participant TS as ThumbnailScheduler（EsUtil）
 
     MW->>FW: Build(services)（初回のみ・要素は保持）
     FW->>ST: FolderViewModeIndex / FolderViewSortAscending
@@ -510,7 +510,7 @@ sequenceDiagram
     participant UP as UndoPage
     participant US as UndoHistory
     participant VM as MainViewModel
-    participant TS as ThumbnailScheduler（App.Core）
+    participant TS as ThumbnailScheduler（EsUtil）
     participant TV as ThumbnailView
 
     MW->>UP: Build(vm, settings, undoStack)（初回のみ・要素は保持）
@@ -716,8 +716,8 @@ sequenceDiagram
 | `ImageDrawMath` | 純粋関数のためヘッドレスで検証する。 Uniform / Fill・余白の中央寄せ・空の入力（`EsUtil.Ui.MewUI.Interop.Tests` が担う） |
 | `ColorSelectorControl` | 色文字列の規則はコアのテストが検証する（EsUtil 側）。 設定画面は値の受け渡しだけを行う |
 | `SettingsService` | ソース生成と反射の書式の一致（既存の設定ファイルとの互換性）を `App.Core.Tests` で検証する |
-| `ThumbnailScheduler`（`App.Core`） | 表示状態による負荷の切替（非表示では 1 件ずつ・表示中は上限まで並列）、優先度（見えている帯が先・同帯は位置順）、`Clear()` での未実行要求の破棄と実行中への中断伝搬、失敗の通知と継続を検証する（時間の経過ではなく「開始した件数」とトークンの状態で判定する）。 ページ側はスケジューラへの要求と表示状態の反映だけを担う |
-| `ThumbnailPriority`（`App.Core`） | 表示範囲と可視領域の重なりによる可視判定の境界（内側・外側・端が一致する場合）と、帯・位置の順序を検証する |
+| `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`。 テストは EsUtil 側） | 表示状態による負荷の切替（非表示では 1 件ずつ・表示中は上限まで並列）、優先度（見えている帯が先・同帯は位置順）、`Clear()` での未実行要求の破棄と実行中への中断伝搬、失敗の通知と継続を検証する（時間の経過ではなく「開始した件数」とトークンの状態で判定する）。 ページ側はスケジューラへの要求と表示状態の反映だけを担う |
+| `ThumbnailPriority`（EsUtil の `EsUtil.Feature.Thumbnail`。 テストは EsUtil 側） | 表示範囲と可視領域の重なりによる可視判定の境界（内側・外側・端が一致する場合）と、帯・位置の順序を検証する |
 | `FolderViewPage` | 先読み（`OnWarmUp`）がウィンドウ無しで一覧を構築すること、その後の表示（`OnActivated`）と離脱（`OnDeactivated`）で件数が変わらないこと、保存先が無い場合でも失敗しないことを検証する |
 | `AppLog` | LoggerMessage の生成コードを `RecordingLogger` と `NullLogger` の両方で実行し、書式と IsEnabled 分岐を検証する |
 | ビュー（`MainWindow` / `CapturePage` / `FolderViewPage` / `UndoPage` / `SettingsPage`） | MewUI はホスト初期化を要するため自動テストの対象外とし、実機検証（`PrintWindow` による撮影と画素の実測）で確認する |

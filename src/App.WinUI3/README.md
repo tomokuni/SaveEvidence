@@ -186,7 +186,7 @@ src/App.WinUI3/
         └── TestHelper.cs
 ```
 
-`App.Core` の内部型は `InternalsVisibleTo` で公開されているため、サムネイル生成のスケジューラ（`ThumbnailScheduler` / `ThumbnailPriority`）・容量制限付きキャッシュ・画像拡張子の判定・設定の写像・表示モードの文言は
+`App.Core` の内部型は `InternalsVisibleTo` で公開されているため、容量制限付きキャッシュ・画像拡張子の判定・設定の写像・表示モードの文言は
 **コアの単一所有を使います**（本プロジェクトに同じ役割の型を持ちません）。
 
 ## 8. 設定ファイル

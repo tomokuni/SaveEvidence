@@ -157,7 +157,7 @@ flowchart TB
   **（1）起動直後**（`MainWindow` がウィンドウの `Opened` の後に `WarmUp` を呼ぶ）と **（2）ページを表示したとき**に行い、
   起動（ウィンドウ表示まで）はサムネイルの作業を待たない。 先読みの生成は表示されていないページの負荷（1 件ずつ）で進むため、
   表示中のキャプチャページの操作を妨げない。 先読みの件数と時刻はログ（`サムネイルの先読みを開始`）で確認できる
-- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `ThumbnailScheduler`（`App.Core`）/ `ThumbnailPlaceholder`
+- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailPlaceholder`
 
 ### 6.4 UndoPage
 
@@ -175,7 +175,7 @@ flowchart TB
 - **再構築の省略**: 履歴の状態（表示モードのサイズ・Redo 段数・Undo 段数・現在の画像の参照）が前回と同じ場合は再構築しない
   （先読みした縮小画像をそのまま使い、表示のたびに縮小し直さない）
 - **更新タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に自身で最新の履歴を読み込む（保存済み設定の復元と一覧の再構築。 `ViewModePageBase` に共通化）
-- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `ThumbnailScheduler`（`App.Core`）/ `ThumbnailPlaceholder`
+- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailPlaceholder`
 
 ### 6.5 SettingsPage
 
@@ -216,7 +216,7 @@ flowchart TB
 | --- | --- | --- |
 | `BottomAlignWrapPanel` | 公開パネル（`public sealed class : Panel`） | 横方向折り返し + 行内下端揃え。 各行の高さは最大アイテム高さで決定（FolderViewPage の一覧用） |
 | `ViewModePageBase` | 公開基底ページ（`public abstract class : UserControl`） | 表示モードを持つ一覧ページ（FolderViewPage / UndoPage）の共通基盤。 設定復元・保存、ToggleButton 同期、ページ表示時の一覧再構築、表示状態の通知（サムネイル生成の負荷切替）を共通化 |
-| `ThumbnailPlaceholder` | 内部ユーティリティ（`internal static class`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
+| `ThumbnailPlaceholder`（EsUtil の `EsUtil.Feature.Thumbnail`） | 静的クラス（`public`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
 | `FileNameTemplate` | 公開ユーティリティ（`public sealed partial class`） | ファイル名テンプレートの解析・生成・検証。 日時プレースホルダ（`{date}` / `{time}` 等）とエスケープ（`{{` / `}}`）の解決、右端数値のオートインクリメント。 外部仕様は SPEC_ExtFunc.md（5. ファイル名テンプレート）を参照 |
 
 ### 6.10 App（テーマ適用）

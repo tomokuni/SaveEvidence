@@ -91,7 +91,7 @@ graph TD
 - **切り替えの時間はログで分けて測ります**（`ページ切り替え:` は可視性の切り替えと活性化、`ページ描画:` は最初の描画フレームまで）。 **体感の遅さは最初の描画**で決まり、2 回目以降の同じページは短時間で切り替わります（初回だけ要素ツリーの実体化を伴うため。 数値は計測結果文書が所有します）。
 - **変更通知で表示を更新**します（バインディング エンジンを使わず、必要な箇所だけを更新する）。
 - **UI スレッドを跨ぐ処理**（サムネイルの背景生成）は結果の反映だけを UI スレッドへ戻します。
-- 図の `ThumbnailScheduler` はコア（`App.Core`）が単一所有する型です（本プロジェクトは型を持たずに使います。 §4.2・§5.2）。
+- 図の `ThumbnailScheduler` は EsUtil の `EsUtil.Feature.Thumbnail` が単一所有する型です（本プロジェクトは型を持たずに使います。 §4.2・§5.2）。
 
 ## 4. コンポーネント構成
 
@@ -333,7 +333,7 @@ stateDiagram-v2
 
 | 対象 | 検証の所在 |
 | --- | --- |
-| `ThumbnailScheduler` / `ThumbnailPriority` | `App.Core.Tests`（優先順位・並列度・中断・失敗の分離） |
+| `ThumbnailScheduler` / `ThumbnailPriority` | EsUtil のテスト（優先順位・並列度・中断・失敗の分離） |
 | `EsImageFileExtensions` / `ViewModeDisplay` | `App.Core.Tests`（拡張子の判定・表示モードの文言と範囲補正） |
 | `CaptureSettingsMapper` | **本プロジェクト**（`App.Core.Tests` に検証が無く、本アプリの撮影設定の写像を保証する必要があるため） |
 

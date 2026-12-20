@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;

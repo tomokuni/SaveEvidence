@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Aprillz.MewUI;
-using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using Microsoft.Extensions.Logging;
 

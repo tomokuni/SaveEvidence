@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Avalonia.Media.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
-using CorePlaceholder = EsUtil.SaveEvidence.App.Core.Services.ThumbnailPlaceholder;
+using CorePlaceholder = EsUtil.Feature.Thumbnail.ThumbnailPlaceholder;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 

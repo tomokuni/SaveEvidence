@@ -11,6 +11,7 @@
 
 ### 変更
 
+- **サムネイル生成のスケジューラと代替画像を EsUtil の `EsUtil.Feature.Thumbnail`（`ThumbnailScheduler` / `ThumbnailPriority` / `ThumbnailPlaceholder`）へ移しました**。 `App.Core` の `internal` 型とそのテストを削除し、4 つの UI 版は EsUtil の公開型を使います（動作は変わりません）。
 - **Windows シェル操作のネイティブ宣言（ごみ箱への移動・既知フォルダの取得・ファイルを開くダイアログ）を EsUtil の `EsUtil.Platform.Core.Native.Win`（`WinRecycleBin` / `WinKnownFolder` / `WinFileDialog`）へ移しました**。 本リポジトリの独自のネイティブ ラッパーは削除し、使わなくなった `AllowUnsafeBlocks` も外しました（動作は変わりません）。
 - **SVG アイコンの外接矩形を枠いっぱいへ広げる変換を EsUtil の `SvgPathFitMath.Resolve` へ移しました**。 本リポジトリの `IconFit` は削除し、AvaloniaUI 版・WinForms 版のアイコン描画は同じ規則を EsUtil から使います（見た目は変わりません）。
 - **画像の影の描画計画（`ShadowPlan` 一式）を削除し、EsUtil の `ThumbnailShadowPlan.Default` へ統一しました**。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルの影は同じ値（ぼかし 10 DIP・色 `#C0808080`）のまま、実装を 1 か所にしました。

@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;

@@ -15,8 +15,8 @@
   - [8.1 テンプレートの書式](#81-テンプレートの書式)
 - [9. `Models.UndoHistory`（クラス）](#9-modelsundohistoryクラス)
 - [10. ホットキー文字列の解釈（EsUtil.Platform.Core へ移設）](#10-ホットキー文字列の解釈esutilplatformcore-へ移設)
-- [11. `Models.ThumbnailScheduler`（内部・クラス）](#11-modelsthumbnailscheduler内部クラス)
-- [12. `Models.ThumbnailPriority`（内部・構造体）](#12-modelsthumbnailpriority内部構造体)
+- [11. サムネイル生成のスケジューラ（EsUtil.Feature.Thumbnail へ移設）](#11-サムネイル生成のスケジューラesutilfeaturethumbnail-へ移設)
+- [12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）](#12-サムネイル生成の優先度esutilfeaturethumbnail-へ移設)
 - [13. `ViewModels.ViewModeDisplay`（内部・静的クラス）](#13-viewmodelsviewmodedisplay内部静的クラス)
 - [14. `ViewModels.FolderViewViewModel`（クラス）](#14-viewmodelsfolderviewviewmodelクラス)
 - [15. `ViewModels.UndoViewModel`（クラス）](#15-viewmodelsundoviewmodelクラス)
@@ -70,8 +70,6 @@
 | `Services.LogFileActions` | `public` | 任意 |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 任意 |
 | `Services.TextRecognitionSelectionModeDisplay` | `public` | 任意 |
-| `Models.ThumbnailScheduler` | `internal` | 同上 |
-| `Models.ThumbnailPriority` | `internal` | 同上 |
 | `Icons.AppIcons` | `internal` | 同上 |
 | `ViewModels.ViewModeDisplay` | `internal` | 同上 |
 | `Services.LogLevelText` | `internal` | 同上（4 つの UI 版の `AppLog` が使う） |
@@ -202,43 +200,18 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 - 形式・修飾キーの名前・失敗条件（修飾キー 1 つ以上）は移設先の仕様が単一所有します。
 - **数値文字列を受理しない**（`Enum.TryParse` は `"999"` を通すため、列挙に無い値を弾く判断は移設先の `EnumCanonical` が持つ）。
 
-## 11. `Models.ThumbnailScheduler`（内部・クラス）
+## 11. サムネイル生成のスケジューラ（EsUtil.Feature.Thumbnail へ移設）
 
-背景の処理（サムネイルの生成）を、ページの表示状態に応じた負荷で実行するスケジューラ。 UI フレームワークに依存しません。
+背景の処理（サムネイルの生成）を優先度付きで実行するスケジューラは **`EsUtil.Feature.Thumbnail.ThumbnailScheduler` が単一所有**します（2026-12-20 に本プロジェクトの `Models.ThumbnailScheduler` から移設）。
 
-| メンバー | 説明 |
-| --- | --- |
-| `ThumbnailScheduler(Action<Exception> onError, int maxParallelism = 0, TimeSpan? idleInterval = null)` | 生成する。 `maxParallelism` が 0 以下なら `Environment.ProcessorCount`、`idleInterval` を省略すると 100 ms |
-| `IsActive` | 表示中かどうか。 true = 同時実行の上限まで並列、false = 1 件ずつ + 待機（`idleInterval` 分を分割して待つ） |
-| `PendingCount` | 引き受け済みでまだ実行を開始していない要求の数（実行中は数えない） |
-| `Enqueue(Func<CancellationToken, ValueTask> work)` | 要求を追加する（見えていない項目として積む。 結果の反映（UI スレッドへの転送）は呼び出し側が行う） |
-| `Enqueue(ThumbnailPriority priority, Func<CancellationToken, ValueTask> work)` | 優先度を指定して要求を追加する |
-| `Reprioritize(ThumbnailRequest request, ThumbnailPriority priority)` | 未実行の要求の優先度を変える（実行が始まった要求・同じ優先度の場合は何もしない） |
-| `Clear()` | 未実行の要求を捨て、実行中の要求へ中断を伝える（世代番号を進める）。 古い世代の要求は実行しない |
-| `Dispose()` | 要求の受付を終了し、待機中のループを止める（冪等） |
+- 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.13）を参照してください。 非表示では 1 件ずつ・表示中は並列、優先度順、`Clear()` での中断、`onError` への失敗の通知を持ちます。
+- 本リポジトリの UI 版は `EsUtil.Feature.Thumbnail` を参照して `ThumbnailScheduler` をそのまま使います（`InternalsVisibleTo` は不要になりました）。
 
-- **優先度の小さい順に実行します**（見えている項目が先、その中では上方の項目が先。 `ThumbnailPriority`）。
-- **非表示では 1 件ずつ、表示中は並列**に実行します。 非表示の待機は 100 ms を 10 ms ずつに分けて待つため、表示へ切り替わると待機の残りを待たずに次の要求を開始します。
-- **表示中は同時実行の空きを先に確保してから取り出します**（取り出してから空きを待つと、待っている間の要求は実行前にもかかわらず `Reprioritize` を受け付けない）。
-- **起動時は仕事をしません**: 生成は要求（`Enqueue`）が積まれて初めて動きます。 生成ループは要求が無い間は信号待ちであり、ページを表示するまで負荷をかけません（起動を遅くしない）。
-- **失敗は `onError` へ渡して次の要求へ進みます**（1 件の失敗でループを止めません）。
-- **`Clear()` は実行中の要求のトークンをキャンセルしますが、CTS を破棄しません**（実行側がトークンを参照しているため。 世代番号で古い結果を無効化する）。 `Dispose()` も同様です。
-- 用途は保存フォルダ / 履歴のサムネイル生成（両 UI で共用）です。 表示中の全力生成と、**起動後の先読み**（ウィンドウを表示した後に低負荷で生成しておき、ページの切り替えを待たせない）の両方に使います。 `Enqueue` が返す `ThumbnailRequest`（入れ子型）は `Reprioritize` の識別子として呼び出し側が保持します。
+## 12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）
 
-## 12. `Models.ThumbnailPriority`（内部・構造体）
+サムネイル生成の優先度（見えている帯を先に、同じ帯では上方を先に実行する）は **`EsUtil.Feature.Thumbnail.ThumbnailPriority` が単一所有**します（2026-12-20 に本プロジェクトの `Models.ThumbnailPriority` から移設）。
 
-サムネイル生成の優先度（値が小さいほど先に実行する）。
-
-| メンバー | 説明 |
-| --- | --- |
-| `VisibleBand` / `BackgroundBand` | 見えている項目の帯（0）/ 見えていない項目の帯（1） |
-| `Visible(int index)` / `Background(int index)` | 優先度を生成する（`index` は一覧内の位置。 0 が最上部） |
-| `FromRange(itemTop, itemBottom, viewportTop, viewportBottom, index)` | 項目の表示範囲と可視領域から優先度を求める（一部でも重なれば見えている扱い） |
-| `Compare(left, right)` | 2 つの優先度を比べる（`PriorityQueue` へ渡す） |
-
-- **2 つの帯で並べます**: 見えている項目を先に、見えていない項目を後に実行し、**同じ帯では位置の小さい順（上方優先）**です。
-- **可視判定は純粋関数**（表示範囲の重なりだけ）のため、画面なしで境界まで検証できます。 端が一致するだけの場合は重なりとみなしません。
-- `IComparable<T>` は実装しません（比較演算子の実装を避け、`Compare` へ一本化する）。
+- 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.12）を参照してください。 可視判定の純粋関数 `FromRange` と比較の `Compare` を持ちます。
 
 ## 13. `ViewModels.ViewModeDisplay`（内部・静的クラス）
 
