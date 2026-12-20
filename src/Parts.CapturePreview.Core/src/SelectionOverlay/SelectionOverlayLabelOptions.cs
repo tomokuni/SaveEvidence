@@ -31,8 +31,8 @@ public sealed record SelectionOverlayLabelOptions
     public double OperationFontSize { get; init; } = 12.0;
 
     /// <summary>操作ラベルの文字色を取得する。</summary>
-    /// <value>アルファを含む色。 既定は明るい灰色（<c>#FFDCDCDC</c>）。</value>
-    public DrawingColor OperationColor { get; init; } = DrawingColor.FromArgb(255, 220, 220, 220);
+    /// <value>アルファを含む色。 既定は明るい灰色（<c>#FFE0E0E0</c>）。</value>
+    public DrawingColor OperationColor { get; init; } = DrawingColor.FromArgb(255, 224, 224, 224);
 
     /// <summary>操作ラベルの背景色を取得する。</summary>
     /// <value>アルファを含む色。 既定は黒 60%（<c>#99000000</c>）。</value>

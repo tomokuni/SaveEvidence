@@ -88,16 +88,20 @@ public class CaptureSettingsTests
         // 既定値は設定画面（app）の現在値に合わせる（UI ごとに変わらない）
         var s = new CaptureSettings().ToNonNull();
 
-        Assert.Equal(Color.FromArgb(0xFF, 169, 169, 169), s.BorderColor);
+        Assert.Equal(Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0), s.BorderColor);
         Assert.Equal(2.0, s.BorderThickness);
+        Assert.Equal(Color.FromArgb(0x33, 0, 0, 0), s.OverlayColor);
         Assert.Equal(10.0, s.HandleSize);
         Assert.Equal(12.0, s.HandleHitRadius);
         Assert.True(s.ClampToSourceBounds);
         Assert.Equal(16.0, s.MarkerLength);
         Assert.Equal(1.0, s.LoupeClientToPixelScaling);
-        Assert.Equal(Color.FromArgb(0xFF, 0x53, 0x53, 0x53), s.LoupePasteboardColor);
-        Assert.Equal(Color.White, s.LoupeSelectionRectColorA);
-        Assert.Equal(Color.Black, s.LoupeSelectionRectColorB);
+        Assert.Equal(Color.FromArgb(0x66, 0xDC, 0x26, 0x26), s.LoupeCrossColor);
+        Assert.Equal(Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0), s.LoupeFrameColor);
+        Assert.Equal(Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0), s.LoupePasteboardColor);
+        Assert.Equal(Color.FromArgb(0xFF, 0xF2, 0xF2, 0xF2), s.LoupeSelectionRectColorA);
+        Assert.Equal(Color.FromArgb(0xFF, 0x40, 0x40, 0x40), s.LoupeSelectionRectColorB);
+        Assert.Equal(Color.FromArgb(0xFF, 0xE0, 0xE0, 0xE0), s.SubLineColor);
         Assert.True(s.SizeLabelVisible);
         Assert.True(s.InfoLabelVisible);
         Assert.True(s.ShowSubLines);

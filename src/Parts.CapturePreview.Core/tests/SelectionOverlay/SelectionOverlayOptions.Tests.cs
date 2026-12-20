@@ -34,7 +34,7 @@ public class SelectionOverlayOptionsTests
 
         Assert.True(labels.ShowOperationLabel);
         Assert.Equal(12.0, labels.OperationFontSize);
-        Assert.Equal(DrawingColor.FromArgb(255, 220, 220, 220), labels.OperationColor);
+        Assert.Equal(DrawingColor.FromArgb(255, 224, 224, 224), labels.OperationColor);
         Assert.Equal(DrawingColor.FromArgb(153, 0, 0, 0), labels.OperationBackgroundColor);
         Assert.True(labels.ShowInfoLabel);
         Assert.Equal(14.0, labels.InfoFontSize);

@@ -562,27 +562,27 @@ public class MainViewModelStateTests
         // デフォルト値へ戻す
         s.ResetAppearanceToDefaults();
 
-        Assert.Equal("#FFA9A9A9", s.CaptureBorderColor);
+        Assert.Equal("#FFC0C0C0", s.CaptureBorderColor);
         Assert.Equal(2.0, s.CaptureBorderThickness);
         Assert.Equal(6, s.MinSelectionSize);
-        Assert.Equal("#80000000", s.CaptureOverlayColor);
+        Assert.Equal("#33000000", s.CaptureOverlayColor);
         Assert.Equal("#FFFFFFFF", s.HandleColor);
         Assert.Equal(10.0, s.HandleSize);
         Assert.Equal(12.0, s.HandleHitRadius);
         Assert.Equal("#FFFFFFFF", s.MarkerColor);
         Assert.Equal(16.0, s.MarkerLength);
-        Assert.Equal("#FFD3D3D3", s.LoupeFrameColor);
+        Assert.Equal("#FFC0C0C0", s.LoupeFrameColor);
         Assert.Equal(2, s.LoupeFrameWidth);
-        Assert.Equal("#66FF0000", s.LoupeCrossColor);
-        Assert.Equal("#FFFFFFFF", s.LoupeSelectionRectColorA);
-        Assert.Equal("#FF000000", s.LoupeSelectionRectColorB);
+        Assert.Equal("#66DC2626", s.LoupeCrossColor);
+        Assert.Equal("#FFF2F2F2", s.LoupeSelectionRectColorA);
+        Assert.Equal("#FF404040", s.LoupeSelectionRectColorB);
         Assert.Equal(4, s.LoupeZoomLevel);
         Assert.Equal(160, s.LoupeSize);
         Assert.Equal(20.0, s.LoupeOffset);
         Assert.Equal("#FFFFFFFF", s.CaptureTextColor);
         Assert.Equal("#99000000", s.SizeLabelBackgroundColor);
         Assert.Equal(14.0, s.SizeLabelFontSize);
-        Assert.Equal("#FFDCDCDC", s.SubLineColor);
+        Assert.Equal("#FFE0E0E0", s.SubLineColor);
         Assert.Equal("#99000000", s.SubLineBackgroundColor);
         Assert.Equal(12.0, s.SubLineFontSize);
         Assert.Equal("#FFFFFFFF", s.InfoLabelColor);

@@ -33,4 +33,15 @@ public class SettingsTests
         Assert.Equal(18, aliases.Count);
         Assert.Contains(aliases, alias => alias.Aliases.Contains("MyPictures", StringComparer.OrdinalIgnoreCase));
     }
+
+    /// <summary>注釈の吹き出しの既定が赤の枠線とクリーム色の内側であることを検証する。</summary>
+    /// <remarks>設定ファイルにキーが無い場合はこの値が使われる。</remarks>
+    [Fact]
+    public void 注釈の吹き出しの既定は赤の枠線とクリーム色の内側()
+    {
+        var settings = new Settings();
+
+        Assert.Equal("#FFDC2626", settings.AnnotationBubbleBorderColor);
+        Assert.Equal("#FFFEFCE8", settings.AnnotationBubbleFillColor);
+    }
 }

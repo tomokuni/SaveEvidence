@@ -549,7 +549,7 @@ public readonly record struct OverlayRect(
 | --- | --- | --- | --- |
 | `ShowOperationLabel` | `bool` | `true` | 操作ラベル（確定・キャンセルの操作方法）を表示するか |
 | `OperationFontSize` | `double` | `12.0` | 操作ラベルのフォントサイズ（DIP） |
-| `OperationColor` | `System.Drawing.Color` | `#FFDCDCDC` | 操作ラベルの文字色 |
+| `OperationColor` | `System.Drawing.Color` | `#FFE0E0E0` | 操作ラベルの文字色 |
 | `OperationBackgroundColor` | `System.Drawing.Color` | `#99000000` | 操作ラベルの背景色（黒 60%） |
 | `ShowInfoLabel` | `bool` | `true` | 情報ラベル（対象ウィンドウのタイトル等）を表示するか |
 | `InfoFontSize` | `double` | `14.0` | 情報ラベルのフォントサイズ（DIP） |
