@@ -34,7 +34,6 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `Services.TextRecognitionSelectionModeDisplay` | `public` | 文字認識の結果の選択方式（行選択方式 / 矩形選択方式）の表示名と、設定ページ・右クリック メニューの文言 |
 | `Services.CaptureLauncher` | `internal` | 撮影の開始を受け付け、実行中の多重起動を防ぐ（完了時に状態を戻す） |
 | `Services.ThumbnailPlaceholder` | `internal` | サムネイル生成が終わるまで表示する透明な正方形（寸法ごとに 1 枚を共有する） |
-| `Services.IconFit` / `Services.IconFitTransform` | `internal` | アイコンの図形（外接矩形）を枠いっぱいへ広げる変換（4 つの UI 版で同じ大きさにする） |
 | `Logging.AppLogging` | `internal` | ログの出力先・行の書式・3 文字のレベル表記（Serilog の構成）と**出力する下限レベルの切り替え**（`LoggingLevelSwitch` を経由するため再起動不要）。 **4 つの UI 版で 1 つ** |
 | `Logging.AppLogMessage` | `internal` | **4 つの UI 版で共通のログ文言**（`LoggerMessage` ソース生成）。 接頭辞は各 UI の `AppLog` が渡す |
 
