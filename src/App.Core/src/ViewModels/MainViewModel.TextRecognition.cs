@@ -305,10 +305,9 @@ public sealed partial class MainViewModel
     /// <param name="position">位置。</param>
     public void SelectWordAt(TextRecognitionTextPosition position)
     {
-        if (_textRecognitionPresenter.TrySelectWord(position))
-        {
-            TextRecognitionSelection = _textRecognitionPresenter.Selection;
-        }
+        // 語を選べなかった場合（認識結果が無い）も提示層の選択へ合わせる
+        _ = _textRecognitionPresenter.TrySelectWord(position);
+        TextRecognitionSelection = _textRecognitionPresenter.Selection;
     }
 
     /// <summary>認識した文字をすべて選ぶ。</summary>
