@@ -563,7 +563,7 @@ public sealed partial class MainWindow : Window
             // 書くため、Paint など一部のアプリが画像として読めない（貼り付けできない。 実測 2026-11-12）。
             // 共通基盤（MewUI 版と同じ実装）は下から上の DIB を書くため、Windows の標準的な読み取りで扱える。
             if (TryGetPlatformHandle()?.Handle is { } handle && handle != IntPtr.Zero
-                && ClipboardImage.TryCopy(image, handle))
+                && WinClipboardImage.TryWrite(image, handle))
             {
                 return true;
             }

@@ -3,6 +3,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
@@ -346,7 +347,7 @@ internal static class UndoPage
     /// <param name="sources">一覧に並べた元画像（一覧の位置と対応する）。</param>
     /// <remarks>
     /// 一覧は表示用に縮小した画像を持つため、コピーには元画像を使う（等倍で貼り付けられる）。<br/>
-    /// 書き込みは 4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）が担う。
+    /// 書き込みは 4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）が担う。
     /// </remarks>
     private static void CopySelected(ThumbnailControl list, IReadOnlyList<EsReadOnlyBitmap> sources)
     {
@@ -354,7 +355,7 @@ internal static class UndoPage
         if (index < 0 || index >= sources.Count) return;
         if (list.FindVisualRoot() is not Window owner) return;
 
-        if (!ClipboardImage.TryCopy(sources[index], owner.Handle))
+        if (!WinClipboardImage.TryWrite(sources[index], owner.Handle))
         {
             s_logger.LogHistoryImageCopyError();
         }

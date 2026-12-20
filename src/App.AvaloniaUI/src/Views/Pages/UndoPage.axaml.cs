@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
@@ -405,14 +406,14 @@ public sealed partial class UndoPage : ViewModePageBase
     /// <summary>選択中の画像をクリップボードへコピーする。</summary>
     /// <remarks>
     /// 一覧は表示用の射影（縮小済み）を保持するため、コピーにはタグの元画像を使う（等倍で貼り付けられる）。<br/>
-    /// 書き込みは 4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）が担う。
+    /// 書き込みは 4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）が担う。
     /// </remarks>
     private void CopySelected()
     {
         if (SelectedSource() is not { } source) return;
         if (TopLevel.GetTopLevel(this)?.TryGetPlatformHandle()?.Handle is not { } handle || handle == IntPtr.Zero) return;
 
-        if (!ClipboardImage.TryCopy(source, handle))
+        if (!WinClipboardImage.TryWrite(source, handle))
         {
             s_logger.LogClipboardCopyUnavailable();
         }

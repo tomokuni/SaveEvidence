@@ -55,8 +55,6 @@ SaveEvidence の AvaloniaUI / MewUI / WinUI 3 / WinForms ホストが共有す�
 | `src/App.Core/src/Services/ToolbarMetrics.cs` | `public static class` | 4 UI 版が共有するツールバー寸法・文字サイズ |
 | `src/App.Core/src/Services/FileSystemActions.cs` | `public static class` | フォルダ ビューから行う OS の操作（エクスプローラーの起動・ごみ箱への移動。 **唯一の所有者**） |
 | `src/App.Core/src/Native/WinRecycleBin.cs` | `internal static class` | ごみ箱への移動（`SHFileOperationW`。 シェルのダイアログは出さない） |
-| `src/App.Core/src/Services/ClipboardImage.cs` | `public static class` | クリップボードとの画像の受け渡し（画像クリップボードの API を持たない UI のため。 **唯一の所有者**） |
-| `src/App.Core/src/Native/WinClipboardDib.cs` | `internal static class` | `CF_DIB` の解析と DIB の組み立て（32 / 24 / 16 / 8 bpp・上下反転・圧縮なしの書き込み）。 クリップボードの開閉とメモリ管理は `EsUtil.Platform.Core` の `WinClipboard` が単一所有する |
 | `src/App.Core/src/Icons/CaptureIconFiles.cs` | `public static class` | キャプチャ ページのツールバーとメニューで使う共通 SVG 名 |
 | `src/App.Core/src/ViewModels/ViewModeDisplay.cs` | `internal static class` | 表示モード（特大 / 大 / 中）の名称・件数表示（**唯一の所有者**。 `FolderViewViewModel` / `UndoViewModel` が委譲する） |
 | `src/App.Core/src/ViewModels/FolderViewViewModel.cs` | `public sealed partial class` | 保存フォルダの表示モード・ソート状態 |

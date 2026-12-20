@@ -3,6 +3,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
@@ -394,7 +395,7 @@ internal static class FolderViewPage
     /// <param name="list">選択状態を持つ一覧。</param>
     /// <param name="files">一覧に並べたファイルのパス（一覧の位置と対応する）。</param>
     /// <remarks>
-    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）へ書き込む。
+    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）へ書き込む。
     /// </remarks>
     private static void CopySelected(ThumbnailControl list, IReadOnlyList<string> files)
     {
@@ -403,7 +404,7 @@ internal static class FolderViewPage
         if (list.FindVisualRoot() is not Window owner) return;
 
         var filePath = files[index];
-        if (!ClipboardImage.TryCopyFile(filePath, owner.Handle))
+        if (!WinClipboardImage.TryWriteFile(filePath, owner.Handle))
         {
             s_logger.LogClipboardCopyError(filePath);
         }

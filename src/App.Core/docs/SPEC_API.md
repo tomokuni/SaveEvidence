@@ -46,7 +46,7 @@
 - [34. `Icons.CaptureIconFiles`（静的クラス）](#34-iconscaptureiconfiles静的クラス)
 - [35. `Services.LogLevelText`（内部・静的クラス）](#35-serviceslogleveltext内部静的クラス)
 - [36. `Services.FileSystemActions`（静的クラス）](#36-servicesfilesystemactions静的クラス)
-- [37. `Services.ClipboardImage`（静的クラス）](#37-servicesclipboardimage静的クラス)
+- [37. クリップボードの画像（EsUtil.Platform.Core へ移設）](#37-クリップボードの画像esutilplatformcore-へ移設)
 - [38. `Services.StatusBarTexts`（静的クラス）](#38-servicesstatusbartexts静的クラス)
 - [39. `Services.LogFileActions`（静的クラス）](#39-serviceslogfileactions静的クラス)
 - [40. `Enums.LogOutputLevel`（列挙型）](#40-enumslogoutputlevel列挙型)
@@ -70,14 +70,12 @@
 | `Services.LogFileActions` | `public` | 任意 |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 任意 |
 | `Services.TextRecognitionSelectionModeDisplay` | `public` | 任意 |
-| `Services.ClipboardImage` | `public` | 任意（MewUI 版が使う。 画像クリップボードの API を持たない UI のため） |
 | `Models.ThumbnailScheduler` | `internal` | 同上 |
 | `Models.ThumbnailPriority` | `internal` | 同上 |
 | `Icons.AppIcons` | `internal` | 同上 |
 | `ViewModels.ViewModeDisplay` | `internal` | 同上 |
 | `Services.LogLevelText` | `internal` | 同上（4 つの UI 版の `AppLog` が使う） |
 | `Native.WinRecycleBin` | `internal` | 同上（`Services.FileSystemActions` だけが使う） |
-| `Native.WinClipboardDib` | `internal` | 同上（`Services.ClipboardImage` とテストが使う） |
 | `Native.WinKnownFolder` | `internal` | 同上（`Services.FolderAliasResolver` だけが使う。 既知フォルダのパスを `SHGetKnownFolderPath` で取得する） |
 | `ViewModels.FolderViewViewModel` / `ViewModels.UndoViewModel` / `ViewModels.MainViewModel` | `public` | 任意 |
 
@@ -667,19 +665,14 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - ごみ箱への移動は `SHFileOperationW`（`Native.WinRecycleBin`）が行います。 **シェル側の確認・進行・エラーのダイアログは出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認はアプリのダイアログが担う）。
 - エクスプローラーの起動は `InvalidOperationException`（プロセスを起動できなかった場合）を投げます。
 
-## 37. `Services.ClipboardImage`（静的クラス）
+## 37. クリップボードの画像（EsUtil.Platform.Core へ移設）
 
-クリップボードとの画像の受け渡しを単一所有します。 **画像クリップボードの API を持たない UI（MewUI 版）のために共通基盤が担います**（Windows の `CF_DIB` を使います）。 失敗は例外にせず戻り値で表します（他アプリがクリップボードを使用中の場合があるため）。 記録は呼び出し側（UI 版のロガー）が行います。
+クリップボードとの画像の受け渡し（Windows の `CF_DIB` の解析・組み立てと、書き込みが他アプリの使用中に失敗したときの再試行）は
+**`EsUtil.Platform.Core.Native.Win.WinClipboardImage` が単一所有**します（2026-12-20 に本プロジェクトから移設）。
 
-| メソッド | 説明 |
-| --- | --- |
-| `TryCopy(EsReadOnlyBitmap image, IntPtr ownerWindow)` | 画像をクリップボードへ書き込む（32bpp・**下から上**・圧縮なしの DIB。 書き込みは `WinClipboard.TryWriteDib`）。 `ownerWindow` はクリップボードの所有者にする自ウィンドウのハンドル（`0` の場合は所有者を指定しない） |
-| `TryCopyFile(string filePath, IntPtr ownerWindow)` | 画像ファイルを**等倍**で読み込んでクリップボードへ書き込む（一覧から選んだ画像のコピー用。 復号できない場合は false） |
-| `TryGet()` | クリップボードの画像を読み取る（書き換え可能な型で返す。 貼り付けでそのまま扱える）。 画像が無い・他アプリが使用中の場合は null |
-
-- 実装は `Native.WinClipboardDib` が単一所有します（解析・DIB の組み立ての手順を UI 側へ漏らさない）。 クリップボードの開閉・移動可能メモリ・所有権の移動は `EsUtil.Platform.Core` の `WinClipboard`（`TryReadDib` / `TryWriteDib`）が担います。
-- 読み取りの対象は 32 / 24 / 16 / 8 bpp（上下反転の有無を含む）です。 圧縮 DIB（JPEG / PNG）は対象外です。
-- **書き込みは下から上（`biHeight` が正値）にします**。 上から下（負値）は規格上は正しいものの、受け取る側が対応していないことがあるためです（実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、Avalonia の `TryGetBitmapAsync` も読めませんでした）。
+- 読み取りは `TryRead(out EsBitmap? image)`、書き込みは `TryWrite(image, ownerWindow)`、画像ファイルからの書き込みは `TryWriteFile(filePath, ownerWindow)` を使います（結果は `bool` で返します）。
+- 読み取りは 32 / 24 / 16 / 8 bpp（上下反転の有無を含む）を対象とし、画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ直します。 圧縮 DIB（JPEG / PNG）は対象外です。
+- 書き込みは 32bpp・圧縮なし・**下から上**（`biHeight` が正値）の DIB を組み立てます（上から下は一部の受け手が読めません。 実測 2026-11-12）。
 
 ## 38. `Services.StatusBarTexts`（静的クラス）
 

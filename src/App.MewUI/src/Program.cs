@@ -92,8 +92,12 @@ internal static class Program
         // （MewUI のクリップボード API はテキスト専用のため、共通基盤の実装を使う。
         //  これが無いと貼り付けは常に「クリップボードに画像がありません」になっていた。
         //  書き込みはクリップボードの所有者が要るため、自ウィンドウのハンドルを渡す）
-        viewModel.CopyToClipboardCallback = image => Task.FromResult(ClipboardImage.TryCopy(image, window.Handle));
-        viewModel.PasteFromClipboardCallback = () => Task.FromResult(ClipboardImage.TryGet());
+        viewModel.CopyToClipboardCallback = image => Task.FromResult(WinClipboardImage.TryWrite(image, window.Handle));
+        viewModel.PasteFromClipboardCallback = () =>
+        {
+            _ = WinClipboardImage.TryRead(out var image);
+            return Task.FromResult(image);
+        };
 
         // グローバルホットキーはウィンドウハンドルとメッセージフックを必要とするため、初回描画後に登録する
         // （登録・解除の失敗は OS 操作の失敗として同じログ基盤へ記録する）

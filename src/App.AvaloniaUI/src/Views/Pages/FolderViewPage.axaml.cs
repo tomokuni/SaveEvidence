@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
@@ -287,7 +288,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
 
     /// <summary>選択中の画像をクリップボードへコピーする。</summary>
     /// <remarks>
-    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）へ書き込む<br/>
+    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）へ書き込む<br/>
     /// （Avalonia のクリップボードは Paint など一部のアプリが読めない DIB を書くため使わない）。
     /// </remarks>
     private void CopySelected()
@@ -298,7 +299,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         var filePath = _filePaths[index];
         if (TopLevel.GetTopLevel(this)?.TryGetPlatformHandle()?.Handle is not { } handle || handle == IntPtr.Zero) return;
 
-        if (!ClipboardImage.TryCopyFile(filePath, handle))
+        if (!WinClipboardImage.TryWriteFile(filePath, handle))
         {
             s_logger.LogClipboardCopyError(filePath);
         }
