@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Ui.WinForms.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
@@ -75,8 +76,12 @@ internal static class CapturePage
         viewModel.StartSelectionMode = type => CaptureFlow.Start(type, captureSession, owner);
 
         // UI 依存の操作はコールバックとして ViewModel へ渡す（UI 非依存のコアを保つ）
-        viewModel.CopyToClipboardCallback = ClipboardImageService.CopyAsync;
-        viewModel.PasteFromClipboardCallback = ClipboardImageService.PasteAsync;
+        viewModel.CopyToClipboardCallback = image => Task.FromResult(WinClipboardImage.TryWrite(image, IntPtr.Zero));
+        viewModel.PasteFromClipboardCallback = () =>
+        {
+            _ = WinClipboardImage.TryRead(out var pasted);
+            return Task.FromResult(pasted);
+        };
         viewModel.ConfirmOverwriteAsync = fileName => Task.FromResult(ConfirmOverwrite(owner, viewModel, fileName));
 
         // 撮影結果の反映はイベント（同期）で行う（オーナーの再表示より前に画像を差し替える）

@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
@@ -402,7 +403,7 @@ internal static class FolderViewPage
             try
             {
                 using var image = EsReadOnlyBitmap.Load(filePath);
-                _ = CaptureClipboard.Copy(image);
+                _ = WinClipboardImage.TryWrite(image, IntPtr.Zero);
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {

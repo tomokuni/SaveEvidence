@@ -176,8 +176,12 @@ internal sealed class MainWindow : Window
             (Content as FrameworkElement)!.XamlRoot!, "上書きの確認", viewModel.HasPendingAnnotationSave
                 ? $"{fileName} は既に存在します。上書きしますか？\n注釈のファイル（*.annotations.json / *.annotated.*）も上書きします。"
                 : $"{fileName} は既に存在します。上書きしますか？");
-        viewModel.CopyToClipboardCallback = image => Task.FromResult(CaptureClipboard.Copy(image));
-        viewModel.PasteFromClipboardCallback = CaptureClipboard.PasteAsync;
+        viewModel.CopyToClipboardCallback = image => Task.FromResult(WinClipboardImage.TryWrite(image, IntPtr.Zero));
+        viewModel.PasteFromClipboardCallback = () =>
+        {
+            _ = WinClipboardImage.TryRead(out var pasted);
+            return Task.FromResult(pasted);
+        };
 
         SelectPage(_currentPage, force: true);
 

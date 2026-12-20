@@ -1,9 +1,9 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
-using EsUtil.SaveEvidence.App.WinUI3.Services;
 using EsUtil.Ui.WinUI3.Thumbnail;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -248,7 +248,7 @@ internal static class UndoPage
 
             // 一覧は表示用に縮小した画像を持つため、コピーには元画像を使う（等倍で貼り付けられる）。
             // キャプチャ ページのコピーと同じ実装（PNG を WinRT のクリップボードへ置く）を使う
-            _ = CaptureClipboard.Copy(image);
+            _ = WinClipboardImage.TryWrite(image, IntPtr.Zero);
         }
     }
 

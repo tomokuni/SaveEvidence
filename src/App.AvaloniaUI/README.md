@@ -254,7 +254,7 @@ src/App.AvaloniaUI/
 ├── src/               # アプリ本体（Avalonia 実装）
 │   ├── Views/         # ウィンドウ・ページ（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage）
 │   ├── Services/      # CaptureSettingsMapper 等（Avalonia 依存の実装。 画像の保存は App.Core の EsBitmapImageWriter を使う）
-│   ├── Controls/      # BottomAlignWrapPanel
+│   ├── Controls/      # ShadowFactory / ShadowRenderer
 │   ├── Converters/    # EnumToDisplayNameConverter 等
 │   ├── Icons/         # SVG アイコンの読み込み（IconLoader）
 │   └── Logging/       # ログ定義（AppLog）

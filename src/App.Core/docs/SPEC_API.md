@@ -454,7 +454,7 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | `ItemGap` | 28 DIP | 隣り合う画像の間隔（`(ItemPadding + ItemMargin) × 2`） |
 | `HoverBackground(bool isDark)` | `#DADADA` / `#303030` | マウスを重ねたときの帯の色（AvaloniaUI 版の一覧の項目と同じ） |
 
-幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります（AvaloniaUI 版の `BottomAlignWrapPanel` と同じ並べ方）。
+幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります。 一覧の配置と並べ方は EsUtil の `ThumbnailLayout` / `ThumbnailControl` が単一所有します。
 
 **影は EsUtil の `ThumbnailShadowPlan` が単一所有します**（`EsUtil.Feature.Thumbnail.ThumbnailShadowPlan.Default`。 2026-12-20 に本プロジェクトの `ShadowPlan` 一式から移設）。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルは、すべてこの既定の計画から影を描きます。
 

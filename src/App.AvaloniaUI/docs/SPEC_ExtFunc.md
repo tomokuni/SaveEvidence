@@ -120,7 +120,7 @@
 
 ### 4.2 一覧表示
 
-**一覧は 2 つのページで共通のコントロール**: 保存フォルダと履歴は、同じ `ThumbnailList`（`ListBox` の派生。 テーマは `ListBox` のものを使用）を使います。 枠・影・名前の行・ホバーの表現・並べ方（`BottomAlignWrapPanel`）はこのコントロールが単一所有し、ページは並べる項目（`ThumbnailListItem`）を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
+**一覧は 2 つのページで共通のコントロール**: 保存フォルダと履歴は、EsUtil の `ThumbnailControl` を使います。 枠・影・名前の行・ホバーの表現・並べ方は EsUtil の `ThumbnailPresenter` が単一所有し、ページは `Add` / `SetImage` / `SetCaption` で項目を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
 
 - 項目の外側の余白は 12 DIP（`ListBoxItem` の既定）＋ 2 DIP（項目の `Margin`）で、隣り合う画像の間隔は 28 DIP（`ThumbnailTileMetrics.ItemGap`）です。
 - マウスを重ねると、項目全体（余白を含む）へ薄いグレーの帯（`#DADADA`）を出し、影を消します。

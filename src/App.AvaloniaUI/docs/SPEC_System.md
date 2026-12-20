@@ -150,7 +150,7 @@ flowchart TB
 - **サムネイルの生成**: 背景で行う（`ThumbnailScheduler`）。 一覧の構築では生成せず、**生成済み（キャッシュ済み）の分だけをその場で表示**し、未生成の行は代替画像（`ThumbnailPlaceholder`）を表示して生成が終わった 1 件から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**（`ViewModePageBase.OnPageVisibilityChanged` が `IsActive` を切り替える）。 一覧の差し 替え時は `Clear()` で未実行の要求を捨て、古い結果を反映しない
 - **生成の順序**: **見えている行を先に、その中では上方の行を先**に生成する（`ThumbnailPriority`）。 一覧のスクロール位置と高さから可視領域を求め、行の配置（コンテナの Bounds）が重なるかを判定して未実行の要求の優先度を付け直す（`LayoutUpdated` と `ScrollChanged`）。 見え方が変わっていなければ何もしない。 スクロールが未解決の間は全件を見えている扱いにし、上方から順に生成する
 - **キャッシュ**: キーはパス・要求サイズ・更新日時（内容が変われば再生成）。 上限は**表示件数以上**を渡す（上限超過時に保持中の値が破棄され、描画が破棄済みバッファへ触れるのを防ぐ）
-- **特徴**: 一覧の ItemsPanel は `BottomAlignWrapPanel`（行内下端揃え）。 行の高さは各行の最大アイテム高さに応じ、ファイル名 1 文字目の高さ位置が行内で揃う
+- **特徴**: 一覧は EsUtil の `ThumbnailControl` を使い、配置と見た目は EsUtil の `ThumbnailLayout` / `ThumbnailPresenter` が単一所有する
 - **テーマ対応**: リスト背景・ファイル名ラベル・サムネイル枠線/影はテーマ（ライト/ダーク）に応じて切り替わる。 背景・枠線・文字色は Fluent テーマの標準リソース（`DynamicResource`）を参照し、影のみ App リソース（`ThumbnailShadow`）で定義する
 - **復元タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に保存済み設定を復元し、ToggleButton の選択状態へ同期して一覧を再構築する（`ViewModePageBase` に共通化）
 - **起動への影響**: ページの生成時に用意するのはスケジューラ（`ThumbnailScheduler`）だけである。 一覧の構築と生成要求は
@@ -214,7 +214,6 @@ flowchart TB
 
 | コンポーネント | 分類 | 責務 |
 | --- | --- | --- |
-| `BottomAlignWrapPanel` | 公開パネル（`public sealed class : Panel`） | 横方向折り返し + 行内下端揃え。 各行の高さは最大アイテム高さで決定（FolderViewPage の一覧用） |
 | `ViewModePageBase` | 公開基底ページ（`public abstract class : UserControl`） | 表示モードを持つ一覧ページ（FolderViewPage / UndoPage）の共通基盤。 設定復元・保存、ToggleButton 同期、ページ表示時の一覧再構築、表示状態の通知（サムネイル生成の負荷切替）を共通化 |
 | `ThumbnailPlaceholder`（EsUtil の `EsUtil.Feature.Thumbnail`） | 静的クラス（`public`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
 | `FileNameTemplate` | 公開ユーティリティ（`public sealed partial class`） | ファイル名テンプレートの解析・生成・検証。 日時プレースホルダ（`{date}` / `{time}` 等）とエスケープ（`{{` / `}}`）の解決、右端数値のオートインクリメント。 外部仕様は SPEC_ExtFunc.md（5. ファイル名テンプレート）を参照 |

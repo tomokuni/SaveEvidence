@@ -1,4 +1,5 @@
-using System.Runtime.InteropServices;
+using EsUtil.Platform.Core.Window;
+using EsUtil.Platform.Core.Native.Win;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 
@@ -23,36 +24,17 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 /// 版ごとにタイミングがずれて同じ症状が再発する（実際に 3 つの版で再発した）。 呼び出し位置だけを<br/>
 /// 各 UI 版が持ち、手順はここへ集約する。
 /// </remarks>
-public sealed partial class CaptureTaskbarScope : IDisposable
+public sealed class CaptureTaskbarScope : IDisposable
 {
-    /// <summary>ウィンドウを隠す。</summary>
-    private const int SwHide = 0;
-
-    /// <summary>アクティブ化せずに表示する。</summary>
-    private const int SwShowNoActivate = 4;
-
-    /// <summary>プライマリ モニターのタスク バーのウィンドウ クラス名。</summary>
-    private const string PrimaryTrayClass = "Shell_TrayWnd";
-
-    /// <summary>セカンダリ モニターのタスク バーのウィンドウ クラス名。</summary>
-    private const string SecondaryTrayClass = "Shell_SecondaryTrayWnd";
-
     /// <summary>実際に隠したタスク バーのハンドル（隠せなかったものは含めない）。</summary>
-    private readonly List<nint> _hidden = [];
+    private readonly List<EsPlatformHandle> _hidden = [];
 
     private bool _disposed;
 
     /// <summary>タスク バーを隠す。</summary>
     private CaptureTaskbarScope()
     {
-        foreach (var handle in FindTaskbars())
-        {
-            // ShowWindow の戻り値は「呼び出し前に表示されていたか」。 隠したものだけを戻す
-            if (ShowWindow(handle, SwHide))
-            {
-                _hidden.Add(handle);
-            }
-        }
+        _hidden.AddRange(WinTaskbar.HideAll());
 
         // **強制終了でも戻す**: 撮影中にプロセスが強制終了すると、隠したままのタスク バーが
         // 残る（実測 2026-11-20）。 終了処理で戻せる範囲は戻し、戻せない場合は起動時の
@@ -94,10 +76,7 @@ public sealed partial class CaptureTaskbarScope : IDisposable
     /// </remarks>
     public static void EnsureVisible()
     {
-        foreach (var handle in FindTaskbars())
-        {
-            _ = ShowWindow(handle, SwShowNoActivate);
-        }
+        WinTaskbar.ShowAll(WinTaskbar.FindAll());
     }
 
     /// <summary>隠したタスク バーを表示へ戻す（アクティブ化はしない）。</summary>
@@ -112,64 +91,7 @@ public sealed partial class CaptureTaskbarScope : IDisposable
         _disposed = true;
         AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
 
-        foreach (var handle in _hidden)
-        {
-            _ = ShowWindow(handle, SwShowNoActivate);
-        }
-
+        WinTaskbar.ShowAll(_hidden);
         _hidden.Clear();
     }
-
-    /// <summary>すべてのタスク バーのハンドルを列挙する。</summary>
-    /// <returns>プライマリ モニターとセカンダリ モニターのタスク バーのハンドル。</returns>
-    private static List<nint> FindTaskbars()
-    {
-        var handles = new List<nint>(capacity: 2);
-
-        var primary = FindWindowW(PrimaryTrayClass, null);
-        if (primary != nint.Zero)
-        {
-            handles.Add(primary);
-        }
-
-        // セカンダリ モニターのタスク バーは複数あるため、見つかる限りたどる
-        var secondary = nint.Zero;
-        while (true)
-        {
-            secondary = FindWindowExW(nint.Zero, secondary, SecondaryTrayClass, null);
-            if (secondary == nint.Zero)
-            {
-                return handles;
-            }
-
-            handles.Add(secondary);
-        }
-    }
-
-    /// <summary>ウィンドウ クラス名からトップレベル ウィンドウを探す。</summary>
-    /// <param name="className">ウィンドウ クラス名。</param>
-    /// <param name="windowName">ウィンドウ名（null はすべて）。</param>
-    /// <returns>見つかったウィンドウのハンドル（無い場合は 0）。</returns>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint FindWindowW(string className, string? windowName);
-
-    /// <summary>指定したウィンドウの次に一致するトップレベル ウィンドウを探す。</summary>
-    /// <param name="parent">親ウィンドウ（トップレベルのみを探す場合は 0）。</param>
-    /// <param name="childAfter">このウィンドウの次から探す（先頭から探す場合は 0）。</param>
-    /// <param name="className">ウィンドウ クラス名。</param>
-    /// <param name="windowName">ウィンドウ名（null はすべて）。</param>
-    /// <returns>見つかったウィンドウのハンドル（無い場合は 0）。</returns>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint FindWindowExW(nint parent, nint childAfter, string className, string? windowName);
-
-    /// <summary>ウィンドウの表示状態を変える。</summary>
-    /// <param name="handle">対象のウィンドウ ハンドル。</param>
-    /// <param name="command">表示方法（<c>SW_HIDE</c> / <c>SW_SHOWNOACTIVATE</c>）。</param>
-    /// <returns>呼び出し前に表示されていた場合は true。</returns>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [LibraryImport("user32.dll", EntryPoint = "ShowWindow")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool ShowWindow(nint handle, int command);
 }
