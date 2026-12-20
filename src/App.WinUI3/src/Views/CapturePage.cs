@@ -6,6 +6,7 @@ using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.WinUI3.Icons;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
 using EsUtil.SaveEvidence.App.WinUI3.Services;
@@ -321,6 +322,11 @@ internal static class CapturePage
                     return;
                 case VirtualKey.Y:
                     RedoEdit(annotation, services);
+                    args.Handled = true;
+                    return;
+                // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                case VirtualKey.C when viewModel.HasTextRecognition:
+                    _ = viewModel.CopyRecognizedTextAsync();
                     args.Handled = true;
                     return;
                 case VirtualKey.C:
@@ -856,7 +862,10 @@ internal static class CapturePage
             ? null
             : ct => textOverlayLocal.RecognizeAsync(ct);
         textOverlayLocal.Changed += (_, _) =>
+        {
             viewModel.TextRecognitionSelection = textOverlayLocal.Selection;
+            viewModel.TextRecognitionRectangleSelection = textOverlayLocal.RectangleSelection;
+        };
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -916,7 +925,16 @@ internal static class CapturePage
         annotationEditor.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
         // 追加メニューを出すかの判断（画像の内側か）は注釈レイヤーが行う（規則はコアが単一所有する）
         annotationEditor.Layer.AddMenuRequested += (_, e) =>
-            ShowAnnotationAddMenu(annotationEditor, new Windows.Foundation.Point(e.X, e.Y), host, StartCropFromPreview);
+        {
+            var imageRect = crop.ImageRectViewport();
+            ShowAnnotationAddMenu(
+                annotationEditor,
+                viewModel,
+                new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
+                new Windows.Foundation.Point(e.X, e.Y),
+                host,
+                StartCropFromPreview);
+        };
 
         void ForwardAnnotationGesture(AnnotationPreviewGestureEventArgs e)
         {
@@ -1068,7 +1086,9 @@ internal static class CapturePage
             }
 
             textOverlayLocal.Presentation.ImageDisplayRect = imageDisplayRect;
+            textOverlayLocal.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
             textOverlayLocal.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textOverlayLocal.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）。
@@ -1101,7 +1121,9 @@ internal static class CapturePage
         {
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
                 || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal)
-                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal))
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionRectangleSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
             {
                 UpdateTextRecognition();
             }
@@ -1113,6 +1135,8 @@ internal static class CapturePage
 
     /// <summary>プレビューの右クリック位置へ画像のメニュー（切り出し・注釈の追加）を出す。</summary>
     /// <param name="annotation">注釈の編集コントロール。</param>
+    /// <param name="viewModel">アプリのメイン ViewModel（選択方式の読み書きに使う）。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP。 文字の上の判定に使う）。</param>
     /// <param name="position">右クリックした位置（プレビューの座標）。</param>
     /// <param name="target">メニューを載せる要素（プレビューと同じ座標系）。</param>
     /// <param name="startCrop">「切り出し」を選んだときの処理。</param>
@@ -1121,18 +1145,23 @@ internal static class CapturePage
     /// 押せなくなる（実測 2026-11-20）。 追加メニューは他の UI 版と同じく、押した場所へ重ねる。
     /// </remarks>
     private static void ShowAnnotationAddMenu(
-        AnnotationEditorPanel annotation, Windows.Foundation.Point position, Panel target, Action startCrop)
+        AnnotationEditorPanel annotation,
+        MainViewModel viewModel,
+        EsRect imageDisplayRect,
+        Windows.Foundation.Point position,
+        Panel target,
+        Action startCrop)
     {
         CloseAnnotationAddMenu();
 
         var items = new StackPanel { Spacing = 0 };
         Border? menu = null;
 
-        void AddItem(string text, Action action)
+        void AddContent(UIElement content, Action action)
         {
             var button = new Button
             {
-                Content = new TextBlock { Text = text, FontSize = 12 },
+                Content = content,
                 Padding = new Thickness(12, 6, 12, 6),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
@@ -1148,9 +1177,48 @@ internal static class CapturePage
             items.Children.Add(button);
         }
 
-        AddItem("切り出し", startCrop);
-        AddItem("枠線を追加", () => annotation.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
-        AddItem("吹き出しを追加", () => annotation.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+        void AddItem(string text, Action action)
+            => AddContent(new TextBlock { Text = text, FontSize = 12 }, action);
+
+        // チェックを付ける項目（選択中の方式の左へ ✔ を出す。 UI の標準のメニューを使わないため自前で描く）
+        void AddCheckItem(string text, bool isChecked, Action action)
+        {
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            content.Children.Add(new TextBlock
+            {
+                Text = isChecked ? "✔" : string.Empty,
+                Width = 16,
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            content.Children.Add(new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+            AddContent(content, action);
+        }
+
+        // 文字認識の結果を表示している間は画像のメニュー（切り出し・注釈の追加）を出さない。
+        // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
+        if (viewModel.IsTextRecognitionVisible)
+        {
+            if (!viewModel.TryHitTestRecognizedText(new EsPoint(position.X, position.Y), imageDisplayRect, out _))
+            {
+                return;
+            }
+
+            AddCheckItem(
+                TextRecognitionSelectionModeDisplay.LineMenuText,
+                viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Line,
+                () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Line);
+            AddCheckItem(
+                TextRecognitionSelectionModeDisplay.RectangleMenuText,
+                viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Rectangle,
+                () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle);
+        }
+        else
+        {
+            AddItem("切り出し", startCrop);
+            AddItem("枠線を追加", () => annotation.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
+            AddItem("吹き出しを追加", () => annotation.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+        }
 
         menu = new Border
         {

@@ -6,6 +6,7 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Ui.WinForms.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
 using EsUtil.SaveEvidence.App.WinForms.Services;
@@ -120,7 +121,10 @@ internal static class CapturePage
             ? null
             : ct => textOverlay.RecognizeAsync(ct);
         textOverlay.Changed += (_, _) =>
+        {
             viewModel.TextRecognitionSelection = textOverlay.Selection;
+            viewModel.TextRecognitionRectangleSelection = textOverlay.RectangleSelection;
+        };
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
@@ -148,7 +152,9 @@ internal static class CapturePage
             }
 
             textOverlay.Presentation.ImageDisplayRect = rect;
+            textOverlay.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
             textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textOverlay.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
             textOverlay.ImageDisplayRect = rect;
         }
 
@@ -190,7 +196,9 @@ internal static class CapturePage
 
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
                 || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal)
-                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal))
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionRectangleSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
             {
                 UpdateTextRecognition();
             }
@@ -564,6 +572,29 @@ internal static class CapturePage
             }
 
             var addMenu = new ContextMenuStrip();
+
+            // 文字認識の結果を表示している間は画像のメニュー（切り出し・注釈の追加）を出さない。
+            // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
+            if (viewModel.IsTextRecognitionVisible)
+            {
+                if (!viewModel.TryHitTestRecognizedText(
+                        new EsPoint(location.X, location.Y), crop.ImageRectViewport(), out _))
+                {
+                    return;
+                }
+
+                addMenu.ShowCheckMargin = true;
+                addMenu.ShowImageMargin = false;
+                addMenu.Items.Add(CreateTextRecognitionSelectionMenuItem(
+                    TextRecognitionSelectionModeDisplay.LineMenuText,
+                    TextRecognitionSelectionMode.Line));
+                addMenu.Items.Add(CreateTextRecognitionSelectionMenuItem(
+                    TextRecognitionSelectionModeDisplay.RectangleMenuText,
+                    TextRecognitionSelectionMode.Rectangle));
+                addMenu.Show(annotation, location);
+                return;
+            }
+
             var cropItem = new ToolStripMenuItem("切り出し");
             cropItem.Click += (_, _) =>
             {
@@ -580,6 +611,13 @@ internal static class CapturePage
             addMenu.Items.Add(frame);
             addMenu.Items.Add(bubble);
             addMenu.Show(annotation, location);
+        }
+
+        ToolStripMenuItem CreateTextRecognitionSelectionMenuItem(string text, TextRecognitionSelectionMode mode)
+        {
+            var item = new ToolStripMenuItem(text) { Checked = viewModel.TextRecognitionSelectionMode == mode };
+            item.Click += (_, _) => viewModel.TextRecognitionSelectionMode = mode;
+            return item;
         }
         // 入力はズームビューが受け取る（切り出しビュー自身は子へ入力を渡すだけのため）
         crop.ZoomView.MouseMove += (_, e) => OnPointerMoved(e.Location);
@@ -934,7 +972,10 @@ internal static class CapturePage
             switch (key)
             {
                 case Keys.C:
-                    _ = viewModel.CopyToClipboardAsync();
+                    // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                    _ = viewModel.HasTextRecognition
+                        ? viewModel.CopyRecognizedTextAsync()
+                        : viewModel.CopyToClipboardAsync();
                     return true;
                 case Keys.V:
                     _ = PasteCoreAsync();

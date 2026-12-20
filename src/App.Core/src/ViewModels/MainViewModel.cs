@@ -154,6 +154,8 @@ public sealed partial class MainViewModel : ObservableObject
         // エンジンの選択は EsUtil の TextRecognizerFactory が単一所有する（優先順・フォールバック・可用性）
         _textRecognizerFactory = textRecognizerFactory;
         _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
+        _textRecognitionSelectionMode = settingsService.Current.TextRecognitionSelectionMode;
+        _textRecognitionPresenter.SelectionMode = _textRecognitionSelectionMode;
 
         // 工場が無い場合は注入された認識器だけを使う（テストと、OCR を持たないホスト向け）
         if (_textRecognizerFactory is not null)
@@ -378,6 +380,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>文字認識（OCR）のエンジンの選択肢を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は列挙の説明属性が単一所有する）。</remarks>
     public static IReadOnlyList<TextRecognitionEngine> TextRecognitionEngineOptions => s_textRecognitionEngines;
+
+    /// <summary>文字認識の結果を選択する方式の選択肢を取得する。</summary>
+    /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は <see cref="TextRecognitionSelectionModeDisplay"/> が単一所有する）。</remarks>
+    public static IReadOnlyList<TextRecognitionSelectionMode> TextRecognitionSelectionModeOptions => TextRecognitionSelectionModeDisplay.Options;
 
     /// <summary>テーマモードの選択肢（Light / Dark / System）を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する。</remarks>

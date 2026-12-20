@@ -253,6 +253,8 @@ public sealed partial class CapturePage : UserControl
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.TextRecognitionSelection):
+                case nameof(MainViewModel.TextRecognitionRectangleSelection):
+                case nameof(MainViewModel.TextRecognitionSelectionMode):
                     UpdateTextRecognitionOverlay();
                     break;
                 case nameof(MainViewModel.IsTextRecognitionVisible):
@@ -592,7 +594,10 @@ public sealed partial class CapturePage : UserControl
             ? null
             : ct => TextRecognitionOverlay.RecognizeAsync(ct);
         TextRecognitionOverlay.Changed += (_, _) =>
+        {
             _viewModel.TextRecognitionSelection = TextRecognitionOverlay.Selection;
+            _viewModel.TextRecognitionRectangleSelection = TextRecognitionOverlay.RectangleSelection;
+        };
 
         _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 
@@ -636,7 +641,9 @@ public sealed partial class CapturePage : UserControl
         }
 
         TextRecognitionOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
+        TextRecognitionOverlay.Presentation.SelectionMode = _viewModel.TextRecognitionSelectionMode;
         TextRecognitionOverlay.Presentation.Selection = _viewModel.TextRecognitionSelection;
+        TextRecognitionOverlay.Presentation.RectangleSelection = _viewModel.TextRecognitionRectangleSelection;
     }
 
     /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>
@@ -822,6 +829,10 @@ public sealed partial class CapturePage : UserControl
 
     /// <summary>プレビューの右クリック位置を左上として画像のメニュー（切り出し・注釈の追加）を出す。</summary>
     /// <param name="viewportPosition">右クリックした位置（ズーム ビューの座標）。</param>
+    /// <remarks>
+    /// <b>文字認識の結果を表示している間は画像のメニューを出さない</b>: 文字の上で右クリックしたときは
+    /// 選択方式の切り替えだけを出し、文字の無い場所では何も出さない（切り出し・注釈の追加の項目は出さない）。
+    /// </remarks>
     private void ShowAnnotationAddMenu(Point viewportPosition)
     {
         if (_viewModel.PreviewImage is null)
@@ -829,10 +840,27 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
+        var menu = new ContextMenu();
+        if (_viewModel.IsTextRecognitionVisible)
+        {
+            var imageRect = CropView.ImageRectViewport();
+            if (!_viewModel.TryHitTestRecognizedText(
+                    new EsPoint(viewportPosition.X, viewportPosition.Y),
+                    new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
+                    out _))
+            {
+                return;
+            }
+
+            menu.Items.Add(CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode.Line));
+            menu.Items.Add(CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode.Rectangle));
+            menu.Open(CropView);
+            return;
+        }
+
         EnsureAnnotationDocument();
         ApplyAnnotationOverlayTransform();
 
-        var menu = new ContextMenu();
         var cropItem = new MenuItem { Header = "切り出し" };
         cropItem.Click += (_, _) => StartCropFromPreview();
         menu.Items.Add(cropItem);
@@ -843,6 +871,23 @@ public sealed partial class CapturePage : UserControl
         menu.Items.Add(frame);
         menu.Items.Add(bubble);
         menu.Open(CropView);
+    }
+
+    /// <summary>文字認識の選択方式を切り替えるメニュー項目を作る（選択中の方式へチェックを付ける）。</summary>
+    /// <param name="mode">この項目で選ぶ方式。</param>
+    /// <returns>メニュー項目。</returns>
+    private MenuItem CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode mode)
+    {
+        var item = new MenuItem
+        {
+            Header = mode == TextRecognitionSelectionMode.Line
+                ? TextRecognitionSelectionModeDisplay.LineMenuText
+                : TextRecognitionSelectionModeDisplay.RectangleMenuText,
+            ToggleType = MenuItemToggleType.CheckBox,
+            IsChecked = _viewModel.TextRecognitionSelectionMode == mode,
+        };
+        item.Click += (_, _) => _viewModel.TextRecognitionSelectionMode = mode;
+        return item;
     }
 
     /// <summary>注釈の文書を現在のプレビュー画像に合わせて用意する。</summary>

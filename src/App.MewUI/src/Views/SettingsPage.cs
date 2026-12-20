@@ -367,9 +367,38 @@ internal static class SettingsPage
             .FontSize(SettingsMetrics.FontSize)
             .OnClick(() => viewModel.DownloadRapidOcrAssetsCommand.Execute(null));
 
+        // 選択方式（文字の上の右クリック メニューと同じ ViewModel のプロパティを編集して同期する）
+        var modes = MainViewModel.TextRecognitionSelectionModeOptions;
+        string[] modeTexts = [.. modes.Select(TextRecognitionSelectionModeDisplay.Get)];
+        var modeCombo = new ComboBox().Items(modeTexts);
+        modeCombo.FontSize(SettingsMetrics.FontSize);
+        modeCombo.SelectedIndex = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+        modeCombo.OnSelectionChanged(_ =>
+        {
+            if (modeCombo.SelectedIndex >= 0)
+            {
+                viewModel.TextRecognitionSelectionMode = modes[modeCombo.SelectedIndex];
+            }
+        });
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (!string.Equals(args.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var index = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+            if (modeCombo.SelectedIndex != index)
+            {
+                modeCombo.SelectedIndex = index;
+            }
+        };
+
         return Section(
             "文字認識設定",
             Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("選択方式", modeCombo),
+            Row("", new Label().Text(TextRecognitionSelectionModeDisplay.Hint).FontSize(SettingsMetrics.HintFontSize)),
             Row("RapidOCR", download),
             Row("", new Label().BindText(assetsText).FontSize(SettingsMetrics.HintFontSize)),
             Row("", new Label().Text(SettingsMetrics.TextRecognitionEngineHint).FontSize(SettingsMetrics.HintFontSize)));

@@ -437,9 +437,51 @@ internal static class SettingsPage
         };
         download.Click += (_, _) => viewModel.DownloadRapidOcrAssetsCommand.Execute(null);
 
+        // 選択方式（文字の上の右クリック メニューと同じ ViewModel のプロパティを編集して同期する）
+        var modes = MainViewModel.TextRecognitionSelectionModeOptions;
+        var modeCombo = new ComboBox { MinWidth = 120, FontSize = SettingsMetrics.FontSize };
+        foreach (var mode in modes)
+        {
+            modeCombo.Items.Add(new ComboBoxItem { Content = TextRecognitionSelectionModeDisplay.Get(mode) });
+        }
+
+        modeCombo.SelectedIndex = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+        modeCombo.SelectionChanged += (_, _) =>
+        {
+            if (modeCombo.SelectedIndex >= 0)
+            {
+                viewModel.TextRecognitionSelectionMode = modes[modeCombo.SelectedIndex];
+            }
+        };
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (!string.Equals(args.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var index = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+            if (modeCombo.SelectedIndex != index)
+            {
+                modeCombo.SelectedIndex = index;
+            }
+        };
+
+        var selectionHint = new TextBlock
+        {
+            Text = TextRecognitionSelectionModeDisplay.Hint,
+            FontSize = SettingsMetrics.HintFontSize,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 3, 0, 0),
+            Opacity = 0.75,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
         return Section(
             "文字認識設定",
             Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("選択方式", modeCombo),
+            selectionHint,
             Row("RapidOCR", download),
             status,
             hint);

@@ -31,6 +31,7 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `Services.StatusBarFieldWidths` | `public` | ステータス バーの固定幅の項目（マウスポインタ位置・画像サイズ）の寸法と右側の空き |
 | `Services.StatusBarTexts` | `public` | ステータス バーの「マウスポインタ位置」「画像サイズ」の文言（接頭辞 `pt:` / `size:` と書式の単一所有者） |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 色選択（`ColorSelector`）のタブ設定を共有するための `TabSettingsGroup` の値（`SaveEvidenceCommon`）。 設定ページとキャプチャ ページの注釈の色選択で同じタブ設定を使う |
+| `Services.TextRecognitionSelectionModeDisplay` | `public` | 文字認識の結果の選択方式（行選択方式 / 矩形選択方式）の表示名と、設定ページ・右クリック メニューの文言 |
 | `Services.CaptureLauncher` | `internal` | 撮影の開始を受け付け、実行中の多重起動を防ぐ（完了時に状態を戻す） |
 | `Services.ThumbnailPlaceholder` | `internal` | サムネイル生成が終わるまで表示する透明な正方形（寸法ごとに 1 枚を共有する） |
 | `Services.IconFit` / `Services.IconFitTransform` | `internal` | アイコンの図形（外接矩形）を枠いっぱいへ広げる変換（4 つの UI 版で同じ大きさにする） |

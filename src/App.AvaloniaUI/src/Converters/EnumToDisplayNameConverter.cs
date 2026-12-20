@@ -58,6 +58,12 @@ public sealed class EnumToDisplayNameConverter : IValueConverter
             return ColorTextFormatDisplay.Get(textFormat);
         }
 
+        // 文字認識の選択方式も EsUtil の型であり Description 属性を持たないため、アプリ側の表示名が単一所有する
+        if (value is EsUtil.Feature.TextRecognition.TextRecognitionSelectionMode selectionMode)
+        {
+            return TextRecognitionSelectionModeDisplay.Get(selectionMode);
+        }
+
         // 表示名を持たない値はメンバー名をそのまま返す
         return value.ToString() ?? "";
     }

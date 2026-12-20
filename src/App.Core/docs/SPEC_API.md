@@ -53,6 +53,7 @@
 - [41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）](#41-modelsfolderalias--modelsfolderaliascollection--modelsfolderaliasdefaultsクラス)
 - [42. `Services.FolderAliasResolver`（静的クラス）](#42-servicesfolderaliasresolver静的クラス)
 - [43. `Services.ColorSelectorTabSettingsGroup`（静的クラス）](#43-servicescolorselectortabsettingsgroup静的クラス)
+- [44. `Services.TextRecognitionSelectionModeDisplay`（静的クラス）](#44-servicestextrecognitionselectionmodedisplay静的クラス)
 
 ## 1. 公開 API の可視性
 
@@ -68,6 +69,7 @@
 | `Services.FileSystemActions` | `public` | 任意 |
 | `Services.LogFileActions` | `public` | 任意 |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 任意 |
+| `Services.TextRecognitionSelectionModeDisplay` | `public` | 任意 |
 | `Services.ClipboardImage` | `public` | 任意（MewUI 版が使う。 画像クリップボードの API を持たない UI のため） |
 | `Models.ThumbnailScheduler` | `internal` | 同上 |
 | `Models.ThumbnailPriority` | `internal` | 同上 |
@@ -103,6 +105,8 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `ThemeMode` | `ThemeMode` | テーマモード |
 | `LogOutputLevel` | `LogOutputLevel` | ログの出力レベル（このレベル以上の記録だけをファイルへ書く。 `Trace` = すべて（既定）〜 `Critical` = 重大。 変更は再起動なしで反映） |
 | `ColorTextFormat` | `ColorTextFormat`（EsUtil.Platform.Core.Palette） | 色選択コントロールの入力欄へ出す表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）。 保存値は変わらない |
+| `TextRecognitionEngine` | `TextRecognitionEngine`（EsUtil.Feature.TextRecognition） | 文字認識（OCR）のエンジン（`Auto` = 利用できるものを優先順に試す（既定）/ `OneOcr` / `RapidOcr` / `WindowsOcr`） |
+| `TextRecognitionSelectionMode` | `TextRecognitionSelectionMode`（EsUtil.Feature.TextRecognition） | 文字認識の結果をドラッグで選択する方式（`Line` = 行選択方式（既定）/ `Rectangle` = 矩形選択方式）。 設定ページの「文字認識設定」と、認識結果の文字の上の右クリック メニューで切り替える |
 | `IsNavigationExpanded` | `bool` | ナビゲーションパネルの展開状態 |
 | `StartupPreview` | `StartupPreviewMode` | 起動直後のキャプチャ ページに置く画像（`Gradient` = グラデーション画像 / `Blank` = 空白。 既定は `Gradient`） |
 | `AutoSave` | `bool` | 自動保存（有効な間は画像が変わるたびに保存する。 4 UI 版で共有。 既定は無効） |
@@ -808,3 +812,15 @@ SaveEvidence の色選択（`ColorSelector`）がタブ設定を共有するた�
 | メンバー | 値・説明 |
 | --- | --- |
 | `Value` | `SaveEvidenceCommon`（タブ設定を共有するための `TabSettingsGroup` の値） |
+
+## 44. `Services.TextRecognitionSelectionModeDisplay`（静的クラス）
+
+文字認識の結果を選択する方式の表示名と、設定ページ・右クリック メニューの文言を単一所有します（4 つの UI 版で共通）。 選択方式は EsUtil（UI 非依存のライブラリ）の列挙型であり表示名を持たないため、アプリ側の文言を本クラスが持ちます。
+
+| メンバー | 値・説明 |
+| --- | --- |
+| `LineName` / `RectangleName` | 選択方式の表示名（`行選択方式` / `矩形選択方式`） |
+| `LineMenuText` / `RectangleMenuText` | 認識結果の文字の上の右クリック メニューの項目（`行選択方式で選択` / `矩形選択方式で選択`） |
+| `Hint` | 設定ページの「選択方式」に添える説明 |
+| `Options` | 選択肢（`Line` / `Rectangle` の順。 先頭が既定） |
+| `Get(mode)` | 選択方式の表示名を取得する |

@@ -9,6 +9,7 @@ using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.MewUI.Icons;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
@@ -744,7 +745,10 @@ internal static class CapturePage
                 {
                     if (e.Key == Key.C)
                     {
-                        _ = viewModel.CopyToClipboardAsync();
+                        // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                        _ = viewModel.HasTextRecognition
+                            ? viewModel.CopyRecognizedTextAsync()
+                            : viewModel.CopyToClipboardAsync();
                         e.Handled = true;
                         return;
                     }
@@ -1144,7 +1148,10 @@ internal static class CapturePage
             ? null
             : ct => textRecognition.RecognizeAsync(ct);
         textRecognition.Changed += (_, _) =>
+        {
             viewModel.TextRecognitionSelection = textRecognition.Selection;
+            viewModel.TextRecognitionRectangleSelection = textRecognition.RectangleSelection;
+        };
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
@@ -1167,7 +1174,9 @@ internal static class CapturePage
             }
 
             textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
+            textRecognition.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
             textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textRecognition.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）
@@ -1210,6 +1219,8 @@ internal static class CapturePage
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.IsTextRecognitionVisible):
                 case nameof(MainViewModel.TextRecognitionSelection):
+                case nameof(MainViewModel.TextRecognitionRectangleSelection):
+                case nameof(MainViewModel.TextRecognitionSelectionMode):
                     UpdateTextRecognition();
                     break;
             }
@@ -1273,9 +1284,58 @@ internal static class CapturePage
                 items.Add(button);
             }
 
-            AddItem("切り出し", StartCropFromPreview);
-            AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
-            AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+            void AddCheckItem(string text, bool isChecked, Action action)
+            {
+                var check = new TextBlock().Text(isChecked ? "✔" : "").FontSize(12);
+                check.Width(16);
+                var content = new StackPanel().Horizontal().Spacing(4)
+                    .Children(check, new TextBlock().Text(text).FontSize(12));
+                var button = new Button
+                {
+                    Content = content,
+                    Padding = new Thickness(10, 6, 10, 6),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    CornerRadius = 0,
+                    StyleName = AppStyles.FlatButton,
+                };
+
+                button.OnClick(() =>
+                {
+                    CloseAnnotationMenu();
+                    action();
+                });
+                items.Add(button);
+            }
+
+            // 文字認識の結果を表示している間は画像のメニュー（切り出し・注釈の追加）を出さない。
+            // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
+            if (viewModel.IsTextRecognitionVisible)
+            {
+                var imageRect = cropView.ImageRectViewport();
+                if (!viewModel.TryHitTestRecognizedText(
+                        new EsPoint(position.X, position.Y),
+                        new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
+                        out _))
+                {
+                    return;
+                }
+
+                AddCheckItem(
+                    TextRecognitionSelectionModeDisplay.LineMenuText,
+                    viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Line,
+                    () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Line);
+                AddCheckItem(
+                    TextRecognitionSelectionModeDisplay.RectangleMenuText,
+                    viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Rectangle,
+                    () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle);
+            }
+            else
+            {
+                AddItem("切り出し", StartCropFromPreview);
+                AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
+                AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+            }
+
             menu = new Border
             {
                 Child = items,

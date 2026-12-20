@@ -224,6 +224,7 @@ public sealed class SettingsService : ISettingsService
                 new JsonStringEnumConverter<StartupPreviewMode>(),
                 new JsonStringEnumConverter<ColorTextFormat>(),
                 new JsonStringEnumConverter<LogOutputLevel>(),
+                new JsonStringEnumConverter<EsUtil.Feature.TextRecognition.TextRecognitionSelectionMode>(),
             },
         };
 

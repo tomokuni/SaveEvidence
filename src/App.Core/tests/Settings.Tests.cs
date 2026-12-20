@@ -23,6 +23,13 @@ public class SettingsTests
         Assert.Equal(TextRecognitionEngine.Auto, new Settings().TextRecognitionEngine);
     }
 
+    /// <summary>文字認識の選択方式の既定が行選択方式であることを検証する。</summary>
+    [Fact]
+    public void 文字認識の選択方式の既定は行選択方式()
+    {
+        Assert.Equal(EsUtil.Feature.TextRecognition.TextRecognitionSelectionMode.Line, new Settings().TextRecognitionSelectionMode);
+    }
+
     /// <summary>保存先フォルダの別名の既定が 18 件であることを検証する。</summary>
     /// <remarks>設定ファイルにキーが無い（または設定ファイルが無い）場合はこの一覧が使われる。</remarks>
     [Fact]

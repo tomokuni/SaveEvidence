@@ -95,6 +95,9 @@ public sealed partial class SettingsPage : UserControl
         // 文字認識のエンジンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         TextRecognitionEngineHint.Text = SettingsMetrics.TextRecognitionEngineHint;
 
+        // 文字認識の選択方式の補足（文言は TextRecognitionSelectionModeDisplay（App.Core）が単一所有する）
+        TextRecognitionSelectionModeHint.Text = TextRecognitionSelectionModeDisplay.Hint;
+
         // 全設定変更を即時ファイル保存する
         _settingsService.Current.PropertyChanged += (_, _) => _settingsService.Save();
 

@@ -98,6 +98,15 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.Auto;
 
+    /// <summary>文字認識の結果を選択する方式を取得または設定する。</summary>
+    /// <remarks>
+    /// 既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。 マウスのドラッグで選ぶ範囲の決め方を切り替える
+    /// （ダブルクリックの語選択・全選択・コピーはどちらの方式でも同じ）。 設定ページの「文字認識設定」と、
+    /// 認識結果の文字の上の右クリック メニューで切り替えられる（どちらも同じ設定を編集する）。
+    /// </remarks>
+    [ObservableProperty]
+    private TextRecognitionSelectionMode _textRecognitionSelectionMode = TextRecognitionSelectionMode.Line;
+
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>
     /// 保存値は表記に依らず <c>#AARRGGBB</c> のままである（表記は画面に出す文字列だけを決める）。<br/>

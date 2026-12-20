@@ -80,13 +80,29 @@ public sealed partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(CanToggleTextRecognition))]
     private bool _isTextRecognitionVisible;
 
-    /// <summary>重ね表示した文字の選択（選択していない場合は null）。</summary>
+    /// <summary>重ね表示した文字の選択（行選択方式・選択していない場合は null）。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTextSelection))]
     private TextRecognitionTextRange? _textRecognitionSelection;
 
-    /// <summary>文字を選択しているかどうか。</summary>
-    public bool HasTextSelection => TextRecognitionSelection is { IsEmpty: false };
+    /// <summary>重ね表示した文字の選択（矩形選択方式・元画像ピクセル。 選択していない場合は null）。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTextSelection))]
+    private EsRectInt? _textRecognitionRectangleSelection;
+
+    /// <summary>文字認識の結果を選択する方式（行選択方式 / 矩形選択方式）。</summary>
+    /// <value>既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。</value>
+    /// <remarks>
+    /// <b>設定へ保存する</b>: 設定ページの「文字認識設定」と、認識結果の文字の上の右クリック メニューは
+    /// 本プロパティを編集する（どちらから変えても同期する）。 変更すると選択は解除される（方式が変わると
+    /// 選択の表し方が変わるため）。
+    /// </remarks>
+    [ObservableProperty]
+    private TextRecognitionSelectionMode _textRecognitionSelectionMode = TextRecognitionSelectionMode.Line;
+
+    /// <summary>文字を選択しているかどうか（行選択・矩形選択のどちらか）。</summary>
+    public bool HasTextSelection
+        => TextRecognitionSelection is { IsEmpty: false } || TextRecognitionRectangleSelection is { IsEmpty: false };
 
     /// <summary>文字認識の結果があるかどうか。</summary>
     public bool HasTextRecognition => TextRecognitionDocument is not null;
@@ -283,6 +299,28 @@ public sealed partial class MainViewModel
     partial void OnTextRecognitionSelectionChanged(TextRecognitionTextRange? value)
     {
         _textRecognitionPresenter.Selection = value;
+    }
+
+    /// <summary>矩形選択の範囲が変わったときに提示層へ反映する。</summary>
+    /// <param name="value">新しい矩形選択の範囲（元画像ピクセル）。</param>
+    partial void OnTextRecognitionRectangleSelectionChanged(EsRectInt? value)
+    {
+        _textRecognitionPresenter.RectangleSelection = value;
+    }
+
+    /// <summary>選択方式が変わったときに設定へ保存し、提示層へ反映する。</summary>
+    /// <param name="value">新しい選択方式。</param>
+    /// <remarks>
+    /// <b>選択は解除する</b>: 前の方式の選択範囲が残ると、見た目とコピーする範囲が食い違う。<br/>
+    /// 変更の通知は <c>TextRecognitionSelectionMode</c> の変更として画面へ届き、各 UI 版は重ね表示の
+    /// コントロールへ同じ方式を設定する。
+    /// </remarks>
+    partial void OnTextRecognitionSelectionModeChanged(TextRecognitionSelectionMode value)
+    {
+        _settingsService.Current.TextRecognitionSelectionMode = value;
+        _textRecognitionPresenter.SelectionMode = value;
+        TextRecognitionSelection = null;
+        TextRecognitionRectangleSelection = null;
     }
 
     /// <summary>選択の起点を決める（ドラッグの開始）。</summary>

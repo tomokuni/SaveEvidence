@@ -573,6 +573,51 @@ internal static class SettingsPage
         section.Body.Controls.Add(UiFactory.CreateRow(
             "エンジン", combo, SettingsMetrics.TextRecognitionEngineHint));
 
+        // 選択方式（文字の上の右クリック メニューと同じ ViewModel のプロパティを編集して同期する）
+        var modes = MainViewModel.TextRecognitionSelectionModeOptions;
+        var modeCombo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 200,
+        };
+        foreach (var mode in modes)
+        {
+            modeCombo.Items.Add(TextRecognitionSelectionModeDisplay.Get(mode));
+        }
+
+        modeCombo.SelectedIndex = Math.Max(0, modes.ToList().IndexOf(services.Main.TextRecognitionSelectionMode));
+        modeCombo.SelectedIndexChanged += (_, _) =>
+        {
+            if (modeCombo.SelectedIndex >= 0)
+            {
+                services.Main.TextRecognitionSelectionMode = modes[modeCombo.SelectedIndex];
+            }
+        };
+        services.Main.PropertyChanged += (_, args) =>
+        {
+            if (modeCombo.IsDisposed
+                || !string.Equals(args.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var index = Math.Max(0, modes.ToList().IndexOf(services.Main.TextRecognitionSelectionMode));
+            if (modeCombo.SelectedIndex != index)
+            {
+                modeCombo.SelectedIndex = index;
+            }
+        };
+        section.Body.Controls.Add(UiFactory.CreateRow(
+            "選択方式", modeCombo, TextRecognitionSelectionModeDisplay.Hint));
+        var selectionHint = new Label
+        {
+            Text = TextRecognitionSelectionModeDisplay.Hint,
+            AutoSize = true,
+            Font = AppStyles.SettingsHintFont,
+            Margin = new Padding(0, 0, 0, 4),
+        };
+        section.Body.Controls.Add(selectionHint);
+
         // 取得の状態は ViewModel が単一所有する（利用者の指示でモデルと DLL を取得する）
         var status = new Label
         {
