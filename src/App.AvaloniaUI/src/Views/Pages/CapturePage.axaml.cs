@@ -915,7 +915,7 @@ public sealed partial class CapturePage : UserControl
     {
         if (_annotationDocument is not { } document)
         {
-            AnnotationEditor.Layer.Core.RemoveCompanionFiles(imagePath);
+            AnnotationEditor.Layer.Core.TryRemoveCompanionFiles(imagePath);
             return Task.CompletedTask;
         }
 
@@ -957,7 +957,7 @@ public sealed partial class CapturePage : UserControl
     /// </remarks>
     public void UndoEdit()
     {
-        if (AnnotationEditor.Layer.CanUndo && AnnotationEditor.Layer.Undo())
+        if (AnnotationEditor.Layer.CanUndo && AnnotationEditor.Layer.TryUndo())
         {
             return;
         }
@@ -968,7 +968,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
     public void RedoEdit()
     {
-        if (AnnotationEditor.Layer.CanRedo && AnnotationEditor.Layer.Redo())
+        if (AnnotationEditor.Layer.CanRedo && AnnotationEditor.Layer.TryRedo())
         {
             return;
         }
@@ -1280,7 +1280,7 @@ public sealed partial class CapturePage : UserControl
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">イベント情報。</param>
     /// <remarks>
-    /// <b>削除はコアが単一所有する</b>（<c>AnnotationEditSession.DeleteSelected</c>。 履歴へ積まれるため
+    /// <b>削除はコアが単一所有する</b>（<c>AnnotationEditSession.TryDeleteSelected</c>。 履歴へ積まれるため
     /// <c>Ctrl+Z</c> で戻せる）。 キーボードの <c>Delete</c> も注釈レイヤーが同じ処理を呼ぶ。
     /// </remarks>
     private void OnDeleteAnnotationMenuClick(object? sender, RoutedEventArgs e)
@@ -1288,7 +1288,7 @@ public sealed partial class CapturePage : UserControl
         _ = sender;
         _ = e;
 
-        if (AnnotationEditor.Layer.DeleteSelected())
+        if (AnnotationEditor.Layer.TryDeleteSelected())
         {
             _viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
         }

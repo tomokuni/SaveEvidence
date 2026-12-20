@@ -355,7 +355,7 @@ internal static class CapturePage
     /// </remarks>
     private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services)
     {
-        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        if (annotation.Layer.CanUndo && annotation.Layer.TryUndo())
         {
             return;
         }
@@ -368,7 +368,7 @@ internal static class CapturePage
     /// <param name="services">アプリ全体で共有するコア オブジェクト（画像の履歴の所有者）。</param>
     private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services)
     {
-        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        if (annotation.Layer.CanRedo && annotation.Layer.TryRedo())
         {
             return;
         }
@@ -681,7 +681,7 @@ internal static class CapturePage
         var openAnnotations = CreateMenuItem("File - 注釈を開く", null, () => _ = OpenAnnotationsAsync(annotation, viewModel, window));
         var deleteAnnotation = CreateMenuItem("Annotation - 選択中の削除", "Delete", () =>
         {
-            if (annotation.Layer.DeleteSelected())
+            if (annotation.Layer.TryDeleteSelected())
             {
                 viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
             }

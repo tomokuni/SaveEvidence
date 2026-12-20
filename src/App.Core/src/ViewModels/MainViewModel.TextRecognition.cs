@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
     private TextRecognitionCore? _textRecognition;
 
     /// <summary>認識を実行できるかどうかと使える言語（エンジンを変えるたびに取り直す）。</summary>
-    private TextRecognitionAvailability _textRecognitionAvailability = TextRecognitionAvailability.Unavailable();
+    private TextRecognitionAvailability _textRecognitionAvailability = TextRecognitionAvailability.CreateUnavailable();
 
     /// <summary>選んだエンジンの認識器を作る手段（注入されていない場合は切り替えない）。</summary>
     private readonly TextRecognizerFactory? _textRecognizerFactory;
@@ -535,7 +535,7 @@ public sealed partial class MainViewModel
         _textRecognition = recognizer is null
             ? null
             : new TextRecognitionCore(recognizer, _textRecognitionLogger);
-        _textRecognitionAvailability = recognizer?.GetAvailability() ?? TextRecognitionAvailability.Unavailable();
+        _textRecognitionAvailability = recognizer?.GetAvailability() ?? TextRecognitionAvailability.CreateUnavailable();
     }
 
     /// <summary>画像の差し替えに合わせて、結果と実行中の認識を捨てる。</summary>

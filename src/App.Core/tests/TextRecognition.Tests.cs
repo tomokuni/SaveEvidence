@@ -473,7 +473,7 @@ public sealed class TextRecognitionTests
         public TextRecognitionAvailability GetAvailability()
             => available
                 ? new TextRecognitionAvailability(true, [new TextRecognitionLanguage("ja", "日本語")], MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+                : TextRecognitionAvailability.CreateUnavailable(MaxImageDimension);
 
         /// <inheritdoc />
         public TextRecognitionAvailability RefreshAvailability()

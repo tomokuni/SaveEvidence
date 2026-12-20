@@ -627,7 +627,7 @@ internal static class CapturePage
         annotation.MouseWheel += (_, e) => crop.ZoomView.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
         annotation.MouseDown += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && !annotation.Layer.HitTestAt(new EsPoint(e.Location.X, e.Location.Y)))
+            if (e.Button == MouseButtons.Left && !annotation.Layer.IsOverAnnotation(new EsPoint(e.Location.X, e.Location.Y)))
             {
                 crop.ZoomView.BeginDragPan(new EsPoint(e.X, e.Y));
             }
@@ -890,7 +890,7 @@ internal static class CapturePage
             AddMenuItem(menuStrip, "注釈を開く", "", () => _ = OpenAnnotationsAsync(annotation, viewModel, owner, viewModel.SaveFolderPathResolved));
             var deleteAnnotationMenuItem = AddMenuItem(menuStrip, "注釈を削除", "Delete", () =>
             {
-                if (annotation.Layer.DeleteSelected())
+                if (annotation.Layer.TryDeleteSelected())
                 {
                     viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
                 }
@@ -1014,7 +1014,7 @@ internal static class CapturePage
     /// </remarks>
     private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
     {
-        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        if (annotation.Layer.CanUndo && annotation.Layer.TryUndo())
         {
             return;
         }
@@ -1028,7 +1028,7 @@ internal static class CapturePage
     /// <param name="restore">画像を復元した後の後処理（外観の再適用。 省略可）。</param>
     private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
     {
-        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        if (annotation.Layer.CanRedo && annotation.Layer.TryRedo())
         {
             return;
         }
