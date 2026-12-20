@@ -79,7 +79,7 @@
 | `#FFFFFFFF（カラーコード）` | `#FFA9A9A9` |
 
 - **反映方式**: `Settings.ColorTextFormat` → `ColorSelectorControl.TextFormat` へバインド（外観設定（キャプチャページ）と外観設定（注釈）の色選択すべてに即時反映）。 保存値は `#AARRGGBB` のまま変わらない（表記は画面に出す文字列だけを決める）
-- **タブ**: 標準の「代表」と「Picker」の 2 つだけ（カスタム・色名・テーマのタブは出さない）。 キャプチャ ページの注釈の色選択（右クリックの外観と書式バー）も同じ構成で、`AnnotationEditorPanel.ConfigureColorSelector` で設定する
+- **タブ**: 標準の「代表」と「Picker」の 2 つだけ（カスタム・色名・テーマのタブは出さない）。 キャプチャ ページの注釈の色選択（右クリックの外観と書式バー）も同じ構成で、`AnnotationEditorPanel.ConfigureColorSelector` で設定する。 すべての色選択は `ColorSelectorSharedTag.Value`（`SaveEvidenceCommon`）を `Tag` に持ち、タブの表示・非表示と並び順を共有する（設定ページの色選択とキャプチャ ページの注釈の色選択で同じタブ設定を使う）
 - **幅**: `SettingsColorSelectorMetrics`（App.Core）が `#FFFFFFFF` と代表色の最も長い色名 + `+100%` の広いほうから決める（横幅いっぱいへ広げない）
 - **設定ファイル**: enum は文字列で保存（`"ColorTextFormat": "HexCode"`）
 

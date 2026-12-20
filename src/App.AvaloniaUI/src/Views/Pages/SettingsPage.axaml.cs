@@ -151,6 +151,7 @@ public sealed partial class SettingsPage : UserControl
     /// <param name="selector">構成する色選択。</param>
     private static void ConfigureColorSelectorTabs(ColorSelectorControl selector)
     {
+        selector.Tag = ColorSelectorSharedTag.Value;
         selector.ShowCustomTabs = false;
         selector.CustomTabs = [];
         selector.ShowRepresentativeTab = true;

@@ -1840,6 +1840,7 @@ internal static class CapturePage
     /// <param name="selector">構成する色選択。</param>
     private static void ConfigureAnnotationColorSelectorTabs(ColorSelectorControl selector)
     {
+        selector.Tag = ColorSelectorSharedTag.Value;
         selector.ShowCustomTabs = false;
         selector.CustomTabs = [];
         selector.ShowRepresentativeTab = true;
