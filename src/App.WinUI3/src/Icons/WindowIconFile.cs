@@ -16,8 +16,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Icons;
 /// タイミングに依存する）。<br/>
 /// <br/>
 /// <b>ICO の形式</b>: 各エントリの画像データを PNG で持つ形式（Windows Vista 以降が対応）。<br/>
-/// 32bpp の DIB を自前で組み立てるより単純で、透過もそのまま保持できる。 PNG の符号化は WIC<br/>
-/// （WIC）が担う。<br/>
+/// 32bpp の DIB を自前で組み立てるより単純で、透過もそのまま保持できる。 PNG の符号化は <see cref="EsImageCodec.Encode"/>（WIC）が担う。<br/>
 /// <br/>
 /// <b>失敗時</b>: 書き出せない場合は空文字を返す（アイコンが既定のままでもアプリは動作する）。
 /// </remarks>

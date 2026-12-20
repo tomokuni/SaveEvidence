@@ -234,8 +234,6 @@ src/
 │   │   ├── CropViewControl.cs              # 切り出しビュー（公開）
 │   │   ├── RectOverlayCanvas.cs            # 透明な矩形オーバーレイ（internal）
 │   │   └── CropOverlayRenderer.cs             # コアの描画入力を Skia へ写す（internal）
-│   │   ├── SelectionConfirmedEventArgs.cs          # 確定要求のイベント引数（公開クラス）
-│   │   └── LoupePositionEventArgs.cs               # ルーペ位置のイベント引数（公開クラス）
 │   ├── Session/                            # セッション（Facade と撮影・切り出しの実装）
 │   │   ├── CaptureSessionControl.cs        # Facade（公開 API。撮影と切り出しの窓口）
 │   │   ├── CaptureOverlay.cs               # 撮影セッション（internal。1 セッション = 1 インスタンス）
