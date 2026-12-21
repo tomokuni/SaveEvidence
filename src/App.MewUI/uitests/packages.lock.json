@@ -260,9 +260,27 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
+      "esutil.feature.areaselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.cropview.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
@@ -275,14 +293,6 @@
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )"
-        }
-      },
-      "esutil.feature.selectionoverlay.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
@@ -348,6 +358,19 @@
           "EsUtil.Ui.MewUI.StyledText": "[0.15.0, )"
         }
       },
+      "esutil.ui.mewui.areaselector": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )"
+        }
+      },
       "esutil.ui.mewui.colorselector": {
         "type": "Project",
         "dependencies": {
@@ -355,6 +378,21 @@
           "EsUtil.Feature.ColorSelector.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.mewui.cropview": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.ZoomView": "[0.15.0, )"
         }
       },
       "esutil.ui.mewui.interop": {
@@ -380,19 +418,6 @@
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )"
-        }
-      },
-      "esutil.ui.mewui.selectionoverlay": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )"
         }
       },
       "esutil.ui.mewui.styledtext": {
@@ -436,22 +461,55 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.23.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
           "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.CropView": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )",
-          "EsUtil.Ui.MewUI.SelectionOverlay": "[0.15.0, )",
           "EsUtil.Ui.MewUI.ZoomView": "[0.15.0, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )"
+          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CaptureSelector.ControlMewUI": "[0.11.1, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
+        }
+      },
+      "parts.captureselector.controlmewui": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Windows": "[0.23.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.CropView": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.ZoomView": "[0.15.0, )",
+          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
+        }
+      },
+      "parts.captureselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
@@ -470,6 +528,7 @@
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Parts.CapturePreview.ControlMewUI": "[0.11.1, )",
           "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CaptureSelector.ControlMewUI": "[0.11.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"

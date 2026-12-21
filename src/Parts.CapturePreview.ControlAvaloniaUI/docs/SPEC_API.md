@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlAvaloniaUI API リファレンス
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.AvaloniaUI.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 ## 目次 <!-- omit from toc -->
 
@@ -30,12 +30,12 @@
     - [5.4.2 CaptureType](#542-capturetype)
     - [5.4.3 CaptureSettings](#543-capturesettings)
     - [5.4.4 CaptureResult](#544-captureresult)
-  - [5.5 CropViewControl（切り出しビュー）](#55-cropviewcontrol切り出しビュー)
+  - [5.5 CaptureSelectorControl（切り出しビュー）](#55-captureselectorcontrol切り出しビュー)
     - [5.5.1 プロパティ](#551-プロパティ)
     - [5.5.2 メソッド](#552-メソッド)
     - [5.5.3 イベント](#553-イベント)
     - [5.5.4 外部提供矩形](#554-外部提供矩形)
-  - [5.6 SelectionOverlayControl（領域選択）](#56-selectionoverlaycontrol領域選択)
+  - [5.6 CaptureSelectorControl（領域選択）](#56-captureselectorcontrol領域選択)
     - [5.6.1 動作モード](#561-動作モード)
     - [5.6.2 プロパティ](#562-プロパティ)
     - [5.6.3 メソッドとイベント](#563-メソッドとイベント)
@@ -60,14 +60,14 @@
 | 名前空間 | `EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI` |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0` |
 | UIフレームワーク | Avalonia 12.1 |
-| 主要設計パターン | Facade（CaptureSessionControl / CropViewControl / SelectionOverlayControl）/ セッション（CaptureOverlaySession / CropSession）/ Composite（内包コントロールの統合）/ 薄い統括者 |
+| 主要設計パターン | Facade（CaptureSessionControl / CaptureSelectorControl / CaptureSelectorControl）/ セッション（CaptureOverlaySession / CropSession）/ Composite（内包コントロールの統合）/ 薄い統括者 |
 | 主な用途 | 画面キャプチャ（全画面 / ウィンドウ選択 / 範囲選択）と切出し（Crop）の統括 API の提供、および画像表示 + 領域選択の複合コントロールの提供 |
 
 ## 2. 目的
 
 `Parts.CapturePreview.ControlAvaloniaUI` は、外部アプリケーションが画面キャプチャと切出しを**単一の API**（`CaptureSessionControl`）で利用できるようにする Facade パターンのライブラリです。
 
-状態は複合コントロール `SelectionOverlayControl`（Marquee（外側の装飾を含む）+ Loupe を内包）と EsUtil.Ui.AvaloniaUI.Interop が保持し、
+状態は複合コントロール `CaptureSelectorControl`（Marquee（外側の装飾を含む）+ Loupe を内包）と EsUtil.Ui.AvaloniaUI.Interop が保持し、
 `CaptureSessionControl` は「組み立て・ライフサイクル」のみを担う薄い統括者です。  
 Parts.CapturePreview.ControlAvaloniaUI は内包コントロール（MarqueeControl / LoupeControl）を直接参照しない（公開型のカプセル化）。
 
@@ -79,9 +79,9 @@ Parts.CapturePreview.ControlAvaloniaUI は内包コントロール（MarqueeCont
 - 切出し（`Crop`。 プレビュー画像上の選択矩形で元画像から切り出し範囲を取得）
 - 設定の部分更新（`CaptureSettings`。 全メンバー nullable）
 - キャンセル / 確定（`Cancel()` / `Confirm()`）
-- 切り出しビュー（`CropViewControl`）: 画像表示 + 領域選択 + 外部提供矩形の複合コントロール（[5.5](#55-cropviewcontrol切り出しビュー)）
-- 切り出しビューのズーム・パン・Fit 表示（`CropViewControl` が内包する `ZoomViewControl`。 [5.7](#57-zoomviewcontrol切り出しビューの画像ビューポート)）
-- 領域選択（`SelectionOverlayControl`）: 暗転マスク + 選択矩形 + ルーペの複合コントロール（[5.6](#56-selectionoverlaycontrol領域選択)）
+- 切り出しビュー（`CaptureSelectorControl`）: 画像表示 + 領域選択 + 外部提供矩形の複合コントロール（[5.5](#55-captureselectorcontrol切り出しビュー)）
+- 切り出しビューのズーム・パン・Fit 表示（`CaptureSelectorControl` が内包する `ZoomViewControl`。 [5.7](#57-zoomviewcontrol切り出しビューの画像ビューポート)）
+- 領域選択（`CaptureSelectorControl`）: 暗転マスク + 選択矩形 + ルーペの複合コントロール（[5.6](#56-captureselectorcontrol領域選択)）
 
 ## 3. 外部利用条件
 
@@ -118,7 +118,7 @@ if (result?.Image is { } image && result.SourceBounds is { } bounds)
 ### 4.2 切出し（Crop）
 
 ```csharp
-// 切り出しの対象画像は、CropViewControl が表示している画像（Source）から解決される
+// 切り出しの対象画像は、CaptureSelectorControl が表示している画像（Source）から解決される
 var cropRect = await capture.StartCropAsync(cropView, hostWindow);
 if (cropRect is { } rect && rect.Width > 0 && rect.Height > 0)
 {
@@ -182,9 +182,9 @@ capture.Dispose();  // 以降の公開操作は ObjectDisposedException
 | --- | --- | --- |
 | コンストラクタ | `CaptureSessionControl(CaptureSettings? initialSettings = null, ILogger? logger = null)` | インスタンスを生成。 設定値が許容範囲外なら `ArgumentOutOfRangeException` |
 | `StartCaptureAsync` | `Task<CaptureResult?> StartCaptureAsync(CaptureType type, Window owner)` | 選択キャプチャを開始。 実行中は null / キャンセル時は 0x0 の空結果 |
-| `StartCropAsync` | `Task<EsRectInt?> StartCropAsync(CropViewControl cropView, Window hostWindow)` | 切出しを開始。 戻り値は元画像上の切り出し範囲（**コア型** `EsRectInt`。 UI 型は境界より外へ出さない）。 キャンセル・退化した選択は 0x0 の空矩形、開始できなかった場合は null（他のセッションが実行中 / 表示中の画像が無い）。 切り出しの対象画像は `cropView.Source`（表示中の画像）から解決し、確定時の範囲は**現在の画像**の範囲へクランプする（画像を引数で受け取らない）。 Crop 中のズーム・パン（ホイール）は `cropView` が内部で完結するため、上位のズーム配線は不要（`CropViewControl.ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` は従来どおり使用できる） |
+| `StartCropAsync` | `Task<EsRectInt?> StartCropAsync(CaptureSelectorControl cropView, Window hostWindow)` | 切出しを開始。 戻り値は元画像上の切り出し範囲（**コア型** `EsRectInt`。 UI 型は境界より外へ出さない）。 キャンセル・退化した選択は 0x0 の空矩形、開始できなかった場合は null（他のセッションが実行中 / 表示中の画像が無い）。 切り出しの対象画像は `cropView.Source`（表示中の画像）から解決し、確定時の範囲は**現在の画像**の範囲へクランプする（画像を引数で受け取らない）。 Crop 中のズーム・パン（ホイール）は `cropView` が内部で完結するため、上位のズーム配線は不要（`CaptureSelectorControl.ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` は従来どおり使用できる） |
 | `Cancel` | `void Cancel()` | 進行中セッションをキャンセル（Capture: キャンセルとして完了し、オーナーを戻してからオーバーレイを閉じる / Crop: 0x0 で完了） |
-| `Confirm` | `void Confirm()` | Crop を現在の選択矩形で確定（Enter キー相当。 `CropViewControl.RequestConfirm` に委譲） |
+| `Confirm` | `void Confirm()` | Crop を現在の選択矩形で確定（Enter キー相当。 `CaptureSelectorControl.RequestConfirm` に委譲） |
 | `ResolveCropAction` | `CropSessionAction ResolveCropAction()` | 切り出し操作（開始 / 確定 / キャンセル）のうちいま行うべき操作を返す。 判断はコア（`CropSessionActions.Resolve`: 未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）が単一所有し、**ホストは戻り値を効果へ写すだけ**にする（同じ条件を UI に書かない） |
 | `IsCropping` | `bool` | 切り出し中かどうか（真のソースは排他スロット。 ホストが自前のフラグで判定しない） |
 | `NotifyViewportChanged` | `void NotifyViewportChanged()` | 実行中の Crop セッションへビューポート（パン・ズーム・表示サイズ）の変化を通知。 ビューポート実装に依存せず、ホストがビューポート変化を検知した際に中継する（暗転マスク・選択枠・ルーペの追従）。 Crop 未実行時は何もしない |
@@ -240,7 +240,7 @@ var result = await _captureSessionControl.StartCaptureAsync(CaptureType.AreaSele
 
 ### 5.4 型
 
-公開型は `CaptureSessionControl`（本プロジェクト）・複合コントロールの `CropViewControl` / `SelectionOverlayControl` とそのイベント引数（`SelectionConfirmedEventArgs` / `LoupePositionEventArgs`）、およびコア公開型の `CaptureType`（`EsUtil.Platform.Core`）・`CaptureSettings` / `CaptureResult`（`Parts.CapturePreview.Core`。 `Parts.CapturePreview.Core`。 UI フレームワーク非依存の共通基盤が提供）です。
+公開型は `CaptureSessionControl`（本プロジェクト）・複合コントロールの `CaptureSelectorControl` / `CaptureSelectorControl` とそのイベント引数（`SelectionConfirmedEventArgs` / `LoupePositionEventArgs`）、およびコア公開型の `CaptureType`（`EsUtil.Platform.Core`）・`CaptureSettings` / `CaptureResult`（`Parts.CapturePreview.Core`。 `Parts.CapturePreview.Core`。 UI フレームワーク非依存の共通基盤が提供）です。
 
 #### 5.4.1 CaptureSessionControl
 
@@ -264,7 +264,7 @@ var result = await _captureSessionControl.StartCaptureAsync(CaptureType.AreaSele
 - 初期設定（コンストラクタ）: null = Parts.CapturePreview.ControlAvaloniaUI のデフォルト値として扱う。
 - 設定適用（Settings の setter）: null = 現在の設定値を維持する（部分更新）。
 
-**反映先**: **計算に必要な寸法・対話パラメータ**はコアの設定型（`MarqueeOptions` / `LoupeOptions`。 `SelectionOverlayOptionsMapper` が写像）へ、**描画にだけ必要な外観（色・枠線の太さ・表示可否）**は `Parts.CapturePreview.Core` の写像（`CapturePaintMapper` が `MarqueeAppearance` / `LoupeAppearance` を組み立てる）へ反映します。
+**反映先**: **計算に必要な寸法・対話パラメータ**はコアの設定型（`MarqueeOptions` / `LoupeOptions`。 `AreaSelectorOptionsMapper` が写像）へ、**描画にだけ必要な外観（色・枠線の太さ・表示可否）**は `Parts.CapturePreview.Core` の写像（`CapturePaintMapper` が `MarqueeAppearance` / `LoupeAppearance` を組み立てる）へ反映します。
 
 **キャプチャ動作（1 項目）**:
 
@@ -316,9 +316,9 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 
 キャプチャ結果レコード。 プロパティは「5.1.2 プロパティ」に記載の通りです。
 
-### 5.5 CropViewControl（切り出しビュー）
+### 5.5 CaptureSelectorControl（切り出しビュー）
 
-画像表示 + 領域選択 + 外部提供矩形を統合した高レベル複合コントロール（`Panel` のサブクラス）。 本アセンブリが公開します。 画像ビューポート（`ZoomViewControl`）と領域選択オーバーレイ（`SelectionOverlayControl`）を内包し、ホストへ単一インターフェースを提供します。
+画像表示 + 領域選択 + 外部提供矩形を統合した高レベル複合コントロール（`Panel` のサブクラス）。 本アセンブリが公開します。 画像ビューポート（`ZoomViewControl`）と領域選択オーバーレイ（`CaptureSelectorControl`）を内包し、ホストへ単一インターフェースを提供します。
 
 #### 5.5.1 プロパティ
 
@@ -328,9 +328,9 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `Rects` | `IReadOnlyList<OverlayRect>` | 外部提供矩形の一覧（対象座標）。 ビューポートとルーペの両方へ描画する |
 | `HighlightSourceRect` | `EsRect?` | 強調する矩形（対象座標）。 `null` は強調なし。 対象座標 → ビューポート座標の写像は本コントロールが単一所有する（ホストは座標変換を持たない） |
 | `HighlightAppearance` | `MarqueeAppearance`（提示層） | 強調の外観（色・枠線の太さ・表示可否）。 既定は `HighlightDefaultAppearance`（内側の塗りだけを描く） |
-| `SelectionMode` | `SelectionOverlayMode` | 選択モード（既定 `Crop`）。 領域選択オーバーレイへ委譲する |
-| `SelectionOverlayOptions` | `SelectionOverlayOptions`（コア） | 領域選択オーバーレイの設定（寸法・表示可否。 色は含まない） |
-| `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` | `MarqueeAppearance` / `LoupeAppearance`（提示層） | 領域選択オーバーレイの外観（描画にだけ必要な設定） |
+| `SelectionMode` | `CaptureSelectorMode` | 選択モード（既定 `Crop`）。 領域選択オーバーレイへ委譲する |
+| `AreaSelectorOptions` | `AreaSelectorOptions`（コア） | 領域選択オーバーレイの設定（寸法・表示可否。 色は含まない） |
+| `MarqueeAppearance` / `LoupeAppearance` | `MarqueeAppearance` / `LoupeAppearance`（提示層） | 領域選択オーバーレイの外観（描画にだけ必要な設定） |
 | `Appearance` | `ZoomViewAppearance` | ズームビューの外観（下地色・スクロールバー） |
 | `CenterAlign` | `bool` | 画像の中央寄せ（その軸で画像がビューポートより小さい場合に有効） |
 | `ZoomPercent` / `CanZoomIn` / `CanZoomOut` | `double` / `bool` / `bool` | ズーム率（%）と可否。 ズームの計算はコアが単一所有する |
@@ -369,7 +369,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 
 `Rects` の要素（`OverlayRect`）は UI 非依存の `Parts.CapturePreview.Core`（名前空間 `EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay`）が提供します。 矩形（`EsRect`）・枠線スタイル（`OverlayLineStyle`）・前景色・背景色・線幅を持ち、実線は前景色の枠のみ、破線（`Dashed` / `Dotted`）は「背景色の実線 + 前景色の破線」で描画します（ダッシュ長はコアの `OverlayLineDash` が単一所有）。
 
-### 5.6 SelectionOverlayControl（領域選択）
+### 5.6 CaptureSelectorControl（領域選択）
 
 選択矩形（ドラッグ）・暗転マスク・ルーペを 1 つのコントロールにまとめ、配線と状態同期を内側で完結させる複合コントロールです。 ホストは `Mode` の設定と状態の受け取りだけで利用できます。
 
@@ -382,14 +382,14 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `ScreenSelect` | 無効 | 無効 | 有効（外側のみ） | スクリーン選択（ハイライトのみ。 確定フローはホスト） |
 | `WindowSelect` | 無効 | 無効 | 有効（外側のみ） | ウィンドウ選択（ハイライトのみ。 確定フローはホスト） |
 
-既定値は `AreaSelect` です。 モードの解釈（選択矩形・ルーペの表示可否）はコアの `SelectionOverlayState` が単一所有します。 暗転の可否は外観（設定の暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側だけの暗転の切り替えは描画計画が注目矩形の有無で行います。
+既定値は `AreaSelect` です。 モードの解釈（選択矩形・ルーペの表示可否）はコアの `AreaSelectorState` が単一所有します。 暗転の可否は外観（設定の暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側だけの暗転の切り替えは描画計画が注目矩形の有無で行います。
 
 #### 5.6.2 プロパティ
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
-| `Mode` | `SelectionOverlayMode` | 動作モード（選択矩形とルーペの可視性を一括切替。 既定 `AreaSelect`） |
-| `Options` | `SelectionOverlayOptions`（コア） | 設定の単一値（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線。 色は含まない）。 同じ値の再設定はスキップされる |
+| `Mode` | `CaptureSelectorMode` | 動作モード（選択矩形とルーペの可視性を一括切替。 既定 `AreaSelect`） |
+| `Options` | `AreaSelectorOptions`（コア） | 設定の単一値（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線。 色は含まない）。 同じ値の再設定はスキップされる |
 | `MarqueeAppearance` / `LoupeAppearance` | 提示層の外観 | 描画にだけ必要な外観の単一値（内包コントロールへ委譲する） |
 | `HasSelection` / `SelectionSourceRect` | `bool` / `Rect` | 選択矩形の有無と現在値（対象座標） |
 | `HighlightSourceRect` | `Rect?` | ハイライト矩形（**null はハイライトなし**） |
@@ -423,7 +423,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 
 ### 5.7 ZoomViewControl（切り出しビューの画像ビューポート）
 
-画像の拡大・パン・Fit 表示を担う画像ビューポートです。 ***EsUtil の `EsUtil.Ui.AvaloniaUI.ZoomView` が提供するコントロール**であり（本アセンブリは所有しない）、`CropViewControl` が内包します。ます。 ホストは通常 `CropViewControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CropViewControl` は同じ値・操作を透過します）。
+画像の拡大・パン・Fit 表示を担う画像ビューポートです。 ***EsUtil の `EsUtil.Ui.AvaloniaUI.ZoomView` が提供するコントロール**であり（本アセンブリは所有しない）、`CaptureSelectorControl` が内包します。ます。 ホストは通常 `CaptureSelectorControl` の `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` / `ImageRectViewport` を経由して利用します（`CaptureSelectorControl` は同じ値・操作を透過します）。
 
 判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー・Fit 復帰）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、本コントロールは入力の変換・効果の適用・描画・通知の転送だけを担います。
 
@@ -453,7 +453,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | ビューポート座標 | コントロールのローカル座標（DIP） |
 
 - 描画位置は `実効スケール × (コンテンツ座標 − オフセット)` で決まる。 オフセットは「ビューポート左上に対応するコンテンツ座標」であり、スクロール範囲（`コンテンツ − ビューポート ÷ 実効スケール`）にクランプされる
-- `CropViewControl.SourceToClient` / `ClientToSource` は画像表示矩形の原点基準（Fit 中央寄せの原点補正込み）で双方向変換する
+- `CaptureSelectorControl.SourceToClient` / `ClientToSource` は画像表示矩形の原点基準（Fit 中央寄せの原点補正込み）で双方向変換する
 - **Fit 実効倍率**は `min(ビューポート幅 ÷ 画像幅, ビューポート高さ ÷ 画像高さ) × 100`（Uniform・アスペクト比維持）で、現在の表示状態に依存せずビューポートと画像サイズから一定に計算する。 ウィンドウのリサイズに追従する
 - 実効スケールは固定倍率中が `ズーム率 ÷ 100`、Fit 中が `FitScale`。 Fit 中の座標変換でもゼロ除算が発生しない
 - Fit 中はパン不可（画像がビューポートに収まる。 オフセット 0）
@@ -488,7 +488,7 @@ DIP 変換（÷ scaling）→ 物理換算（× scaling）の往復誤差（マ�
 | `MinZoom` / `MaxZoom` | `double` | `10` / `500` | 固定倍率の最小値・最大値（%） |
 | `WheelFactor` | `double` | `1.1` | Ctrl+ホイールのズーム倍率 |
 | `ButtonZoomLevels` | `IReadOnlyList<double>` | 23 段階 | ⊖⊕ のズームレベル集合 |
-| `Default` | `ZoomOptions` | 既定値 | 既定の設定。 `CropViewControl` が内包する `ZoomViewControl` はこの既定値を使用する |
+| `Default` | `ZoomOptions` | 既定値 | 既定の設定。 `CaptureSelectorControl` が内包する `ZoomViewControl` はこの既定値を使用する |
 
 `ZoomOptions` は生成時に不変条件（`MinZoom` が 0 以下・`MaxZoom` が `MinZoom` 未満・`WheelFactor` が 1 以下・`ButtonZoomLevels` が範囲外 / 非昇順 / 空）を検証し、満たさない場合は `ArgumentException` を投げる。
 
@@ -531,25 +531,25 @@ Marquee の選択矩形（範囲選択）は半開区間（`幅 = 終点 − 始
 
 ### 7.2 StartCropAsync
 
-1. 切り出しの対象画像は `CropViewControl` が表示している画像（`CropViewControl.Source`）から解決する（画像を引数で受け取らない）。
+1. 切り出しの対象画像は `CaptureSelectorControl` が表示している画像（`CaptureSelectorControl.Source`）から解決する（画像を引数で受け取らない）。
    - 画像が未設定、または表示アダプタ（`EsBitmapAvaloniaAdapter`）以外の場合は開始しない（結果 null。 実行中の再呼び出しと同じ表現）
    - 画像サイズが 0 の場合は `ArgumentException`（「サイズが 0 の画像は切り出せない」規則はコアの `CropClipMath.ValidateImage` が単一所有する）
    - 開始できた場合は `CropSession` を生成 → `RunAsync`
-2. **複合コントロール `SelectionOverlayControl`（Marquee（外側の装飾を含む）+ Loupe の配線を内包）を `CropViewControl.Rects` へ配置**（1 コントロールで完結）
+2. **複合コントロール `CaptureSelectorControl`（Marquee（外側の装飾を含む）+ Loupe の配線を内包）を `CaptureSelectorControl.Rects` へ配置**（1 コントロールで完結）
    - セッション開始時に `cropView.SetSelectionOverlayVisible(true)` を呼び、領域選択オーバーレイを可視化する
      （プレビュー表示時は非表示のため。 Crop セッション中のみ暗転マスクを表示）
    - セッション終了時（確定・キャンセル）に `cropView.SetSelectionOverlayVisible(false)` で非表示 + 選択クリアに戻す
      （キャプチャ完了後・切出し後に Crop モード（暗転）が残るのを防ぐ）
-3. 座標変換: `CoordTransform`（`CropViewControl` の `ClientToSource` / `SourceToClient` に委譲）で論理（元画像 px）↔ ビューポート DIP を 1 段変換し、**複合コントロールの `SetCoordTransform` で Marquee / Loupe の全コントロールに一括注入**（描画・表示時に動的評価 → ウィンドウサイズ変更・ズーム・スクロールに追従）
-   - プレビュー状態（ScrollOffset / ZoomPercent）は保持しない（スクロール・ズームは内包する `CropViewControl`（`ZoomViewControl`）が所有）
+3. 座標変換: `CoordTransform`（`CaptureSelectorControl` の `ClientToSource` / `SourceToClient` に委譲）で論理（元画像 px）↔ ビューポート DIP を 1 段変換し、**複合コントロールの `SetCoordTransform` で Marquee / Loupe の全コントロールに一括注入**（描画・表示時に動的評価 → ウィンドウサイズ変更・ズーム・スクロールに追従）
+   - プレビュー状態（ScrollOffset / ZoomPercent）は保持しない（スクロール・ズームは内包する `CaptureSelectorControl`（`ZoomViewControl`）が所有）
    - ルーペの表示位置・サイズは LoupeControl が自己計算（カーソル右下 + オフセット + 領域内への補正）
    - ビューポート変化の通知は `NotifyViewportChanged` に一本化（ScrollViewer 連携の `ScrollChanged` も、ScrollViewer 以外のビューポート実装（RenderTransform ベースのパン・ズーム等）のホスト通知も、同じ経路で再描画・ルーペ位置再計算を行う）
 4. カーソル上書き抑止（Crop 中の十字カーソル維持）
-5. マウスホイール操作（Crop 中）: CropViewControl がオーバーレイ上のホイールをビューポートへ転送する（Ctrl+ホイール = ズーム / 通常ホイール = パン）
+5. マウスホイール操作（Crop 中）: CaptureSelectorControl がオーバーレイ上のホイールをビューポートへ転送する（Ctrl+ホイール = ズーム / 通常ホイール = パン）
 6. **Crop 中の設定変更（`AppearanceSettings` setter）**: `CropSession.ApplySettings` で外観・クリップ設定を再適用（選択状態・ルーペ位置は維持）。 キャプチャセッションはモーダル全画面のため対象外
 7. **矩形外クリック・選択キャンセル**: 複合コントロールが `SelectionStarted` / `SelectionCancelled` を購読し、Marquee の選択状態（`SelectionSourceRect` / `HasSelection`）をクリアして全面暗転（注目なし）に戻す（配線は複合コントロール内で完結）
 8. 確定（`ConfirmRequested` → `CropBoundsMath.ComputeCropBounds`）→ 切り出し範囲をコア型 `EsRectInt` で返却
-   - 切り出し範囲は**現在の画像**（確定時点の `CropViewControl.Source`）の範囲へクランプする（開始時のサイズで固定しない。 実行中に画像が差し替わっても差し替え後の画像で切り出す）
+   - 切り出し範囲は**現在の画像**（確定時点の `CaptureSelectorControl.Source`）の範囲へクランプする（開始時のサイズで固定しない。 実行中に画像が差し替わっても差し替え後の画像で切り出す）
    - キャンセル（`CancelRequested` / `Deactivated`）→ 0x0 の空矩形
    - 退化した選択（画像外・最小サイズ未満）→ 0x0 の空矩形（確定と同じ経路でキャンセルとして記録する）
    - 確定時に画像が無い（差し替えで消えた等）→ 0x0 の空矩形（キャンセルとして扱う）
@@ -559,8 +559,8 @@ Marquee の選択矩形（範囲選択）は半開区間（`幅 = 終点 − 始
 - `StartCaptureAsync` / `StartCropAsync` は **UI スレッドから呼び出す**こと。
 - 実行中の再呼び出しは `null` を返します（既存セッションを継続）。 呼び出し側は null を「進行中のため開始できない」と解釈してください。
 - `Dispose()` 後の公開操作は `ObjectDisposedException` を投げます。
-- `StartCropAsync` の `cropView` は `CropViewControl`（ズーム + 領域選択 + ルーペを内包した複合コントロール）です。 選択矩形のオーバーレイ（Marquee / Loupe）はセッションが `CropViewControl.Rects` へ配置するため、利用側での配置は不要です（ズーム・パン・Fit・座標変換は内包する `ZoomViewControl` が単一所有）。 切り出しの対象画像は `cropView.Source` に `EsBitmapAvaloniaAdapter` として設定しておく必要があります（未設定・非対応の場合は開始せず結果 null。 `EsBitmapAvaloniaAdapter` は `IImage` の非所有契約のため、差し替え時に旧アダプタを破棄するのは画像を設定する側です）。
-- `CropViewControl` は本アセンブリが公開する複合コントロールです。 `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` が提供します。
+- `StartCropAsync` の `cropView` は `CaptureSelectorControl`（ズーム + 領域選択 + ルーペを内包した複合コントロール）です。 選択矩形のオーバーレイ（Marquee / Loupe）はセッションが `CaptureSelectorControl.Rects` へ配置するため、利用側での配置は不要です（ズーム・パン・Fit・座標変換は内包する `ZoomViewControl` が単一所有）。 切り出しの対象画像は `cropView.Source` に `EsBitmapAvaloniaAdapter` として設定しておく必要があります（未設定・非対応の場合は開始せず結果 null。 `EsBitmapAvaloniaAdapter` は `IImage` の非所有契約のため、差し替え時に旧アダプタを破棄するのは画像を設定する側です）。
+- `CaptureSelectorControl` は本アセンブリが公開する複合コントロールです。 `CaptureSelectorControl` は EsUtil の `EsUtil.Ui.AvaloniaUI.AreaSelector` が提供します。
 - `CaptureSettings` の数値メンバーは `Validate()` で範囲チェックされ、範囲外は `ArgumentOutOfRangeException` を投げます。
 - キャプチャ画像へのオーバーレイ写り込みは `IWindowService.TrySetCaptureExclusion`（Windows 10 2004 以降の API）で防止します。 **本アプリの下限（Windows 10 バージョン 1809 / ビルド 17763）では使えない環境がある**ため、戻り値の `false`（非対応）を許容し、写り込んでも撮影は続行します。
 - `ZoomPercent`（実効ズーム率）は 0 にならない（`ZoomPercent` setter に 0 以下を設定しても無視される）。 Fit 表示は `ZoomFit` で行います。

@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Sample.ViewModels;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.Ui.AvaloniaUI.ZoomView;
@@ -22,7 +22,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Sample.Views;
 /// <remarks>
 /// CaptureSessionControl は UI スレッドから呼び出す必要があるため、ボタンイベントから直接呼び出す。<br/>
 /// Crop プレビューはダミー画像（グリッド付き）を生成して表示し、その上で切り出しを確認できる。<br/>
-/// ズーム操作（⊖⊕ / Fit / スライダ / Ctrl+ホイール）は <see cref="CropViewControl"/> が自己完結し、<br/>
+/// ズーム操作（⊖⊕ / Fit / スライダ / Ctrl+ホイール）は <see cref="CaptureSelectorControl"/> が自己完結し、<br/>
 /// 本クラスは <c>ZoomChanged</c> を購読して UI とスライダを同期する。
 /// </remarks>
 public sealed partial class MainWindow : Window
@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
         SetPreviewBitmap(CreateDummyBitmap(PreviewWidth, PreviewHeight));
 
         // プレビューのズーム状態（ズーム率・可否）を自 UI のボタン・スライダへ同期する
-        // （ズーム率の単一所有は CropViewControl。 ホストは通知を受け取って表示するだけ）。
+        // （ズーム率の単一所有は CaptureSelectorControl。 ホストは通知を受け取って表示するだけ）。
         PreviewCropView.ZoomChanged += OnZoomChanged;
         ZoomSlider.ValueChanged += OnZoomSliderValueChanged;
         PreviewCropView.PointerMoved += OnPreviewPointerMoved;

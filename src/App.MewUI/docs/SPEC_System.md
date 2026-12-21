@@ -89,7 +89,7 @@ App.MewUI ──> Parts.CapturePreview.ControlMewUI ──> Parts.CapturePreview
 ```
 
 - **プレビュー／切り出しに対する操作（外部提供矩形の表示・ホバー強調など）は `Parts.CapturePreview` が担い、
-  `App.MewUI` はその公開 API（`CropViewControl.Rects` / `HighlightSourceRect` 等）を操作します**。
+  `App.MewUI` はその公開 API（`CaptureSelectorControl.Rects` / `HighlightSourceRect` 等）を操作します**。
   アプリが UI コントロール（Marquee / Loupe）を直接生成したり重ねたりすることはありません。
 
 ### 3.2 UI 非依存の担保
@@ -147,7 +147,7 @@ uitests/
 | `MainWindow` | ナビパネル（自前の合成。 アイコン + ページ名・選択背景）とページ内容の切り替え、タイトルバー（拡張クライアント領域 + ウィンドウボタン）、配置の復元と保存 |
 | `PageContent` | ページの要素と、表示のたびに実行する処理（設定の再読込・一覧の再構築）／**表示から外れるたびに実行する処理**／**起動後に一度だけ実行する処理（先読み）**の組。 表示から外れた処理はサムネイルの背景生成を非表示へ切り替えるために、先読みはページを開かずに一覧を構築して低負荷で準備するために使う（要素は `IsVisible` を切り替えるだけで再利用されるため、要素側では「隠れた」ことを検知できない） |
 | `CapturePage` | ツールバー・クロップビュー・切り出しオーバーレイ・ステータスの配置とコマンド接続 |
-| `CaptureSessionControl`（`Parts.CapturePreview.ControlMewUI`） | 撮影と切り出しの Facade。 排他（同時に 1 つだけ）とセッションの寿命、および撮影サービスの生成を単一所有する。 撮影はオーナーのキャプチャ除外 + 退避 → キャプチャ → 選択オーバーレイ → 切り出し、切り出しは `CropViewControl` の領域選択 → 結果（`EsRectInt`）の返却を行う（結果の適用はページが担う） |
+| `CaptureSessionControl`（`Parts.CapturePreview.ControlMewUI`） | 撮影と切り出しの Facade。 排他（同時に 1 つだけ）とセッションの寿命、および撮影サービスの生成を単一所有する。 撮影はオーナーのキャプチャ除外 + 退避 → キャプチャ → 選択オーバーレイ → 切り出し、切り出しは `CaptureSelectorControl` の領域選択 → 結果（`EsRectInt`）の返却を行う（結果の適用はページが担う） |
 | `ConfirmDialog` | 簡易確認ダイアログ（はい / いいえ）を表示して選択を返す。 `MainWindow` が `MainViewModel.ConfirmOverwriteAsync` へ配線する |
 | `ClickableToolTip` | クリックできるボタンへツールチップとクリック処理をまとめて登録する。 MewUI の不具合でツールチップ表示中の押下が取り消されるため、`Click` が発生しなかった押下を `MouseUp` で補完する |
 | `AppStyles` | ナビ・ツールバー・ウィンドウ操作ボタン・サムネイル枠・面（ナビパネル / ステータスバー / プルダウン / 設定カード）の共通スタイル（`StyleName` で適用する `StyleSheet`）とレイアウト値（Avalonia 版と同一）を単一所有する。 状態で変化するプロパティとテーマに追従する面の色はローカル値で設定せず本スタイルで与える。 テーマの適用（`ApplyTheme`）と、スタイルで表せない値の更新通知（`ThemeChanged`）も本クラスが担う |
@@ -247,7 +247,7 @@ classDiagram
         +ZoomFit() void
         +event ZoomChanged
     }
-    class CropViewControl {
+    class CaptureSelectorControl {
         <<Parts.CapturePreview.ControlMewUI>>
         +EsReadOnlyBitmap? Source
         +ZoomViewAppearance Appearance
@@ -291,22 +291,22 @@ classDiagram
     MainWindow ..> SettingsPage : 内容
     MainWindow ..> MainViewModel : 束縛
     MainWindow ..> ConfirmDialog : 上書き確認の配線
-    CapturePage ..> CropViewControl : 配置と矩形・強調の設定
+    CapturePage ..> CaptureSelectorControl : 配置と矩形・強調の設定
     CapturePage ..> CaptureSessionControl : 撮影と切り出し（Parts.CapturePreview.ControlMewUI）
     CapturePage ..> CaptureFlow : 撮影の開始
     CapturePage ..> EditHistory : 履歴の移動
     CaptureSessionControl ..> CropSession : 切り出しセッション
     CaptureSessionControl ..> CaptureOverlay : 撮影セッション
     CaptureSessionControl ..> CaptureSessionSlot : 排他の受付
-    CropSession ..> CropViewControl : 領域選択の制御（切り出しの対象）
-    CropSession ..> SelectionOverlayControl : 設定の変換（コアの SelectionOverlayOptionsMapper）
+    CropSession ..> CaptureSelectorControl : 領域選択の制御（切り出しの対象）
+    CropSession ..> CaptureSelectorControl : 設定の変換（コアの AreaSelectorOptionsMapper）
     CapturePage ..> LoupeOptions : ルーペの設定（プレビューの常時表示）
     Program ..> SettingsJsonContext : 設定のソース生成
     SettingsService ..> SettingsJsonContext : 型情報の取得
     CaptureFlow ..> CaptureSessionControl : 撮影の実行（StartCaptureAsync）
     CapturePage ..> MainViewModel : 切り出しの適用（CropPreviewCommand）
     CaptureOverlay ..> ImageView : 下敷きの画像
-    CaptureOverlay ..> SelectionOverlayControl : 配置（Area / Screen / Window）
+    CaptureOverlay ..> CaptureSelectorControl : 配置（Area / Screen / Window）
     CaptureOverlay ..> IElementFinder : 要素の検出
     CaptureOverlay ..> ICaptureService : 画面の取得
     SettingsPage ..> ColorSelector : 色の入力を委譲
@@ -320,7 +320,7 @@ classDiagram
     UndoPage ..> MainViewModel : 現在の画像を参照
     ThumbnailView --|> ImageView : 計測と Uniform 指定を与える
     ImageView ..> ImageDrawMath : 配置計算
-    CropViewControl ..> MainViewModel : 参照（Source）
+    CaptureSelectorControl ..> MainViewModel : 参照（Source）
     EsBitmapImageWriter ..|> IImageWriter
 ```
 
@@ -392,7 +392,7 @@ sequenceDiagram
     participant BTN as 切り出しボタン / Enter
     participant PS as CaptureSessionControl
     participant CS as CropSession
-    participant CV as CropViewControl（領域選択を内包）
+    participant CV as CaptureSelectorControl（領域選択を内包）
     participant VM as MainViewModel
 
     BTN->>PS: ResolveCropAction()（未開始なら Start）
@@ -462,7 +462,7 @@ sequenceDiagram
     participant EH as EditHistory
     participant US as UndoHistory
     participant VM as MainViewModel
-    participant CV as CropViewControl
+    participant CV as CaptureSelectorControl
 
     BTN->>EH: Undo(services) / Redo(services)
     EH->>US: Undo(PreviewImage) / Redo()
@@ -483,7 +483,7 @@ sequenceDiagram
     participant OS as MewUI（マウス入力）
     participant CP as CapturePage
     participant CS as CaptureSessionControl（Parts）
-    participant FM as SelectionOverlayControl（Parts 複合コントロール）
+    participant FM as CaptureSelectorControl（Parts 複合コントロール）
     participant LP as LoupeCore.ResolveLayout（コア）
     participant LV as LoupeControl（Parts）
 
@@ -557,7 +557,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant MW as MewUI
-    participant CV as CropViewControl
+    participant CV as CaptureSelectorControl
     participant ZV as ZoomViewControl
     participant VM as MainViewModel
     participant GF as IGraphicsContext
@@ -581,7 +581,7 @@ sequenceDiagram
 sequenceDiagram
     participant C as コア（操作）
     participant VM as MainViewModel
-    participant CV as CropViewControl
+    participant CV as CaptureSelectorControl
     participant MW as MewUI
 
     C->>VM: SetPreviewImage(image)
@@ -764,7 +764,7 @@ MewUI のウィンドウは**端から 6 DIP をサイズ変更の判定領域**
 | **ウィンドウの端から 6 DIP はサイズ変更の判定領域**（`Win32WindowBackend` の `WM_NCHITTEST` が `HTRIGHT` / `HTBOTTOM` 等を返す）。 端へ密着して描くオーバーレイはポインタがリサイズになる | 端に接するオーバーレイ（ズームビューのスクロールバー）は余白を空けて描く（`ScrollBarMargin` の既定 8 DIP。 6 DIP より外へ出す） |
 | `PopupManager.PreferNativePopups` を `false` にするとポップアップを別 HWND ではなくウィンドウ内に描画できるが、`internal` のためアプリからは変更できない（Native AOT のため反射も不可） | 上記の補完で対処する（修正版のリリース後に削除する） |
 | **`Window.WindowSize`（DIP）→ 物理ピクセルの換算はプライマリモニターのスケール固定**。 倍率の違うモニターでは物理サイズがモニターと一致せず、余白が太い枠として見える。 描画側はウィンドウの DPI を使うため両者は一致しない | 撮影オーバーレイは表示後に `WindowState = Maximized` を設定して **OS にモニター全面を決めさせる**。 座標変換の倍率は `DpiHelper.GetDpiForWindow` から得る |
-| **マウス移動はヒットテスト対象の要素にしか届かない**（親の `Grid` へ購読しても子がヒットすると届かない）。 また領域全体を占める重ね要素はヒットテストを奪う | 移動の購読は最も下の要素（`ZoomViewControl` 等）へ行い、表示専用の重ね要素（`CropViewControl` の強調オーバーレイ等）は `IsHitTestVisible = false` にする |
+| **マウス移動はヒットテスト対象の要素にしか届かない**（親の `Grid` へ購読しても子がヒットすると届かない）。 また領域全体を占める重ね要素はヒットテストを奪う | 移動の購読は最も下の要素（`ZoomViewControl` 等）へ行い、表示専用の重ね要素（`CaptureSelectorControl` の強調オーバーレイ等）は `IsHitTestVisible = false` にする |
 | **ローカル値が設定されたプロパティには `StateTrigger`（ホバー・押下）が効かない**（ローカル値が優先される） | ホバーで変わるプロパティはローカル値で設定せず、`StyleName` のスタイル（`AppStyles`）で与える |
 | **テーマは `Application.Run` の後でしか変更できない**（それより前は `Application.Current` が未初期化で例外。 `Application not initialized`） | 保存済みのテーマは起動時コールバックで適用する（`AppStyles.ApplyTheme`）。 生成時に色を決めるコードはテーマ切替に追従しない点に注意する |
 | **`Button` は内容を左上へ置く**（`Width` や `MinWidth` で広げるとアイコンが左寄りになり、文字はフォントの代替字形のメタデータで上下にも寄る） | アイコンは MewUI のベクターグリフ（`GlyphElement` の `Hamburger` / `WindowMinimize` / `WindowMaximize` / `WindowRestore` / `Cross`）へ寄せ、内容は `Center()` で中央へ置く |

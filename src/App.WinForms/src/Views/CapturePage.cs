@@ -16,7 +16,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
 using EsUtil.Ui.WinForms.ZoomView;
 using EsUtil.Ui.WinForms.Annotation;
@@ -66,7 +66,7 @@ internal static class CapturePage
             AppLog.CreateLogger(nameof(CaptureSessionControl)));
         ApplyCaptureSource(captureSession, settingsService.Current);
 
-        var crop = new CropViewControl
+        var crop = new CaptureSelectorControl
         {
             Dock = DockStyle.Fill,
             Logger = s_logger,
@@ -716,7 +716,7 @@ internal static class CapturePage
             crop.CenterAlign = viewModel.CenterAlign;
 
             // 選択中のラベルの文言はコアが単一所有する（アプリ固有の文言をここで組み立てない）
-            crop.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(crop.SelectionMode);
+            crop.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(crop.Mode);
             crop.SizeLabelOverrideProvider = () =>
                 CropLabelTexts.ResolveSizeLabel(crop.HasSelection, crop.SelectionSourceRect, crop.ZoomPercent);
 
@@ -865,7 +865,7 @@ internal static class CapturePage
         void OnPointerMoved(Point location)
         {
             // クライアント座標（物理ピクセル）→ ビューポート座標（DIP）→ 対象座標（元画像ピクセル）の順に変換する
-            // （座標変換の規則は CropViewControl が単一所有する）
+            // （座標変換の規則は CaptureSelectorControl が単一所有する）
             var scaling = DpiScaler.ToScaling(crop.ZoomView.DeviceDpi);
             var viewport = new EsPoint(
                 DpiScaler.ToDip(location.X, scaling), DpiScaler.ToDip(location.Y, scaling));

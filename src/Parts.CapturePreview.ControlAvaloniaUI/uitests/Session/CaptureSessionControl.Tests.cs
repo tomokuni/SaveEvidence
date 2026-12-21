@@ -7,7 +7,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Window;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -68,7 +68,7 @@ public class CaptureSessionControlTests
         var capture = new CaptureSessionControl();
 
         await Assert.ThrowsAsync<ArgumentNullException>(() => capture.StartCropAsync(null!, new Window()));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => capture.StartCropAsync(new CropViewControl(), null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => capture.StartCropAsync(new CaptureSelectorControl(), null!));
     }
 
     [Fact]
@@ -77,10 +77,10 @@ public class CaptureSessionControlTests
         var capture = new CaptureSessionControl();
         capture.Dispose();
 
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => capture.StartCropAsync(new CropViewControl(), new Window()));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => capture.StartCropAsync(new CaptureSelectorControl(), new Window()));
     }
 
-    /// <summary>切り出しの対象は「表示中の画像」（CropViewControl.Source）であり、画像が無い場合は開始しない。</summary>
+    /// <summary>切り出しの対象は「表示中の画像」（CaptureSelectorControl.Source）であり、画像が無い場合は開始しない。</summary>
     [Fact]
     internal async Task StartCropAsync_画像が未設定なら開始せずnullを返す()
     {
@@ -88,7 +88,7 @@ public class CaptureSessionControlTests
         var window = new Window();
 
         // 画像なし（Source 未設定）では開始できないことを null の結果で表す（実行中の再呼び出しと同じ表現）
-        EsRectInt? result = await capture.StartCropAsync(new CropViewControl(), window);
+        EsRectInt? result = await capture.StartCropAsync(new CaptureSelectorControl(), window);
 
         Assert.Null(result);
         Assert.False(capture.IsCropping);
@@ -230,7 +230,7 @@ public class CaptureSessionControlTests
         panel.Children.Add(cropView);
         var window = new Window();
         var session = new CropSession(cropView, window, new CaptureSettings(), NullLogger.Instance);
-        _ = session.RunAsync(cropView.CurrentImage()!);
+        _ = session.RunAsync(cropView.CurrentImage!);
         // 実行中に設定を再適用（ClampToSourceBounds を ON に変更 → クリップ設定が更新される）
         session.ApplySettings(new CaptureSettings(ClampToSourceBounds: true));
         session.ApplySettings(new CaptureSettings(ClampToSourceBounds: false));
@@ -248,7 +248,7 @@ public class CaptureSessionControlTests
         panel.Children.Add(cropView);
         var window = new Window();
         var session = new CropSession(cropView, window, new CaptureSettings(), NullLogger.Instance);
-        _ = session.RunAsync(cropView.CurrentImage()!);
+        _ = session.RunAsync(cropView.CurrentImage!);
         // ビューポート変化（パン・ズーム）の通知 → 例外なく再描画・再計算を要求する
         session.NotifyViewportChanged();
         session.NotifyViewportChanged();
@@ -320,9 +320,9 @@ public class CaptureSessionControlTests
     private static EsBitmap CreateBitmap(int width, int height)
         => EsBitmap.Create(width, height);
 
-    /// <summary>表示中の画像を設定した CropViewControl を生成する（切り出しの対象は表示中の画像）。</summary>
+    /// <summary>表示中の画像を設定した CaptureSelectorControl を生成する（切り出しの対象は表示中の画像）。</summary>
     /// <remarks>アダプタへ引き渡して所有させる（画素は凍結して 0 コピーで共有される）ため、ここでは破棄しない。</remarks>
-    private static CropViewControl CreateCropView(int width = 100, int height = 100)
+    private static CaptureSelectorControl CreateCropView(int width = 100, int height = 100)
         => new() { Source = EsBitmapAdapter.Adopt(CreateBitmap(width, height)) };
 
     // ====================================================================

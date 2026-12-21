@@ -98,7 +98,7 @@ Parts.CapturePreview.ControlAvaloniaUI/sample/
     └── MainWindow.axaml.cs     # CaptureSessionControl の呼び出し・結果反映・ダミー画像生成
 ```
 
-プレビューのズーム・パンは `src/Parts.CapturePreview.ControlAvaloniaUI/sample/Views/MainWindow.axaml`（とコードビハインドの `.axaml.cs`。 ⊖ / ⊕ / Fit・拡大率スライダ・中央寄せ・ポインタ座標）と `src/Parts.CapturePreview.ControlAvaloniaUI/sample/ViewModels/MainWindowViewModel.cs`（`ZoomPercent` / `ZoomDisplayText` / `CenterAlign`）が担い、実体は `CropViewControl` が内包する画像ビューポート（`Parts.CapturePreview.Core` の設定）に委譲します。
+プレビューのズーム・パンは `src/Parts.CapturePreview.ControlAvaloniaUI/sample/Views/MainWindow.axaml`（とコードビハインドの `.axaml.cs`。 ⊖ / ⊕ / Fit・拡大率スライダ・中央寄せ・ポインタ座標）と `src/Parts.CapturePreview.ControlAvaloniaUI/sample/ViewModels/MainWindowViewModel.cs`（`ZoomPercent` / `ZoomDisplayText` / `CenterAlign`）が担い、実体は `CaptureSelectorControl` が内包する画像ビューポート（`Parts.CapturePreview.Core` の設定）に委譲します。
 
 ## 6. 検証項目（動作確認チェックリスト）
 

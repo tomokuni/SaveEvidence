@@ -51,7 +51,7 @@ internal sealed partial class CaptureOverlayWindow
         // `Position` は後から効く）ため、現在位置で変換すると原点の分だけ穴がずれる（実測 2026-11-13）。
         var highlight = _highlight.Update(_captureType, detection, CaptureImageBounds.TopLeft);
         // 未検出は null で表す（null が「ハイライトしない」を意味する）
-        SelectionOverlay.HighlightSourceRect = highlight.SourceRect is { } rect ? rect.ToAvaloniaRect() : null;
+        Selector.HighlightSourceRect = highlight.SourceRect;
         return highlight;
     }
 
@@ -110,7 +110,7 @@ internal sealed partial class CaptureOverlayWindow
         => CaptureTypeTraits.ResolveRect(
             _captureType,
             _highlight.SourceRect,
-            SelectionOverlay.HasSelection ? SelectionOverlay.SelectionSourceRect.ToEsRect() : null);
+            Selector.HasSelection ? Selector.SelectionSourceRect.ToEsRect() : null);
 
     /// <summary>クリック確定型の押下時処理（ハイライトを固定する）。</summary>
     /// <param name="sender">イベント送信元。</param>

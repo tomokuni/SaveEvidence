@@ -20,6 +20,14 @@
         "resolved": "18.13.4",
         "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
       },
+      "esutil.feature.areaselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
@@ -32,16 +40,15 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
-      "esutil.feature.selectionoverlay.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )"
-        }
-      },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "parts.captureselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
       }
     }
   }

@@ -20,7 +20,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
 using EsUtil.Ui.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
@@ -1037,10 +1037,10 @@ internal static class CapturePage
     /// <remarks>
     /// Avalonia 版のフライアウトと同じ選択肢（自動 + 12 段階）を同じ順序で並べる。<br/>
     /// 項目を選んだらメニューを閉じる（フライアウトと同じ振る舞い）。<br/>
-    /// 「自動」は Fit（ウィンドウに合わせる）へ戻すため <see cref="CropViewControl.ZoomFit"/> を使う<br/>
+    /// 「自動」は Fit（ウィンドウに合わせる）へ戻すため <see cref="CaptureSelectorControl.ZoomFit"/> を使う<br/>
     /// （<c>ZoomPercent = 0</c> は 0 以下のため無視され、Fit へは戻らない）。
     /// </remarks>
-    private static Border BuildZoomMenu(CropViewControl crop)
+    private static Border BuildZoomMenu(CaptureSelectorControl crop)
     {
         var panel = new StackPanel().Vertical().Spacing(0).Padding(new Thickness(4));
         Border? menu = null;
@@ -1111,7 +1111,7 @@ internal static class CapturePage
     /// <param name="annotation">生成した注釈エディター（保存・追加メニューから操作する）。</param>
     /// <returns>プレビューと切り出しを重ねた要素。</returns>
     /// <remarks>
-    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包する）。<br/>
+    /// プレビューは MewUI 版の <see cref="CaptureSelectorControl"/> を使う（内部でズームビューを内包する）。<br/>
     /// ルーペは切り出しセッションが所有し、<b>切り出し中のみ</b>カーソルへ追従する（Avalonia 版と同じ）。<br/>
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
@@ -1119,11 +1119,11 @@ internal static class CapturePage
         AppServices services,
         MainViewModel viewModel,
         Settings settings,
-        out CropViewControl crop,
+        out CaptureSelectorControl crop,
         out CaptureSessionControl captureSession,
         out AnnotationEditorPanel annotation)
     {
-        crop = new CropViewControl();
+        crop = new CaptureSelectorControl();
 
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var cropView = crop;
@@ -1461,8 +1461,8 @@ internal static class CapturePage
         AppStyles.ThemeChanged += (_, _) => ApplyPreviewBackground(cropView);
 
         // マウス移動はヒットテスト対象の要素（ズームビュー）だけが受け取るため、ズームビューへ購読する
-        // （祖先の CropViewControl へは移動イベントが届かない）。 ズームビューはプレビュー領域全体を占めるため、
-        // 座標系は CropViewControl と一致する。
+        // （祖先の CaptureSelectorControl へは移動イベントが届かない）。 ズームビューはプレビュー領域全体を占めるため、
+        // 座標系は CaptureSelectorControl と一致する。
         var zoomView = cropView.ZoomView;
 
         // マウス操作はヒットテストされた要素から親へ伝わる（兄弟へは伝わらない）。 注釈レイヤーはヒットテストを
@@ -1752,7 +1752,7 @@ internal static class CapturePage
     /// （未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）。 Avalonia 版の切り出しボタンと同じ規則を使う。
     /// </remarks>
     private static void ToggleCropSession(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation)
     {
         switch (captureSession.ResolveCropAction())
@@ -1783,12 +1783,12 @@ internal static class CapturePage
     /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
     /// <returns>待機タスク。</returns>
     /// <remarks>
-    /// 切り出しの対象画像は表示中の画像（<see cref="CropViewControl.Source"/>）から解決されるため、画像を別引数で渡さない。<br/>
+    /// 切り出しの対象画像は表示中の画像（<see cref="CaptureSelectorControl.Source"/>）から解決されるため、画像を別引数で渡さない。<br/>
     /// 確定（Enter / ダブルクリック / 確定操作）で切り出し範囲（コア型）、キャンセルで 0x0 の空矩形が返る。<br/>
     /// 開始できなかった場合（他のセッションが実行中）は結果 null が即時返る（無駄な待機をしない）。
     /// </remarks>
     private static async Task StartCropSessionAsync(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation)
     {
         if (Application.Current?.MainWindow is not { } hostWindow)
@@ -1917,7 +1917,7 @@ internal static class CapturePage
     /// 画像が無い部分（ペーストボード）はこの色の単色になる（市松模様は描かない）。<br/>
     /// 色は <see cref="AppStyles.CurrentImageAreaBackground"/>（実体は <see cref="AppPalette"/>（App.Core））が単一所有する。
     /// </remarks>
-    private static void ApplyPreviewBackground(CropViewControl cropView)
+    private static void ApplyPreviewBackground(CaptureSelectorControl cropView)
     {
         var background = AppStyles.CurrentImageAreaBackground;
 

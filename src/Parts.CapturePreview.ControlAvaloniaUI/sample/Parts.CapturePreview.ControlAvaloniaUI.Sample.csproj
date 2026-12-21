@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\Parts.CapturePreview.ControlAvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\Parts.CaptureSelector.ControlAvaloniaUI\src\Parts.CaptureSelector.ControlAvaloniaUI.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,7 +5,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Tests;
 
 /// <summary>テストで共用するユーティリティ。</summary>
 /// <remarks>
-/// カテゴリごとのテスト（<c>Tests.Crop</c> / <c>Tests.SelectionOverlay</c> / <c>Tests.ZoomView</c>）は<br/>
+/// カテゴリごとのテスト（<c>Tests.Crop</c> / <c>Tests.Crop</c> / <c>Tests.ZoomView</c>）は<br/>
 /// 親名前空間（<c>Tests</c>）の本型をそのまま参照できる（同名クラスの複製を作らない）。<br/>
 /// 描画の検証は画素ではなく矩形の列（<c>DrawList</c>）で行うため、描画先（キャンバス）の用意は不要である。
 /// </remarks>

@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlMewUI システム仕様書
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 ## 目次 <!-- omit from toc -->
 
@@ -72,7 +72,7 @@ EsUtil.Platform.Core（Es* 型 / サービス抽象）
 ┌────────────────────────────────────────────────────────┐
 │ CropSession（切り出しセッション。internal）              │
 │  RunAsync(image) / Cancel / Confirm / ApplySettings      │
-│  ├─ CropViewControl（ズームビュー + 領域選択 + 矩形）     │
+│  ├─ CaptureSelectorControl（ズームビュー + 領域選択 + 矩形）     │
 │  ├─ CaptureCompletion（結果の単一確定）                  │
 │  ├─ CaptureSessionState（再入禁止・単一完了）             │
 │  ├─ CropBoundsMath / CropLabelTexts（切り出しの規則）     │
@@ -80,7 +80,7 @@ EsUtil.Platform.Core（Es* 型 / サービス抽象）
 └────────────────────────────────────────────────────────┘
 ┌────────────────────────────────────────────────────────┐
 │ 収録する複合コントロール（公開。独立しても利用できる）      │
-│  ├─ CropViewControl（ZoomViewControl + 領域選択 + 矩形）  │
+│  ├─ CaptureSelectorControl（ZoomViewControl + 領域選択 + 矩形）  │
 └────────────────────────────────────────────────────────┘
 ┌────────────────────────────────────────────────────────┐
 │ 切り出しビューが内包する画像ビューポート（内部部品）        │
@@ -95,7 +95,7 @@ EsUtil.Platform.Core（Es* 型 / サービス抽象）
 classDiagram
     class CaptureSessionControl {
         +StartCaptureAsync(Window, CaptureType) Task~CaptureResult?~
-        +StartCropAsync(CropViewControl, Window) Task~EsRectInt?~
+        +StartCropAsync(CaptureSelectorControl, Window) Task~EsRectInt?~
         +ResolveCropAction() CropSessionAction
         +Confirm()
         +Cancel()
@@ -130,11 +130,11 @@ classDiagram
     class SkiaImageView {
         +EsReadOnlyBitmap? Source
     }
-    class CropViewControl {
+    class CaptureSelectorControl {
         +EsReadOnlyBitmap? Source
         +IReadOnlyList~OverlayRect~ Rects
-        +SelectionOverlayMode SelectionMode
-        +SelectionOverlayOptions SelectionOverlayOptions
+        +CaptureSelectorMode SelectionMode
+        +AreaSelectorOptions AreaSelectorOptions
         +bool HasSelection
         +EsRect SelectionSourceRect
         +ZoomViewAppearance Appearance
@@ -146,7 +146,7 @@ classDiagram
         +SourceToClient(EsPoint) EsPoint
     }
     class ZoomViewControl {
-        <<CropViewControl が内包する画像ビューポート>>
+        <<CaptureSelectorControl が内包する画像ビューポート>>
         +EsReadOnlyBitmap? Source
         +ZoomViewAppearance Appearance
         +double ZoomPercent
@@ -154,9 +154,9 @@ classDiagram
         +ZoomIn() / ZoomOut() / ZoomFit()
         +ClientToDisplayedSource(EsPoint) EsPoint
     }
-    class SelectionOverlayControl {
-        +SelectionOverlayMode Mode
-        +SelectionOverlayOptions Options
+    class CaptureSelectorControl {
+        +CaptureSelectorMode Mode
+        +AreaSelectorOptions Options
         +MarqueeAppearance MarqueeAppearance
         +LoupeAppearance LoupeAppearance
         +bool HasSelection
@@ -170,16 +170,16 @@ classDiagram
     }
     CaptureSessionControl *-- CaptureOverlay : 1 セッション = 1 インスタンス
     CaptureSessionControl *-- CropSession : 1 セッション = 1 インスタンス
-    CaptureSessionControl ..> CropViewControl : 切り出しの対象として受け取る
+    CaptureSessionControl ..> CaptureSelectorControl : 切り出しの対象として受け取る
     CaptureSessionControl ..> CaptureOverlayServices : サービスの生成と受け渡し（internal）
-    CropViewControl *-- ZoomViewControl : 画像ビューポートを内包（ズーム操作・座標変換を委譲）
-    CropViewControl *-- SelectionOverlayControl : 領域選択を内包（切り出しセッションが可視化する）
+    CaptureSelectorControl *-- ZoomViewControl : 画像ビューポートを内包（ズーム操作・座標変換を委譲）
+    CaptureSelectorControl *-- CaptureSelectorControl : 領域選択を内包（切り出しセッションが可視化する）
     CaptureOverlay ..> CaptureOwnerScope : 退避を委譲
     CaptureOverlay *-- CaptureSessionState
     CaptureOverlay *-- CaptureCompletion~TResult~
     CaptureOverlay *-- SkiaImageView
-    CaptureOverlay ..> SelectionOverlayControl : オーバーレイとして配置
-    CropSession ..> CropViewControl : 表示中の画像の領域選択を操作
+    CaptureOverlay ..> CaptureSelectorControl : オーバーレイとして配置
+    CropSession ..> CaptureSelectorControl : 表示中の画像の領域選択を操作
     CropSession *-- CaptureCompletion~TResult~
     CropSession *-- CaptureSessionState
 ```
@@ -206,7 +206,7 @@ sequenceDiagram
     participant OW as CaptureOverlay
     participant OS as オーナーウィンドウ
     participant CS as ICaptureService
-    participant UI as SelectionOverlayControl
+    participant UI as CaptureSelectorControl
 
     App->>OW: StartCaptureAsync(owner, type)
     OW->>OW: CaptureSessionSlot.TryBeginCapture（排他の受付。 Facade が行う）
@@ -236,17 +236,17 @@ sequenceDiagram
 - **オーバーレイは画面外で合成してから画面内へ出す**: ウィンドウは表示時に背景色で塗られるため、画面内で表示すると画像が合成されるまでの 1〜2 フレームが下地の面として見える。 画面外に置いて 2 フレーム描き、**大きさを変えずに位置だけ**画面内へ移す（サイズを変えると再レイアウトが走り、その瞬間に下地が 1 フレーム見える）。 背景色は撮影画像の平均色にして、万一先に見えても差を目立たなくする。
 - **ハイライトは表示の前に確定する**: ハイライトはポインタ移動でしか更新しないため、そのまま表示すると**全面がマスクされた状態**で 1 フレーム出て、最初の移動でカーソル下のモニター・ウィンドウのマスクが解除される（「一度マスクされた後に明るくなる」= ちらつき。 実測 2026-11-13）。 画面外・透明の間に `ICursorService` でカーソル位置を取り、ハイライト型（スクリーン選択 / ウィンドウ選択）だけ先に反映する（範囲選択はドラッグで矩形を作るため対象外）。
 - **配置は物理ピクセルで指定する**: 全モニターを跨ぐウィンドウは論理座標（DIP）の配置が OS により作業領域内へ補正される。 `IWindowService.SetBounds`（`SetWindowPos`）で物理ピクセル指定にする。
-- **切り出し中のホイールは切り出しビューが転送する**: 選択オーバーレイは切り出し中にプレビューを覆って入力を占有するため、ホイールはオーバーレイだけが受け取る。 `CropViewControl` が受け取って内包するビューポート（`PanByWheel` / `ZoomByWheel`）へ転送する（換算とズーム率の決定はビューポートが単一所有する。 ホストは配線しない）。
-- **切り出しの座標変換はビューポートへ委譲する**: ローカル DIP ⇔ 画像ピクセルの変換（画像矩形・実効倍率・Fit / 中央寄せの原点補正）は `CropViewControl.ClientToSource` / `SourceToClient` が単一所有する。 `CropSession` は式を持たず、ズーム・パンのたびにポートを作り直すだけにする（撮影の `CaptureOverlay` は単一モニタ全体を敷くため倍率のみを使う）。
+- **切り出し中のホイールは切り出しビューが転送する**: 選択オーバーレイは切り出し中にプレビューを覆って入力を占有するため、ホイールはオーバーレイだけが受け取る。 `CaptureSelectorControl` が受け取って内包するビューポート（`PanByWheel` / `ZoomByWheel`）へ転送する（換算とズーム率の決定はビューポートが単一所有する。 ホストは配線しない）。
+- **切り出しの座標変換はビューポートへ委譲する**: ローカル DIP ⇔ 画像ピクセルの変換（画像矩形・実効倍率・Fit / 中央寄せの原点補正）は `CaptureSelectorControl.ClientToSource` / `SourceToClient` が単一所有する。 `CropSession` は式を持たず、ズーム・パンのたびにポートを作り直すだけにする（撮影の `CaptureOverlay` は単一モニタ全体を敷くため倍率のみを使う）。
 - **排他は Facade がコアのスロットで行う**: 撮影と切り出しは同時に 1 つだけ実行できる（規則は `CaptureSessionSlot` が単一所有する）。 UI ごとにフィールドの null 判定を書くと片方だけ漏れるため、本プロジェクトは Facade（`CaptureSessionControl`）が唯一の適用者になる（Avalonia 版と同じ）。
-- **1 セッション = 1 インスタンス**: 撮影（`CaptureOverlay`）も切り出し（`CropSession`）もセッションごとに生成・破棄する。 切り出しは `CropViewControl` へ領域選択を可視化して操作し、終了時に非表示へ戻す（アプリはオーバーレイを事前に配置せず、表示ツリーの追加・取り外しも行わない）。 終了時はホストウィンドウと `CropViewControl` への購読を解除する（残すとセッション数だけ呼び出しが増え、終了したセッションを参照し続ける）。
-- **外観は設定に従う（固定値を持たない）**: 切り出し（`CropSession`）の枠線・ハンドル・十字マーカー・座標ラベルは `CaptureSettings` から反映する（撮影の `CaptureOverlay` と Avalonia 版の `CropSession` に同じ対応）。 寸法・表示可否はコアの設定値（`SelectionOverlayOptionsMapper`）が、描画にだけ必要な外観は UI 間で共有する `Parts.CapturePreview.Core` の `CapturePaintMapper`（`MarqueeAppearance` / `LoupeAppearance`）が写像する。 ただし、切り出しのルーペ・ラベルはプレビューの表示倍率（`CropViewControl` が所有）に従うため、`LoupeClientToPixelScaling` / `DisplayScaleScaling` は与えない。 UI ごとに白枠 2 DIP 等の固定値を持つと、設定を変えても反映されず UI 間で見た目がずれる。
+- **1 セッション = 1 インスタンス**: 撮影（`CaptureOverlay`）も切り出し（`CropSession`）もセッションごとに生成・破棄する。 切り出しは `CaptureSelectorControl` へ領域選択を可視化して操作し、終了時に非表示へ戻す（アプリはオーバーレイを事前に配置せず、表示ツリーの追加・取り外しも行わない）。 終了時はホストウィンドウと `CaptureSelectorControl` への購読を解除する（残すとセッション数だけ呼び出しが増え、終了したセッションを参照し続ける）。
+- **外観は設定に従う（固定値を持たない）**: 切り出し（`CropSession`）の枠線・ハンドル・十字マーカー・座標ラベルは `CaptureSettings` から反映する（撮影の `CaptureOverlay` と Avalonia 版の `CropSession` に同じ対応）。 寸法・表示可否はコアの設定値（`AreaSelectorOptionsMapper`）が、描画にだけ必要な外観は UI 間で共有する `Parts.CapturePreview.Core` の `CapturePaintMapper`（`MarqueeAppearance` / `LoupeAppearance`）が写像する。 ただし、切り出しのルーペ・ラベルはプレビューの表示倍率（`CaptureSelectorControl` が所有）に従うため、`LoupeClientToPixelScaling` / `DisplayScaleScaling` は与えない。 UI ごとに白枠 2 DIP 等の固定値を持つと、設定を変えても反映されず UI 間で見た目がずれる。
 - **ちらつき対策の待機量は本 UI の実測値**: 画面外で待つフレーム数（`FramesBeforePlace`）・画面内へ移してからオーナーを退避するまでのフレーム数（`FramesBeforeHideOwner`）・オーナーの再描画待ち（`OwnerPaintFrames`）は実測に基づく MewUI 固有の実装値である（外観の設定値ではない）。 画面外へ退避する座標は全 UI 共通のためコア（`CaptureTiming`）が単一所有する。 **画面内へ移す前のフレーム待ちの上限は短くする**（`s_revealFrameTimeout` = 60 ms）: 画面外では合成が走らないことがあり、その場合は待っても画像は描かれないまま「アプリが消えてから暗転が掛かるまで」の間だけが伸び、ちらつきとして見える。
 - **選択の破棄は画像の差し替え時だけ行う**: ズーム・パンでは対象座標（元画像ピクセル）が変わらないため、選択矩形は維持する（座標変換ポートの更新のみ）。 画像の差し替えでは座標系が変わるため選択を破棄する。
-- **複合コントロールも同じアセンブリに収録する**: セッション（Facade）・切り出しビュー（`CropViewControl`）・領域選択（`SelectionOverlayControl`）は、同じ設定型（`CaptureSettings` → `SelectionOverlayOptions`）と外観写像（`Parts.CapturePreview.Core`）を共有し、後 2 者は同じ内包コントロール（`ZoomViewControl` / `MarqueeControl` / `LoupeControl`）を使う。 別アセンブリに分けると参照とバージョンの整合が増えるため 1 つにまとめる。 型は `public` のまま維持し、ホストは独立したコントロールとしても利用できる。
-- **画像ビューポートは切り出しビューが内包し、状態と判断はコアが単一所有する**: `CropViewControl` は `ZoomViewControl` を内包し、ズーム操作・座標変換を委譲する。 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、MewUI 実装は入力の変換・効果の適用・Skia への描画・通知の転送だけを担う（Avalonia 版と同一のコアを共有するため、ズーム挙動と設定が両 UI で一致する）。
+- **複合コントロールも同じアセンブリに収録する**: セッション（Facade）・切り出しビュー（`CaptureSelectorControl`）・領域選択（`CaptureSelectorControl`）は、同じ設定型（`CaptureSettings` → `AreaSelectorOptions`）と外観写像（`Parts.CapturePreview.Core`）を共有し、後 2 者は同じ内包コントロール（`ZoomViewControl` / `MarqueeControl` / `LoupeControl`）を使う。 別アセンブリに分けると参照とバージョンの整合が増えるため 1 つにまとめる。 型は `public` のまま維持し、ホストは独立したコントロールとしても利用できる。
+- **画像ビューポートは切り出しビューが内包し、状態と判断はコアが単一所有する**: `CaptureSelectorControl` は `ZoomViewControl` を内包し、ズーム操作・座標変換を委譲する。 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有し、MewUI 実装は入力の変換・効果の適用・Skia への描画・通知の転送だけを担う（Avalonia 版と同一のコアを共有するため、ズーム挙動と設定が両 UI で一致する）。
 - **切り出しビューは画像ビューポートと矩形オーバーレイを重ねる**: 画像の描画と入力は下の画像ビューポートが担い、矩形は上の透明なオーバーレイが担う。 1 つのキャンバスに統合すると、画像ビューポートの内部状態へ矩形オーバーレイが依存する。 矩形のダッシュ長・太さの下限・負サイズのクランプはコア（`OverlayLineDash` / `OverlayRectLayout`）が単一所有し、UI はコアの描画入力を描画先へ写すだけにする。
-- **領域選択は配線を内側で完結させる**: 選択の変更・開始・キャンセルを暗転マスクへ同期し、ルーペの中心（**実カーソルから取り直した位置を優先する**。 ポインター移動イベントの座標は入力へ積まれた分だけ古い）を更新する配線は `SelectionOverlayControl` が持つ。 `CropViewControl` は領域選択を内包し、切り出しセッションが必要とする面（選択の設定・座標変換・ルーペソース・確定要求・再描画の要求）を委譲先として公開する（ホストは内包コントロールの型を操作しない）。
+- **領域選択は配線を内側で完結させる**: 選択の変更・開始・キャンセルを暗転マスクへ同期し、ルーペの中心（**実カーソルから取り直した位置を優先する**。 ポインター移動イベントの座標は入力へ積まれた分だけ古い）を更新する配線は `CaptureSelectorControl` が持つ。 `CaptureSelectorControl` は領域選択を内包し、切り出しセッションが必要とする面（選択の設定・座標変換・ルーペソース・確定要求・再描画の要求）を委譲先として公開する（ホストは内包コントロールの型を操作しない）。
 
 ## 8. 実測で判明した制約
 

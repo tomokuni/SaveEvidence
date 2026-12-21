@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlWinUI3
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 画面キャプチャの撮影スタック（撮影セッション・切り出しビュー・領域選択・ズーム表示）を **WinUI 3** で提供する複合コントロール集です。
 UI 非依存のコア（`Parts.CapturePreview.Core`）と同じ規則を使い、表示だけを Composition と XAML の要素で行います。
@@ -16,10 +16,10 @@ UI 非依存のコア（`Parts.CapturePreview.Core`）と同じ規則を使い�
 | 型 | 内容 |
 | --- | --- |
 | `Session.CaptureSessionControl` | 撮影と切り出しのFacade。 **本プロジェクトの公開 API の中心**（セッションの生成・排他・破棄を所有する） |
-| `Crop.CropViewControl` | 画像表示（拡大・パン・Fit）＋外部提供矩形のオーバーレイ＋領域選択の複合コントロール |
+| `CaptureSelectorControl` | 画像表示（拡大・パン・Fit）＋外部提供矩形のオーバーレイ＋領域選択の複合コントロール |
 | `ZoomView.ZoomViewControl` | ズーム・パン可能な画像表示コントロール（Composition の画像と XAML の矩形で表示する） |
-| `SelectionOverlay.SelectionOverlayControl` | 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） |
-| `SelectionOverlay.LoupePositionEventArgs` / `SelectionOverlay.SelectionConfirmedEventArgs` / `ZoomView.ZoomChangedEventArgs` | 公開イベントの引数 |
+| `AreaSelectorControl` | 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） |
+| `AreaSelector.LoupePositionEventArgs` / `AreaSelector.SelectionConfirmedEventArgs` / `ZoomView.ZoomChangedEventArgs` | 公開イベントの引数 |
 
 内部の型（描画層・セッションの実装）は公開しません（単体テストだけが参照します）。
 
@@ -27,7 +27,7 @@ UI 非依存のコア（`Parts.CapturePreview.Core`）と同じ規則を使い�
 
 ```csharp
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 
 // 1. 撮影スタックを生成する（サービスの生成と破棄は Facade が担う）
@@ -72,7 +72,7 @@ dotnet test --project src/Parts.CapturePreview.ControlWinUI3/uitests/Parts.Captu
 
 | 項目 | 内容 |
 | --- | --- |
-| 切り出しの対象 | `Crop.CropViewControl` が**表示している画像**（`Source`）から解決する。 画像を別引数で渡さない（表示している画像と切り出す画像を二重に持たない） |
+| 切り出しの対象 | `CaptureSelectorControl` が**表示している画像**（`Source`）から解決する。 画像を別引数で渡さない（表示している画像と切り出す画像を二重に持たない） |
 | 実行の排他 | 撮影と切り出しは同時に 1 つだけ実行できる。 実行中の要求は無視する（既存のセッションを中断しない） |
 | 切り出しの結果 | 確定は元画像上の範囲（`EsRectInt`）、キャンセルは 0x0 の空矩形、開始できなかった場合は null |
 | 画像の反映 | 確定した画像の反映（取り消しの退避・プレビューの差し替え）はアプリが行う（本ライブラリは行わない） |

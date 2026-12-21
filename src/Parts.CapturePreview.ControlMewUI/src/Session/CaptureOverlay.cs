@@ -9,14 +9,16 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
-using EsUtil.Ui.MewUI.SelectionOverlay;
+using EsUtil.Ui.MewUI.AreaSelector;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using Microsoft.Extensions.Logging;
@@ -45,7 +47,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
 /// <b>切り出し矩形の求解は画面物理座標に統一する</b>（選択矩形（画像ローカル）は確定の入口で <c>ToScreenRect</c> により戻す）。<br/>
 /// <br/>
 /// <b>モード</b>:<br/>
-/// - 範囲選択（<see cref="CaptureType.AreaSelect"/>）: ドラッグで矩形を指定する（<c>SelectionOverlayControl</c> の範囲選択モード）。<br/>
+/// - 範囲選択（<see cref="CaptureType.AreaSelect"/>）: ドラッグで矩形を指定する（<c>CaptureSelectorControl</c> の範囲選択モード）。<br/>
 /// - スクリーン選択 / ウィンドウ選択: カーソル下の要素をハイライトし、左ボタンの解放または Enter で確定する。<br/>
 /// <br/>
 /// <b>入力</b>: Enter = 確定 / Escape = キャンセル。 範囲選択は矢印キーでの微調整にも対応する（コントロール側の機能）。
@@ -94,7 +96,7 @@ internal sealed class CaptureOverlay
     private IReadOnlyList<(EsRectInt Bounds, double Scale)> _monitorScales = [];
 
     /// <summary>選択コントロール（暗転マスク + 選択またはハイライトの描画）。</summary>
-    private readonly SelectionOverlayControl _selector;
+    private readonly CaptureSelectorControl _selector;
 
     /// <summary>カーソル下の要素を検出するサービス（ハイライト型（スクリーン選択 / ウィンドウ選択）のみ使用する）。</summary>
     private readonly IElementFinder _finder;
@@ -174,14 +176,14 @@ internal sealed class CaptureOverlay
         _settings = settings;
         _log = log ?? NullLogger.Instance;
 
-        _selector = new SelectionOverlayControl
+        _selector = new CaptureSelectorControl
         {
-            Mode = CaptureLabelTexts.ToSelectionMode(type),
+            Mode = CaptureSelectorModes.FromCaptureType(type),
             // 設定はコアのマッパーで 1 値に変換して一括適用する（変換はコアが単一所有する）。
             // 色は描画にだけ必要な設定のため、描画の設定として与える
             // （ルーペの下地色は透明にし、背後の撮影画像を透かす）
             Logger = _log,
-            Options = settings.ToSelectionOverlayOptions(),
+            Options = settings.ToAreaSelectorOptions(),
             MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(settings),
             LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(settings)
         };
@@ -588,8 +590,8 @@ internal sealed class CaptureOverlay
     /// <remarks>
     /// 1. サイズラベルは対象座標（＝画像ピクセル）で表示するため、テキストは描画のたびに生成する。<br/>
     /// 2. 外観（サイズラベル・サブライン・情報ラベルの色・サイズ）は設定値の変換
-    ///    （<c>SelectionOverlayOptionsMapper.ToSelectionOverlayOptions</c>）が単一所有するため、本メソッドでは設定しない。<br/>
-    /// 3. 描画モード（操作ラベルの文言選定）は複合コントロールの <see cref="SelectionOverlayControl.Mode"/> が単一所有する。
+    ///    （<c>AreaSelectorOptionsMapper.ToAreaSelectorOptions</c>）が単一所有するため、本メソッドでは設定しない。<br/>
+    /// 3. 描画モード（操作ラベルの文言選定）は複合コントロールの <see cref="CaptureSelectorControl.Mode"/> が単一所有する。
     /// 4. 操作ラベル・情報ラベルの文言をホスト（キャプチャ文脈）がプロバイダで与える（モード別の文言と情報ラベルの表示可否は
     ///    <c>CaptureLabelTexts</c> が単一所有する。 表示名はコアの <see cref="CaptureHighlightSession"/> を参照する）。
     /// 5. 表示する矩形の選択（ハイライト型 / ドラッグ型）はコア（<see cref="CaptureTypeTraits.ResolveRect"/>）が単一所有し、

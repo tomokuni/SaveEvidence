@@ -17,7 +17,7 @@
   - [6.3 FolderViewPage](#63-folderviewpage)
   - [6.4 UndoPage](#64-undopage)
   - [6.5 SettingsPage](#65-settingspage)
-  - [6.6 CropViewControl（ズーム・パン表示と領域選択）](#66-cropviewcontrolズームパン表示と領域選択)
+  - [6.6 CaptureSelectorControl（ズーム・パン表示と領域選択）](#66-captureselectorcontrolズームパン表示と領域選択)
   - [6.7 ViewModel 群](#67-viewmodel-群)
   - [6.8 SettingsService](#68-settingsservice)
   - [6.9 その他のコントロール](#69-その他のコントロール)
@@ -67,7 +67,7 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 - 依存は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - ViewModel は View の詳細（コントロール型）に依存せず、公開プロパティ・コールバックで連携する。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CropViewControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CropViewControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
 
 ## 4. 例外処理ポリシー
 
@@ -94,7 +94,7 @@ flowchart TB
     subgraph APP["app プロジェクト (app)"]
         direction TB
         Main["MainWindow<br/>公開ウィンドウ（ナビゲーション統括）"]
-        CV["CropViewControl<br/>公開複合コントロール<br/>（ズーム + 領域選択 + ルーペ）"]
+        CV["CaptureSelectorControl<br/>公開複合コントロール<br/>（ズーム + 領域選択 + ルーペ）"]
     end
     subgraph Dep["外部依存プロジェクト（主要コンポーネント）"]
         SN["CaptureSessionControl<br/>公開 Facade（キャプチャ・切出し）"]
@@ -129,14 +129,14 @@ flowchart TB
 
 - **分類**: 公開ページ（`public sealed partial class : UserControl`）
 - **責務**:
-  - 画像プレビュー（`CropViewControl`（ズーム + 領域選択 + ルーペを内包））の統括
+  - 画像プレビュー（`CaptureSelectorControl`（ズーム + 領域選択 + ルーペを内包））の統括
   - 注釈（`AnnotationEditorPanel`。 枠線・吹き出しの編集・元に戻す / やり直す）の統括と、保存時の `*.annotations.json` / `*.annotated.*` の書き出し
   - 切出し（Crop）セッションの開始・確定・キャンセル（非切り出しモードではプレビュー画像のダブルクリックと画像の右クリック メニューの「切り出し」からも開始）
   - キャプチャメニュー（全画面 / ウィンドウ / 範囲選択）の受付
   - ステータスバーへのポインタ座標・画像サイズ表示
   - Ctrl ショートカット（保存 / コピー / 貼り付け / Undo / Redo / 切り出し / ズーム）の一括処理（`OnGlobalKeyDown`）
 - **公開メンバー**: `Initialize(...)` / `ExitCropMode()` / `CleanupCaptureResources()` 等
-- **依存**: MainViewModel / CropViewControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
+- **依存**: MainViewModel / CaptureSelectorControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
 
 ### 6.3 FolderViewPage
 
@@ -191,9 +191,9 @@ flowchart TB
 - **色選択**: 色選択コントロール（EsUtil.Ui.AvaloniaUI.ColorSelector）のタブは標準の「代表」と「Picker」だけを出す（カスタム・色名・テーマのタブは出さない）
 - **依存**: SettingsService / EsUtil.Ui.AvaloniaUI.ColorSelector（色選択）
 
-### 6.6 CropViewControl（ズーム・パン表示と領域選択）
+### 6.6 CaptureSelectorControl（ズーム・パン表示と領域選択）
 
-ズーム・パン・Fit 表示は **`CropViewControl`**（内部に `ZoomViewControl` と `SelectionOverlayControl` を内包する複合コントロール。 `Parts.CapturePreview.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CropViewControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CropViewControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CropViewControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CropViewControl` の `SPEC_System.md` を参照。
+ズーム・パン・Fit 表示は **`CaptureSelectorControl`**（内部に `ZoomViewControl` と `CaptureSelectorControl` を内包する複合コントロール。 `Parts.CapturePreview.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CaptureSelectorControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CaptureSelectorControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CaptureSelectorControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CaptureSelectorControl` の `SPEC_System.md` を参照。
 
 ### 6.7 ViewModel 群
 
@@ -230,7 +230,7 @@ flowchart TB
 - 依存方向は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - View は ViewModel に依存する（DataBindings とイベントハンドラ経由）。 ViewModel は View の詳細（コントロール型）に依存しない。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CropViewControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CropViewControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
 - キャプチャ・切出しの詳細は Parts.CapturePreview.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
 - 注釈の描画・入力・変更履歴は `EsUtil.Ui.AvaloniaUI.Annotation`（`AnnotationEditorPanel` / `AnnotationLayerControl`）と `EsUtil.Feature.Annotation` に委譲し、app は保存（JSON と合成画像の書き出し）だけを担う。
 
@@ -264,7 +264,7 @@ sequenceDiagram
 
     MW->>SN: StartCaptureAsync（キャプチャ）
     SN-->>MW: CaptureResult（画像変更）
-    MW->>MW: CapturePage に画像反映（PreviewImage 変更 → CropViewControl.Source 設定）
+    MW->>MW: CapturePage に画像反映（PreviewImage 変更 → CaptureSelectorControl.Source 設定）
 
     MW->>SS: ウィンドウ位置・サイズ保存（Closing）
     MW->>MW: ホットキー解除・CaptureSessionControl.Dispose

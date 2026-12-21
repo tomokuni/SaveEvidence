@@ -8,11 +8,11 @@
   - [2.2 各コントロールが公開する外観プロパティ](#22-各コントロールが公開する外観プロパティ)
   - [2.3 反映経路](#23-反映経路)
 - [3. 下位コントロールが公開する外観プロパティと上位での公開有無](#3-下位コントロールが公開する外観プロパティと上位での公開有無)
-  - [3.1 MarqueeControl の公開外観プロパティと SelectionOverlayControl での公開有無](#31-marqueecontrol-の公開外観プロパティと-selectionoverlaycontrol-での公開有無)
-  - [3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `SelectionOverlayLabelOptions`）の外観項目と SelectionOverlayControl での公開有無](#32-装飾ラベルmarqueeappearance--loupeappearance--selectionoverlaylabeloptionsの外観項目と-selectionoverlaycontrol-での公開有無)
-  - [3.3 LoupeControl の公開外観と SelectionOverlayControl での公開有無](#33-loupecontrol-の公開外観と-selectionoverlaycontrol-での公開有無)
-  - [3.4 SelectionOverlayControl の公開外観プロパティと CropViewControl での公開有無](#34-selectionoverlaycontrol-の公開外観プロパティと-cropviewcontrol-での公開有無)
-  - [3.5 CropViewControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無](#35-cropviewcontrol-の公開外観プロパティと-partscapturepreviewcontrolavaloniaui-での公開有無)
+  - [3.1 MarqueeControl の公開外観プロパティと CaptureSelectorControl での公開有無](#31-marqueecontrol-の公開外観プロパティと-captureselectorcontrol-での公開有無)
+  - [3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `AreaSelectorLabelOptions`）の外観項目と CaptureSelectorControl での公開有無](#32-装飾ラベルmarqueeappearance--loupeappearance--areaselectorlabeloptionsの外観項目と-captureselectorcontrol-での公開有無)
+  - [3.3 LoupeControl の公開外観と CaptureSelectorControl での公開有無](#33-loupecontrol-の公開外観と-captureselectorcontrol-での公開有無)
+  - [3.4 CaptureSelectorControl の公開外観プロパティと CaptureSelectorControl での公開有無](#34-captureselectorcontrol-の公開外観プロパティと-captureselectorcontrol-での公開有無)
+  - [3.5 CaptureSelectorControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無](#35-captureselectorcontrol-の公開外観プロパティと-partscapturepreviewcontrolavaloniaui-での公開有無)
 - [4. 外観設定](#4-外観設定)
   - [4.1 外観設定（キャプチャページ）の項目](#41-外観設定キャプチャページの項目)
 - [5. 保存設定](#5-保存設定)
@@ -50,44 +50,44 @@ app
  ├─ Parts.CapturePreview.ControlAvaloniaUI（CaptureSessionControl：キャプチャセッション統括の Facade）
  │    ├─ 画面キャプチャ（ScreenSelect / WindowSelect / AreaSelect）
  │    │    └─ CaptureOverlayWindow（全画面オーバーレイ）
- │    │         └─ SelectionOverlayControl（SelectionOverlay）
+ │    │         └─ CaptureSelectorControl（AreaSelector）
  │    └─ プレビュー Crop（切出し）
- │         └─ StartCropAsync(cropView: CropViewControl, ...) ──◆ CropViewControl を「引数」として受け取る（内包しない）
+ │         └─ StartCropAsync(cropView: CaptureSelectorControl, ...) ──◆ CaptureSelectorControl を「引数」として受け取る（内包しない）
  │
- └─ CapturePage（app が CropViewControl を生成・配置・所有 = プレビュー表示責務）
-      └─ CropViewControl（CropView）
+ └─ CapturePage（app が CaptureSelectorControl を生成・配置・所有 = プレビュー表示責務）
+      └─ CaptureSelectorControl（CropView）
            ├─ ZoomViewControl（画像ビューポート）
-           └─ SelectionOverlayControl（_selectionOverlay）
+           └─ CaptureSelectorControl（_selectionOverlay）
 
-SelectionOverlayControl（_selectionOverlay）
+CaptureSelectorControl（_selectionOverlay）
   ├─ MarqueeControl
   ├─ LoupeControl
   └─ EsUtil.Ui.AvaloniaUI.Interop（Avalonia アダプタ）／EsUtil.Platform.Core（抽象・値型。Win32 実装は Native 配下）
 ```
 
-- **`Parts.CapturePreview.ControlAvaloniaUI` は `CropViewControl` を内包しません**。 `StartCropAsync(CropViewControl, ...)` の引数として外部から受け取るだけです。
-- **切り出しの対象画像は `CropViewControl.Source`（app が設定するプレビュー画像）から解決**します（画像を引数で渡さない。 確定時の範囲は現在の画像へクランプするため、実行中の差し替えにも追従する）。
-- **`CropViewControl` のインスタンスは `App.AvaloniaUI` が所有**します（`CapturePage.axaml` の `crop:CropViewControl x:Name="CropView"`）。 プレビュー表示（`Source` / `CenterAlign` / `Appearance`）は app の責務です。
-- `SelectionOverlayControl` は**2 つの場所**で再利用されます（資源分離・再利用）：
-  1. `CaptureOverlayWindow.SelectionOverlay`：画面キャプチャ（領域選択）用
-  2. `CropViewControl._selectionOverlay`：プレビュー Crop（切出し）用
+- **`Parts.CapturePreview.ControlAvaloniaUI` は `CaptureSelectorControl` を内包しません**。 `StartCropAsync(CaptureSelectorControl, ...)` の引数として外部から受け取るだけです。
+- **切り出しの対象画像は `CaptureSelectorControl.Source`（app が設定するプレビュー画像）から解決**します（画像を引数で渡さない。 確定時の範囲は現在の画像へクランプするため、実行中の差し替えにも追従する）。
+- **`CaptureSelectorControl` のインスタンスは `App.AvaloniaUI` が所有**します（`CapturePage.axaml` の `crop:CaptureSelectorControl x:Name="CropView"`）。 プレビュー表示（`Source` / `CenterAlign` / `Appearance`）は app の責務です。
+- `CaptureSelectorControl` は**2 つの場所**で再利用されます（資源分離・再利用）：
+  1. `CaptureOverlayWindow.AreaSelector`：画面キャプチャ（領域選択）用
+  2. `CaptureSelectorControl._selectionOverlay`：プレビュー Crop（切出し）用
 - 両者は独立したインスタンスで、異なる座標系・モードで動作します（画面キャプチャ = 仮想スクリーンピクセル / Crop = 元画像ピクセル）。
-- `SelectionOverlayControl` とそのコア型（`SelectionOverlayOptions` / `SelectionOverlayMode` 等）は EsUtil の `EsUtil.Ui.AvaloniaUI.SelectionOverlay` / `EsUtil.Feature.SelectionOverlay.Core` が提供します（本リポジトリは所有しません）。
+- `CaptureSelectorControl` とそのコア型（`AreaSelectorOptions` / `CaptureSelectorMode` 等）は EsUtil の `EsUtil.Ui.AvaloniaUI.AreaSelector` / `EsUtil.Feature.AreaSelector.Core` が提供します（本リポジトリは所有しません）。
 
 ### 2.2 各コントロールが公開する外観プロパティ
 
 外観設定は、階層の各コントロールが**公開 API（`Options` / `Appearance` / `AppearanceSettings` / 個別プロパティ）**として提供する。
-下位コントロールの設定は、`SelectionOverlayControl`（→ `SelectionOverlayOptions`（寸法・表示可否）+ `MarqueeAppearance` / `LoupeAppearance`（色））→ `CropViewControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
+下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`（寸法・表示可否）+ `MarqueeAppearance` / `LoupeAppearance`（色））→ `CaptureSelectorControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
 
 | コントロール | 公開する外観プロパティ | 備考 |
 | --- | --- | --- |
 | `App.AvaloniaUI` | — | `Parts.CapturePreview.ControlAvaloniaUI` の `AppearanceSettings`（`CaptureSettings`）へ `CaptureSettingsMapper` で変換して渡す |
 | `Parts.CapturePreview.ControlAvaloniaUI` | `AppearanceSettings`（`CaptureSettings`） | 部分更新（null は現在値維持）。 実行中の Crop セッションへ即時反映 |
-| `CropViewControl` | `SelectionOverlayOptions`（`SelectionOverlayOptions`）/ `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` / `ClientToSourceScaling` / `LoupeClientToPixelScaling` / `Appearance` / `CenterAlign` | 設定は `SelectionOverlayControl` へ委譲。 DPI スケーリング・プレビューの下地色は個別プロパティ（コードから動的設定） |
+| `CaptureSelectorControl` | `AreaSelectorOptions`（`AreaSelectorOptions`）/ `MarqueeAppearance` / `LoupeAppearance` / `ClientToSourceScaling` / `LoupeClientToPixelScaling` / `Appearance` / `CenterAlign` | 設定は `CaptureSelectorControl` へ委譲。 DPI スケーリング・プレビューの下地色は個別プロパティ（コードから動的設定） |
 | `ZoomViewControl` | `Appearance` / `CenterAlign` / `ZoomPercent` / `IsFit` | 画像ビューポートの外観（下地色・スクロールバー） |
-| `SelectionOverlayControl` | `Options`（`SelectionOverlayOptions`）/ `MarqueeAppearance`（外観）/ `LoupeAppearance`（`LoupeAppearance`）/ `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` / `Mode` / `ShowOuterMask` / `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | 下位（Marquee（選択の設定） / 装飾 / Loupe）の設定を一括公開（コアの設定値 1 つ）+ 外観（機能アセンブリの単一値 2 つ: `MarqueeAppearance` / `LoupeAppearance`）+ DPI スケーリングとラベル文言プロバイダを個別公開 |
-| `MarqueeControl` | `Options`（`MarqueeOptions`。 ハンドル寸法・マーカー寸法・対話パラメータ）/ `Appearance`（`MarqueeAppearance`。 色・枠線の太さ・表示可否）/ `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` | `SelectionOverlayOptions.Marquee`（選択の設定）と外観（`MarqueeAppearance`）からそれぞれ設定（枠線の太さと色は `MarqueeAppearance` が単一所有する）。 **操作・情報ラベルは本コントロールの概念ではない**ため、ホスト（`SelectionOverlayControl`）が `Options.Labels` で描く |
-| `LoupeControl` | `Options`（`LoupeOptions`。 基本サイズ・拡大率）/ `Appearance`（`LoupeAppearance`。 色・枠線の太さ・表示可否）/ `ClientToPixelScaling`（DPI 自動取得）/ `PositionOffset` | `SelectionOverlayOptions.Loupe` から設定（`ClientToPixelScaling` と外観を除く） |
+| `CaptureSelectorControl` | `Options`（`AreaSelectorOptions`）/ `MarqueeAppearance`（外観）/ `LoupeAppearance`（`LoupeAppearance`）/ `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` / `Mode` / `ShowOuterMask` / `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | 下位（Marquee（選択の設定） / 装飾 / Loupe）の設定を一括公開（コアの設定値 1 つ）+ 外観（機能アセンブリの単一値 2 つ: `MarqueeAppearance` / `LoupeAppearance`）+ DPI スケーリングとラベル文言プロバイダを個別公開 |
+| `MarqueeControl` | `Options`（`MarqueeOptions`。 ハンドル寸法・マーカー寸法・対話パラメータ）/ `Appearance`（`MarqueeAppearance`。 色・枠線の太さ・表示可否）/ `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` | `AreaSelectorOptions.Marquee`（選択の設定）と外観（`MarqueeAppearance`）からそれぞれ設定（枠線の太さと色は `MarqueeAppearance` が単一所有する）。 **操作・情報ラベルは本コントロールの概念ではない**ため、ホスト（`CaptureSelectorControl`）が `Options.Labels` で描く |
+| `LoupeControl` | `Options`（`LoupeOptions`。 基本サイズ・拡大率）/ `Appearance`（`LoupeAppearance`。 色・枠線の太さ・表示可否）/ `ClientToPixelScaling`（DPI 自動取得）/ `PositionOffset` | `AreaSelectorOptions.Loupe` から設定（`ClientToPixelScaling` と外観を除く） |
 | `EsUtil.Ui.AvaloniaUI.Interop` | —（共通基盤） | カーソル操作（`ICursorService`）・座標変換ポート（`ICoordTransform`。 `EsUtil.Platform.Core` 提供）を提供 |
 
 ### 2.3 反映経路
@@ -97,27 +97,27 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
   → Settings（ObservableProperty・変更通知）
   → MainWindow.ApplyCaptureSessionSettings（CaptureSettingsMapper.From で CaptureSettings 生成）
   → CaptureSessionControl.AppearanceSettings（CaptureSettings・部分更新マージ）
-  → CropViewControl.SelectionOverlayOptions（ToSelectionOverlayOptions で変換した SelectionOverlayOptions）+ SelectionOverlayMarqueeAppearance / SelectionOverlayLoupeAppearance（`Parts.CapturePreview.Core` の CapturePaintMapper で組み立てた外観）
-  → SelectionOverlayControl.Options（設定値の分配）/ .MarqueeAppearance / .LoupeAppearance
+  → CaptureSelectorControl.AreaSelectorOptions（ToAreaSelectorOptions で変換した AreaSelectorOptions）+ MarqueeAppearance / LoupeAppearance（`Parts.CapturePreview.Core` の CapturePaintMapper で組み立てた外観）
+  → CaptureSelectorControl.Options（設定値の分配）/ .MarqueeAppearance / .LoupeAppearance
   → Options.Marquee / Options.Loupe / Options.Labels と外観（MarqueeAppearance）→ 内包コントロールの各設定値
   → MarqueeControl.Appearance / LoupeControl.Appearance（外観）
 ```
 
 - 設定画面の変更は `Settings` の `PropertyChanged` で **即時反映** される。
 - Parts.CapturePreview.ControlAvaloniaUI への反映は `CaptureSettings`（nullable record・部分更新）を介して行い、`null` のメンバーは現在値を維持する。
-- **色はコアの設定値（`SelectionOverlayOptions`）に含まれない**。 UI 間で共有する `Parts.CapturePreview.Core`（`CapturePaintMapper`）が `CaptureSettings` から `MarqueeAppearance` / `LoupeAppearance` を組み立て、ホスト（`CropSession` / `CaptureOverlay`）がコントロールの `MarqueeAppearance` / `LoupeAppearance` プロパティへ設定する（写像は UI 非依存層が単一所有する）。
+- **色はコアの設定値（`AreaSelectorOptions`）に含まれない**。 UI 間で共有する `Parts.CapturePreview.Core`（`CapturePaintMapper`）が `CaptureSettings` から `MarqueeAppearance` / `LoupeAppearance` を組み立て、ホスト（`CropSession` / `CaptureOverlay`）がコントロールの `MarqueeAppearance` / `LoupeAppearance` プロパティへ設定する（写像は UI 非依存層が単一所有する）。
 - テーマ・画像配置・下地色等、app 内で直接処理する項目は個別の購読で反映される。
 - `EsUtil.Ui.AvaloniaUI.Interop` は共通基盤のため、外観設定の公開対象ではない（参考として記載）。
 
 ## 3. 下位コントロールが公開する外観プロパティと上位での公開有無
 
 本節は、**各コントロールが公開する外観プロパティが、直接上位コントロールで公開されているか**を一覧化する。
-下位コントロールの設定は、`SelectionOverlayControl`（→ `SelectionOverlayOptions`）→ `CropViewControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
+下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`）→ `CaptureSelectorControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
 各上位コントロールで「直接公開（個別プロパティ）」または「`Options` 経由で公開」かを示す。
 
-### 3.1 MarqueeControl の公開外観プロパティと SelectionOverlayControl での公開有無
+### 3.1 MarqueeControl の公開外観プロパティと CaptureSelectorControl での公開有無
 
-| MarqueeControl の公開プロパティ | SelectionOverlayControl での公開有無 | 設定画面で設定 | 備考 |
+| MarqueeControl の公開プロパティ | CaptureSelectorControl での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
 | `MarqueeAppearance.HandleBorderColor`（ハンドルの枠線色） | ✅ `MarqueeAppearance.HandleBorderColor` / `MarqueeAppearance.BorderColor`（同じ値） | ✅ | 描画にだけ必要な色は `MarqueeAppearance` が単一所有し、ホストが同じ値をハンドルの枠線と外枠へも割り当てる（選択枠線と暗転マスクの外枠は同じ矩形に重なる） |
 | （枠線の太さ） | ✅ `MarqueeAppearance.BorderThickness` | ✅ | 枠線の太さは外観（`MarqueeAppearance`）が単一所有する。 ハンドルの枠線太さはコア内部の固定値（1.5。 `MarqueeHandles.BorderThickness` として描画計画へ渡る） |
@@ -133,12 +133,12 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 | `MarqueeAppearance.CoordLabelBackgroundColor` | ✅ `MarqueeAppearance.CoordLabelBackgroundColor` | ✅ | |
 | `CoordLabelFontSize` | ✅ `MarqueeAppearance.CoordLabelFontSize`（外観） | ✅ | |
 
-- `SelectionOverlayControl` は MarqueeControl の公開設定を**全て** `Options.Marquee`（寸法・対話パラメータ）と `MarqueeAppearance`（色・枠線の太さ・表示可否）で公開する（枠線の太さと色は `MarqueeAppearance` が単一所有する）。
+- `CaptureSelectorControl` は MarqueeControl の公開設定を**全て** `Options.Marquee`（寸法・対話パラメータ）と `MarqueeAppearance`（色・枠線の太さ・表示可否）で公開する（枠線の太さと色は `MarqueeAppearance` が単一所有する）。
 - MarqueeControl の外観プロパティは**全て**設定画面（`SettingsPage.axaml` の外観設定（キャプチャページ））で設定可能（✅）。
 
-### 3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `SelectionOverlayLabelOptions`）の外観項目と SelectionOverlayControl での公開有無
+### 3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `AreaSelectorLabelOptions`）の外観項目と CaptureSelectorControl での公開有無
 
-| 外観項目（所有する型） | SelectionOverlayControl での公開有無 | 設定画面で設定 | 備考 |
+| 外観項目（所有する型） | CaptureSelectorControl での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
 | `ClientToSourceScaling` | ✅ `ClientToSourceScaling`（個別プロパティ） | —（コードから動的設定） | DPI スケーリング |
 | `DisplayScaleScaling` | ✅ `DisplayScaleScaling`（個別プロパティ） | —（コードから動的設定） | マルチスクリーン補正 |
@@ -150,19 +150,19 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 | `BorderColor`（外観） | ✅ `MarqueeAppearance.BorderColor` | ✅ | `MarqueeAppearance.HandleBorderColor` と共通適用（同じ矩形に重なるため）。 描画の可否は `MarqueeAppearance.ShowBorder` |
 | `InnerMaskColor`（外観） | ✅ `MarqueeAppearance.InnerMaskColor` | —（設定なし） | 注目矩形の内側の塗り。 既定は透明で、描画の可否は `MarqueeAppearance.ShowInnerMask`（既定 false） |
 | `BorderThickness`（`MarqueeAppearance`） | ✅ `MarqueeAppearance.BorderThickness` | ✅ | 枠線の太さ（外観が単一所有する） |
-| `InfoColor` / `InfoBackgroundColor` / `InfoFontSize` / `ShowInfoLabel`（`SelectionOverlayLabelOptions`） | ✅ `Options.Labels.*` | ✅ | 情報ラベル（3 行目）。 **文言の生成と描画はホスト**が行う |
-| `OperationColor` / `OperationFontSize` / `OperationBackgroundColor` / `ShowOperationLabel`（`SelectionOverlayLabelOptions`） | ✅ `Options.Labels.*` | ✅ | 操作ラベル（2 行目）。 **文言の生成と描画はホスト**が行う |
-| `Mode` | —（`Mode` で公開） | —（セッションで決定） | 子コントロールの有効・無効と選択矩形の可視性（`SelectionOverlayMode`） |
+| `InfoColor` / `InfoBackgroundColor` / `InfoFontSize` / `ShowInfoLabel`（`AreaSelectorLabelOptions`） | ✅ `Options.Labels.*` | ✅ | 情報ラベル（3 行目）。 **文言の生成と描画はホスト**が行う |
+| `OperationColor` / `OperationFontSize` / `OperationBackgroundColor` / `ShowOperationLabel`（`AreaSelectorLabelOptions`） | ✅ `Options.Labels.*` | ✅ | 操作ラベル（2 行目）。 **文言の生成と描画はホスト**が行う |
+| `Mode` | —（`Mode` で公開） | —（セッションで決定） | 子コントロールの有効・無効と選択矩形の可視性（`CaptureSelectorMode`） |
 
-- サイズラベルの表示可否は外観（`MarqueeAppearance.ShowSizeLabel`）が、装飾の太さと描画可否は同じ外観（`MarqueeAppearance`）が、操作・情報ラベルは `Options.Labels`（`SelectionOverlayLabelOptions`）が単一所有する。 **描画にだけ必要な設定（色・枠線の太さ・表示可否と、ラベルのフォントサイズ・角丸）は外観 `MarqueeAppearance` / `LoupeAppearance`（`SelectionOverlayControl.MarqueeAppearance` / `.LoupeAppearance`）が単一所有する**。
-- `Mode` は `SelectionOverlayControl.Mode`（`SelectionOverlayMode`）として公開される（モードが決めるのは子コントロールの有効・無効と選択矩形の可視性のみ。 文言はホストがプロバイダで与える）。
-- **例外**: `ClientToSourceScaling` / `DisplayScaleScaling` は設定（`Options`）の**対象外**の環境値で、`SelectionOverlayControl.ClientToSourceScaling` / `.DisplayScaleScaling`（個別プロパティ）として公開される。 DPI スケーリング・マルチスクリーン補正のため設定画面では設定不可（セッションがコードから動的設定）。
+- サイズラベルの表示可否は外観（`MarqueeAppearance.ShowSizeLabel`）が、装飾の太さと描画可否は同じ外観（`MarqueeAppearance`）が、操作・情報ラベルは `Options.Labels`（`AreaSelectorLabelOptions`）が単一所有する。 **描画にだけ必要な設定（色・枠線の太さ・表示可否と、ラベルのフォントサイズ・角丸）は外観 `MarqueeAppearance` / `LoupeAppearance`（`CaptureSelectorControl.MarqueeAppearance` / `.LoupeAppearance`）が単一所有する**。
+- `Mode` は `CaptureSelectorControl.Mode`（`CaptureSelectorMode`）として公開される（モードが決めるのは子コントロールの有効・無効と選択矩形の可視性のみ。 文言はホストがプロバイダで与える）。
+- **例外**: `ClientToSourceScaling` / `DisplayScaleScaling` は設定（`Options`）の**対象外**の環境値で、`CaptureSelectorControl.ClientToSourceScaling` / `.DisplayScaleScaling`（個別プロパティ）として公開される。 DPI スケーリング・マルチスクリーン補正のため設定画面では設定不可（セッションがコードから動的設定）。
 
-### 3.3 LoupeControl の公開外観と SelectionOverlayControl での公開有無
+### 3.3 LoupeControl の公開外観と CaptureSelectorControl での公開有無
 
 ルーペの**設定（基本サイズ・拡大率）**はコアの `LoupeOptions` が単一所有し、`LoupeControl` は `Options`（`LoupeOptions`）として公開します。 **外観（色・枠線の太さ・表示可否と、ラベルのフォントサイズ・角丸）**は提示層の `LoupeAppearance` が単一所有し、`LoupeControl.Appearance` として公開します。
 
-| LoupeControl の公開プロパティ | SelectionOverlayControl での公開有無 | 設定画面で設定 | 備考 |
+| LoupeControl の公開プロパティ | CaptureSelectorControl での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
 | `Options.RequestedSize` | ✅ `Options.Loupe.RequestedSize` | ✅ | ルーペの一辺サイズ |
 | `Options.ZoomLevel` | ✅ `Options.Loupe.ZoomLevel` | ✅ | 拡大倍率 |
@@ -178,48 +178,48 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 | `Appearance.CoordLabelCornerRadius` | —（公開しない） | —（設定なし） | ラベル背景の角丸半径（外観の既定値 2 を使用） |
 | —（破線色） | ✅ `Options.SelectionRectColorA / B` | ✅ | LoupeControl のプロパティではなく、ルーペ描画時（`LoupeRendered`）に破線オーバーレイを描くための色 |
 
-- ルーペの設定も `SelectionOverlayControl.Options`（`SelectionOverlayOptions`）と `LoupeAppearance` 経由で公開され、コアの `LoupeOptions` と提示層の `LoupeAppearance` へ組み立てて一括設定される。
-- `SelectionRectColorA / B` は `LoupeControl` には公開されず、`SelectionOverlayControl` がルーペ描画完了時に破線オーバーレイを描画する際に用いる（`Options` から参照）。
-- **例外**: `ClientToPixelScaling` は設定（`Options`）の**対象外**の環境値で、`SelectionOverlayControl.LoupeClientToPixelScaling`（個別プロパティ）として公開される。 DPI スケーリング（`MainWindow.DesktopScaling`）から自動取得するため設定画面では設定不可。
+- ルーペの設定も `CaptureSelectorControl.Options`（`AreaSelectorOptions`）と `LoupeAppearance` 経由で公開され、コアの `LoupeOptions` と提示層の `LoupeAppearance` へ組み立てて一括設定される。
+- `SelectionRectColorA / B` は `LoupeControl` には公開されず、`CaptureSelectorControl` がルーペ描画完了時に破線オーバーレイを描画する際に用いる（`Options` から参照）。
+- **例外**: `ClientToPixelScaling` は設定（`Options`）の**対象外**の環境値で、`CaptureSelectorControl.LoupeClientToPixelScaling`（個別プロパティ）として公開される。 DPI スケーリング（`MainWindow.DesktopScaling`）から自動取得するため設定画面では設定不可。
 
-### 3.4 SelectionOverlayControl の公開外観プロパティと CropViewControl での公開有無
+### 3.4 CaptureSelectorControl の公開外観プロパティと CaptureSelectorControl での公開有無
 
-`SelectionOverlayControl` は下位コントロール（Marquee / Loupe）の設定を「`Options`（`SelectionOverlayOptions`）」として一括公開する。
-`CropViewControl` では、これを**そのまま `SelectionOverlayOptions` として委譲**し、DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`）は**個別プロパティとして委譲**する。
+`CaptureSelectorControl` は下位コントロール（Marquee / Loupe）の設定を「`Options`（`AreaSelectorOptions`）」として一括公開する。
+`CaptureSelectorControl` では、これを**そのまま `AreaSelectorOptions` として委譲**し、DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`）は**個別プロパティとして委譲**する。
 
-| SelectionOverlayControl の公開プロパティ | CropViewControl での公開有無 | 設定画面で設定 | 備考 |
+| CaptureSelectorControl の公開プロパティ | CaptureSelectorControl での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
-| `Options`（`SelectionOverlayOptions`） | ✅ `SelectionOverlayOptions`（そのまま委譲） | ✅ | 下位 2 コントロールの設定（寸法・表示可否）を一括公開（全て設定画面で設定可能） |
-| `MarqueeAppearance`（外観） | ✅ `SelectionOverlayMarqueeAppearance`（そのまま委譲） | ✅ | 描画にだけ必要な色（選択矩形・装飾） |
-| `LoupeAppearance`（`LoupeAppearance` ） | ✅ `SelectionOverlayLoupeAppearance`（そのまま委譲） | ✅ | 描画にだけ必要な色（ルーペの画像外・枠線・十字線・中心座標ラベル） |
+| `Options`（`AreaSelectorOptions`） | ✅ `AreaSelectorOptions`（そのまま委譲） | ✅ | 下位 2 コントロールの設定（寸法・表示可否）を一括公開（全て設定画面で設定可能） |
+| `MarqueeAppearance`（外観） | ✅ `MarqueeAppearance`（そのまま委譲） | ✅ | 描画にだけ必要な色（選択矩形・装飾） |
+| `LoupeAppearance`（`LoupeAppearance` ） | ✅ `LoupeAppearance`（そのまま委譲） | ✅ | 描画にだけ必要な色（ルーペの画像外・枠線・十字線・中心座標ラベル） |
 | `ClientToSourceScaling` | ✅ `ClientToSourceScaling`（個別プロパティ） | —（コードから動的設定） | DPI スケーリング |
 | `DisplayScaleScaling` | —（公開しない） | — | マルチスクリーン補正。 Crop では使用しない（Crop のサイズラベルは `ClientToSourceScaling` と同値で動作する） |
 | `LoupeClientToPixelScaling` | ✅ `LoupeClientToPixelScaling`（個別プロパティ） | —（DPI から自動取得） | ルーペ描画スケール |
-| `Mode`（`SelectionOverlayMode`） | ✅ `SelectionMode`（`SelectionOverlayMode` をそのまま委譲） | — | |
+| `Mode`（`CaptureSelectorMode`） | ✅ `SelectionMode`（`CaptureSelectorMode` をそのまま委譲） | — | |
 | `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | ✅ `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider`（そのまま委譲） | — | ラベル文言プロバイダ（キャプチャセッションが `CaptureLabelTexts` から与える） |
-| `ShowOuterMask` | —（公開しない） | — | 外観から導出される描画状態。 `SelectionOverlayControl` の公開面であり、`CropViewControl` は透過しない |
+| `ShowOuterMask` | —（公開しない） | — | 外観から導出される描画状態。 `CaptureSelectorControl` の公開面であり、`CaptureSelectorControl` は透過しない |
 
-- `CropViewControl` は `SelectionOverlayControl` の `Options` / `MarqueeAppearance` / `LoupeAppearance` と DPI スケーリング個別プロパティをそのまま公開する（型を透過）。
+- `CaptureSelectorControl` は `CaptureSelectorControl` の `Options` / `MarqueeAppearance` / `LoupeAppearance` と DPI スケーリング個別プロパティをそのまま公開する（型を透過）。
 - `ClientToSourceScaling` / `LoupeClientToPixelScaling` は `Options` には**含まれず**、個別プロパティで公開される（**コードから動的設定**のため設定画面では設定不可）。
 
-### 3.5 CropViewControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無
+### 3.5 CaptureSelectorControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無
 
-`CropViewControl` は自身の公開設定として `SelectionOverlayOptions`（`SelectionOverlayOptions`）、`ClientToSourceScaling` / `LoupeClientToPixelScaling`、`Appearance`、`CenterAlign` 等を公開する。
-`Parts.CapturePreview.ControlAvaloniaUI` は**`CaptureSettings`（`CaptureSessionControl.AppearanceSettings`）**を公開しており、Crop セッション開始時に `CaptureSettings` → `SelectionOverlayOptions`（`ToSelectionOverlayOptions`。 コアのマッパー。 **寸法・表示可否のみ**）と `MarqueeAppearance` / `LoupeAppearance`（`Parts.CapturePreview.Core` の `CapturePaintMapper`。 **外観（色・枠線の太さ・表示可否）**）へ変換して `CropViewControl.SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` へ設定する。
+`CaptureSelectorControl` は自身の公開設定として `AreaSelectorOptions`（`AreaSelectorOptions`）、`ClientToSourceScaling` / `LoupeClientToPixelScaling`、`Appearance`、`CenterAlign` 等を公開する。
+`Parts.CapturePreview.ControlAvaloniaUI` は**`CaptureSettings`（`CaptureSessionControl.AppearanceSettings`）**を公開しており、Crop セッション開始時に `CaptureSettings` → `AreaSelectorOptions`（`ToAreaSelectorOptions`。 コアのマッパー。 **寸法・表示可否のみ**）と `MarqueeAppearance` / `LoupeAppearance`（`Parts.CapturePreview.Core` の `CapturePaintMapper`。 **外観（色・枠線の太さ・表示可否）**）へ変換して `CaptureSelectorControl.AreaSelectorOptions` / `MarqueeAppearance` / `LoupeAppearance` へ設定する。
 DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`）は `CaptureSettings` に含まれず、セッションが個別プロパティ （`cropView.ClientToSourceScaling` 等）で設定する。
 
-| CropViewControl の公開プロパティ | Parts.CapturePreview.ControlAvaloniaUI での公開有無 | 設定画面で設定 | 備考 |
+| CaptureSelectorControl の公開プロパティ | Parts.CapturePreview.ControlAvaloniaUI での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
-| `SelectionOverlayOptions`（`SelectionOverlayOptions`） | ✅ `CaptureSettings`（コアのマッパーで変換） | ✅ | `CaptureSettings` → `SelectionOverlayOptions`（寸法・表示可否。 全て設定画面で設定可能） |
-| `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` （`MarqueeAppearance` / `LoupeAppearance`） | ✅ `CaptureSettings`（`Parts.CapturePreview.Core` の `CapturePaintMapper` で組み立て） | ✅ | **色・枠線の太さ・表示可否はコアの設定マッパーでは写像しない**（写像は UI 非依存層が単一所有し、UI 層のホストが組み立てた外観を設定する） |
+| `AreaSelectorOptions`（`AreaSelectorOptions`） | ✅ `CaptureSettings`（コアのマッパーで変換） | ✅ | `CaptureSettings` → `AreaSelectorOptions`（寸法・表示可否。 全て設定画面で設定可能） |
+| `MarqueeAppearance` / `LoupeAppearance` （`MarqueeAppearance` / `LoupeAppearance`） | ✅ `CaptureSettings`（`Parts.CapturePreview.Core` の `CapturePaintMapper` で組み立て） | ✅ | **色・枠線の太さ・表示可否はコアの設定マッパーでは写像しない**（写像は UI 非依存層が単一所有し、UI 層のホストが組み立てた外観を設定する） |
 | `ClientToSourceScaling` | ✅ `cropView.ClientToSourceScaling`（セッションが設定） | —（コードから動的設定） | DPI スケーリング（Crop は 1.0 固 定） |
 | `LoupeClientToPixelScaling` | ✅ `cropView.LoupeClientToPixelScaling`（セッションが設定） | —（DPI から自動取得） | ルーペ描画スケール（`CaptureSettings.LoupeClientToPixelScaling` 由来） |
 | `Appearance`（`ZoomViewAppearance`） | — | — | プレビューの下地色（画像が無い部分）。 `App.AvaloniaUI` 側（`CapturePage`）は既定の外観を使う（本コントロールの背景がそのまま見える。 市松模様は描かない） |
 | `CenterAlign` | — | ✅（`Settings.CenterAlign`） | `App.AvaloniaUI` 側（`CapturePage`）で直接設定 |
-| `SelectionMode`（`SelectionOverlayMode`） | — | — | 選択モード。 `CaptureSettings` に含まれず、`CropViewControl` の既定（`Crop`）を使う（`CropSession` は読み取りのみ）。 他のモード（`AreaSelect` / `ScreenSelect` / `WindowSelect`）へ切り替えるホストは無い |
+| `SelectionMode`（`CaptureSelectorMode`） | — | — | 選択モード。 `CaptureSettings` に含まれず、`CaptureSelectorControl` の既定（`Crop`）を使う（`CropSession` は読み取りのみ）。 他のモード（`AreaSelect` / `ScreenSelect` / `WindowSelect`）へ切り替えるホストは無い |
 
 - `App.AvaloniaUI` の `Settings` → `CaptureSettingsMapper.From` → `CaptureSessionControl.AppearanceSettings`（`CaptureSettings`）が設定される。
-- Capture セッション開始時に、`CaptureSettings` → `ToSelectionOverlayOptions` → `CropViewControl.SelectionOverlayOptions`（`SelectionOverlayOptions`）と、`CapturePaintMapper` → `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance`（外観）へ**変換**して設定する（`CaptureSettings` は 1 つの型だが、 反映先はコアの設定値と外観の 2 つに分かれる）。
+- Capture セッション開始時に、`CaptureSettings` → `ToAreaSelectorOptions` → `CaptureSelectorControl.AreaSelectorOptions`（`AreaSelectorOptions`）と、`CapturePaintMapper` → `MarqueeAppearance` / `LoupeAppearance`（外観）へ**変換**して設定する（`CaptureSettings` は 1 つの型だが、 反映先はコアの設定値と外観の 2 つに分かれる）。
 - `ClientToSourceScaling` / `LoupeClientToPixelScaling` は `CaptureSettings` に含まれず、セッション（`CropSession`）が個別プロパティで設定する（コードから動的設定）。
 - `Appearance`（`ZoomViewAppearance`） / `CenterAlign` / `SelectionMode` は `CaptureSettings` に含まれず、`App.AvaloniaUI`（`CapturePage`）が直接制御する。
 
@@ -292,7 +292,7 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | 座標ラベルの背景色（不透明度含む） | `CoordLabelBackgroundColor` | `MarqueeControl.Appearance.CoordLabelBackgroundColor`（アルファ込み） |
 | 座標ラベルのフォントサイズ | `CoordLabelFontSize` | `MarqueeAppearance.CoordLabelFontSize`（外観の `MarqueeAppearance`） |
 
-- 設定は複合コントロールの設定値（`SelectionOverlayOptions.Marquee`。 寸法・対話パラメータ）と外観（`MarqueeAppearance`）経由で子コントロールへ分配される（選択矩形コントロールは同じ項目の個別プロパティを公開しない）。
+- 設定は複合コントロールの設定値（`AreaSelectorOptions.Marquee`。 寸法・対話パラメータ）と外観（`MarqueeAppearance`）経由で子コントロールへ分配される（選択矩形コントロールは同じ項目の個別プロパティを公開しない）。
 
 - 座標ラベルの外観（色・背景・フォント）は外観設定（キャプチャページ）の項目（§4.1）内に配置（不透明度は色のアルファに統合済み）。
 
@@ -304,8 +304,8 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 | 枠色 | `LoupeFrameColor` | `LoupeControl.Appearance.BorderColor` |
 | 枠の太さ | `LoupeFrameWidth` | `LoupeControl.Appearance.BorderThickness` |
 | 十字線色（不透明度含む） | `LoupeCrossColor` | `LoupeControl.Appearance.CrossColor`（アルファ込みの色） |
-| 選択矩形破線の色A（不透明度含む） | `LoupeSelectionRectColorA` | `SelectionOverlayOptions.SelectionRectColorA`（アルファ込み。 ルーペの Bitmap へ破線を描く `SelectionOverlayControl` が使用） |
-| 選択矩形破線の色B（不透明度含む） | `LoupeSelectionRectColorB` | `SelectionOverlayOptions.SelectionRectColorB`（アルファ込み。 同上） |
+| 選択矩形破線の色A（不透明度含む） | `LoupeSelectionRectColorA` | `AreaSelectorOptions.SelectionRectColorA`（アルファ込み。 ルーペの Bitmap へ破線を描く `CaptureSelectorControl` が使用） |
+| 選択矩形破線の色B（不透明度含む） | `LoupeSelectionRectColorB` | `AreaSelectorOptions.SelectionRectColorB`（アルファ込み。 同上） |
 | 座標ラベルのテキスト色 | `LoupeCoordLabelColor` | `LoupeControl.Appearance.CoordLabelColor` |
 | 座標ラベルの背景色（不透明度含む） | `LoupeCoordLabelBackgroundColor` | `LoupeControl.Appearance.CoordLabelBackgroundColor`（アルファ込みの色） |
 | 座標ラベルのフォントサイズ | `LoupeCoordLabelFontSize` | `LoupeControl.Appearance.CoordLabelFontSize` |
@@ -340,19 +340,19 @@ DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`�
 
 | 設定項目 | Settings プロパティ | 反映先コントロール / プロパティ |
 | --- | --- | --- |
-| 矩形操作を矩形内に表示 | `ShowSubLines` | `SelectionOverlayOptions.Labels.ShowOperationLabel`（**ホストが描く**。 文言の生成は `CaptureLabelTexts` が単一所有する） |
-| テキスト色 | `SubLineColor` | `SelectionOverlayOptions.Labels.OperationColor` |
-| 背景色（不透明度含む） | `SubLineBackgroundColor` | `SelectionOverlayOptions.Labels.OperationBackgroundColor`（アルファ込み） |
-| フォントサイズ | `SubLineFontSize` | `SelectionOverlayOptions.Labels.OperationFontSize` |
+| 矩形操作を矩形内に表示 | `ShowSubLines` | `AreaSelectorOptions.Labels.ShowOperationLabel`（**ホストが描く**。 文言の生成は `CaptureLabelTexts` が単一所有する） |
+| テキスト色 | `SubLineColor` | `AreaSelectorOptions.Labels.OperationColor` |
+| 背景色（不透明度含む） | `SubLineBackgroundColor` | `AreaSelectorOptions.Labels.OperationBackgroundColor`（アルファ込み） |
+| フォントサイズ | `SubLineFontSize` | `AreaSelectorOptions.Labels.OperationFontSize` |
 
 ### 10.3 3 行目: 情報ラベル
 
 | 設定項目 | Settings プロパティ | 反映先コントロール / プロパティ |
 | --- | --- | --- |
-| 選択中のウィンドウのタイトルを表示 | `InfoLabelVisible` | `SelectionOverlayOptions.Labels.ShowInfoLabel`（**ホストが描く**。 文言はモードから `CaptureLabelTexts` が決める） |
-| テキスト色 | `InfoLabelColor` | `SelectionOverlayOptions.Labels.InfoColor` |
-| 背景色（不透明度含む） | `InfoLabelBackgroundColor` | `SelectionOverlayOptions.Labels.InfoBackgroundColor`（アルファ込み） |
-| フォントサイズ | `InfoLabelFontSize` | `SelectionOverlayOptions.Labels.InfoFontSize` |
+| 選択中のウィンドウのタイトルを表示 | `InfoLabelVisible` | `AreaSelectorOptions.Labels.ShowInfoLabel`（**ホストが描く**。 文言はモードから `CaptureLabelTexts` が決める） |
+| テキスト色 | `InfoLabelColor` | `AreaSelectorOptions.Labels.InfoColor` |
+| 背景色（不透明度含む） | `InfoLabelBackgroundColor` | `AreaSelectorOptions.Labels.InfoBackgroundColor`（アルファ込み） |
+| フォントサイズ | `InfoLabelFontSize` | `AreaSelectorOptions.Labels.InfoFontSize` |
 
 ## 11. ホットキー設定
 

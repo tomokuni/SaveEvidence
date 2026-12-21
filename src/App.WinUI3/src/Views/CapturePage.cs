@@ -14,7 +14,7 @@ using EsUtil.SaveEvidence.App.WinUI3.Logging;
 using EsUtil.SaveEvidence.App.WinUI3.Services;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 using EsUtil.Ui.WinUI3.ZoomView;
 using EsUtil.Ui.WinUI3.TextRecognition;
@@ -760,7 +760,7 @@ internal static class CapturePage
     /// <summary>拡大率メニュー（% 表示のクリックで開く）を組み立てる。</summary>
     /// <param name="cropView">対象のプレビュー。</param>
     /// <returns>組み立てたメニュー。</returns>
-    private static MenuFlyout BuildZoomMenu(CropViewControl cropView)
+    private static MenuFlyout BuildZoomMenu(CaptureSelectorControl cropView)
     {
         var flyout = new MenuFlyout();
         // 選択肢と並びは App.Core（ZoomMenuLevels）が単一所有する（他の UI 版と同じ）
@@ -795,7 +795,7 @@ internal static class CapturePage
     private static FrameworkElement BuildPreview(
         AppServices services,
         MainWindow window,
-        out CropViewControl cropView,
+        out CaptureSelectorControl cropView,
         out CaptureSessionControl captureSession,
         out AnnotationEditorPanel annotation,
         out TextRecognitionControl textOverlay)
@@ -804,7 +804,7 @@ internal static class CapturePage
         var settings = services.Settings.Current;
 
         // out パラメーターはラムダ・ローカル関数の内部で参照できないため、ローカル変数へコピーして使う
-        var crop = new CropViewControl();
+        var crop = new CaptureSelectorControl();
         cropView = crop;
         crop.Logger = s_logger;
 
@@ -1401,7 +1401,7 @@ internal static class CapturePage
     /// <remarks>
     /// 画像が無い部分はこの色の単色になる。 色は <see cref="AppPalette"/>（App.Core）が単一所有する。
     /// </remarks>
-    private static void ApplyImageAreaBackground(CropViewControl crop)
+    private static void ApplyImageAreaBackground(CaptureSelectorControl crop)
     {
         // Fit は影も含めて収める（画像の周囲に影を描くため、その分だけ内側へ収めた大きさで計算する）
         crop.Appearance = crop.Appearance with
@@ -1421,7 +1421,7 @@ internal static class CapturePage
     /// <param name="pointerText">カーソル座標の表示。</param>
     /// <param name="zoomText">拡大率の表示。</param>
     private static void SubscribeViewModel(
-        MainViewModel viewModel, Settings settings, CropViewControl cropView,
+        MainViewModel viewModel, Settings settings, CaptureSelectorControl cropView,
         TextBlock savedFileNameText, TextBlock messageText,
         TextBlock imageSizeText, TextBlock pointerText, TextBlock zoomText)
     {
@@ -1500,7 +1500,7 @@ internal static class CapturePage
     /// （未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）。
     /// </remarks>
     private static void ToggleCropSession(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation, TextRecognitionControl textOverlay)
     {
         switch (captureSession.ResolveCropAction())
@@ -1545,7 +1545,7 @@ internal static class CapturePage
     /// 開始できなかった場合（他のセッションが実行中）は結果 null が即時返る。
     /// </remarks>
     private static async Task StartCropSessionAsync(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation, TextRecognitionControl textOverlay)
     {
         // 切り出し中は注釈と文字認識の重ね表示を隠し、ヒットテストから外す。
@@ -1809,7 +1809,7 @@ internal static class CapturePage
     /// <summary>プレビューのスケーリング（DIP → 物理ピクセル）を取得する。</summary>
     /// <param name="cropView">対象のプレビュー。</param>
     /// <returns>スケーリング。 取得できない場合（表示前）は 1.0。</returns>
-    private static double ReadRenderScaling(CropViewControl cropView)
+    private static double ReadRenderScaling(CaptureSelectorControl cropView)
     {
         var scale = cropView.XamlRoot?.RasterizationScale ?? 1.0;
         return scale > 0 ? scale : 1.0;

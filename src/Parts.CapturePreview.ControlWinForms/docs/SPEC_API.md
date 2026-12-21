@@ -1,15 +1,15 @@
 # Parts.CapturePreview.ControlWinForms API リファレンス
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
-`Parts.CapturePreview.ControlWinForms` は撮影スタックの UI 層を WinForms で提供します。 名前空間は `EsUtil.SaveEvidence.Parts.CapturePreview.WinForms` 配下（`ZoomView` / `Crop` / `SelectionOverlay` / `Session` / `Overlay`）です。
+`Parts.CapturePreview.ControlWinForms` は撮影スタックの UI 層を WinForms で提供します。 名前空間は `EsUtil.SaveEvidence.Parts.CapturePreview.WinForms` 配下（`ZoomView` / `Crop` / `AreaSelector` / `Session` / `Overlay`）です。
 
 ## 目次 <!-- omit from toc -->
 
 - [1. 名前空間と型](#1-名前空間と型)
 - [2. `ZoomViewControl`](#2-zoomviewcontrol)
-- [3. `CropViewControl`](#3-cropviewcontrol)
-- [4. `SelectionOverlayControl`](#4-selectionoverlaycontrol)
+- [3. `CaptureSelectorControl`](#3-captureselectorcontrol)
+- [4. `CaptureSelectorControl`](#4-captureselectorcontrol)
 - [5. `CaptureSessionControl`](#5-capturesessioncontrol)
 - [6. イベント引数](#6-イベント引数)
   - [6.1 `ZoomChangedEventArgs`](#61-zoomchangedeventargs)
@@ -19,7 +19,7 @@
   - [7.1 `ZoomGraphicsRenderer`（内部・描画層）](#71-zoomgraphicsrenderer内部描画層)
   - [7.2 `RectOverlayCanvas`（内部・オーバーレイ コントロール）](#72-rectoverlaycanvas内部オーバーレイ-コントロール)
   - [7.3 `RectOverlayGraphicsRenderer`（内部・描画層）](#73-rectoverlaygraphicsrenderer内部描画層)
-  - [7.4 `SelectionOverlayGraphicsRenderer`（内部・描画層）](#74-selectionoverlaygraphicsrenderer内部描画層)
+  - [7.4 `AreaSelectorGraphicsRenderer`（内部・描画層）](#74-areaselectorgraphicsrenderer内部描画層)
   - [7.5 `CaptureOverlay`（内部・撮影セッション）](#75-captureoverlay内部撮影セッション)
   - [7.6 `CaptureOverlayServices`（内部・サービスの束）](#76-captureoverlayservices内部サービスの束)
   - [7.7 `CropSession`（内部・切り出しセッション）](#77-cropsession内部切り出しセッション)
@@ -33,8 +33,8 @@
 | 名前空間 | 公開型 | 内部型 |
 | --- | --- | --- |
 | `EsUtil.Ui.WinForms.ZoomView`（EsUtil の `EsUtil.Ui.WinForms.ZoomView` プロジェクト） | `ZoomViewControl` / `ZoomChangedEventArgs` | `ZoomGraphicsRenderer`（EsUtil） |
-| `...WinForms.Crop` | `CropViewControl` | `RectOverlayCanvas` / `RectOverlayGraphicsRenderer` |
-| `...WinForms.SelectionOverlay` | `SelectionOverlayControl` / `LoupePositionEventArgs` / `SelectionConfirmedEventArgs` | `SelectionOverlayGraphicsRenderer` |
+| `...WinForms.Crop` | `CaptureSelectorControl` | `RectOverlayCanvas` / `RectOverlayGraphicsRenderer` |
+| `...WinForms.AreaSelector` | `CaptureSelectorControl` / `LoupePositionEventArgs` / `SelectionConfirmedEventArgs` | `AreaSelectorGraphicsRenderer` |
 | `...WinForms.Session` | `CaptureSessionControl` | `CaptureOverlay` / `CaptureOverlayServices` / `CropSession` |
 | `...WinForms.Overlay` | — | `OverlayHitTest` |
 
@@ -76,11 +76,11 @@
 | 左ボタン押下 + ドラッグ | パン（スクロールバーのサム・トラックのドラッグを優先する。 ポインタはキャプチャされる） |
 | Ctrl + ホイール | ポインタ位置を中心としたズーム |
 | ホイール | パン（Shift 併用で横方向） |
-| 矢印キー | （ズーム ビューは扱わない。 選択矩形の微調整は `SelectionOverlayControl` が担う） |
+| 矢印キー | （ズーム ビューは扱わない。 選択矩形の微調整は `CaptureSelectorControl` が担う） |
 
 WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コアの契約（1 ノッチ = 1.0）へ換算します。 横方向の回転は `MouseEventArgs` から取得できないため常に 0 として扱います。
 
-## 3. `CropViewControl`
+## 3. `CaptureSelectorControl`
 
 画像表示（拡大・パン・Fit）と外部提供矩形のオーバーレイを統合した複合コントロール（`UserControl` 派生）です。
 
@@ -96,10 +96,10 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | `ZoomView`（`ZoomViewControl`） | 内包するズーム ビューポート |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（内包するズームビューへ伝搬する） |
 | `ZoomPercent` / `CanZoomIn` / `CanZoomOut` | ズーム率と可否（内包するズームビューへ委譲する） |
-| `SelectionMode`（`SelectionOverlayMode`） | 領域選択オーバーレイの動作モード。 既定は `Crop` |
-| `SelectionOverlayOptions`（`SelectionOverlayOptions`） | 領域選択の設定（単一値。 既定は `SelectionOverlayOptions.Default`） |
+| `SelectionMode`（`CaptureSelectorMode`） | 領域選択オーバーレイの動作モード。 既定は `Crop` |
+| `AreaSelectorOptions`（`AreaSelectorOptions`） | 領域選択の設定（単一値。 既定は `AreaSelectorOptions.Default`） |
 | `ClientToSourceScaling` / `LoupeClientToPixelScaling`（`double`） | 環境値（ビューポート DIP → 対象座標の倍率 / ルーペの描画倍率） |
-| `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` | 領域選択の選択矩形と ルーペの外観 |
+| `MarqueeAppearance` / `LoupeAppearance` | 領域選択の選択矩形と ルーペの外観 |
 | `HasSelection`（`bool`） / `SelectionSourceRect`（`EsRect`） | 選択の有無と選択矩形（対象座標） |
 | `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | ラベルの文言プロバイダ（文言はホストが与える） |
 | `ZoomChanged` / `ViewportChanged` | 内包するズームビューから中継するイベント |
@@ -123,14 +123,14 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 
 重ね合わせの順序（奥 → 手前）は 画像 → 領域選択オーバーレイ → 外部提供矩形 → 強調 です。 領域選択オーバーレイと強調オーバーレイは**入力を受け取りません**（下のズームビューが入力を受け取ります）。 WinForms では「無効なコントロールは入力が下のコントロールへ通る」性質で表します。
 
-## 4. `SelectionOverlayControl`
+## 4. `CaptureSelectorControl`
 
 領域選択の複合コントロール（`Control` 派生。 選択矩形 + 暗転マスク + ルーペ）です。 内包コントロールの生成・配置・配線・状態同期を本クラスへ集約します。
 
 | メンバー | 説明 |
 | --- | --- |
-| `Options`（`SelectionOverlayOptions`） | 設定（選択矩形・暗転マスク・ルーペ・選択矩形破線）。 同じ値の再設定では更新しない |
-| `Mode`（`SelectionOverlayMode`） | 動作モード。 既定は `AreaSelect`。 Crop / AreaSelect は選択矩形とルーペを有効化し、ScreenSelect / WindowSelect はハイライトのみになる |
+| `Options`（`AreaSelectorOptions`） | 設定（選択矩形・暗転マスク・ルーペ・選択矩形破線）。 同じ値の再設定では更新しない |
+| `Mode`（`CaptureSelectorMode`） | 動作モード。 既定は `AreaSelect`。 Crop / AreaSelect は選択矩形とルーペを有効化し、ScreenSelect / WindowSelect はハイライトのみになる |
 | `HasSelection`（`bool`） / `SelectionSourceRect`（`EsRect`） | 選択の有無と選択矩形（対象座標） |
 | `HighlightSourceRect`（`EsRect?`） | ハイライト矩形（対象座標）。 null が「ハイライトしない」を意味し、選択矩形より優先される |
 | `ShowOuterMask`（`bool`） | 暗転マスクを描くかどうか（外観の暗転色が見えるか。 読み取り専用の値） |
@@ -171,7 +171,7 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | メソッド | 説明 |
 | --- | --- |
 | `StartCaptureAsync(this CaptureType type, Form owner)` → `Task<CaptureResult?>` | 撮影を開始する。 キャンセル・取得失敗・退化した選択の場合は null。 実行中の要求は無視する |
-| `StartCropAsync(this CropViewControl cropView, Form hostWindow)` → `Task<EsRectInt?>` | 切り出しを開始する。 確定時は元画像上の範囲、キャンセル時は 0x0 の空矩形、開始できなかった場合は null |
+| `StartCropAsync(this CaptureSelectorControl cropView, Form hostWindow)` → `Task<EsRectInt?>` | 切り出しを開始する。 確定時は元画像上の範囲、キャンセル時は 0x0 の空矩形、開始できなかった場合は null |
 | `ResolveCropAction()` → `CropSessionAction` | 切り出し操作（開始・確定・キャンセル）のうち、いま行うべき操作を返す（キーとボタンで同じ規則を使う） |
 | `Cancel()` | 進行中の操作をキャンセルする（切り出しは 0x0 の空結果で完了する） |
 | `Confirm()` | 進行中の切り出しを現在の選択矩形で確定する（Enter キー相当） |
@@ -227,7 +227,7 @@ WinForms の `MouseEventArgs.Delta` は 1 ノッチ = 120 であるため、コ�
 | --- | --- |
 | `Render(this Graphics graphics, OverlayRectFrame frame)` | コアが確定した描画入力を GDI+ へ描画する（実線は前景色の枠、破線は背景色の実線 → 前景色の破線の 2 回描画） |
 
-### 7.4 `SelectionOverlayGraphicsRenderer`（内部・描画層）
+### 7.4 `AreaSelectorGraphicsRenderer`（内部・描画層）
 
 | メソッド | 説明 |
 | --- | --- |
@@ -286,8 +286,8 @@ cropView.ZoomChanged += (_, e) =>
 | --- | --- |
 | 描画の補間 | 画像の拡大・縮小は最近傍である（`EsUtil.Ui.WinForms.Interop` の描画層が定める） |
 | 横ホイール | WinForms の `MouseEventArgs` から横方向の回転量を取得できないため、常に縦方向として扱う |
-| 座標変換の精度 | `CropViewControl.TranslatePositionFrom` は整数の座標（`Point`）を経由するため、小数部が丸められる |
-| ルーペの配置 | `SelectionOverlayControl` はレイアウト時にルーペの位置とサイズを再解決する（親のサイズ変更に追従する）。 移動時は**移動前の領域を内包する `MarqueeControl` で無効化**して描き直す（本コントロールは背景を描かず、全面を覆う子が画像を透かして描くため、自分の無効化では残像が残る） |
+| 座標変換の精度 | `CaptureSelectorControl.TranslatePositionFrom` は整数の座標（`Point`）を経由するため、小数部が丸められる |
+| ルーペの配置 | `CaptureSelectorControl` はレイアウト時にルーペの位置とサイズを再解決する（親のサイズ変更に追従する）。 移動時は**移動前の領域を内包する `MarqueeControl` で無効化**して描き直す（本コントロールは背景を描かず、全面を覆う子が画像を透かして描くため、自分の無効化では残像が残る） |
 | 撮影の対象範囲 | 全モニター（仮想スクリーン）である（1 モニターに限定しない） |
 | モーダル表示 | 撮影オーバーレイはモーダル ダイアログではない（入れ子ループを作らないため、ホストは操作を無効化して排他を保つ） |
 
@@ -298,6 +298,6 @@ cropView.ZoomChanged += (_, e) =>
 | 対象フレームワーク | `net11.0-windows10.0.17763.0`（`UseWindowsForms` を有効にする） |
 | プラットフォーム | Windows のみ（Win32 の画面キャプチャ・要素検出・ウィンドウ操作を使う） |
 | UI スレッド | `StartCaptureAsync` / `StartCropAsync` は UI スレッドから呼び出す（コントロールの生成と描画を伴う） |
-| 切り出しの対象画像 | `CropViewControl.Source` が単一所有する。 画像を別引数で渡さない（二重に所有しない） |
+| 切り出しの対象画像 | `CaptureSelectorControl.Source` が単一所有する。 画像を別引数で渡さない（二重に所有しない） |
 | 座標系 | 切り出しと選択の対象は**元画像ピクセル**。 撮影の対象は**画面物理ピクセル**（仮想スクリーンの原点は負値になりうる） |
-| 画像の所有権 | `CropViewControl.Source` に設定した画像はホストが所有する（コントロールは破棄しない） |
+| 画像の所有権 | `CaptureSelectorControl.Source` に設定した画像はホストが所有する（コントロールは破棄しない） |

@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlWinForms
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 撮影スタック（`Parts.CapturePreview.Core`）を **WinForms / GDI+** で使うためのコントロール層です。 `Parts.CapturePreview.ControlMewUI` の WinForms 版であり、`Parts.CapturePreview.ControlAvaloniaUI` / `Parts.CapturePreview.ControlMewUI` と同じ UI 非依存コアを使います。
 
@@ -13,8 +13,8 @@
 | 機能 | 内容 |
 | --- | --- |
 | ズーム・パン・Fit | 画像ビューポート（`ZoomViewControl`）。 段階ズーム・ホイール操作・スクロールバーをオーバーレイ描画する |
-| 切り出しビュー | 画像表示 + 外部提供矩形オーバーレイ + 強調表示の統合（`CropViewControl`） |
-| 領域選択 | 暗転マスク + 選択矩形 + ルーペ（`SelectionOverlayControl`）。 `EsUtil.Ui.WinForms.Marquee` と `EsUtil.Ui.WinForms.Loupe` を内包する |
+| 切り出しビュー | 画像表示 + 外部提供矩形オーバーレイ + 強調表示の統合（`CaptureSelectorControl`） |
+| 領域選択 | 暗転マスク + 選択矩形 + ルーペ（`CaptureSelectorControl`）。 `EsUtil.Ui.WinForms.Marquee` と `EsUtil.Ui.WinForms.Loupe` を内包する |
 | 撮影セッション | 画面全体を覆う選択オーバーレイから切り出した画像を返す（`CaptureSessionControl`）。 キャプチャ除外が効いている環境ではオーナーを退避しない（オーバーレイが画面全体を覆うため見た目は変わらない。 退避すると再合成で一瞬明るい画面が見える）。 透明度の切り替えは使わず、下地色（撮影画像の平均色へ暗転色を重ねた色）を最初から最終の見た目に合わせる（透明度を切り替えると、未描画の面が一瞬白く合成される）。 **ハイライト（スクリーン選択 / ウィンドウ選択）と座標変換の倍率は、フォームを表示する前に確定する**（`Shown` まで待つと、全面がマスクされた 1 フレームが見える。 倍率が既定値のままだと 125% の環境でマスクの穴が実際の位置とずれる） |
 | 切り出しセッション | 表示中の画像を対象にした切り出し（確定・キャンセル・非アクティブ化でキャンセル） |
 
@@ -31,11 +31,11 @@ Parts.CapturePreview.ControlWinForms/
   src/
     Crop/
     Overlay/
-    SelectionOverlay/
+    AreaSelector/
     Session/
   tests/
     Crop/
-    SelectionOverlay/
+    AreaSelector/
     Session/
 ```
 
@@ -44,11 +44,11 @@ Parts.CapturePreview.ControlWinForms/
 アプリ側で 2 つのオブジェクトを用意します。 撮影と切り出しは同時に 1 つだけ実行できます（排他はコアが単一所有します）。
 
 ```csharp
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
 
 // 1. 切り出しビュー（画像表示 + 領域選択）を画面へ置く
-var cropView = new CropViewControl
+var cropView = new CaptureSelectorControl
 {
     Dock = DockStyle.Fill,
     Source = currentImage,          // 切り出しの対象は「表示中の画像」である

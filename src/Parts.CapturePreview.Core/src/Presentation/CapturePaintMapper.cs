@@ -11,8 +11,8 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 /// 単一所有する。 本写像は製品の設定型（<see cref="CaptureSettings"/>）と提示層の外観型の両方を必要とするため、<br/>
 /// 両者を参照できる本プロジェクト（撮影スタックの UI 非依存層）が担う（UI ごとに書くと写像漏れが片方だけに生じる）。<br/>
 /// <br/>
-/// <b>寸法・表示可否は写像しない</b>: それらはコアの設定値（<c>SelectionOverlayOptions</c>）が持ち、<br/>
-/// <c>SelectionOverlayOptionsMapper</c>（本プロジェクト）が単一所有する（本クラスは色だけを扱う）。
+/// <b>寸法・表示可否は写像しない</b>: それらはコアの設定値（<c>AreaSelectorOptions</c>）が持ち、<br/>
+/// <c>AreaSelectorOptionsMapper</c>（本プロジェクト）が単一所有する（本クラスは色だけを扱う）。
 /// </remarks>
 internal static class CapturePaintMapper
 {

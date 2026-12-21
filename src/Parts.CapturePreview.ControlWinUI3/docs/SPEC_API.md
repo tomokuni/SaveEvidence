@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlWinUI3 API リファレンス
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 画面キャプチャの撮影スタックを WinUI 3 で提供する公開 API の仕様です。
 本プロジェクトの公開 API は `Session.CaptureSessionControl`（Facade）と、それが操作するコントロールです。
@@ -9,9 +9,9 @@
 
 - [1. 名前空間と型](#1-名前空間と型)
 - [2. Session.CaptureSessionControl](#2-sessioncapturesessioncontrol)
-- [3. Crop.CropViewControl](#3-cropcropviewcontrol)
+- [3. CaptureSelectorControl](#3-captureselectorcontrol)
 - [4. ZoomView.ZoomViewControl](#4-zoomviewzoomviewcontrol)
-- [5. SelectionOverlay.SelectionOverlayControl](#5-selectionoverlayselectionoverlaycontrol)
+- [5. AreaSelectorControl](#5-areaselectorcontrol)
 - [6. イベント引数](#6-イベント引数)
 - [7. 内部の型（単体テストだけが参照する）](#7-内部の型単体テストだけが参照する)
 - [8. 使用例](#8-使用例)
@@ -22,26 +22,26 @@
 | 名前空間 | 型 | 公開範囲 |
 | --- | --- | --- |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CaptureSessionControl` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `CropViewControl` | 公開 |
+| `EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3` | `CaptureSelectorControl` | 公開 |
 | `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomViewControl` | 公開 |
 | `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomChangedEventArgs` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionOverlayControl` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionConfirmedEventArgs` | 公開 |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `LoupePositionEventArgs` | 公開 |
+| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.AreaSelector` | `CaptureSelectorControl` | 公開 |
+| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.AreaSelector` | `SelectionConfirmedEventArgs` | 公開 |
+| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.AreaSelector` | `LoupePositionEventArgs` | 公開 |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CaptureOverlay`（内部・撮影セッション） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CropSession`（内部・切り出しのライフサイクル） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CaptureOverlayServices`（内部・サービスの束） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `CaptureOverlayRoot`（内部・ルート要素） | 単体テストのみ |
 | `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session` | `MonitorDpi`（内部・モニターの DPI 照会） | 単体テストのみ |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `RectOverlayCanvas`（内部・矩形オーバーレイ） | 単体テストのみ |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop` | `CropSkiaRenderer`（内部・描画） | 単体テストのみ |
+| `EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3` | `RectOverlayCanvas`（内部・矩形オーバーレイ） | 単体テストのみ |
+| `EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3` | `CropSkiaRenderer`（内部・描画） | 単体テストのみ |
 | `EsUtil.Ui.WinUI3.ZoomView`（EsUtil） | `ZoomScrollBarShapes`（内部・描画） | 単体テストのみ |
-| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.SelectionOverlay` | `SelectionOverlaySkiaRenderer`（内部・描画） | 単体テストのみ |
+| `EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.AreaSelector` | `AreaSelectorSkiaRenderer`（内部・描画） | 単体テストのみ |
 
 前提条件（座標系・単位）:
 
 - **対象座標**は元画像のピクセル座標（画像の左上が原点）です。
-- **ビューポート座標**はコントロールのローカル DIP です。 対象座標との変換は `CropViewControl.ClientToSource` / `CropViewControl.SourceToClient` の対で行います。
+- **ビューポート座標**はコントロールのローカル DIP です。 対象座標との変換は `CaptureSelectorControl.ClientToSource` / `CaptureSelectorControl.SourceToClient` の対で行います。
 - **画面物理座標**は仮想スクリーン座標です（撮影の確定はこの座標で行います）。
 
 ## 2. Session.CaptureSessionControl
@@ -55,7 +55,7 @@
 | `CaptureSettings AppearanceSettings { get; set; }` | 現在の設定。 設定時は null メンバーのみ現在値を維持する（部分更新）。 実行中の切り出しへは即時反映する |
 | `string? LogPrefix { get; set; }` | ログの接頭辞（null または空白は既定値へ戻す） |
 | `Task<CaptureResult?> StartCaptureAsync(CaptureType type, Window owner)` | 撮影を開始し、確定またはキャンセルまで待つ（画像と領域を返す。 キャンセル・取得失敗は null） |
-| `Task<EsRectInt?> StartCropAsync(CropViewControl cropView, Window hostWindow)` | 切り出しを開始する（確定は元画像上の範囲、キャンセルは 0x0、開始できなければ null） |
+| `Task<EsRectInt?> StartCropAsync(CaptureSelectorControl cropView, Window hostWindow)` | 切り出しを開始する（確定は元画像上の範囲、キャンセルは 0x0、開始できなければ null） |
 | `bool IsCropping { get; }` | 切り出しが進行中かどうか |
 | `CropSessionAction ResolveCropAction()` | 切り出し操作（開始・確定・キャンセル）のうち、いま行うべき操作を返す |
 | `void Cancel()` | 進行中の操作を取り消す（切り出しは 0x0 で完了し、撮影はオーバーレイを閉じる） |
@@ -67,9 +67,9 @@
 
 - **`StartCaptureAsync` / `StartCropAsync` は UI スレッドから呼ぶ**（描画とウィンドウ操作を行うため）。
 - 実行中に同じ操作を呼び直した場合は開始しない（切り出しは結果 null の完了済みタスク、撮影は null を返す）。
-- `CropViewControl` が画像を表示していない場合、`StartCropAsync` は開始できない（結果 null）。
+- `CaptureSelectorControl` が画像を表示していない場合、`StartCropAsync` は開始できない（結果 null）。
 
-## 3. Crop.CropViewControl
+## 3. CaptureSelectorControl
 
 画像表示（拡大・パン・Fit）とオーバーレイを統合した複合コントロールです（`Grid` 派生）。
 
@@ -96,12 +96,12 @@
 | `void PanByWheel(EsVector delta, bool shift)` | ホイールの回転量でパンする（1 ノッチ = 1.0） |
 | `void ZoomByWheel(bool zoomIn, EsPoint? viewportPosition = null)` | ホイールのズームを適用する（中心はビューポート座標） |
 | `EsPoint TranslatePositionFrom(UIElement element, EsPoint position)` | 他の要素のローカル座標を本コントロールのローカル座標へ変換する |
-| `SelectionOverlayMode SelectionMode { get; set; }` | 領域選択の動作モード（既定は切り出し） |
-| `SelectionOverlayOptions SelectionOverlayOptions { get; set; }` | 領域選択の設定（単一値） |
+| `CaptureSelectorMode SelectionMode { get; set; }` | 領域選択の動作モード（既定は切り出し） |
+| `AreaSelectorOptions AreaSelectorOptions { get; set; }` | 領域選択の設定（単一値） |
 | `double ClientToSourceScaling { get; set; }` | ビューポート DIP → 対象座標の倍率（座標変換ポートが未設定の場合に使う） |
 | `double LoupeClientToPixelScaling { get; set; }` | ルーペ画像の描画倍率 |
-| `MarqueeAppearance SelectionOverlayMarqueeAppearance { get; set; }` | 領域選択の選択矩形の外観 |
-| `LoupeAppearance SelectionOverlayLoupeAppearance { get; set; }` | 領域選択のルーペの外観 |
+| `MarqueeAppearance MarqueeAppearance { get; set; }` | 領域選択の選択矩形の外観 |
+| `LoupeAppearance LoupeAppearance { get; set; }` | 領域選択のルーペの外観 |
 | `bool HasSelection { get; }` / `EsRect SelectionSourceRect { get; }` | 選択矩形の有無と値（対象座標） |
 | `void SetSelection(EsRect rect)` / `void ClearSelection()` | 選択矩形の設定と消去 |
 | `void SetSelectionOverlayVisible(bool visible)` | 領域選択オーバーレイの表示と入力の可否（非表示へ戻すときは選択を破棄する） |
@@ -142,14 +142,14 @@
 入力（既定の結線）: 左ボタンのドラッグでパン（スクロールバーの上ではスクロールバーのドラッグ）、
 `Ctrl` + ホイールでズーム、`Shift` + ホイールで横パンです。
 
-## 5. SelectionOverlay.SelectionOverlayControl
+## 5. AreaSelectorControl
 
 領域選択の複合コントロールです（`Panel` 派生）。
 
 | メンバー | 説明 |
 | --- | --- |
-| `SelectionOverlayOptions Options { get; set; }` | 設定（選択矩形・暗転マスク・ルーペ・破線の外観。 単一値） |
-| `SelectionOverlayMode Mode { get; set; }` | 動作モード（切り出し / 領域選択 / スクリーン選択 / ウィンドウ選択） |
+| `AreaSelectorOptions Options { get; set; }` | 設定（選択矩形・暗転マスク・ルーペ・破線の外観。 単一値） |
+| `CaptureSelectorMode Mode { get; set; }` | 動作モード（切り出し / 領域選択 / スクリーン選択 / ウィンドウ選択） |
 | `bool HasSelection { get; }` / `EsRect SelectionSourceRect { get; }` | 選択矩形の有無と値（対象座標） |
 | `EsRect? HighlightSourceRect { get; set; }` | ハイライト矩形（対象座標）。 null は「ハイライトしない」 |
 | `bool ShowOuterMask { get; }` | 暗転マスクを描くかどうか（外観の暗転色が見えるか。 読み取り専用の値） |
@@ -187,7 +187,7 @@
 | 型 | 役割 |
 | --- | --- |
 | `CropSkiaRenderer` | オーバーレイ矩形の描画入力（配置・太さ・破線・色）を Skia のキャンバスへ写す |
-| `SelectionOverlaySkiaRenderer` | 選択矩形の破線オーバーレイを Skia のキャンバスへ写す |
+| `AreaSelectorSkiaRenderer` | 選択矩形の破線オーバーレイを Skia のキャンバスへ写す |
 | `ZoomScrollBarShapes` | スクロールバーの描画リストを組み立てる |
 | `RectOverlayCanvas` | 外部提供矩形をビューポート座標へ変換して重ねる（入力は下へ通す） |
 | `CaptureOverlay` | 撮影の 1 セッション（ウィンドウの表示・入力の受付・切り出し） |
@@ -200,7 +200,7 @@
 
 ```csharp
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
 using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 
 // 撮影スタックを生成し、撮影してプレビューへ反映する

@@ -13,7 +13,7 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.Feature.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -115,9 +115,9 @@ public class CaptureOverlayWindowTests
     [Fact]
     internal void コンストラクタ_モード別に複合コントロールのモードが設定される()
     {
-        Assert.Equal(SelectionOverlayMode.AreaSelect, CreateWindow(CaptureType.AreaSelect).SelectionOverlay.Mode);
-        Assert.Equal(SelectionOverlayMode.ScreenSelect, CreateWindow(CaptureType.ScreenSelect).SelectionOverlay.Mode);
-        Assert.Equal(SelectionOverlayMode.WindowSelect, CreateWindow(CaptureType.WindowSelect).SelectionOverlay.Mode);
+        Assert.Equal(CaptureSelectorMode.AreaSelect, CreateWindow(CaptureType.AreaSelect).Selector.Mode);
+        Assert.Equal(CaptureSelectorMode.ScreenSelect, CreateWindow(CaptureType.ScreenSelect).Selector.Mode);
+        Assert.Equal(CaptureSelectorMode.WindowSelect, CreateWindow(CaptureType.WindowSelect).Selector.Mode);
     }
 
     [Fact]
@@ -126,15 +126,15 @@ public class CaptureOverlayWindowTests
         var window = CreateWindow(CaptureType.AreaSelect);
 
         // 選択なし（HasSelection / HasHighlight とも false）でも暗転が描画される（全面暗転は描画計画が決める）
-        Assert.True(window.SelectionOverlay.ShowOuterMask);
+        Assert.True(window.Selector.ShowOuterMask);
     }
 
     [Fact]
     internal void コンストラクタ_ScreenSelectとWindowSelectでも設定した暗転色を反映する()
     {
         // ハイライトのみのモードでも、注目矩形の外側の暗転に設定した色を使う（可否は外観が単一所有する）
-        Assert.True(CreateWindow(CaptureType.ScreenSelect).SelectionOverlay.ShowOuterMask);
-        Assert.True(CreateWindow(CaptureType.WindowSelect).SelectionOverlay.ShowOuterMask);
+        Assert.True(CreateWindow(CaptureType.ScreenSelect).Selector.ShowOuterMask);
+        Assert.True(CreateWindow(CaptureType.WindowSelect).Selector.ShowOuterMask);
     }
 
     [Fact]
@@ -371,8 +371,8 @@ public class CaptureOverlayWindowTests
 
         // 矩形を設定してから確定要求（Enter キー相当）を発行する
         // → SetSelection → ConfirmRequested → CaptureOverlayWindow.OnAreaConfirmRequested → CompleteSelection
-        window.SelectionOverlay.SetSelection(new Rect(2, 2, 3, 3));
-        window.SelectionOverlay.RequestConfirm();
+        window.Selector.SetSelection(new Rect(2, 2, 3, 3));
+        window.Selector.RequestConfirm();
 
         // 切り出しはバックグラウンド（Task.Run + Dispatcher.Post）で実行されるため、完了をポーリングで待つ
         await WaitForCompletionAsync(() => capturedBounds is not null);
@@ -399,7 +399,7 @@ public class CaptureOverlayWindowTests
 
         // キャンセル要求（Esc キー相当）を発行する
         // → MarqueeCore.RequestCancel → CancelRequested → CaptureOverlayWindow.OnAreaCancelRequested → CompleteCancelled
-        window.SelectionOverlay.RequestCancel();
+        window.Selector.RequestCancel();
 
         // キャンセルされた（null 結果）
         Assert.Null(captured);
@@ -498,7 +498,7 @@ public class CaptureOverlayWindowTests
         // 未検出（MockElementFinder は常に default）→ ハイライト無効
         InvokeApplyHighlight(window, new EsPointInt(100, 100));
 
-        Assert.Null(window.SelectionOverlay.HighlightSourceRect);
+        Assert.Null(window.Selector.HighlightSourceRect);
     }
 
     [Fact]
@@ -517,8 +517,8 @@ public class CaptureOverlayWindowTests
         // 検出（画面物理 (200,100)-(2120,1180)）→ 画像ローカルへ変換して反映
         InvokeApplyHighlight(window, new EsPointInt(500, 500));
 
-        Assert.NotNull(window.SelectionOverlay.HighlightSourceRect);
-        Assert.Equal(new Rect(200, 100, 1920, 1080), window.SelectionOverlay.HighlightSourceRect);
+        Assert.NotNull(window.Selector.HighlightSourceRect);
+        Assert.Equal(new EsRect(200, 100, 1920, 1080), window.Selector.HighlightSourceRect);
     }
 
     [Fact]
@@ -546,9 +546,9 @@ public class CaptureOverlayWindowTests
 
         InvokeApplyHighlight(window, new EsPointInt(500, 500));
 
-        Assert.NotNull(window.SelectionOverlay.HighlightSourceRect);
+        Assert.NotNull(window.Selector.HighlightSourceRect);
         // 画像の原点 (0,-1200) を引くため、y は 0 ではなく 1200 になる
-        Assert.Equal(new Rect(0, 1200, 3840, 2160), window.SelectionOverlay.HighlightSourceRect);
+        Assert.Equal(new EsRect(0, 1200, 3840, 2160), window.Selector.HighlightSourceRect);
     }
 
     [Fact]
@@ -568,7 +568,7 @@ public class CaptureOverlayWindowTests
         // サイズラベルの物理換算は対象（画面物理 − Position）と往復一致するよう _scaling を維持する
         InvokeApplyHighlight(window, new EsPointInt(500, 500));
 
-        Assert.Equal(2.0, window.SelectionOverlay.DisplayScaleScaling);
+        Assert.Equal(2.0, window.Selector.DisplayScaleScaling);
         window.Close();
     }
 
@@ -581,7 +581,7 @@ public class CaptureOverlayWindowTests
         InvokeApplyHighlight(window, new EsPointInt(100, 100));
 
         // 未検出時も _scaling（2.0）のまま維持される
-        Assert.Equal(2.0, window.SelectionOverlay.DisplayScaleScaling);
+        Assert.Equal(2.0, window.Selector.DisplayScaleScaling);
         window.Close();
     }
 
@@ -601,9 +601,9 @@ public class CaptureOverlayWindowTests
         // 検出（画面物理 (300,200)-(1100,800)）→ 画像ローカルへ変換して反映
         InvokeApplyHighlight(window, new EsPointInt(500, 500));
 
-        Assert.NotNull(window.SelectionOverlay.HighlightSourceRect);
-        Assert.Equal(new Rect(300, 200, 800, 600), window.SelectionOverlay.HighlightSourceRect);
-        Assert.Equal("Sample Window", window.SelectionOverlay.InfoTextProvider?.Invoke());
+        Assert.NotNull(window.Selector.HighlightSourceRect);
+        Assert.Equal(new EsRect(300, 200, 800, 600), window.Selector.HighlightSourceRect);
+        Assert.Equal("Sample Window", window.Selector.InfoTextProvider?.Invoke());
     }
 
     [Fact]
@@ -621,7 +621,7 @@ public class CaptureOverlayWindowTests
         // ウィンドウのハイライトでもサイズラベル換算は _scaling を維持する（ScreenSelect と同一）
         InvokeApplyHighlight(window, new EsPointInt(500, 500));
 
-        Assert.Equal(2.0, window.SelectionOverlay.DisplayScaleScaling);
+        Assert.Equal(2.0, window.Selector.DisplayScaleScaling);
         window.Close();
     }
 
@@ -717,7 +717,7 @@ public class CaptureOverlayWindowTests
             new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other), KeyModifiers.None);
         InvokeOnClickMoved(window, e);
 
-        Assert.NotNull(window.SelectionOverlay.HighlightSourceRect);
+        Assert.NotNull(window.Selector.HighlightSourceRect);
         window.Close();
     }
 
@@ -839,8 +839,8 @@ public class CaptureOverlayWindowTests
         // 未検出 → ハイライト無効・タイトル空
         InvokeApplyHighlight(window, new EsPointInt(100, 100));
 
-        Assert.Null(window.SelectionOverlay.HighlightSourceRect);
-        Assert.Equal("", window.SelectionOverlay.InfoTextProvider?.Invoke());
+        Assert.Null(window.Selector.HighlightSourceRect);
+        Assert.Equal("", window.Selector.InfoTextProvider?.Invoke());
     }
 
     // ====================================================================

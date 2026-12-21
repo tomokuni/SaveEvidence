@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlWinUI3 システム仕様書
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinUI3.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 ## 目次 <!-- omit from toc -->
 
@@ -73,9 +73,9 @@ flowchart LR
         VIEW["Drawing.CompositionImageView"]
     end
     subgraph Crop["切り出しの複合コントロール"]
-        CROPV["Crop.CropViewControl"]
+        CROPV["CaptureSelectorControl"]
         ZOOM["ZoomView.ZoomViewControl"]
-        SELECT["SelectionOverlay.SelectionOverlayControl"]
+        SELECT["AreaSelectorControl"]
         RECTS["Crop.RectOverlayCanvas"]
     end
     SESSION --> OVERLAY
@@ -94,10 +94,10 @@ flowchart LR
 | `Session.CaptureOverlay` | 撮影の 1 セッション（オーナーの退避・仮想スクリーンの取得・オーバーレイの表示・確定） |
 | `Session.CaptureOverlayRoot` | オーバーレイのルート要素（下地色と十字カーソルを持つ） |
 | `Session.CropSession` | 切り出しのライフサイクル（確定・キャンセル・ホストの非アクティブ化） |
-| `Crop.CropViewControl` | 画像ビューポート・矩形オーバーレイ・領域選択・強調を重ねた複合コントロール |
+| `CaptureSelectorControl` | 画像ビューポート・矩形オーバーレイ・領域選択・強調を重ねた複合コントロール |
 | `Crop.RectOverlayCanvas` | 外部提供矩形の重ね描き（入力は下のレイヤへ通す） |
 | `ZoomView.ZoomViewControl` | ズーム・パン・Fit の画像ビューポート（スクロールバーを自前で描く） |
-| `SelectionOverlay.SelectionOverlayControl` | 選択矩形・暗転マスク・ルーペの組み立てと配線 |
+| `AreaSelectorControl` | 選択矩形・暗転マスク・ルーペの組み立てと配線 |
 
 ## 5. 依存関係
 
@@ -133,17 +133,17 @@ classDiagram
     class CaptureSessionControl {
         +CaptureSettings AppearanceSettings
         +StartCaptureAsync(CaptureType, Window) Task
-        +StartCropAsync(CropViewControl, Window) Task
+        +StartCropAsync(CaptureSelectorControl, Window) Task
         +IsCropping bool
         +ResolveCropAction() CropSessionAction
         +Cancel()
         +Confirm()
         +NotifyViewportChanged()
     }
-    class CropViewControl {
+    class CaptureSelectorControl {
         +Source EsReadOnlyBitmap
         +ZoomViewControl ZoomView
-        +SelectionOverlayMode SelectionMode
+        +CaptureSelectorMode SelectionMode
         +SetSelectionOverlayVisible(bool)
         +ClientToSource(EsPoint) EsPoint
         +SourceToClient(EsPoint) EsPoint
@@ -154,17 +154,17 @@ classDiagram
         +ImageRectViewport() EsRect
         +ClientToDisplayedSource(EsPoint) EsPoint
     }
-    class SelectionOverlayControl {
-        +SelectionOverlayOptions Options
-        +SelectionOverlayMode Mode
+    class CaptureSelectorControl {
+        +AreaSelectorOptions Options
+        +CaptureSelectorMode Mode
         +SetCoordTransform(ICoordTransform)
         +HasSelection bool
     }
     CaptureSessionControl --> CaptureOverlay
     CaptureSessionControl --> CropSession
-    CropSession --> CropViewControl
-    CropViewControl --> ZoomViewControl
-    CropViewControl --> SelectionOverlayControl
+    CropSession --> CaptureSelectorControl
+    CaptureSelectorControl --> ZoomViewControl
+    CaptureSelectorControl --> CaptureSelectorControl
 ```
 
 ## 8. シーケンス図
@@ -199,7 +199,7 @@ sequenceDiagram
     participant A as アプリ
     participant F as CaptureSessionControl
     participant S as CropSession
-    participant V as CropViewControl
+    participant V as CaptureSelectorControl
 
     A->>F: 切り出しを開始（ビュー・ウィンドウ）
     F->>F: 表示中の画像を確認し、排他を受け付ける

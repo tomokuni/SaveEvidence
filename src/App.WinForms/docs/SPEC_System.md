@@ -343,7 +343,7 @@ sequenceDiagram
     participant User as 利用者
     participant Page as CapturePage
     participant Session as CaptureSessionControl
-    participant Overlay as SelectionOverlayControl
+    participant Overlay as CaptureSelectorControl
     participant VM as MainViewModel
 
     User->>Page: 切り出しボタン / Ctrl+R
@@ -396,7 +396,7 @@ sequenceDiagram
     participant VM as MainViewModel
     participant History as UndoHistory
     participant Page as CapturePage
-    participant View as CropViewControl
+    participant View as CaptureSelectorControl
 
     Source->>VM: BeforeEditAction（撮影と切り出しの直前）
     VM->>History: Push（現在の画像を複製して退避）

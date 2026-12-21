@@ -25,7 +25,7 @@
 - **選択矩形→切り出し矩形の解決**（`CropClipMath.ResolveCaptureRect`）: 確定時の切り出し矩形を決める**唯一の入口**（選択矩形も占有範囲も**画面物理座標**で渡す）。 種別ごとの区間の流儀（`CaptureTypeTraits.ResolveInterval`）とクランプ・丸め（`CropBoundsMath`）を組み合わせ、画像の右端・下端で透明な余白が付かないようにする（両 UI が同じ 1 行を呼ぶ）。 UI の選択矩形が画像ローカル座標の場合は、境界で `ToScreenRect` により画面物理座標へ戻してから渡す（１つの座標空間に揃えることで取り違えの余地をなくす）
 - **外観・動作設定**（`CaptureSettings`）: 全メンバー nullable の record。 null は「デフォルト値」または「現在値維持（部分更新）」を表し、`Validate` / `ToNonNull` を提供する
 - **キャプチャ結果**（`CaptureResult`）: `EsBitmap?`（画像）と `EsRectInt?`（仮想スクリーン座標の領域）の組
-- **複合コントロールの設定変換**（`SelectionOverlayOptionsMapper`）: `CaptureSettings` → `SelectionOverlayOptions`（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線）の**寸法・表示可否**の対応を単一所有する（両 UI のホストが同じ変換を使う。 **色・枠線の太さ・表示可否は描画にだけ必要な設定のため写像せず**、提示層の `MarqueeAppearance` / `LoupeAppearance` が単一所有する）
+- **複合コントロールの設定変換**（`AreaSelectorOptionsMapper`）: `CaptureSettings` → `AreaSelectorOptions`（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線）の**寸法・表示可否**の対応を単一所有する（両 UI のホストが同じ変換を使う。 **色・枠線の太さ・表示可否は描画にだけ必要な設定のため写像せず**、提示層の `MarqueeAppearance` / `LoupeAppearance` が単一所有する）
 - **ラベル文言の単一所有**（`CaptureLabelTexts`）: キャプチャ種別→動作モードの写像と、操作ラベル（確定・キャンセル方法）・情報ラベル（ウィンドウタイトル）の文言を単一所有する（汎用コントロールは文言を持たず、ホストがプロバイダで与える）
 - **キャプチャ完了の通知**（`CaptureCompletedEventArgs`）: 両 UI の Facade（`CaptureSessionControl`）が公開する `CaptureCompleted` イベントの引数（`CaptureResult` を運ぶ）。 **コア層に置く**ことで、UI ごとに別の引数型を公開しない（ホストが UI を跨いだ共通のハンドラを書ける）
   - **画像の平均色**（`ImageColorMath`）: 標本間引きで平均色を求める（描画の背景色の決定に使う）
@@ -46,10 +46,10 @@
 - **ログ定義**（`CapturePreviewLogMessage`）: 接頭辞・書式・レベル・イベント ID・**完了時の出力の組**（確定は `CaptureCompleted` → `Result` の 2 件、キャンセルは `CaptureCancelled` の 1 件 = `LogCaptureFinished`）を単一所有する（UI 層は呼ぶだけ。 未検出・未取得の空文字化・未取得のサ イズ 0 化も含む）
 - **文字列の正規化**（`TextNormalize`）: ログに限らず使う「未取得（null）は空文字」の規則を単一所有する（ログ定義の整形とは別の型。 ハイライトの表示名にも使う）
 - **矩形オーバーレイ**（`OverlayRect` / `OverlayRectLayout` 他）: 画像上へ実線・破線・点線の矩形を描く契約と、**「どう描くか」の判断**（負サイズのクランプ・太さの 1 ピクセル下限・破線の判定とダッシュ長・背景色を使うか）を単一所有する（切り出しビューと外部提供矩形が共有する）
-- **領域選択の複合コントロールのコア**: 設定・状態・破線の幾何・付加情報ラベルの配置は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供する（本プロジェクトは所有しない。 本プロジェクトは設定の写像 `SelectionOverlayOptionsMapper` と色の写像 `CapturePaintMapper` だけを持つ）
+- **領域選択の複合コントロールのコア**: 設定・状態・破線の幾何・付加情報ラベルの配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する（本プロジェクトは所有しない。 本プロジェクトは設定の写像 `AreaSelectorOptionsMapper` と色の写像 `CapturePaintMapper` だけを持つ）
 - **切り出しビューの画像ビューポート**: 状態・判断・外観・ログは EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する（本プロジェクトは所有しない）
 
-- **提示の写像**（`CapturePaintMapper` / `HighlightAppearanceDefaults`）: 製品の設定型（`CaptureSettings`）から提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）への色の写像を単一所有する。 製品の設定型と提示層の外観型の両方を必要とするため、両者を参照できる唯一の層（本プロジェクト）に置く（UI ごとに書くと写像漏れが片方だけに生じ、ビルドが通るため無言で色が効かなくなる）。 子コントロールへ配る値と付加情報ラベルの配置は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供する
+- **提示の写像**（`CapturePaintMapper` / `HighlightAppearanceDefaults`）: 製品の設定型（`CaptureSettings`）から提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）への色の写像を単一所有する。 製品の設定型と提示層の外観型の両方を必要とするため、両者を参照できる唯一の層（本プロジェクト）に置く（UI ごとに書くと写像漏れが片方だけに生じ、ビルドが通るため無言で色が効かなくなる）。 子コントロールへ配る値と付加情報ラベルの配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する
 - **UI 非依存**: Avalonia / MewUI のどちらの型も参照しない（色は `System.Drawing.Color`、座標は `Es*` 型）
 
 ## 3. 依存関係
@@ -59,7 +59,7 @@ Parts.CapturePreview.Core
     ├── EsUtil.Platform.Core（Es* 幾何型 / 画像型）
     ├─ EsUtil.Feature.Marquee.Core（MarqueeAppearance / MarqueeLabelPlacement / MarqueeOptions。 コアと提示層が同一アセンブリ）
     ├─ EsUtil.Feature.Loupe.Core（LoupeAppearance / LoupeOptions。 同上）
-    ├─ EsUtil.Feature.SelectionOverlay.Core（SelectionOverlayOptions / SelectionOverlayMode 他。 設定の写像の写像先）
+    ├─ EsUtil.Feature.AreaSelector.Core（AreaSelectorOptions / CaptureSelectorMode 他。 設定の写像の写像先）
     └── Microsoft.Extensions.Logging.Abstractions（ログ定義のソース生成）
 ```
 
@@ -135,8 +135,8 @@ src/
 │   ├── Presentation/                       # 提示の写像（設定 → 外観）
 │   │   ├── CapturePaintMapper.cs           # CaptureSettings → MarqueeAppearance / LoupeAppearance
 │   │   └── HighlightAppearanceDefaults.cs  # 強調（ハイライト）の既定の外観
-│   ├── SelectionOverlay/                   # 選択オーバーレイの設定の写像（EsUtil のコア型への変換）
-│   │   └── SelectionOverlayOptionsMapper.cs # 設定 → 選択オーバーレイの設定値への変換
+│   ├── AreaSelector/                   # 選択オーバーレイの設定の写像（EsUtil のコア型への変換）
+│   │   └── AreaSelectorOptionsMapper.cs # 設定 → 選択オーバーレイの設定値への変換
 │   ├── Session/                            # 撮影セッションの状態と手順
 │   │   ├── CaptureSessionState.cs          # セッションの実行中・完了の排他
 │   │   ├── CaptureSessionSlot.cs           # 撮影・切り出しの排他スロット
@@ -171,8 +171,8 @@ src/
     │   └── OverlayRectLayout.Tests.cs
     ├── Presentation/                      # 提示の写像の検証
     │   └── CapturePaintMapper.Tests.cs
-    ├── SelectionOverlay/                  # 選択オーバーレイの設定の写像の検証
-    │   └── SelectionOverlayOptionsMapper.Tests.cs
+    ├── AreaSelector/                  # 選択オーバーレイの設定の写像の検証
+    │   └── AreaSelectorOptionsMapper.Tests.cs
     ├── Session/                           # セッションの状態と手順の検証
     │   ├── CaptureSessionState.Tests.cs
     │   ├── CaptureSessionSlot.Tests.cs

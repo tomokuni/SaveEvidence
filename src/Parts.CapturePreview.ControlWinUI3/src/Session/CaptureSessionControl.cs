@@ -9,7 +9,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
@@ -34,8 +34,8 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 /// 切り出し（<see cref="StartCropAsync"/>）は確定・キャンセルまで長生きする。 どちらもセッションごとに<br/>
 /// インスタンスを生成し、終了時に破棄する。<br/>
 /// <br/>
-/// <b>UI 固有のホスト結線</b>: プレビューの切り出しは既存のビュー（<see cref="CropViewControl"/>）を操作するため、<br/>
-/// ホストが生成したコントロールを本クラスへ渡す（切り出しの対象画像は <see cref="CropViewControl.Source"/> が単一所有する）。<br/>
+/// <b>UI 固有のホスト結線</b>: プレビューの切り出しは既存のビュー（<see cref="CaptureSelectorControl"/>）を操作するため、<br/>
+/// ホストが生成したコントロールを本クラスへ渡す（切り出しの対象画像は <see cref="CaptureSelectorControl.Source"/> が単一所有する）。<br/>
 /// <br/>
 /// <b>テーマ</b>: 切り出しのルーペの下地色はテーマに依存する。 テーマ変更の購読はホストが行い、<br/>
 /// <see cref="AppearanceSettings"/> で反映する（本クラスはテーマの通知元を知らない）。
@@ -197,17 +197,17 @@ public sealed class CaptureSessionControl : IDisposable
     /// <returns>確定時は元画像上の切り出し範囲（コア型）、キャンセル時は 0x0 の空矩形。 開始できなかった場合は null。</returns>
     /// <exception cref="ArgumentException"><paramref name="cropView"/> が表示している画像のサイズが 0 の場合。</exception>
     /// <remarks>
-    /// 切り出しの対象画像は <paramref name="cropView"/> が表示している画像（<see cref="CropViewControl.Source"/>）から解決する<br/>
+    /// 切り出しの対象画像は <paramref name="cropView"/> が表示している画像（<see cref="CaptureSelectorControl.Source"/>）から解決する<br/>
     /// （画像を別引数で受け取らない。 表示している画像と切り出す画像を二重所有しない）。<br/>
     /// 画像が設定されていない場合は、開始できなかったことを null の結果で表す（実行中の再呼び出しと同じ表現）。<br/>
     /// 切り出しの境界（元画像の範囲）は開始時に固定せず、確定時に<b>現在の画像</b>から都度解決する<br/>
     /// （実行中に画像が差し替わっても、差し替え後の画像の範囲で切り出せる）。<br/>
-    /// ズーム・パン・Fit・座標変換は <paramref name="cropView"/> が内包する <see cref="CropViewControl.ZoomView"/> が単一所有する。<br/>
+    /// ズーム・パン・Fit・座標変換は <paramref name="cropView"/> が内包する <see cref="CaptureSelectorControl.ZoomView"/> が単一所有する。<br/>
     /// 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は <paramref name="cropView"/> が内部で完結する（上位の配線は不要）。<br/>
     /// 実行中に同一インスタンスへ再呼び出しされた場合は完了済みのタスク（結果 null）を返す。<br/>
     /// 結果の型はコア型（<see cref="EsRectInt"/>）とし、UI 型は境界より外へ出さない。
     /// </remarks>
-    public Task<EsRectInt?> StartCropAsync(CropViewControl cropView, Window hostWindow)
+    public Task<EsRectInt?> StartCropAsync(CaptureSelectorControl cropView, Window hostWindow)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(cropView);
@@ -215,7 +215,7 @@ public sealed class CaptureSessionControl : IDisposable
 
         try
         {
-            // 切り出しの対象は表示中の画像（CropViewControl.Source が単一所有する）
+            // 切り出しの対象は表示中の画像（CaptureSelectorControl.Source が単一所有する）
             if (cropView.Source is not { } sourceImage)
             {
                 return Task.FromResult<EsRectInt?>(null); // 対象が無い: 開始できなかったことを null で表す
@@ -305,7 +305,7 @@ public sealed class CaptureSessionControl : IDisposable
 
     /// <summary>進行中の切り出し（Crop）を現在の選択矩形で確定する（Enter キー相当）。</summary>
     /// <remarks>
-    /// 切り出し実行中のみ有効。 選択確定時のみ複合コントロールの <see cref="CropViewControl.RequestConfirm"/> に委譲する。<br/>
+    /// 切り出し実行中のみ有効。 選択確定時のみ複合コントロールの <see cref="CaptureSelectorControl.RequestConfirm"/> に委譲する。<br/>
     /// 撮影実行中 / 操作なしでは何もしない（撮影の確定はユーザー操作で完結する）。
     /// </remarks>
     /// <exception cref="ObjectDisposedException">破棄済みの場合。</exception>

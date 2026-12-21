@@ -7,11 +7,13 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Window;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
-using EsUtil.Ui.AvaloniaUI.SelectionOverlay;
+using EsUtil.Ui.AvaloniaUI.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.Ui.AvaloniaUI.Interop;
@@ -26,7 +28,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 /// 全画面表示の透明ウィンドウとして動作し、マウス操作による領域選択やウィンドウ選択を実現する。<br/>
 /// 3 種類のキャプチャモード（全画面 / ウィンドウ選択 / 範囲選択）に対応する。<br/>
 /// <br/>
-/// 状態は持たない（選択矩形・ハイライトは複合コントロール <see cref="SelectionOverlayControl"/> が保持）。<br/>
+/// 状態は持たない（選択矩形・ハイライトは複合コントロール <see cref="CaptureSelectorControl"/> が保持）。<br/>
 /// - AreaSelect: 複合コントロール（Marquee + Loupe）でドラッグ選択し、ルーペで拡大表示する。<br/>
 /// - ScreenSelect / WindowSelect: ウィンドウの Pointer イベントから <see cref="IElementFinder"/> で検出し、<br/>
 ///   複合コントロールのハイライト状態（HighlightSourceRect / HasHighlight 等）に設定する。<br/>
@@ -184,12 +186,12 @@ internal sealed partial class CaptureOverlayWindow : Window
         _screenBounds = bounds;
     }
 
-    /// <summary>選択コントロール（SelectionOverlayControl）を設定する。</summary>
+    /// <summary>選択コントロール（CaptureSelectorControl）を設定する。</summary>
     /// <param name="s">キャプチャ設定（全メンバー non-null）。</param>
     /// <remarks>
     /// 複合コントロール（Marquee + Loupe の配線を内包）へモード・外観・座標変換を設定する。<br/>
     /// - モード: キャプチャ種別に応じて描画モード・Marquee / Loupe の有効・無効・全面暗転を一括切替。<br/>
-    /// - 設定: 設定変換（<c>SelectionOverlayOptionsMapper.ToSelectionOverlayOptions</c>）で 1 値へ変換して一括適用。<br/>
+    /// - 設定: 設定変換（<c>AreaSelectorOptionsMapper.ToAreaSelectorOptions</c>）で 1 値へ変換して一括適用。<br/>
     /// - 座標変換: ClientToSource（対象 = ウィンドウローカル物理ピクセル = ローカル DIP × scaling。 画面物理へは Position 加算）。
     /// </remarks>
     private void ConfigureSelectionControls(CaptureSettings s)
@@ -198,43 +200,43 @@ internal sealed partial class CaptureOverlayWindow : Window
         // - AreaSelect: Marquee + Loupe 有効（全面暗転 + 選択矩形 + ルーペ）
         // - ScreenSelect / WindowSelect: Marquee のみ有効（ハイライト表示。 クリック確定フローは本クラスが担う）
         // 内包コントロール（ルーペ / ドラッグ）の詳細ログ（Trace）をホストのログ基盤へ転送する（不具合調査用）。
-        SelectionOverlay.Logger = _log;
+        Selector.Logger = _log;
         // モード写像（キャプチャ種別 → 動作モード）はキャプチャコアが単一所有する
-        SelectionOverlay.Mode = CaptureLabelTexts.ToSelectionMode(_captureType);
+        Selector.Mode = CaptureSelectorModes.FromCaptureType(_captureType);
         // 設定を複合コントロールの設定値（1 値）へ変換して一括適用する（変換はコアのマッパーが単一所有する）。
         // ルーペの下地色は塗らない（Avalonia 版は背後に固定背景画像を置くため透明で透かす）
-        SelectionOverlay.Options = s.ToSelectionOverlayOptions();
+        Selector.Options = s.ToAreaSelectorOptions();
         // 描画に使う色（暗転・枠線・ハンドル・ラベル・ルーペ）は設定から写像する
         // （設定を反映しないと、切り出し（Crop）とキャプチャで見た目が食い違う）
-        SelectionOverlay.MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(s);
-        SelectionOverlay.LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(s);
+        Selector.MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(s);
+        Selector.LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(s);
         // DPI スケーリング・ルーペ描画スケールは設定（Options）の対象外（環境値。 コードから動的設定）。
         // 対象はウィンドウローカル物理ピクセル（= ローカル DIP × スケーリング）のため、ウィンドウのスケーリング（_scaling）を設定する。
-        SelectionOverlay.ClientToSourceScaling = _scaling;
-        SelectionOverlay.DisplayScaleScaling = _scaling;
-        SelectionOverlay.LoupeClientToPixelScaling = s.LoupeClientToPixelScaling!.Value;
+        Selector.ClientToSourceScaling = _scaling;
+        Selector.DisplayScaleScaling = _scaling;
+        Selector.LoupeClientToPixelScaling = s.LoupeClientToPixelScaling!.Value;
         // サイズラベル: 文言（書式）はコアが単一所有し、本ホストは矩形を含むモニタの実スケール（マルチモニタ補正）だけを提供する。
         // 対象はウィンドウローカル物理ピクセルのため、コアは DIP × スケーリングで物理ピクセルへ換算する（DIP 換算の往復誤差を排除）。
-        SelectionOverlay.SizeLabelDisplayScalingProvider = GetMonitorScalingForRect;
+        Selector.SizeLabelDisplayScalingProvider = GetMonitorScalingForRect;
         // 操作ラベル・情報ラベルの文言はホスト（キャプチャ文脈）が与える（汎用コアは文言を持たない）。
         // モード別の文言と情報ラベルの表示可否は CaptureLabelTexts が単一所有し、
         // 情報ラベルに出すウィンドウタイトルはハイライト状態（コアが単一所有する）を参照する。
-        SelectionOverlay.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(SelectionOverlay.Mode);
-        SelectionOverlay.InfoTextProvider = () => CaptureLabelTexts.GetInfoText(SelectionOverlay.Mode, _highlight.Title);
+        Selector.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(Selector.Mode);
+        Selector.InfoTextProvider = () => CaptureLabelTexts.GetInfoText(Selector.Mode, _highlight.Title);
         // 選択矩形・ハイライトは対象座標（ウィンドウローカル物理ピクセル）で設定し、描画時に DIP へ変換する（Marquee と同方式）
         // ClientToSource: ToSource = DIP→対象（× scaling）/ ToDip = 対象→DIP（÷ scaling）
         // Marquee / Loupe の 2 コントロールへ同一ポートを一括分配する。
-        SelectionOverlay.SetCoordTransform(CoordTransform.CreateClientToSource(() => _scaling));
+        Selector.SetCoordTransform(CoordTransform.CreateClientToSource(() => _scaling));
     }
 
-    /// <summary>選択オーバーレイ（SelectionOverlay）の再描画を要求する。</summary>
+    /// <summary>選択オーバーレイ（CaptureSelectorControl）の再描画を要求する。</summary>
     /// <remarks>
     /// 複合コントロールの描画状態（ハイライト・選択等）を変更した後に呼び出す。<br/>
-    /// ウィンドウ自身の <c>InvalidateVisual</c> では子コントロール（SelectionOverlay）の再描画は
+    /// ウィンドウ自身の <c>InvalidateVisual</c> では子コントロール（CaptureSelectorControl）の再描画は
     /// トリガーされないため、コントロール自身に要求する必要がある。<br/>
     /// 単体テストから呼び出し可能（internal）。
     /// </remarks>
-    internal void RequestOverlayRender() => SelectionOverlay.RequestRedraw();
+    internal void RequestOverlayRender() => Selector.RequestRedraw();
 
     /// <summary>切り出し元画像の占有範囲（画面物理ピクセル）を取得する。</summary>
     /// <value>仮想スクリーン画像があればその範囲、未取得（背景撮影中）ならウィンドウが覆う仮想スクリーンの範囲。</value>
@@ -271,8 +273,8 @@ internal sealed partial class CaptureOverlayWindow : Window
             // AreaSelect: Marquee（複合コントロール内）の確定・キャンセル要求を購読する。
             // Enter/Esc キー（OnTopLevelKeyDown）とダブルクリック（OnPointerPressed）は
             // ConfirmRequested / CancelRequested を発火するため、ここで接続して確定・キャンセルする。
-            SelectionOverlay.ConfirmRequested += OnAreaConfirmRequested;
-            SelectionOverlay.CancelRequested += OnAreaCancelRequested;
+            Selector.ConfirmRequested += OnAreaConfirmRequested;
+            Selector.CancelRequested += OnAreaCancelRequested;
         }
         Opened += OnWindowOpened;
         Deactivated += OnOverlayWindowDeactivated;
@@ -305,7 +307,7 @@ internal sealed partial class CaptureOverlayWindow : Window
     }
 
     /// <summary>AreaSelect の確定要求（Enter キー・ダブルクリック等）を受けてキャプチャを確定する。</summary>
-    /// <param name="sender">イベント送信元（SelectionOverlayControl）。</param>
+    /// <param name="sender">イベント送信元（CaptureSelectorControl）。</param>
     /// <param name="e">選択矩形イベント（Rect は対象 = ウィンドウローカル物理ピクセル）。</param>
     /// <remarks>
     /// 対象（ウィンドウローカル物理ピクセル）の選択矩形を画面物理座標へ変換（Position 加算）して確定する。<br/>
@@ -316,7 +318,7 @@ internal sealed partial class CaptureOverlayWindow : Window
         => CompleteSelection(CropClipMath.ToScreenRect(e.SelectionSourceRect.ToEsRect(), Position.ToEsPointInt()));
 
     /// <summary>AreaSelect のキャンセル要求（Esc キー・ダブルクリック外等）を受けてキャプチャをキャンセルする。</summary>
-    /// <param name="sender">イベント送信元（SelectionOverlayControl）。</param>
+    /// <param name="sender">イベント送信元（CaptureSelectorControl）。</param>
     /// <param name="e">イベント引数。</param>
     private void OnAreaCancelRequested(object? sender, EventArgs e) => CompleteCancelled();
 }

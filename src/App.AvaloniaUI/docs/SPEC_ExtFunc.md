@@ -35,7 +35,7 @@
 | 名前空間 | `EsUtil.SaveEvidence.App.AvaloniaUI.Views` / `.Services` / `.Controls` / `.Converters` / `.Logging` 等 |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0` |
 | UIフレームワーク | Avalonia 12.1 |
-| 主な用途 | 画面キャプチャアプリ本体。 ズーム・パン表示は `CropViewControl`（`ZoomViewControl` を内包）に委譲 |
+| 主な用途 | 画面キャプチャアプリ本体。 ズーム・パン表示は `CaptureSelectorControl`（`ZoomViewControl` を内包）に委譲 |
 
 - **タイトル バーの帯は作りません**（ページ領域はクライアント領域の先頭から始まります）。 左上には、タスク バーと同じアプリ アイコンだけを置きます（**ナビゲーションのアイコンと同じ大きさ**で、**縦位置はツールバーのアイコンと揃え**、**横位置はナビゲーションの開閉アイコンと同じ列**に置きます）。 **左クリックでナビの開閉**、**右クリックでウィンドウ メニュー**（「元のサイズに戻す / 移動 / サイズ変更 / 最小化 / 最大化 / 閉じる」。 項目と並びは `WindowMenu`（App.Core）が単一所有する）を出します。
 - **ナビゲーション パネル**はページ領域の上へ重なり（上端はページ領域の先頭、下端はステータス バーに被る）、一番上にアプリ アイコンを置きます。 **開閉はそのアプリ アイコンのクリックが担います**（専用の開閉ボタンは置きません。 ウィンドウ左上のアイコンで開閉できるようにしたため）。 **展開時は左上のアプリ アイコンの右にアプリ名（SaveEvidence）**を表示します（アイコンとの間隔は狭くします）。 展開しても**ページ領域は動きません**。
@@ -49,12 +49,12 @@
 画面キャプチャ・プレビュー・保存・フォルダ管理・Undo 履歴を提供するアプリケーションです。
 
 - キャプチャ（スクリーン / ウィンドウ / 範囲選択）の開始と結果の反映
-- プレビュー画像のズーム・パン・Fit 表示（`CropViewControl` が内包する `ZoomViewControl` へ委譲）
+- プレビュー画像のズーム・パン・Fit 表示（`CaptureSelectorControl` が内包する `ZoomViewControl` へ委譲）
 - 画像の保存（ファイル名テンプレート・オートインクリメント・上書き確認）
 - 保存フォルダ / 履歴 / 設定画面
 - テーマ（ライト / ダーク / システム）
 
-ズーム率の遷移・表示方式などの詳細仕様は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
+ズーム率の遷移・表示方式などの詳細仕様は `CaptureSelectorControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
 ## 3. テーマ（外観テーマ設定）
 
@@ -95,7 +95,7 @@
 - 背景・文字色は **Fluent テーマの標準リソース（DynamicResource）** を参照し、テーマ切替に自動追従する（カスタム ThemeDictionaries は不使用）
 - **画像の周りは影だけ**にする（枠線・下地・角丸は描かない）
 - サムネイル影は `ShadowFactory` が `ThumbnailShadowPlan.Default`（EsUtil）の値（`BlurRadius` / `ColorArgb`）から `BoxShadow` を生成する（キャプチャページの画像・履歴と同じ計画を使う。 位置はずらさない）
-- **キャプチャページの画像の影**は `CropViewControl.SurroundRenderer`（実体は画像より奥の子 `SurroundPainter`）が `ShadowRenderer` で同じ計画から描く（`BuildDeviceBands` の 1 画素の帯を単色で塗るだけ。 隅は画像の隅の頂点からの斜めの距離で濃さを決める。 `ClipToBounds` でプレビュー領域の外へ描かない。 画像より奥へ置くため、画像の端の混色の下地が影になり、白い線が出ない）
+- **キャプチャページの画像の影**は `CaptureSelectorControl.SurroundRenderer`（実体は画像より奥の子 `SurroundPainter`）が `ShadowRenderer` で同じ計画から描く（`BuildDeviceBands` の 1 画素の帯を単色で塗るだけ。 隅は画像の隅の頂点からの斜めの距離で濃さを決める。 `ClipToBounds` でプレビュー領域の外へ描かない。 画像より奥へ置くため、画像の端の混色の下地が影になり、白い線が出ない）
 - ホバー時は影を非表示にし、一覧の項目（`ListBoxItem`）の帯（`#DADADA`）を表示する
 
 ## 4. 保存フォルダ
@@ -277,7 +277,7 @@
 
 ## 7. 画像プレビュー（ズーム連携）
 
-プレビュー画像のズーム・パン・Fit 表示は `CropViewControl`（`ZoomViewControl` を内包する複合コントロール）に委譲します。 CapturePage は `CropView`（`CropViewControl`）の `Source` を設定し、`ZoomChanged` / `ViewportChanged` を購読して操作を指示します。
+プレビュー画像のズーム・パン・Fit 表示は `CaptureSelectorControl`（`ZoomViewControl` を内包する複合コントロール）に委譲します。 CapturePage は `CropView`（`CaptureSelectorControl`）の `Source` を設定し、`ZoomChanged` / `ViewportChanged` を購読して操作を指示します。
 
 ### 7.1 拡大率表示と座標表示
 
@@ -286,9 +286,9 @@
 - **座標表示**: `CapturePage.OnImagePointerMoved` が `CropView.ImageRectViewport()` / `CropView.ClientToSource()`（`ClientToSource` ヘルパー経由）でポインタの対象座標（画像ピクセル）を算出し、ステータスバーへ表示する（画像外は `pt: -`）。 **接頭辞（`pt:` / `size:`）と書式は `StatusBarTexts`、幅の基準は `StatusBarMetrics`（App.Core）が単一所有**し、座標と画像サイズは左寄せの固定幅で表示する
 - **通知メッセージ**: 撮影が確定したら `MainWindow.OnCaptureCompleted` が `MainViewModel.StatusMessage` へ「キャプチャしました（W x H）」を設定する。 `MainViewModel.SetPreviewImage` は `StatusMessage` を空にするため、**画像の差し替えより後**に設定する。 文言は `StatusMessages`（App.Core）が単一所有し、切り出し・貼り付け・保存失敗の通知はコアが設定する。 文字色は他の UI 版と同じ青 `#007ACC`
 - **フライアウト選択肢**: 拡大率ボタンのクリックで表示されるフライアウト（0=自動 + 固定倍率 10〜500% の 13 段階）から選択し、`CropView.ZoomPercent`（`MainViewModel.ZoomPercent`）を設定する（`CapturePage.OnZoomFlyoutItemClick`）
-- **切り出し中のズーム・パン**: 切り出し中は選択オーバーレイがプレビューを覆うため、ホイールは `CropViewControl` が内部でビューポートへ転送する（Ctrl+ホイール = カーソル位置を中心にズーム / 通常ホイール = パン / Shift+ホイール = 横パン）。 ステータスバーの ⊕⊖ ボタン・スライダ・`Ctrl +` / `Ctrl -` は切り出し中も使用できる（選択矩形は対象座標で不変のため維持される）。 スクロールバーはオーバーレイの下になり掴めないため、パンはホイールで行う
+- **切り出し中のズーム・パン**: 切り出し中は選択オーバーレイがプレビューを覆うため、ホイールは `CaptureSelectorControl` が内部でビューポートへ転送する（Ctrl+ホイール = カーソル位置を中心にズーム / 通常ホイール = パン / Shift+ホイール = 横パン）。 ステータスバーの ⊕⊖ ボタン・スライダ・`Ctrl +` / `Ctrl -` は切り出し中も使用できる（選択矩形は対象座標で不変のため維持される）。 スクロールバーはオーバーレイの下になり掴めないため、パンはホイールで行う
 
-詳細仕様（遷移ルール・表示方式・公開 API）は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
+詳細仕様（遷移ルール・表示方式・公開 API）は `CaptureSelectorControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
 ## 8. ログ
 

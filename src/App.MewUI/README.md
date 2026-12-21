@@ -276,8 +276,8 @@ Avalonia 版と同じ 10 セクションです（縦 1 列。 長さはスクロ
 ## 21. プレビューの背景（下地色）
 
 画像が無い部分は**下地色の単色**で表示します（色は `AppPalette.ImageArea`）。 市松模様は描きません（ルーペの画像外と同じ扱い）。
-外観はコアの `ZoomViewAppearance` 1 値として `CropViewControl.Appearance` へ設定します（`AppStyles.CurrentImageAreaBackground` から `Appearance with { ... }` を組み立てる）。
-画像の中央寄せ / 左上寄せは設定（「外観設定（キャプチャページ）」）の `CenterAlign` に追従します（`CropViewControl.CenterAlign`）。
+外観はコアの `ZoomViewAppearance` 1 値として `CaptureSelectorControl.Appearance` へ設定します（`AppStyles.CurrentImageAreaBackground` から `Appearance with { ... }` を組み立てる）。
+画像の中央寄せ / 左上寄せは設定（「外観設定（キャプチャページ）」）の `CenterAlign` に追従します（`CaptureSelectorControl.CenterAlign`）。
 テーマを変えると下地色を描き直します（`AppStyles.ThemeChanged`）。
 
 ## 22. ルーペ（切り出し中のみ）
@@ -320,7 +320,7 @@ Avalonia 版と同じ 10 セクションです（縦 1 列。 長さはスクロ
 
 キャプチャページは **3 行の `Grid`（`Rows("Auto,*,Auto")`）** で組み、プレビューを Star 行に置きます。
 プレビューは `Parts.CapturePreview.ControlMewUI`（ドラッグでパン・Ctrl+ホイールでズーム）で、
-切り出し中はその内側の選択オーバーレイ（`SelectionOverlayControl`）がルーペを重ねます。
+切り出し中はその内側の選択オーバーレイ（`CaptureSelectorControl`）がルーペを重ねます。
 ウィンドウを縮めるとナビがコンパクト表示になり、プレビューも追従します（`mewui-resized.png` 参照）。
 
 ```text

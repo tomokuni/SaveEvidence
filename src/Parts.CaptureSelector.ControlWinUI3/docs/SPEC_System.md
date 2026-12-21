@@ -1,0 +1,67 @@
+# Parts.CaptureSelector.ControlWinUI3 システム仕様書
+
+## 目次 <!-- omit from toc -->
+
+- [1. 概要](#1-概要)
+- [2. 技術スタック](#2-技術スタック)
+- [3. アーキテクチャ](#3-アーキテクチャ)
+- [4. コンポーネント](#4-コンポーネント)
+- [5. 依存関係](#5-依存関係)
+- [6. 例外処理ポリシー](#6-例外処理ポリシー)
+- [7. 検証](#7-検証)
+
+## 1. 概要
+
+WinUI 3 でキャプチャ（3 種別）と切り出しを 1 つの複合コントロールで扱う `CaptureSelectorControl` を提供するクラス ライブラリです。 4 値モードに応じて EsUtil の切り出しビューと領域選択コントロールを使い分け、SaveEvidence 固有の外部提供矩形と強調を重ねます。
+
+## 2. 技術スタック
+
+| 項目 | 内容 |
+| --- | --- |
+| ターゲット | `net11.0-windows10.0.17763.0` |
+| 言語 | C# 14（`Nullable` 有効・`ImplicitUsings` 有効） |
+| ルート名前空間 | `EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3` |
+| UI フレームワーク | Windows App SDK |
+| テスト | uitests/（xUnit v3 + Microsoft Testing Platform） |
+
+## 3. アーキテクチャ
+
+```mermaid
+flowchart TB
+    CS["Parts.CaptureSelector.ControlWinUI3"]
+    SEL["Parts.CaptureSelector.Core"]
+    PREV["Parts.CapturePreview.Core"]
+    CROP["EsUtil.Ui.WinUI3.CropView.CropViewControl"]
+    AREA["EsUtil.Ui.WinUI3.AreaSelector.AreaSelectorControl"]
+    CS --> SEL
+    CS --> PREV
+    CS --> CROP
+    CS --> AREA
+```
+
+`CaptureSelectorControl` は現在のモードの内包コントロール（`CropView` または `AreaSelector`）へパススルー メンバーを委譲します。 切り出しの座標変換は `CropView` が自動で組み立て、キャプチャ選択の座標変換は `AreaSelector` へ `SetCoordTransform` で与えます。
+
+## 4. コンポーネント
+
+| コンポーネント | 内容 |
+| --- | --- |
+| `CaptureSelectorControl` | 公開複合コントロール（モード切替・委譲・イベント中継） |
+| `RectOverlayCanvas` / `OverlayRectShapes`（内部） | 外部提供矩形の描画リストへの写像と表示層 |
+
+## 5. 依存関係
+
+- `Parts.CaptureSelector.Core`（4 値モードと写像）
+- `Parts.CapturePreview.Core`（外部提供矩形・外観の既定・ログ定義）
+- `EsUtil.Platform.Core` / `EsUtil.Feature.AreaSelector.Core` / `EsUtil.Feature.CropView.Core` / `EsUtil.Feature.Loupe.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Feature.ZoomView.Core`
+- `EsUtil.Ui.WinUI3.AreaSelector.AreaSelectorControl` / `EsUtil.Ui.WinUI3.CropView.CropViewControl` / `EsUtil.Ui.WinUI3.ZoomView.ZoomViewControl` / `EsUtil.Ui.WinUI3.Loupe` / `EsUtil.Ui.WinUI3.Marquee` / `EsUtil.Ui.WinUI3.Interop`
+
+依存は一方向です。 許可範囲の規則は [`.github/依存関係.md`](../../../.github/依存関係.md) を参照してください。
+
+## 6. 例外処理ポリシー
+
+- 内包コントロールの公開操作は EsUtil のコントロールが例外の捕捉と記録を担います。
+- 本コントロールは委譲とイベントの中継だけを行い、例外を握りつぶしません。
+
+## 7. 検証
+
+`src/Parts.CaptureSelector.ControlWinUI3/uitests/Parts.CaptureSelector.ControlWinUI3.UiTests.csproj` が状態・委譲・座標変換・外部提供矩形・強調・ログの検証を行います。 検証はリポジトリの `verify.ps1` で実行します。

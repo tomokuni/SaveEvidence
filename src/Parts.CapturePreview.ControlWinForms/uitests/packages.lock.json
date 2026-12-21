@@ -174,6 +174,24 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "esutil.feature.areaselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
+      "esutil.feature.cropview.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
@@ -186,14 +204,6 @@
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
-      "esutil.feature.selectionoverlay.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )"
-        }
-      },
       "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
@@ -202,6 +212,32 @@
       },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.ui.winforms.areaselector": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )"
+        }
+      },
+      "esutil.ui.winforms.cropview": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.ZoomView": "[0.15.0, )"
+        }
       },
       "esutil.ui.winforms.interop": {
         "type": "Project",
@@ -225,18 +261,6 @@
           "EsUtil.Ui.WinForms.Interop": "[0.15.0, )"
         }
       },
-      "esutil.ui.winforms.selectionoverlay": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )"
-        }
-      },
       "esutil.ui.winforms.zoomview": {
         "type": "Project",
         "dependencies": {
@@ -248,22 +272,54 @@
       "parts.capturepreview.controlwinforms": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
           "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.CropView": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
           "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.SelectionOverlay": "[0.15.0, )",
           "EsUtil.Ui.WinForms.ZoomView": "[0.15.0, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )"
+          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CaptureSelector.ControlWinForms": "[0.11.1, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
         }
       },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
+        }
+      },
+      "parts.captureselector.controlwinforms": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.AreaSelector": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.CropView": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )",
+          "EsUtil.Ui.WinForms.ZoomView": "[0.15.0, )",
+          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CaptureSelector.Core": "[0.11.1, )"
+        }
+      },
+      "parts.captureselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )"
         }
       }

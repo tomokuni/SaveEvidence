@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:fdr="clr-namespace:EsUtil.Ui.AvaloniaUI.SelectionOverlay;assembly=EsUtil.Ui.AvaloniaUI.SelectionOverlay"
+        xmlns:selector="clr-namespace:EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;assembly=Parts.CaptureSelector.ControlAvaloniaUI"
         x:Class="EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session.CaptureOverlayWindow"
         Title="選択"
         WindowStartupLocation="Manual"
@@ -13,7 +13,7 @@
     <Grid>
         <!-- 固定背景画像。Bitmap は物理ピクセルサイズのため、ウィンドウ（DIP サイズ）にフィットさせる（Fill は縦横比一致のため歪まない） -->
         <Image x:Name="VirtualScreenImage" Stretch="Fill" />
-        <!-- 選択オーバーレイ複合コントロール（Marquee + FadeMask + Loupe の配線を内包） -->
-        <fdr:SelectionOverlayControl x:Name="SelectionOverlay" />
+        <!-- キャプチャ選択の複合コントロール（4 値モードのうち AreaSelect / ScreenSelect / WindowSelect を使う） -->
+        <selector:CaptureSelectorControl x:Name="Selector" />
     </Grid>
 </Window>

@@ -46,7 +46,7 @@ SaveEvidence は Windows デスクトップの画面をキャプチャし、プ�
 | 機能 | 内容 | 詳細 |
 | --- | --- | --- |
 | 画面キャプチャ | スクリーン選択 / ウィンドウ選択 / 範囲選択（既定 `Ctrl + Shift + Q` / `W` / `E`、設定で変更可） | [Avalonia UI](src/App.AvaloniaUI/README.md) · [MewUI](src/App.MewUI/README.md) · [WinUI 3](src/App.WinUI3/README.md) · [WinForms](src/App.WinForms/README.md) |
-| プレビューと編集 | 切り出し（8 方向ハンドル）・自動ウィンドウ検出切り出し・ズーム / パン・Fit・ルーペ | 同上（[ズーム・切り出しのコントロール仕様](src/Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)） |
+| プレビューと編集 | 切り出し（8 方向ハンドル）・自動ウィンドウ検出切り出し・ズーム / パン・Fit・ルーペ | 同上（[選択コントロール仕様](src/Parts.CaptureSelector.ControlAvaloniaUI/docs/SPEC_API.md) / [撮影セッション仕様](src/Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)） |
 | クリップボード | 画像のコピー / 貼り付け（`Ctrl + C` / `Ctrl + V`）。 撮影・切り出し後の自動コピーも設定可 | 同上 |
 | 履歴 | アンドゥ / リドゥ（最大 5 段階。 `Ctrl + Z` / `Ctrl + Y`）。  履歴ページ | 同上 |
 | 保存 | ファイル名テンプレート（日時プレースホルダ・オートインクリメント・検証）・上書き確認・自動保存・保存先フォルダ | [ファイル名テンプレート](src/App.AvaloniaUI/README.md#81-ファイル名テンプレート) |
@@ -121,14 +121,16 @@ pwsh -NoProfile -File .github/verify/verify.ps1
 
 ## 7. アーキテクチャ概要
 
-UI 非依存のコア（`App.Core`）と撮影スタック（`Parts.CapturePreview.*`）を 4 つの UI が共有します。  層の帰属と依存の向きは [`src/README.md`](src/README.md) が単一所有します。
+UI 非依存のコア（`App.Core`）と撮影スタック（`Parts.CapturePreview.*` / `Parts.CaptureSelector.*`）を 4 つの UI が共有します。  層の帰属と依存の向きは [`src/README.md`](src/README.md) が単一所有します。  切り出し・領域選択・ズームのコントロールは EsUtil の `AreaSelector` / `CropView` / `ZoomView` を使います。
 
 ```text
 App.AvaloniaUI / App.MewUI / App.WinUI3 / App.WinForms
         │
-        ├── Parts.CapturePreview.Control<UI>（撮影セッション・切り出しビュー）
+        ├── Parts.CapturePreview.Control<UI>（撮影セッション）
+        ├── Parts.CaptureSelector.Control<UI>（4 値モードの選択コントロール）
         ├── App.Core（設定・保存・履歴・表示用 ViewModel）
-        └── Parts.CapturePreview.Core（撮影・切り出し・ズームの規則）
+        ├── Parts.CapturePreview.Core（撮影・切り出しの規則と設定の写像）
+        └── Parts.CaptureSelector.Core（4 値モードと対応の写像）
 ```
 
 ## 8. ドキュメント

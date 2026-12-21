@@ -6,24 +6,24 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Crop;
-using EsUtil.Ui.WinUI3.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
+using EsUtil.Ui.WinUI3.AreaSelector;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 
-/// <summary>切り出し（Crop）セッション（CropViewControl のライフサイクル管理と確定・キャンセル処理。 WinUI 3 版）。</summary>
+/// <summary>切り出し（Crop）セッション（CaptureSelectorControl のライフサイクル管理と確定・キャンセル処理。 WinUI 3 版）。</summary>
 /// <remarks>
 /// 内部実装であり、公開 API は <see cref="CaptureSessionControl.StartCropAsync"/> を使用する（他の UI 版と同じ形）。<br/>
 /// <br/>
-/// 状態は持たない（選択矩形・ルーペ表示状態・暗転マスクは <see cref="CropViewControl"/> が保持し、本クラスはライフサイクルのみ）。<br/>
+/// 状態は持たない（選択矩形・ルーペ表示状態・暗転マスクは <see cref="CaptureSelectorControl"/> が保持し、本クラスはライフサイクルのみ）。<br/>
 /// - 配線（確定・キャンセル・ホストの無効化）は複合コントロール内で完結する（ホストの配線コードは不要）。<br/>
-/// - 対象 = 元画像ピクセル（論理座標）。 座標変換は <see cref="CropViewControl"/> が内包する<br/>
+/// - 対象 = 元画像ピクセル（論理座標）。 座標変換は <see cref="CaptureSelectorControl"/> が内包する<br/>
 ///   ズーム・パン・Fit のビューポートへ委譲する（ズーム座標の単一所有）。<br/>
 /// <br/>
 /// <b>確定の適用</b>: 結果はコア型（<see cref="EsRectInt"/>）で返し、<b>適用はホスト（アプリ）が行う</b><br/>
@@ -34,7 +34,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
 /// （他のウィンドウへ切り替わったときに切り出しをキャンセルする挙動は他の UI 版と同じ）。
 /// </remarks>
 internal sealed class CropSession(
-    CropViewControl cropView,
+    CaptureSelectorControl cropView,
     Window hostWindow,
     CaptureSettings settings,
     ILogger? logger = null)
@@ -42,12 +42,6 @@ internal sealed class CropSession(
     /// <summary>内部ロガー（null の場合は出力なしに正規化）。</summary>
     private readonly ILogger _log = logger ?? NullLogger.Instance;
 
-    /// <summary>座標変換ポート（ビューポートDIP ↔ 元画像ピクセル）。</summary>
-    /// <remarks>
-    /// 境界（元画像の範囲）は現在の画像から都度評価するため、生成は 1 度で足りる<br/>
-    /// （ズーム・パン・画像の差し替えのいずれにも追従する）。
-    /// </remarks>
-    private readonly ICoordTransform _coordPort = CreateCoordPort(cropView);
 
     /// <summary>設定（全メンバー non-null）。 実行中に <see cref="ApplySettings"/> で更新できる。</summary>
     private CaptureSettings _settings = settings.ToNonNull();
@@ -63,23 +57,8 @@ internal sealed class CropSession(
     private readonly CaptureCompletion<EsRectInt?> _completion = new();
 
     /// <summary>選択矩形が有効かどうか（複合コントロールの選択状態）。 ホスト（CaptureSessionControl）の操作分岐用。</summary>
-    /// <remarks>選択状態の真のソースは選択矩形コントロール（<see cref="CropViewControl.HasSelection"/>）に集約する。</remarks>
+    /// <remarks>選択状態の真のソースは選択矩形コントロール（<see cref="CaptureSelectorControl.HasSelection"/>）に集約する。</remarks>
     public bool HasSelection => cropView.HasSelection;
-
-    /// <summary>ビューポートDIP ↔ 元画像ピクセルの座標変換ポートを生成する。</summary>
-    /// <param name="cropView">変換の基準となる複合コントロール。</param>
-    /// <returns>ToSource = ビューポートDIP → 元画像ピクセル、ToDip = 元画像ピクセル → ビューポートDIP、SourceArea = 現在の画像のサイズのポート。</returns>
-    /// <remarks>
-    /// <see cref="CropViewControl"/> の座標変換（<see cref="CropViewControl.ClientToSource"/> /<br/>
-    /// <see cref="CropViewControl.SourceToClient"/>）へ委譲する。 これにより、ズーム・パン・Fit・中央寄せの<br/>
-    /// 原点補正を全て内包ビューポートが単一所有し、ホストが変換を重複実装する必要がない（DRY 原則）。<br/>
-    /// 境界は表示中の画像から都度評価する（切り出しの対象は <see cref="CropViewControl.Source"/> が単一所有する）。
-    /// </remarks>
-    private static ICoordTransform CreateCoordPort(CropViewControl cropView)
-        => new CoordTransform(
-            toSource: dip => cropView.ClientToSource(dip),
-            toDip: logical => cropView.SourceToClient(logical),
-            sourceArea: () => cropView.Source is { } image ? CropClipMath.ImageSize(image) : null);
 
     /// <summary>切り出しセッションを実行する（確定待機 → 結果返却）。 UI スレッドから呼び出すこと。</summary>
     /// <param name="sourceImage">開始時点の元画像（開始ログのサイズに使う。 呼び出し側が表示中の画像から解決して渡す）。</param>
@@ -92,7 +71,7 @@ internal sealed class CropSession(
             return Task.FromResult<EsRectInt?>(null); // 再入禁止
         }
 
-        // 外観・座標変換・ルーペソースを設定する（CropViewControl は既に配置済み。 追加・除去はしない）
+        // 外観・座標変換・ルーペソースを設定する（CaptureSelectorControl は既に配置済み。 追加・除去はしない）
         ConfigureControls();
         // 領域選択オーバーレイを可視化する（プレビュー表示時は非表示。 Crop セッション中のみ表示して暗転を出す）
         cropView.SetSelectionOverlayVisible(true);
@@ -201,11 +180,11 @@ internal sealed class CropSession(
     {
         var s = _settings;
         // 設定を複合コントロールの設定値（1 値）へ変換して一括適用する（変換はコアのマッパーが単一所有する）
-        cropView.SelectionOverlayOptions = s.ToSelectionOverlayOptions();
+        cropView.Options = s.ToAreaSelectorOptions();
         // 色は描画にだけ必要な設定のため、コアの設定ではなく描画の設定として与える
         // （プレビューの切り出しは背後の要素を透かすため、ルーペの下地は透明にする）
-        cropView.SelectionOverlayMarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(s);
-        cropView.SelectionOverlayLoupeAppearance = CapturePaintMapper.ToLoupeAppearance(s);
+        cropView.MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(s);
+        cropView.LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(s);
         // DPI スケーリング・ルーペ描画スケールは設定（Options）の対象外（環境値。 コードから動的設定）。
         // プレビュー内 Crop は対象 = 論理座標（元画像ピクセル）のため DIP と 1:1（基準値）にする。
         cropView.ClientToSourceScaling = DpiScaler.StandardScaling;
@@ -219,11 +198,11 @@ internal sealed class CropSession(
             cropView.ZoomPercent);
         // 操作ラベルの文言はホスト（切り出し文脈）が与える（汎用コアは文言を持たない）。
         // 情報ラベルは切り出しでは表示しない（CaptureLabelTexts が切り出しモードで null を返す）。
-        cropView.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(cropView.SelectionMode);
-        cropView.InfoTextProvider = () => CaptureLabelTexts.GetInfoText(cropView.SelectionMode, null);
+        cropView.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(cropView.Mode);
+        cropView.InfoTextProvider = () => CaptureLabelTexts.GetInfoText(cropView.Mode, null);
         // 座標変換ポート: 対象 = 論理座標（元画像ピクセル）。 ズーム・パン・Fit・中央寄せの原点補正は
         // 内包する ZoomViewControl が単一所有する（座標変換ポートはそれを委譲）。
-        cropView.SetCoordTransform(_coordPort);
+        // 座標変換は EsUtil の切り出しビューが自動で組み立てる（ホストの座標変換ポート設定は不要）。
         // ルーペのソースは表示中の画像（切り出しの対象と同じ画像。 画像の差し替えに追従する）。
         // 終了時にルーペを解除するため、開始と設定変更のたびに表示中の画像へ結び直す。
         cropView.SetLoupeSource(cropView.Source);

@@ -7,7 +7,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
@@ -61,7 +61,7 @@ public sealed class CaptureSessionControl : IDisposable
     /// <value>接頭辞（例: <c>[CapturePreview]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     /// <remarks>
     /// 本スタックのログ定義（<see cref="CapturePreviewLogMessage"/>）の接頭辞を設定する。<br/>
-    /// 内包する複合コントロール（<see cref="CropViewControl"/> 等）は同じ定義クラスを使うため、<br/>
+    /// 内包する複合コントロール（<see cref="CaptureSelectorControl"/> 等）は同じ定義クラスを使うため、<br/>
     /// 本スタック全体のログ接頭辞が揃う。
     /// </remarks>
     public string? LogPrefix
@@ -187,7 +187,7 @@ public sealed class CaptureSessionControl : IDisposable
     /// <returns>確定時は元画像上の切り出し範囲（コア型）、キャンセル時は 0x0 の空矩形。 開始できなかった場合は null。</returns>
     /// <exception cref="ArgumentException"><paramref name="cropView"/> が表示している画像のサイズが 0 の場合。</exception>
     /// <remarks>
-    /// 切り出しの対象画像は <paramref name="cropView"/> が表示している画像（<see cref="CropViewControl.Source"/>）から解決する<br/>
+    /// 切り出しの対象画像は <paramref name="cropView"/> が表示している画像（<see cref="CaptureSelectorControl.Source"/>）から解決する<br/>
     /// （画像を別引数で受け取らない。 表示している画像と切り出す画像を二重所有しない）。<br/>
     /// 画像が設定されていない場合と表示アダプタ（<see cref="EsBitmapAdapter"/>）以外が設定されている場合は、<br/>
     /// 開始できなかったことを null の結果で表す（実行中の再呼び出しと同じ表現）。<br/>
@@ -199,7 +199,7 @@ public sealed class CaptureSessionControl : IDisposable
     /// 実行中に同一インスタンスへ再呼び出しされた場合は完了済みのタスク（結果 null）を返す。<br/>
     /// 結果の型はコア型（<see cref="EsRectInt"/>）とし、UI 型は境界より外へ出さない。
     /// </remarks>
-    public Task<EsRectInt?> StartCropAsync(CropViewControl cropView, Window hostWindow)
+    public Task<EsRectInt?> StartCropAsync(CaptureSelectorControl cropView, Window hostWindow)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(cropView);
@@ -207,8 +207,8 @@ public sealed class CaptureSessionControl : IDisposable
 
         try
         {
-            // 切り出しの対象は表示中の画像（CropViewControl.Source が単一所有する）
-            if (cropView.CurrentImage() is not { } sourceImage)
+            // 切り出しの対象は表示中の画像（CaptureSelectorControl.Source が単一所有する）
+            if (cropView.CurrentImage is not { } sourceImage)
             {
                 return Task.FromResult<EsRectInt?>(null); // 対象が無い: 開始できなかったことを null で表す
             }
@@ -302,7 +302,7 @@ public sealed class CaptureSessionControl : IDisposable
 
     /// <summary>進行中の切出し（Crop）を現在の選択矩形で確定する（Enter キー相当）。</summary>
     /// <remarks>
-    /// Crop 実行中のみ有効。 選択確定時のみ複合コントロールの <see cref="CropViewControl.RequestConfirm"/> に委譲する。<br/>
+    /// Crop 実行中のみ有効。 選択確定時のみ複合コントロールの <see cref="CaptureSelectorControl.RequestConfirm"/> に委譲する。<br/>
     /// Capture 実行中 / 操作なしでは何もしない（Capture の確定はユーザー操作で完結する）。
     /// </remarks>
     public void Confirm()

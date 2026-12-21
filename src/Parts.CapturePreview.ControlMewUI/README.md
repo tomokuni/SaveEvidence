@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlMewUI
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.MewUI.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 ## 目次 <!-- omit from toc -->
 
@@ -9,8 +9,8 @@
 - [3. 依存関係](#3-依存関係)
 - [4. クイックスタート](#4-クイックスタート)
 - [5. 収録コントロール](#5-収録コントロール)
-  - [5.1 CropViewControl（切り出しビュー）](#51-cropviewcontrol切り出しビュー)
-  - [5.2 SelectionOverlayControl（領域選択）](#52-selectionoverlaycontrol領域選択)
+  - [5.1 CaptureSelectorControl（切り出しビュー）](#51-captureselectorcontrol切り出しビュー)
+  - [5.2 CaptureSelectorControl（領域選択）](#52-captureselectorcontrol領域選択)
   - [5.3 ZoomViewControl（切り出しビューの画像ビューポート）](#53-zoomviewcontrol切り出しビューの画像ビューポート)
 - [6. ドキュメント](#6-ドキュメント)
 - [7. プロジェクト構成](#7-プロジェクト構成)
@@ -25,7 +25,7 @@
 
 撮影・切り出しの共通規則（切り出し矩形・設定・セッション状態・オーナー退避）は `Parts.CapturePreview.Core` が単一所有し、本プロジェクトは MewUI の描画・入力・ウィンドウ操作だけを担います。
 
-本アセンブリは、セッションの Facade に加えて 公開複合コントロール `CropViewControl`（切り出しビュー）を収録します。 領域選択の複合コントロール `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay` が提供します。 `CropViewControl` は画像ビューポート `ZoomViewControl`（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します（[5. 収録コントロール](#5-収録コントロール)）。
+本アセンブリは、セッションの Facade に加えて 公開複合コントロール `CaptureSelectorControl`（切り出しビュー）を収録します。 領域選択の複合コントロール `CaptureSelectorControl` は EsUtil の `EsUtil.Ui.MewUI.AreaSelector` が提供します。 `CaptureSelectorControl` は画像ビューポート `ZoomViewControl`（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します（[5. 収録コントロール](#5-収録コントロール)）。
 
 ## 2. 機能一覧
 
@@ -36,14 +36,14 @@
 - **選択矩形のクロップ**: 確定時は種別に応じて切り出す（範囲選択は閉区間 = 始点・終点のピクセルを含む。 切り出し矩形の解決は Core の `CropClipMath.ResolveCaptureRect`（**画面物理座標の入口**。 選択矩形は画像ローカル座標のため `ToScreenRect` で戻してから渡す）、切り出しは Core の `CropClipMath`）
 - **キーボード操作**: Enter（Return を含む）= 確定 / Escape = キャンセル（確定対象が無い状態の Enter は何もしない。 解釈は Core の `CaptureKeyActions` が単一所有する）
 - **クリック確定**: 左押下でカーソル下の要素を固定し、解放時に確定する（押下を伴わない解放・退化した検出では確定しない。 規則は Core の `CaptureClickSelection` が単一所有する）
-- **プレビューの切り出し**（`CaptureSessionControl.StartCropAsync` / `ResolveCropAction`）: プレビュー（`CropViewControl`）の上へ領域選択のオーバーレイを重ね、ドラッグで指定した領域を現在の画像から切り出す。 切り出しの適用（Undo 退避・画像差し替え）は**ホストの責務**（戻り値の `EsRectInt` をアプリのコマンドへ渡す）
+- **プレビューの切り出し**（`CaptureSessionControl.StartCropAsync` / `ResolveCropAction`）: プレビュー（`CaptureSelectorControl`）の上へ領域選択のオーバーレイを重ね、ドラッグで指定した領域を現在の画像から切り出す。 切り出しの適用（Undo 退避・画像差し替え）は**ホストの責務**（戻り値の `EsRectInt` をアプリのコマンドへ渡す）
 - **撮影と切り出しの排他**: 同時に実行できるのはどちらか 1 つ（規則は Core の `CaptureSessionSlot` が単一所有し、本ライブラリの Facade がその唯一の適用者になる）
 - **設定の単一所有と即時反映**: 設定（`AppearanceSettings`）は Facade が単一所有し、撮影と切り出しで同じ値を使う。 設定時は部分更新（null メンバーのみ現在値を維持）・検証・同値スキップ・適用ログを Core（`CaptureSettingsMerge.Apply`）が担い、実行中の切り出しセッションへは即時反映する
 - **ラベル描画**: サイズラベル・操作ラベル・情報ラベルを選択矩形の左上へ表示する
 - **撮影サービスの内部生成**: キャプチャ・要素検出・ウィンドウ操作（`EsUtil.Platform.Core` の抽象の Win32 実装）は Facade が生成・保持する（ホストは組み立てない。 Avalonia 版と同じ分担）
-- **切り出しビュー（`CropViewControl`）**: 画像ビューポート（拡大・パン・Fit）と外部提供矩形オーバーレイ・強調オーバーレイを 1 つの複合コントロールにまとめる
-- **ズーム・パン（切り出しビューの画像ビューポート）**: `CropViewControl` が内包する `ZoomViewControl` が、ズーム（⊖⊕ の 23 段階 / Ctrl+ホイール ×1.1）・パン・Fit 表示・座標変換を担う（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）
-- **領域選択（`SelectionOverlayControl`）**: 暗転マスク + 選択矩形 + ルーペを 1 つの複合コントロールにまとめ、配線と状態同期を内側で完結させる
+- **切り出しビュー（`CaptureSelectorControl`）**: 画像ビューポート（拡大・パン・Fit）と外部提供矩形オーバーレイ・強調オーバーレイを 1 つの複合コントロールにまとめる
+- **ズーム・パン（切り出しビューの画像ビューポート）**: `CaptureSelectorControl` が内包する `ZoomViewControl` が、ズーム（⊖⊕ の 23 段階 / Ctrl+ホイール ×1.1）・パン・Fit 表示・座標変換を担う（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）
+- **領域選択（`CaptureSelectorControl`）**: 暗転マスク + 選択矩形 + ルーペを 1 つの複合コントロールにまとめ、配線と状態同期を内側で完結させる
 
 ## 3. 依存関係
 
@@ -62,7 +62,7 @@ Parts.CapturePreview.ControlMewUI
 
 ```csharp
 using Aprillz.MewUI;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
 using EsUtil.Platform.Core;
 
@@ -81,7 +81,7 @@ CaptureResult? result = await session.StartCaptureAsync(CaptureType.AreaSelect, 
 switch (session.ResolveCropAction())
 {
     case CropSessionAction.Start:
-        // 切り出しの対象は CropViewControl.Source（表示中の画像）から解決される
+        // 切り出しの対象は CaptureSelectorControl.Source（表示中の画像）から解決される
         var bounds = await session.StartCropAsync(cropView, ownerWindow);
         if (bounds is { } rect && !rect.IsEmpty) { /* アプリのコマンドで切り出す（Undo 退避 → 画像差し替え） */ }
         break;
@@ -104,14 +104,14 @@ session.Dispose();
 
 ## 5. 収録コントロール
 
-本アセンブリは、セッションの Facade に加えて公開複合コントロール `CropViewControl` を収録します。 領域選択の複合コントロール `SelectionOverlayControl` は EsUtil の `EsUtil.Ui.MewUI.SelectionOverlay` が提供します。 `CropViewControl` は EsUtil の `EsUtil.Ui.MewUI.ZoomView` が提供する画像ビューポート `ZoomViewControl`（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します。 いずれも UI 非依存の共通規則を `Parts.CapturePreview.Core` に置き、MewUI 固有の描画・入力・配置だけを持ちます。
+本アセンブリは、セッションの Facade に加えて公開複合コントロール `CaptureSelectorControl` を収録します。 領域選択の複合コントロール `CaptureSelectorControl` は EsUtil の `EsUtil.Ui.MewUI.AreaSelector` が提供します。 `CaptureSelectorControl` は EsUtil の `EsUtil.Ui.MewUI.ZoomView` が提供する画像ビューポート `ZoomViewControl`（[5.3](#53-zoomviewcontrol切り出しビューの画像ビューポート)）を内包します。 いずれも UI 非依存の共通規則を `Parts.CapturePreview.Core` に置き、MewUI 固有の描画・入力・配置だけを持ちます。
 
-### 5.1 CropViewControl（切り出しビュー）
+### 5.1 CaptureSelectorControl（切り出しビュー）
 
-画像の表示（拡大・パン・Fit）と、ホストから渡された矩形のオーバーレイ描画、切り出しの領域選択を 1 つのコントロールにまとめた複合コントロールです。 内部で画像ビューポート（`ZoomViewControl`）・領域選択オーバーレイ（`SelectionOverlayControl`）・矩形オーバーレイ・強調オーバーレイを重ね、ホストへ統一インターフェースを提供します（Facade / Composite パターン）。
+画像の表示（拡大・パン・Fit）と、ホストから渡された矩形のオーバーレイ描画、切り出しの領域選択を 1 つのコントロールにまとめた複合コントロールです。 内部で画像ビューポート（`ZoomViewControl`）・領域選択オーバーレイ（`CaptureSelectorControl`）・矩形オーバーレイ・強調オーバーレイを重ね、ホストへ統一インターフェースを提供します（Facade / Composite パターン）。
 
-- **複合構造**: 画像ビューポート（`ZoomViewControl`）+ 領域選択オーバーレイ（`SelectionOverlayControl`）+ 矩形オーバーレイ + 強調オーバーレイを内包する（重なり順は「ズームビュー → 領域選択 → 矩形 → 強調」で、切り出し中も強調が暗転より上に残る）
-- **領域選択**: `SelectionMode`（`SelectionOverlayMode`。 既定 `Crop`）/ `SelectionOverlayOptions` / `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` を内包する `SelectionOverlayControl` へ委譲する。 オーバーレイの可視性とヒットテストは `SetSelectionOverlayVisible` で制御する（切り出しセッションの開始・終了時に切り替わる。 初期状態は非表示・ヒットテスト不可）
+- **複合構造**: 画像ビューポート（`ZoomViewControl`）+ 領域選択オーバーレイ（`CaptureSelectorControl`）+ 矩形オーバーレイ + 強調オーバーレイを内包する（重なり順は「ズームビュー → 領域選択 → 矩形 → 強調」で、切り出し中も強調が暗転より上に残る）
+- **領域選択**: `SelectionMode`（`CaptureSelectorMode`。 既定 `Crop`）/ `AreaSelectorOptions` / `MarqueeAppearance` / `LoupeAppearance` を内包する `CaptureSelectorControl` へ委譲する。 オーバーレイの可視性とヒットテストは `SetSelectionOverlayVisible` で制御する（切り出しセッションの開始・終了時に切り替わる。 初期状態は非表示・ヒットテスト不可）
 - **切り出し中のホイール**: 領域選択オーバーレイが入力を占有するため、本コントロールがホイールを受け取って内包する画像ビューポートへ転送する（Ctrl 併用 = ズーム / それ以外 = パン。 解釈はコアの `ZoomWheelIntent` が単一所有する）
 - **矩形オーバーレイ**: `Rects`（`IReadOnlyList<OverlayRect>`。 対象座標）を表示時にビューポート座標へ変換して描画する。 実線は前景色の枠のみ、破線（`Dashed` / `Dotted`）は「背景色の実線 + 前景色の破線」の 2 回描画で市松風の視認性を出す（ダッシュ長はコアの `OverlayLineDash` が単一所有）
 - **強調（ハイライト）**: `HighlightSourceRect`（対象座標）+ `HighlightAppearance`（外観）で「対象矩形を目立たせる」描画をホストが行える（対象矩形のホバー強調等。 既定は内側の塗りと枠線だけを描く）。 対象座標 → ビューポート座標の写像とビューポート変化の追従は本コントロールが単一所有する
@@ -130,9 +130,9 @@ session.Dispose();
 | `ZoomPercent` | `double` | 実効ズーム率（%）。 0 より大きい値のみ設定できる |
 | `CanZoomIn` / `CanZoomOut` | `bool` | ズーム可否（画像未設定時は false） |
 | `Logger` | `ILogger` | ズーム操作ログの出力先（内包する画像ビューポートへ伝搬する） |
-| `SelectionMode` | `SelectionOverlayMode` | 領域選択の動作モード（基底は `Crop`） |
-| `SelectionOverlayOptions` | `SelectionOverlayOptions` | 領域選択の設定の単一値（コアの型） |
-| `SelectionOverlayMarqueeAppearance` / `SelectionOverlayLoupeAppearance` | 提示層の外観 | 描画にだけ必要な外観（選択矩形・ルーペ） |
+| `SelectionMode` | `CaptureSelectorMode` | 領域選択の動作モード（基底は `Crop`） |
+| `AreaSelectorOptions` | `AreaSelectorOptions` | 領域選択の設定の単一値（コアの型） |
+| `MarqueeAppearance` / `LoupeAppearance` | 提示層の外観 | 描画にだけ必要な外観（選択矩形・ルーペ） |
 | `HasSelection` / `SelectionSourceRect` | `bool` / `EsRect` | 現在の選択状態（対象座標） |
 
 | メソッド | 説明 |
@@ -154,7 +154,7 @@ session.Dispose();
 
 イベントは `ZoomChanged` / `ViewportChanged`（内包する画像ビューポートから中継）と、`ConfirmRequested` / `CancelRequested`（領域選択から中継）です。
 
-### 5.2 SelectionOverlayControl（領域選択）
+### 5.2 CaptureSelectorControl（領域選択）
 
 選択矩形（ドラッグ）・暗転マスク・ルーペを 1 つのコントロールにまとめ、配線と状態同期を内側で完結させる複合コントロールです（Facade / Composite パターン）。 ホストは `Mode` の設定と状態の受け取りだけで利用できます。
 
@@ -165,12 +165,12 @@ session.Dispose();
 | `ScreenSelect` | 無効 | 無効 | 無効 | スクリーン選択（ハイライトのみ） |
 | `WindowSelect` | 無効 | 無効 | 無効 | ウィンドウ選択（ハイライトのみ） |
 
-既定値は `AreaSelect` です。 モードの解釈（選択矩形・ルーペの表示可否）はコアの `SelectionOverlayState` が単一所有します。
+既定値は `AreaSelect` です。 モードの解釈（選択矩形・ルーペの表示可否）はコアの `AreaSelectorState` が単一所有します。
 
 | メンバー | 説明 |
 | --- | --- |
 | `Mode` | 動作モード（既定は `AreaSelect`） |
-| `Options` | 設定の単一値（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線。 コアの `SelectionOverlayOptions`。 色は含まない） |
+| `Options` | 設定の単一値（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線。 コアの `AreaSelectorOptions`。 色は含まない） |
 | `MarqueeAppearance` / `LoupeAppearance` | 描画にだけ必要な外観の単一値（提示層の外観。 内包コントロールへ委譲） |
 | `HasSelection` / `SelectionSourceRect` | 現在の選択状態（対象座標） |
 | `HighlightSourceRect` | ハイライト（`ScreenSelect` / `WindowSelect` の注目矩形。 null はハイライトなし） |
@@ -195,7 +195,7 @@ session.Dispose();
 
 ### 5.3 ZoomViewControl（切り出しビューの画像ビューポート）
 
-画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CropViewControl` が内包する内部部品**であり、独立した汎用コントロールとしてではなく切り出しビューの表示を成立させるために存在します（`CropViewControl` が `Source` / `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` を委譲し、ホストは通常 `CropViewControl` 経由で利用します。 `CropViewControl.ZoomView` で参照できるのは、重ねた要素の座標変換に必要となる場合のためです）。 判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有します。
+画像の拡大・パン・Fit 表示を担う画像ビューポートです。 **`CaptureSelectorControl` が内包する内部部品**であり、独立した汎用コントロールとしてではなく切り出しビューの表示を成立させるために存在します（`CaptureSelectorControl` が `Source` / `ZoomPercent` / `ZoomIn` / `ZoomOut` / `ZoomFit` / `ClientToSource` / `SourceToClient` を委譲し、ホストは通常 `CaptureSelectorControl` 経由で利用します。 `CaptureSelectorControl.ZoomView` で参照できるのは、重ねた要素の座標変換に必要となる場合のためです）。 判断（実効ズーム率の導出・可否・遷移の適用・パン・スクロールバー）は UI 非依存コア `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有します。
 
 - **ズーム遷移**: ⊖⊕ の 23 段階（10, 12, 15, 20, 25, 33, 40, 50, 62, 75, 80, 90, 100, 110, 125, 150, 200, 250, 300, 350, 400, 450, 500）/ Ctrl+ホイールの ×1.1・÷1.1 連続遷移（現在値を基準に四捨五入し、10〜500% へクランプ）
 - **Fit 表示**: ビューポートに収まる Uniform 倍率（`min(ビューポート幅 ÷ 画像幅, ビューポート高さ ÷ 画像高さ) × 100`。 アスペクト比維持）。 リサイズに追従し、段階遷移の際に Fit 実効倍率が間に挟まる場合はそれを経由する
@@ -218,7 +218,7 @@ session.Dispose();
 | `WheelFactor` | `double` | `1.1` | Ctrl+ホイールのズーム倍率 |
 | `ButtonZoomLevels` | `IReadOnlyList<double>` | 23 段階 | ⊖⊕ のズームレベル集合 |
 
-`ZoomChanged`（`ZoomChangedEventArgs`。 実効ズーム率・Fit 状態・可否）と `ViewportChanged`（パン・ズーム・表示サイズ）を通知し、ホストは `CropViewControl` 経由で購読します。 **表示文字列の生成（書式・丸め・% 表記）はホストの責務**です（`ZoomPercent` は実効ズーム率の数値を通知するのみ。 Fit 判定は `IsFit` で行う）。
+`ZoomChanged`（`ZoomChangedEventArgs`。 実効ズーム率・Fit 状態・可否）と `ViewportChanged`（パン・ズーム・表示サイズ）を通知し、ホストは `CaptureSelectorControl` 経由で購読します。 **表示文字列の生成（書式・丸め・% 表記）はホストの責務**です（`ZoomPercent` は実効ズーム率の数値を通知するのみ。 Fit 判定は `IsFit` で行う）。
 
 ## 6. ドキュメント
 
@@ -231,7 +231,7 @@ session.Dispose();
 src/
 │   ├── Parts.CapturePreview.ControlMewUI.csproj  # ライブラリ（net11.0-windows）
 │   ├── Crop/                               # 切り出しビュー（画像ビューポート + 領域選択 + 矩形オーバーレイ + 強調オーバーレイ）
-│   │   ├── CropViewControl.cs              # 切り出しビュー（公開）
+│   │   ├── CaptureSelectorControl.cs              # 切り出しビュー（公開）
 │   │   ├── RectOverlayCanvas.cs            # 透明な矩形オーバーレイ（internal）
 │   │   └── CropOverlayRenderer.cs             # コアの描画入力を Skia へ写す（internal）
 │   ├── Session/                            # セッション（Facade と撮影・切り出しの実装）

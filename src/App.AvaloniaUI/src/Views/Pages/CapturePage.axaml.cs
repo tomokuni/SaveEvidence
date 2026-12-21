@@ -21,7 +21,7 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.Feature.TextRecognition;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
 using EsUtil.Ui.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
@@ -37,7 +37,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 /// <summary>画像プレビュー・切出し・ズーム・ルーペ機能を提供するキャプチャページ。</summary>
 /// <remarks>
 /// MainWindow から分離された画像キャプチャ関連の全機能を提供する。<br/>
-/// CaptureSessionControl による領域選択・切出し、CropViewControl（ズーム + 領域選択 + ルーペを内包）
+/// CaptureSessionControl による領域選択・切出し、CaptureSelectorControl（ズーム + 領域選択 + ルーペを内包）
 /// によるズーム制御、ルーペ表示を統一的に管理する。<br/>
 /// MainWindow とは <see cref="CapturePage.Initialize"/>（初期化）と
 /// <see cref="Views.MainWindow.StartSelectionModeAsync"/>（キャプチャ開始）で連携する。<br/>
@@ -189,7 +189,7 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.ConfigureColorSelector = ConfigureAnnotationColorSelectorTabs;
         ApplyAnnotationSettings();
 
-        // CropViewControl（自己完結型複合コントロール）にロガーを注入する
+        // CaptureSelectorControl（自己完結型複合コントロール）にロガーを注入する
         CropView.Logger = s_logger;
 
         // Fit は影も含めて収める（画像の周囲に影を描くため、その分だけ内側へ収めた大きさで計算する）
@@ -218,7 +218,7 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.Layer.AddMenuRequested += (_, e) => OnPreviewRightPressed(new Point(e.X, e.Y));
 
         // ズーム率の変化をスライダ・⊕⊖ ボタン・ViewModel へ反映する
-        // （CropViewControl は特定コントロールに依存しないため、ホスト側で同期する）
+        // （CaptureSelectorControl は特定コントロールに依存しないため、ホスト側で同期する）
         CropView.ZoomChanged += (_, e) =>
         {
             SyncZoomSlider(e.ZoomPercent);
@@ -269,7 +269,7 @@ public sealed partial class CapturePage : UserControl
         // 設定変更時（中央寄せ/原点寄せ）に画像配置を即時反映する
         SubscribeCenterAlignChange();
 
-        // 初期のズーム率をスライダに反映し、⊕⊖ ボタン・表示テキストの状態を CropViewControl で初期化する
+        // 初期のズーム率をスライダに反映し、⊕⊖ ボタン・表示テキストの状態を CaptureSelectorControl で初期化する
         SyncZoomSlider(_viewModel.ZoomPercent);
         UpdateZoomButtonState(CropView.CanZoomIn, CropView.CanZoomOut);
 
@@ -931,7 +931,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>設定変更（中央寄せ/原点寄せ）を監視して画像配置へ即時反映する。</summary>
     /// <remarks>
     /// Settings.CenterAlign は設定画面の CheckBox から変更される。<br/>
-    /// 設定変更時はズームが変化しないため、ここで明示的に <see cref="CropViewControl.CenterAlign"/> へ反映する<br/>
+    /// 設定変更時はズームが変化しないため、ここで明示的に <see cref="CaptureSelectorControl.CenterAlign"/> へ反映する<br/>
     /// （スクロール不要時のみの配置切替）。
     /// </remarks>
     private void SubscribeCenterAlignChange()
@@ -1180,7 +1180,7 @@ public sealed partial class CapturePage : UserControl
     {
         // 設定は MainWindow の Settings.PropertyChanged 購読で常に最新のため、ここでは同期しない
         // プレビュー状態（ScrollOffset / ZoomPercent）は Parts.CapturePreview.ControlAvaloniaUI が Marquee イベント / 表示状態から導出する
-        // 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は CropViewControl が内部で完結する
+        // 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は CaptureSelectorControl が内部で完結する
         // 切り出しの対象画像は表示中の画像（CropView.Source）から解決されるため、画像を別引数で渡さない
         _cropTask = _captureSessionControl.StartCropAsync(CropView, _parentWindow!);
         UpdateCropButtonText();
@@ -1401,7 +1401,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>Fit 表示ボタンのクリック時に画像をウィンドウに合わせて表示する。</summary>
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">ルーティングイベント。</param>
-    /// <remarks>ズーム率を 0（自動 Fit）に設定する。 ズーム率は CropViewControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される。</remarks>
+    /// <remarks>ズーム率を 0（自動 Fit）に設定する。 ズーム率は CaptureSelectorControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される。</remarks>
     private void OnZoomFitButtonClick(object? sender, RoutedEventArgs e) => CropView.ZoomFit();
 
     /// <summary>ズームインする（Ctrl+キー等の外部からの要求用。 ⊖⊕ボタンと同じ遷移）。</summary>
@@ -1473,7 +1473,7 @@ public sealed partial class CapturePage : UserControl
     {
         if (sender is not MenuItem { Tag: { } tag }) return;
         if (!int.TryParse(tag.ToString(), CultureInfo.InvariantCulture, out var zoom)) return;
-        // ズーム率は CropViewControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される
+        // ズーム率は CaptureSelectorControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される
         CropView.ZoomPercent = zoom;
     }
 
@@ -1582,7 +1582,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>対象座標。</returns>
     /// <remarks>
     /// 画像表示矩形の原点を基準に変換する（Fit 中央寄せの原点補正を含む）。<br/>
-    /// 変換は <see cref="CropViewControl.ClientToSource"/> に委譲する（座標変換の単一所有）。
+    /// 変換は <see cref="CaptureSelectorControl.ClientToSource"/> に委譲する（座標変換の単一所有）。
     /// </remarks>
     private Point ClientToSource(Point viewportPos)
         => CropView.ClientToSource(viewportPos);

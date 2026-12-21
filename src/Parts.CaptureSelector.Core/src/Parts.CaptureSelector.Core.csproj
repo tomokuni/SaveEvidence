@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.SaveEvidence.Parts.CaptureSelector.Core</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- キャプチャ種別（CaptureType）と、領域選択コントロールの動作モード（AreaSelectorMode） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parts.CaptureSelector.Core.Tests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlAvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlMewUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinForms.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinUI3.UiTests" />
+  </ItemGroup>
+
+</Project>

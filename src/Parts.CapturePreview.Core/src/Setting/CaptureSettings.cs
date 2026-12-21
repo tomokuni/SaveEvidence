@@ -23,8 +23,8 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 /// <param name="LoupeFrameColor">ルーペの枠の色。</param>
 /// <param name="LoupeFrameThickness">ルーペの枠の太さ（ピクセル）。</param>
 /// <param name="LoupePasteboardColor">ルーペの画像外（ペーストボード）の色（無地。 不透明度は色のアルファに統合）。</param>
-/// <param name="LoupeSelectionRectColorA">ルーペ画像上の選択矩形破線の色 A（SelectionOverlayOptions.SelectionRectColorA・不透明度はアルファに統合）。</param>
-/// <param name="LoupeSelectionRectColorB">ルーペ画像上の選択矩形破線の色 B（SelectionOverlayOptions.SelectionRectColorB・不透明度はアルファに統合）。</param>
+/// <param name="LoupeSelectionRectColorA">ルーペ画像上の選択矩形破線の色 A（AreaSelectorOptions.SelectionRectColorA・不透明度はアルファに統合）。</param>
+/// <param name="LoupeSelectionRectColorB">ルーペ画像上の選択矩形破線の色 B（AreaSelectorOptions.SelectionRectColorB・不透明度はアルファに統合）。</param>
 /// <param name="LoupeShowCoordLabel">ルーペの上側に中心座標ラベル（"xy (x, y)"）を表示するか。</param>
 /// <param name="LoupeCoordLabelColor">ルーペ座標ラベルの文字色。</param>
 /// <param name="LoupeCoordLabelBackgroundColor">ルーペ座標ラベルの背景色（不透明度は色のアルファに統合）。</param>
@@ -46,7 +46,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 /// <param name="SubLineFontSize">サブラインのフォントサイズ。</param>
 /// <param name="SubLineColor">サブラインの文字色。</param>
 /// <param name="SubLineBackgroundColor">サブライン（2 行目）の背景色（不透明度は色のアルファに統合）。</param>
-/// <param name="DisplayScaleScaling">サイズラベル表示用のスケーリング（SelectionOverlayControl.DisplayScaleScaling・0 以下は ClientToSourceScaling と同値）。</param>
+/// <param name="DisplayScaleScaling">サイズラベル表示用のスケーリング（CaptureSelectorControl.DisplayScaleScaling・0 以下は ClientToSourceScaling と同値）。</param>
 /// <remarks>
 /// 全メンバーは nullable とする。<br/>
 /// - 初期設定として使用する場合: null は本クラスの既定値（<see cref="ToNonNull"/> が埋める値）として扱う。<br/>

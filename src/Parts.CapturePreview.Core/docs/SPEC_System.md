@@ -56,7 +56,7 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 | 契約 | Core | `ICaptureOwnerWindow` / `CaptureSessionSlot` / `CaptureCompletion` / `CaptureCompletedEventArgs` / `ZoomFeedback` / `ZoomNotice` |
 | ログ定義 | Core | `CapturePreviewLogMessage`（撮影・切り出し・設定・ズーム・例外） |
 | ログ以外の正規化 | Core | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義とは別の型） |
-| 提示の写像 | Core | 設定 → 外観の写像（`CapturePaintMapper`）と強調の既定（`HighlightAppearanceDefaults`）。 製品の設定型と提示層の外観型を橋渡しする。 領域選択の複合コントロールの設定・状態・破線・ラベル配置は EsUtil の `EsUtil.Feature.SelectionOverlay.Core` が提供する（本プロジェクトは所有しない） |
+| 提示の写像 | Core | 設定 → 外観の写像（`CapturePaintMapper`）と強調の既定（`HighlightAppearanceDefaults`）。 製品の設定型と提示層の外観型を橋渡しする。 領域選択の複合コントロールの設定・状態・破線・ラベル配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する（本プロジェクトは所有しない） |
 | 入力ブリッジ | UI | ポインタ・キー・ホイールの購読とコア型への変換、返された効果の適用 |
 | 描画 | UI | 外観値を持たず、設定とコア共有値を読んで描く |
 | ホスト結線 | UI | Window の生成と表示、`Screens` / DPI の取得、`Dispatcher`、カーソル、レイアウト、Bitmap のライフサイクル |
@@ -85,7 +85,7 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
 │ CaptureLabelTexts（静的クラス）                        │
-│  ToSelectionMode(CaptureType) SelectionOverlayMode    │
+│  ToSelectionMode(CaptureType) CaptureSelectorMode    │
 │  GetOperationText(mode) string                        │
 │  GetInfoText(mode, windowTitle) string?               │
 │ CropLabelTexts（静的クラス）                           │
@@ -155,8 +155,8 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 ┌──────────────────────────────────────────────────────┐
 │ 提示の写像（静的クラス・record struct）                 │
 │  CapturePaintMapper: ToMarqueeAppearance / ToLoupeAppearance │
-│  SelectionOverlayChildValues: Resolve（設定とモード）  │
-│  SelectionOverlayLabelRenderer: Resolve（縦積みの配置指示） │
+│  AreaSelectorChildValues: Resolve（設定とモード）  │
+│  AreaSelectorLabelRenderer: Resolve（縦積みの配置指示） │
 │  MarqueeHostLabelRenderer: Resolve（1 行の体裁）       │
 │  HighlightAppearanceDefaults: Default（強調の既定の外観）│
 └──────────────────────────────────────────────────────┘
@@ -298,12 +298,12 @@ classDiagram
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
 │ 領域選択の複合コントロールのコア                        │
-│  SelectionOverlayMode: Crop / AreaSelect / ScreenSelect / WindowSelect │
-│  SelectionOverlayOptions（record）: Marquee / Labels / Loupe / 破線色 2 / LoupeOffset │
-│  SelectionOverlayLabelOptions（record）: 操作・情報ラベルの外観 │
-│  SelectionOverlayState: Resolve（モード → 状態）        │
-│  SelectionOverlayState: UsesSelection / ShowSelectionOverlay                      │
-│  SelectionOverlayState: ShouldDrawSelectionOverlay（モードと選択の合成判断） │
+│  CaptureSelectorMode: Crop / AreaSelect / ScreenSelect / WindowSelect │
+│  AreaSelectorOptions（record）: Marquee / Labels / Loupe / 破線色 2 / LoupeOffset │
+│  AreaSelectorLabelOptions（record）: 操作・情報ラベルの外観 │
+│  AreaSelectorState: Resolve（モード → 状態）        │
+│  AreaSelectorState: UsesSelection / ShowAreaSelector                      │
+│  AreaSelectorState: ShouldDrawAreaSelector（モードと選択の合成判断） │
 │  SelectionUsability: IsUsable（選択の可否）       │
 │  SelectionOutlineRasterizer: DrawSelectionRect（2 色の破線。 選択が覆う画素の外側へ引く） │
 └──────────────────────────────────────────────────────┘
@@ -330,15 +330,15 @@ classDiagram
     class OverlayRect { <<readonly record struct>> +EsRect Bounds  +OverlayLineStyle Style  +Color Foreground  +Color Background  +double Thickness }
     class OverlayRectFrame { <<readonly record struct>> +EsRect Bounds  +double Thickness  +double HalfThickness  +bool IsDashed  +bool DrawsBackground  +bool HasDrawableSize }
     class OverlayRectLayout { <<static>> +Resolve(rect, topLeft, bottomRight)$ OverlayRectFrame  +EffectiveThickness(thickness)$ double }
-    class SelectionOverlayMode { <<enum>> Crop  AreaSelect  ScreenSelect  WindowSelect }
-    class SelectionOverlayOptions { <<record>> +MarqueeOptions Marquee  +LoupeOptions Loupe  +SelectionOverlayLabelOptions Labels  +double LoupeOffset }
-    class SelectionOverlayState { <<readonly record struct>> +bool UsesSelection  +bool ShowSelectionOverlay  +ShouldDrawSelectionOverlay(hasSelection)$ bool  +Resolve(mode)$ SelectionOverlayState }
+    class CaptureSelectorMode { <<enum>> Crop  AreaSelect  ScreenSelect  WindowSelect }
+    class AreaSelectorOptions { <<record>> +MarqueeOptions Marquee  +LoupeOptions Loupe  +AreaSelectorLabelOptions Labels  +double LoupeOffset }
+    class AreaSelectorState { <<readonly record struct>> +bool UsesSelection  +bool ShowAreaSelector  +ShouldDrawAreaSelector(hasSelection)$ bool  +Resolve(mode)$ AreaSelectorState }
 
     OverlayRectLayout ..> OverlayRect : 入力
     OverlayRectLayout ..> OverlayRectFrame : 生成
     OverlayRect ..> OverlayLineStyle : 参照
-    SelectionOverlayOptions *-- SelectionOverlayLabelOptions : Labels
-    SelectionOverlayState ..> SelectionOverlayMode : 参照
+    AreaSelectorOptions *-- AreaSelectorLabelOptions : Labels
+    AreaSelectorState ..> CaptureSelectorMode : 参照
 ```
 
 ```mermaid
@@ -421,14 +421,14 @@ sequenceDiagram
 ## 7. 設計判断
 
 - **切り出し規則を 1 箇所に置く**: 終点のピクセルを含めるか（矩形の `EsRectInterval`）と端のクランプという切り出しの規則は `CropBoundsMath` が単一所有し、撮影の確定（`CropClipMath`）と切り出し（`CropSession`）が委譲する。 規則が複数箇所にあると、同じドラッグでも 1 px 異なる矩形になる。
-- **色は `System.Drawing.Color`**: UI 非依存のプリミティブ（`System.Drawing.Primitives`）で、MewUI のコントロールがそのまま受け取れる。 設定から複合コントロールの設定値（`SelectionOverlayOptions`）への変換は本プロジェクトの `SelectionOverlayOptionsMapper` が単一所有する（両 UI で同じ変換を使う）。 ただし**色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる）。
+- **色は `System.Drawing.Color`**: UI 非依存のプリミティブ（`System.Drawing.Primitives`）で、MewUI のコントロールがそのまま受け取れる。 設定から複合コントロールの設定値（`AreaSelectorOptions`）への変換は本プロジェクトの `AreaSelectorOptionsMapper` が単一所有する（両 UI で同じ変換を使う）。 ただし**色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる）。
 - **判定を「クランプ前の値」で行う**: 画像外へ出た選択矩形を「大きい」と誤判定しないため、最小サイズの判定は画像内へクランプする前の値で行う。
 - **丸めは 0.5 を切り上げ**: `Math.Round` の既定（銀行丸め）はピクセル座標の直感に反するため `MidpointRounding.AwayFromZero` を使う。
 - **矩形の描画判断を 1 箇所に置く**: 負サイズのクランプ・太さの 1 ピクセル下限・破線かどうか・背景色を使うかは `OverlayRectLayout` が単一所有する。 経路（ベクターの図形要素 / ラスタライズ）ごとに判断すると見た目がずれる。
-- **モードの解釈を 1 箇所に置く**: モードと表示可否（選択矩形・破線・ルーペ）の対応は `SelectionOverlayState` が単一所有する。 UI が `switch` を書くと片方の UI だけ挙動がずれる。 暗転マスクの可否は設定（暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側の暗転の切り替えは描画計画が注目矩形の有無で行う（ハイライトのみのモードでも設定した暗転色を反映する）。
+- **モードの解釈を 1 箇所に置く**: モードと表示可否（選択矩形・破線・ルーペ）の対応は `AreaSelectorState` が単一所有する。 UI が `switch` を書くと片方の UI だけ挙動がずれる。 暗転マスクの可否は設定（暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側の暗転の切り替えは描画計画が注目矩形の有無で行う（ハイライトのみのモードでも設定した暗転色を反映する）。
 - **画像ビューポートの状態と判断は EsUtil が所有する**: 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有する（本プロジェクトは所有しない）。
 - **市松模様は画像の表示矩形の内側に限る**: 透明部分の背景は画像の内側だけに描き、画像の外（ペーストボード）は下地色の単色にする。 タイルの格子をビューポート原点基準に固定することで、パンしても模様が這わない。
-- **設定 → 選択オーバーレイの写像は写像先のカテゴリ（`SelectionOverlay/`）が持つ**: `SelectionOverlayOptionsMapper` は写像元が `Setting/` の `CaptureSettings` だが、組み立てるのは選択オーバーレイの設定値であり、「どの設定が自分の設定値になるか」は**写像先が所有する規則**である（写像元へ置くと、写像先を増やすたびに設定側のカテゴリが膨らむ）。 `Setting/` が持つのは「設定値そのもののマージ・検証」（`CaptureSettingsMerge`）に限る。
+- **設定 → 選択オーバーレイの写像は写像先のカテゴリ（`AreaSelector/`）が持つ**: `AreaSelectorOptionsMapper` は写像元が `Setting/` の `CaptureSettings` だが、組み立てるのは選択オーバーレイの設定値であり、「どの設定が自分の設定値になるか」は**写像先が所有する規則**である（写像元へ置くと、写像先を増やすたびに設定側のカテゴリが膨らむ）。 `Setting/` が持つのは「設定値そのもののマージ・検証」（`CaptureSettingsMerge`）に限る。
 - **一方の UI だけが使うコア型もコアに置く**: `ImageColorMath`（撮影の下地色の決定。 現在は MewUI が使用）と `OverlayRectRasterizer`（ルーペ画像への矩形ラスタライズ。 現在は Avalonia が使用）は、**UI フレームワークに依存しない規則**であり、コアに置く（UI 側へ移すと、もう一方の UI が同じ必要を持った時点で再びコピーになる。 「どちらの UI が使うか」は配置の基準にしない）。
 - **ズームの表示規則（中央寄せ・スクロールバー値の範囲）はコアが単一所有する**: 中央寄せ補正は `ZoomMath.MaxCentered`（Fit 中は `ComputeImageOrigin`）、スクロールバー値の [0, 最大オフセット] へのクランプは `ZoomScrollBarMetrics.ClampOffset` が持ち、UI は自前の式を書かない（UI ごとに条件を書くと、画像がビューポートに収まる軸の扱いがずれる）。
 - **ログ定義は本アセンブリで 1 つ**: 撮影・切り出し・設定のログは `CapturePreviewLogMessage` が同居する（[`.github/ログ規約.md`](../../../.github/ログ規約.md) の「定義クラスはアセンブリごとに 1 つ」に従う）。 ズーム操作のログは EsUtil の `EsUtil.Feature.ZoomView.Core` が持つ。
@@ -450,8 +450,8 @@ sequenceDiagram
 | `CapturePreviewLogMessage` | 全定義の本文書式とイベント ID（記録ロガーで検証） |
 | `OverlayRectLayout` / `OverlayLineDash` / `OverlayDashWalk` | 負サイズのクランプ・太さの下限・破線の判定とダッシュ長の引き継ぎ（ベクター経路とラスタ経路が同じ数値を使う）・1 辺の破線分割（両ラスタライザが同じ刻み・端のクランプ・丸めを使う） |
 | `OverlayRectRasterizer` | ルーペ画像へのラスタライズ（画素検証） |
-| `SelectionOverlayState` | 4 モードの解決・未定義値のフォールバック・ルーペの表示可否・破線描画の合成判断（モードと選択の有無） |
-| `SelectionOverlayOptions` / `SelectionOverlayLabelOptions` | 既定値・部分変更・ |
+| `AreaSelectorState` | 4 モードの解決・未定義値のフォールバック・ルーペの表示可否・破線描画の合成判断（モードと選択の有無） |
+| `AreaSelectorOptions` / `AreaSelectorLabelOptions` | 既定値・部分変更・ |
 | `SelectionUsability` | 選択として成立するサイズの判定 |
 | `SelectionOutlineRasterizer` | 破線の列挙と描画の画素検証 |
 | `ZoomViewSession` | 実効ズーム率の導出・Fit の表現・可否・遷移の適用（ズーム中心の維持）・パン・Fit 復帰・スクロールバーのドラッグ |

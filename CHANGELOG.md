@@ -11,8 +11,9 @@
 
 ### 変更
 
-- **領域選択の複合コントロール（`SelectionOverlayControl`）を EsUtil の `EsUtil.Feature.SelectionOverlay.Core` と 4 UI の `EsUtil.Ui.<UI>.SelectionOverlay` へ移しました**。 本リポジトリの `Parts.CapturePreview.Core`（設定の型・状態・破線の幾何・ラベルの配置）と `Parts.CapturePreview.Control<UI>` にあった実装とテストは削除し、各 UI のホストと `CropViewControl` は EsUtil のコントロールとコア型を使うようになりました（動作は変わりません。 設定（`CaptureSettings`）→ `SelectionOverlayOptions` の写像 `SelectionOverlayOptionsMapper` と色の写像 `CapturePaintMapper` は本リポジトリに残ります）。
-- **ズーム・パン可能な画像ビューポート（`ZoomView`）を EsUtil の `EsUtil.Feature.ZoomView.Core` と 4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）へ移しました**。 本リポジトリの `Parts.CapturePreview.Core` / `Parts.CapturePreview.Control<UI>` にあった実装とテストは削除し、切り出しビュー（`CropViewControl`）は EsUtil のコントロールを内包するようになりました（動作は変わりません）。
+- **キャプチャと切り出しの選択コントロールを 4 値モード（`Crop` / `AreaSelect` / `ScreenSelect` / `WindowSelect`）の `CaptureSelectorControl` に統合し、UI ごとの `Parts.CaptureSelector.Control<UI>` プロジェクト（コアは `Parts.CaptureSelector.Core`）へ分離しました**（4 つの UI 版）。 切り出しは EsUtil の `CropViewControl`、キャプチャ選択は EsUtil の `AreaSelectorControl` を使い分け、外部提供矩形・切り出しの強調・周囲描画の SaveEvidence 固有の付加物だけを本リポジトリに残します。 本リポジトリにあった `Parts.CapturePreview.Control<UI>/src/Crop/CropViewControl.cs` と、旧 `SelectionOverlay` 系の参照（`SelectionOverlayOptionsMapper` → `AreaSelectorOptionsMapper` など）は削除・改名しました。 設定（`CaptureSettings`）→ `AreaSelectorOptions` の写像と色の写像 `CapturePaintMapper` は `Parts.CapturePreview.Core` に残ります。
+- **領域選択の複合コントロールを EsUtil の `EsUtil.Feature.AreaSelector.Core` と 4 UI の `EsUtil.Ui.<UI>.AreaSelector` へ改名・追随しました**（旧 `SelectionOverlay`）。 本リポジトリの `Parts.CapturePreview.Core` から設定の型・状態・破線の幾何・ラベルの配置を削除し、各 UI のホストは EsUtil のコントロールとコア型を使うようになりました（動作は変わりません）。
+- **ズーム・パン可能な画像ビューポート（`ZoomView`）を EsUtil の `EsUtil.Feature.ZoomView.Core` と 4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）へ移しました**。 本リポジトリの `Parts.CapturePreview.Core` / `Parts.CapturePreview.Control<UI>` にあった実装とテストは削除し、切り出しビュー（`CaptureSelectorControl`）は EsUtil のコントロールを内包するようになりました（動作は変わりません）。
 - **サムネイル生成のスケジューラと代替画像を EsUtil の `EsUtil.Feature.Thumbnail`（`ThumbnailScheduler` / `ThumbnailPriority` / `ThumbnailPlaceholder`）へ移しました**。 `App.Core` の `internal` 型とそのテストを削除し、4 つの UI 版は EsUtil の公開型を使います（動作は変わりません）。
 - **Windows シェル操作のネイティブ宣言（ごみ箱への移動・既知フォルダの取得・ファイルを開くダイアログ）を EsUtil の `EsUtil.Platform.Core.Native.Win`（`WinRecycleBin` / `WinKnownFolder` / `WinFileDialog`）へ移しました**。 本リポジトリの独自のネイティブ ラッパーは削除し、使わなくなった `AllowUnsafeBlocks` も外しました（動作は変わりません）。
 - **SVG アイコンの外接矩形を枠いっぱいへ広げる変換を EsUtil の `SvgPathFitMath.Resolve` へ移しました**。 本リポジトリの `IconFit` は削除し、AvaloniaUI 版・WinForms 版のアイコン描画は同じ規則を EsUtil から使います（見た目は変わりません）。
@@ -282,7 +283,7 @@
 - **注釈のフローティング パネルを、外側の押下で閉じる・置ける領域へ収める共通規則へ揃えました**（4 つの UI 版）。 規則はコア（`AnnotationPanelController.CloseIfOutside` / `Constrain` / `RepositionOutside`）が単一所有します。
 - **パネルの外側の操作を受け付けなくなる不具合を修正しました**（MewUI 版・WinUI 3 版）。 パネルを全面の `Canvas` の上へ置いていたため、その `Canvas` が外側の押下を吸っていました。 パネルの根をアプリの画面の最上位へ直接置き、位置は余白で与えます。
 - **注釈の本文のキャレットが矢印キーの操作で消えたままになる不具合を修正しました**（AvaloniaUI 版）。 キャレットを点滅させると「消えている間」だけを見ると入力位置を失ったように見え、キー操作の直後に復帰しないことがありました。 編集中は常に描くようにしました。
-- **ルーペの中心座標が 2 か所に重なって表示される不具合を修正しました**（4 つの UI 版）。 ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が重なっていました。 ルーペの表示中はカーソル位置の座標ラベルを出しません（判断は `SelectionOverlayState.ShouldShowCursorCoordLabel` が単一所有します）。
+- **ルーペの中心座標が 2 か所に重なって表示される不具合を修正しました**（4 つの UI 版）。 ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が重なっていました。 ルーペの表示中はカーソル位置の座標ラベルを出しません（判断は `AreaSelectorState.ShouldShowCursorCoordLabel` が単一所有します）。
 - **右クリックの外観フライアウトがキャプチャ ページからはみ出さないようにしました**（4 つの UI 版）。 置ける領域をアプリの画面の全体ではなく**キャプチャ ページ（プレビュー）の範囲**にし、実寸が分かった時点でコアが内側へ収めます。
 - **右クリックの外観フライアウトが右クリックした位置から離れた場所へ出る不具合を修正しました**（AvaloniaUI 版・MewUI 版）。 座標変換を画面座標経由で行っていたため、基準のずれがそのまま位置のずれになっていました。 視覚ツリーの変換（`TranslatePoint` / `TransformToVisual`）を使います。
 - **WinUI 3 版でキーを 1 回押しただけで複数文字が入力される不具合を修正しました**。 根で受けた文字入力をレイヤーへ転送する処理と、レイヤー自身の処理が二重に走っていました（転送の購読も編集のたびに増えていました）。 転送を廃止し、レイヤーが自分のフォーカスで受けた分だけを処理します。

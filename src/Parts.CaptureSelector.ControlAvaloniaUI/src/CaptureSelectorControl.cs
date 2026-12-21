@@ -1,0 +1,985 @@
+using Avalonia;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Media;
+using EsUtil.Feature.AreaSelector;
+using EsUtil.Feature.Loupe;
+using EsUtil.Feature.Marquee;
+using EsUtil.Feature.ZoomView;
+using EsUtil.Platform.Core.Coord;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
+using EsUtil.Ui.AvaloniaUI.AreaSelector;
+using EsUtil.Ui.AvaloniaUI.CropView;
+using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+using EsUtil.Ui.AvaloniaUI.Loupe;
+using EsUtil.Ui.AvaloniaUI.Marquee;
+using EsUtil.Ui.AvaloniaUI.ZoomView;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+using AreaSelectorConfirmedEventArgs = EsUtil.Ui.AvaloniaUI.AreaSelector.SelectionConfirmedEventArgs;
+using CropViewConfirmedEventArgs = EsUtil.Ui.AvaloniaUI.CropView.SelectionConfirmedEventArgs;
+using LoupePositionEventArgs = EsUtil.Ui.AvaloniaUI.AreaSelector.LoupePositionEventArgs;
+
+namespace EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
+
+/// <summary>切り出しと 3 種のキャプチャ選択を 1 つのモードで切り替える複合コントロール（AvaloniaUI 実装）。</summary>
+/// <remarks>
+/// <b>適用パターン</b>: Facade / Composite。<br/>
+/// 4 値モード（<see cref="CaptureSelectorMode"/>）に応じて、EsUtil の切り出しビュー（<see cref="CropViewControl"/>）と<br/>
+/// 領域選択コントロール（<see cref="AreaSelectorControl"/>）を使い分け、SaveEvidence 固有の付加物<br/>
+/// （外部提供矩形 <see cref="Rects"/>・切り出しの強調 <see cref="HighlightSourceRect"/>・画像の周囲の影）を重ねる。<br/>
+/// <br/>
+/// <b>モード</b>:<br/>
+/// - <see cref="CaptureSelectorMode.Crop"/>: 画像表示（ズーム・パン）+ 切り出しの領域選択 + 外部提供矩形 + 強調 + 周囲描画。<br/>
+/// - <see cref="CaptureSelectorMode.AreaSelect"/>: ドラッグ選択 + ルーペ（EsUtil の領域選択の <c>Select</c>）。<br/>
+/// - <see cref="CaptureSelectorMode.ScreenSelect"/> / <see cref="CaptureSelectorMode.WindowSelect"/>: ハイライト表示のみ（<c>Highlight</c>）。<br/>
+/// <br/>
+/// パススルーのメンバーは現在のモードの内包コントロール（切り出しでは EsUtil の切り出しビュー、それ以外では領域選択）へ委譲する。<br/>
+/// 切り出しの座標変換は EsUtil の切り出しビューが自動で組み立てるため、ホストは設定しない（<see cref="SetCoordTransform"/> はキャプチャ選択だけで使う）。
+/// </remarks>
+public sealed class CaptureSelectorControl : Panel
+{
+    /// <summary>切り出しビュー（EsUtil の複合コントロール）。 切り出しモードで使う。</summary>
+    private readonly CropViewControl _cropView = new() { ZIndex = 10 };
+
+    /// <summary>キャプチャ選択の領域選択コントロール（EsUtil の複合コントロール）。 キャプチャ選択モードで使う。</summary>
+    private readonly AreaSelectorControl _selector = new() { ZIndex = 11 };
+
+    /// <summary>外部提供矩形オーバーレイ（ビューポート座標で描画）。</summary>
+    private readonly Canvas _rectOverlay = new() { ZIndex = 20, IsHitTestVisible = false };
+
+    /// <summary>切り出しの強調オーバーレイ（ホストが与える強調矩形を描く装飾専用の選択矩形コントロール）。</summary>
+    private readonly MarqueeControl _highlight = new(new NeverHideCursorService()) { ZIndex = 30, IsHitTestVisible = false };
+
+    /// <summary>画像の周囲（影など）を画像より奥へ描く子（入力は受けない）。</summary>
+    private readonly SurroundPainter _surround = new() { ZIndex = 0 };
+
+    /// <summary>現在のモード（既定は切り出し）。</summary>
+    private CaptureSelectorMode _mode = CaptureSelectorMode.Crop;
+
+    /// <summary>外部提供矩形（対象座標）。</summary>
+    private IReadOnlyList<OverlayRect> _rects = [];
+
+    /// <summary>強調する矩形（対象座標）。</summary>
+    private EsRect? _highlightSourceRect;
+
+    /// <summary>内部ロガー。</summary>
+    private ILogger _logger = NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（未設定は null。 既定値は定義クラスが持つ）。</summary>
+    private string? _logPrefix;
+
+    /// <summary>サイズラベルの文言プロバイダ。</summary>
+    private Func<string?>? _sizeLabelOverrideProvider;
+
+    /// <summary>サイズラベルの表示スケーリングプロバイダ。</summary>
+    private Func<EsRect, double>? _sizeLabelDisplayScalingProvider;
+
+    /// <summary>操作ラベルの文言プロバイダ。</summary>
+    private Func<string?>? _operationTextProvider;
+
+    /// <summary>情報ラベルの文言プロバイダ。</summary>
+    private Func<string?>? _infoTextProvider;
+
+    /// <summary>CaptureSelectorControl を初期化する。</summary>
+    /// <remarks>
+    /// EsUtil の切り出しビューと領域選択コントロールを重ね、SaveEvidence 固有の矩形・強調・周囲描画の層を追加する。<br/>
+    /// 切り出しの領域選択はプレビュー表示時に非表示とする（切り出しセッションが <see cref="SetSelectionOverlayVisible"/> で制御する）。
+    /// </remarks>
+    public CaptureSelectorControl()
+    {
+        _highlight.Appearance = HighlightDefaultAppearance;
+        _cropView.IsSelectionEnabled = false;
+
+        // 影などの周辺描画がプレビュー領域の外（ツールバー・ステータスバー）へ出ないよう切り取る
+        ClipToBounds = true;
+        _surround.ImageRect = ImageRectViewport;
+        Children.Add(_surround);
+        Children.Add(_cropView);
+        Children.Add(_selector);
+        Children.Add(_rectOverlay);
+        Children.Add(_highlight);
+
+        _cropView.Logger = _logger;
+        _selector.Logger = _logger;
+
+        _cropView.ViewportChanged += OnCropViewportChanged;
+        _cropView.ConfirmRequested += OnCropConfirmRequested;
+        _cropView.CancelRequested += OnCropCancelRequested;
+        _cropView.LoupePositionMoved += OnCropLoupePositionMoved;
+        _cropView.LoupeRendered += OnCropLoupeRendered;
+
+        _selector.ConfirmRequested += OnSelectorConfirmRequested;
+        _selector.CancelRequested += OnSelectorCancelRequested;
+        _selector.LoupePositionMoved += OnSelectorLoupePositionMoved;
+        _selector.LoupeRendered += OnSelectorLoupeRendered;
+
+        ApplyMode();
+    }
+
+    // ====================================================================
+    // 公開 API: モード・内包コントロール
+    // ====================================================================
+
+    /// <summary>動作モードを取得または設定する。</summary>
+    /// <value>4 値モード。 既定は <see cref="CaptureSelectorMode.Crop"/>（切り出し）。</value>
+    /// <remarks>
+    /// 切り出しは EsUtil の切り出しビュー、範囲選択は領域選択の <c>Select</c>、スクリーン選択・ウィンドウ選択は<br/>
+    /// 領域選択の <c>Highlight</c> へ対応する（対応は <see cref="CaptureSelectorModes"/> が単一所有する）。
+    /// </remarks>
+    public CaptureSelectorMode Mode
+    {
+        get => _mode;
+        set
+        {
+            if (_mode == value)
+            {
+                return;
+            }
+
+            _mode = value;
+            ApplyMode();
+        }
+    }
+
+    /// <summary>内包する切り出しビュー（EsUtil の <see cref="CropViewControl"/>）を取得する。</summary>
+    /// <value>画像表示・切り出しの領域選択・ルーペを担うコントロール。</value>
+    public CropViewControl CropView => _cropView;
+
+    /// <summary>現在のモードで使う領域選択コントロールを取得する。</summary>
+    /// <value>切り出しでは切り出しビューが内包する領域選択、それ以外ではキャプチャ選択の領域選択。</value>
+    public AreaSelectorControl AreaSelector => ActiveAreaSelector;
+
+    /// <summary>現在のモードで使う領域選択コントロールを取得する。</summary>
+    private AreaSelectorControl ActiveAreaSelector
+        => _mode == CaptureSelectorMode.Crop ? _cropView.AreaSelector : _selector;
+
+    // ====================================================================
+    // 公開 API: 設定・外観
+    // ====================================================================
+
+    /// <summary>領域選択の設定を取得または設定する。</summary>
+    /// <value>領域選択の複合設定。 既定は <see cref="AreaSelectorOptions.Default"/>。</value>
+    public AreaSelectorOptions Options
+    {
+        get => _mode == CaptureSelectorMode.Crop ? _cropView.Options.AreaSelector : _selector.Options;
+        set
+        {
+            if (_mode == CaptureSelectorMode.Crop)
+            {
+                _cropView.Options = _cropView.Options with { AreaSelector = value };
+            }
+            else
+            {
+                _selector.Options = value;
+            }
+        }
+    }
+
+    /// <summary>暗転マスクを描くかどうかを取得する。</summary>
+    /// <value>暗転色が見える場合は true。</value>
+    public bool ShowOuterMask => ActiveAreaSelector.ShowOuterMask;
+
+    /// <summary>選択矩形コントロールの外観を取得または設定する。</summary>
+    /// <value>外観の単一値。 既定は <see cref="MarqueeAppearance.Default"/>。</value>
+    public MarqueeAppearance MarqueeAppearance
+    {
+        get => _mode == CaptureSelectorMode.Crop ? _cropView.MarqueeAppearance : _selector.MarqueeAppearance;
+        set
+        {
+            if (_mode == CaptureSelectorMode.Crop)
+            {
+                _cropView.MarqueeAppearance = value;
+            }
+            else
+            {
+                _selector.MarqueeAppearance = value;
+            }
+        }
+    }
+
+    /// <summary>ルーペの外観を取得または設定する。</summary>
+    /// <value>外観の単一値。 既定は <see cref="LoupeAppearance.Default"/>。</value>
+    public LoupeAppearance LoupeAppearance
+    {
+        get => _mode == CaptureSelectorMode.Crop ? _cropView.LoupeAppearance : _selector.LoupeAppearance;
+        set
+        {
+            if (_mode == CaptureSelectorMode.Crop)
+            {
+                _cropView.LoupeAppearance = value;
+            }
+            else
+            {
+                _selector.LoupeAppearance = value;
+            }
+        }
+    }
+
+    /// <summary>サイズラベルの文言プロバイダを取得または設定する。</summary>
+    /// <value>サイズラベルの文言を返す関数。 null の場合は自動生成を使う。</value>
+    public Func<string?>? SizeLabelOverrideProvider
+    {
+        get => _sizeLabelOverrideProvider;
+        set
+        {
+            _sizeLabelOverrideProvider = value;
+            ActiveAreaSelector.SizeLabelOverrideProvider = value;
+        }
+    }
+
+    /// <summary>サイズラベルの表示スケーリングプロバイダを取得または設定する。</summary>
+    /// <value>矩形ごとに表示スケーリングを返す関数。</value>
+    public Func<EsRect, double>? SizeLabelDisplayScalingProvider
+    {
+        get => _sizeLabelDisplayScalingProvider;
+        set
+        {
+            _sizeLabelDisplayScalingProvider = value;
+            ActiveAreaSelector.SizeLabelDisplayScalingProvider = value;
+        }
+    }
+
+    /// <summary>操作ラベルの文言プロバイダを取得または設定する。</summary>
+    /// <value>操作ラベルの文言を返す関数。</value>
+    public Func<string?>? OperationTextProvider
+    {
+        get => _operationTextProvider;
+        set
+        {
+            _operationTextProvider = value;
+            ActiveAreaSelector.OperationTextProvider = value;
+        }
+    }
+
+    /// <summary>情報ラベルの文言プロバイダを取得または設定する。</summary>
+    /// <value>情報ラベルの文言を返す関数。</value>
+    public Func<string?>? InfoTextProvider
+    {
+        get => _infoTextProvider;
+        set
+        {
+            _infoTextProvider = value;
+            ActiveAreaSelector.InfoTextProvider = value;
+        }
+    }
+
+    /// <summary>DPI スケーリング係数（対象座標 / ローカル DIP の倍率）を取得または設定する。</summary>
+    /// <value>スケーリング係数。 対象座標がローカル DIP と一致する場合は 1.0。</value>
+    public double ClientToSourceScaling
+    {
+        get => ActiveAreaSelector.ClientToSourceScaling;
+        set => ActiveAreaSelector.ClientToSourceScaling = value;
+    }
+
+    /// <summary>サイズラベル表示用の DPI スケーリング係数を取得または設定する。</summary>
+    /// <value>サイズラベルの DisplayScale に使う倍率。</value>
+    public double DisplayScaleScaling
+    {
+        get => ActiveAreaSelector.DisplayScaleScaling;
+        set => ActiveAreaSelector.DisplayScaleScaling = value;
+    }
+
+    /// <summary>ルーペの DIP → 物理ピクセル倍率を取得または設定する。</summary>
+    /// <value>スケーリング係数（0.1〜8.0）。</value>
+    public double LoupeClientToPixelScaling
+    {
+        get => ActiveAreaSelector.LoupeClientToPixelScaling;
+        set => ActiveAreaSelector.LoupeClientToPixelScaling = value;
+    }
+
+    // ====================================================================
+    // 公開 API: ログ
+    // ====================================================================
+
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    /// <value>ロガー。 null を設定した場合は出力なしになる。</value>
+    public ILogger Logger
+    {
+        get => _logger;
+        set
+        {
+            _logger = value ?? NullLogger.Instance;
+            _cropView.Logger = _logger;
+            _selector.Logger = _logger;
+        }
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    /// <value>接頭辞（例: <c>[CapturePreview]</c>）。 null または空白を設定すると既定値へ戻す。</value>
+    public string? LogPrefix
+    {
+        get => _logPrefix;
+        set
+        {
+            _logPrefix = value;
+            CapturePreviewLogMessage.SetPrefix(value);
+            _cropView.LogPrefix = value;
+            _selector.LogPrefix = value;
+        }
+    }
+
+    // ====================================================================
+    // 公開 API: 切り出し（画像・ズーム・パン）
+    // ====================================================================
+
+    /// <summary>表示する画像を取得または設定する（切り出しビューへ委譲する）。</summary>
+    /// <value>表示する画像。 null の場合は何も表示しない。</value>
+    public IImage? Source
+    {
+        get => _cropView.Source;
+        set
+        {
+            _cropView.Source = value;
+            UpdateRectOverlay();
+            UpdateHighlight();
+            _surround.InvalidateVisual();
+        }
+    }
+
+    /// <summary>表示中の画像（切り出しの元画像）を取得する。</summary>
+    /// <value>表示中の画像（借用）。 未設定・アダプタ以外の場合は null。</value>
+    public EsReadOnlyBitmap? CurrentImage
+        => _cropView.Source is EsBitmapAdapter adapter ? adapter.GetEsBitmap() : null;
+
+    /// <summary>ズームビューの外観を取得または設定する。</summary>
+    /// <value>外観の単一値。 既定は <see cref="ZoomViewAppearance.Default"/>。</value>
+    public ZoomViewAppearance Appearance
+    {
+        get => _cropView.ZoomAppearance;
+        set => _cropView.ZoomAppearance = value;
+    }
+
+    /// <summary>画像の中央寄せ / 左上寄せを取得または設定する。</summary>
+    /// <value>true の場合は中央寄せ、false の場合は左上寄せ。</value>
+    public bool CenterAlign
+    {
+        get => _cropView.IsCenterAlign;
+        set => _cropView.IsCenterAlign = value;
+    }
+
+    /// <summary>現在の実効ズーム率（%）を取得または設定する。</summary>
+    /// <value>Fit 中は実効倍率、固定倍率中はズーム率。</value>
+    public double ZoomPercent
+    {
+        get => _cropView.ZoomPercent;
+        set => _cropView.ZoomPercent = value;
+    }
+
+    /// <summary>ズームイン可能かどうかを取得する。</summary>
+    /// <value>ズームイン可能なら true。</value>
+    public bool CanZoomIn => _cropView.CanZoomIn;
+
+    /// <summary>ズームアウト可能かどうかを取得する。</summary>
+    /// <value>ズームアウト可能なら true。</value>
+    public bool CanZoomOut => _cropView.CanZoomOut;
+
+    /// <summary>内包するズームビューコントロールを取得する。</summary>
+    /// <value>画像の表示・ズーム・パンを担う EsUtil のコントロール。</value>
+    public ZoomViewControl ZoomView => _cropView.ZoomView;
+
+    /// <summary>ズーム率が変更されたときに発火する。</summary>
+    public event EventHandler<ZoomChangedEventArgs>? ZoomChanged
+    {
+        add => _cropView.ZoomChanged += value;
+        remove => _cropView.ZoomChanged -= value;
+    }
+
+    /// <summary>ビューポート（パン・ズーム・表示サイズ）が変化したときに発火する。</summary>
+    public event EventHandler? ViewportChanged;
+
+    /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
+    /// <returns>画像の表示矩形。 画像未設定時は空の矩形。</returns>
+    public Rect ImageRectViewport() => _cropView.ZoomView.ImageRectViewport();
+
+    /// <summary>ズームインする（段階遷移）。</summary>
+    public void ZoomIn() => _cropView.ZoomIn();
+
+    /// <summary>ズームアウトする（段階遷移）。</summary>
+    public void ZoomOut() => _cropView.ZoomOut();
+
+    /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
+    public void ZoomFit() => _cropView.ZoomFit();
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void BeginPan(Point position) => _cropView.BeginPan(position);
+
+    /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void PanTo(Point position) => _cropView.PanTo(position);
+
+    /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
+    public void EndPan() => _cropView.EndPan();
+
+    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
+    /// <param name="delta">ホイールの移動量。</param>
+    /// <param name="shift">Shift キーが押されているかどうか。</param>
+    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
+    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
+    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)
+        => _cropView.ZoomView.ForwardWheel(delta, shift, zoomIn, position);
+
+    /// <summary>ホイールの回転量でビューポートをパンする。</summary>
+    /// <param name="delta">ホイールの回転量。</param>
+    /// <param name="shift">Shift 併用かどうか。</param>
+    public void PanByWheel(Vector delta, bool shift) => _cropView.ZoomView.PanByWheel(delta, shift);
+
+    /// <summary>Ctrl+ホイールのズームを適用する。</summary>
+    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="pointerPosition">ズーム中心とする位置。 null の場合はビューポート中心。</param>
+    public void ZoomByWheel(bool zoomIn, Point? pointerPosition = null)
+        => _cropView.ZoomView.ZoomByWheel(zoomIn, pointerPosition);
+
+    /// <summary>ビューポート座標を対象座標（元画像ピクセル）へ変換する。</summary>
+    /// <param name="viewportPos">ビューポート座標（DIP）。</param>
+    /// <returns>対象座標（元画像ピクセル）。</returns>
+    public Point ClientToSource(Point viewportPos) => _cropView.ClientToSource(viewportPos);
+
+    /// <summary>対象座標（元画像ピクセル）をビューポート座標へ変換する。</summary>
+    /// <param name="sourcePos">対象座標（元画像ピクセル）。</param>
+    /// <returns>ビューポート座標（DIP）。</returns>
+    public Point SourceToClient(Point sourcePos) => _cropView.SourceToClient(sourcePos);
+
+    /// <summary>画像の周囲（影など）を画像より先に描く描画フックを取得または設定する。</summary>
+    /// <value>描画先・画像の表示矩形（DIP）・倍率（DIP → 物理ピクセル）を受け取る処理。 null の場合は何も描かない。</value>
+    public Action<DrawingContext, Rect, double>? SurroundRenderer
+    {
+        get => _surround.Renderer;
+        set
+        {
+            _surround.Renderer = value;
+            _surround.InvalidateVisual();
+        }
+    }
+
+    // ====================================================================
+    // 公開 API: 外部提供矩形
+    // ====================================================================
+
+    /// <summary>オーバーレイとして表示する矩形の一覧（対象座標）を取得または設定する。</summary>
+    /// <value>ビューポートとルーペへ描画する矩形。 空の場合は何も描画しない。</value>
+    public IReadOnlyList<OverlayRect> Rects
+    {
+        get => _rects;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            _rects = value;
+            UpdateRectOverlay();
+        }
+    }
+
+    // ====================================================================
+    // 公開 API: 強調（ハイライト）
+    // ====================================================================
+
+    /// <summary>強調の既定の外観（内側の塗りと枠線だけを描く）。</summary>
+    /// <value>ラベル・ハンドル・始点マーカー・暗転・外枠を描かない外観（色はホストが与える）。</value>
+    public static MarqueeAppearance HighlightDefaultAppearance => HighlightAppearanceDefaults.Default;
+
+    /// <summary>強調する矩形（対象座標）を取得または設定する。</summary>
+    /// <value>強調する矩形。 未設定（null）の場合は強調しない。</value>
+    public EsRect? HighlightSourceRect
+    {
+        get => _mode == CaptureSelectorMode.Crop ? _highlightSourceRect : _selector.HighlightSourceRect?.ToEsRect();
+        set
+        {
+            if (_mode == CaptureSelectorMode.Crop)
+            {
+                _highlightSourceRect = value;
+                UpdateHighlight();
+            }
+            else
+            {
+                _selector.HighlightSourceRect = value?.ToAvaloniaRect();
+            }
+        }
+    }
+
+    /// <summary>強調の外観（色・枠線の太さ・表示可否）を取得または設定する。</summary>
+    /// <value>外観の単一値。 既定は <see cref="HighlightDefaultAppearance"/>。</value>
+    public MarqueeAppearance HighlightAppearance
+    {
+        get => _highlight.Appearance;
+        set => _highlight.Appearance = value;
+    }
+
+    // ====================================================================
+    // 公開 API: 選択状態・ルーペ・操作
+    // ====================================================================
+
+    /// <summary>選択矩形があるかどうかを取得する。</summary>
+    /// <value>選択矩形がある場合は true。</value>
+    public bool HasSelection => ActiveAreaSelector.HasSelection;
+
+    /// <summary>選択矩形（対象座標）を取得する。</summary>
+    /// <value>選択矩形。 未選択の場合は空の矩形。</value>
+    public Rect SelectionSourceRect => ActiveAreaSelector.SelectionSourceRect;
+
+    /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
+    public Point? LoupeCenterPoint => ActiveAreaSelector.LoupeCenterPoint;
+
+    /// <summary>選択確定要求イベント。</summary>
+    public event EventHandler<AreaSelectorConfirmedEventArgs>? ConfirmRequested;
+
+    /// <summary>選択キャンセル要求イベント。</summary>
+    public event EventHandler? CancelRequested;
+
+    /// <summary>ルーペ中心の更新イベント（対象座標）。</summary>
+    public event EventHandler<LoupePositionEventArgs>? LoupePositionMoved;
+
+    /// <summary>ルーペ描画完了イベント（ホストが付加情報を描画できる）。</summary>
+    public event EventHandler<LoupeRenderedEventArgs>? LoupeRendered;
+
+    /// <summary>選択の確定を要求する（Enter キー相当）。</summary>
+    public void RequestConfirm()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.RequestConfirm();
+        }
+        else
+        {
+            _selector.RequestConfirm();
+        }
+    }
+
+    /// <summary>選択のキャンセルを要求する（Escape キー相当）。</summary>
+    public void RequestCancel()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.RequestCancel();
+        }
+        else
+        {
+            _selector.RequestCancel();
+        }
+    }
+
+    /// <summary>選択矩形を設定する（対象座標）。</summary>
+    /// <param name="rect">設定する矩形（対象座標）。</param>
+    public void SetSelection(Rect rect)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.SetSelection(rect);
+        }
+        else
+        {
+            _selector.SetSelection(rect);
+        }
+    }
+
+    /// <summary>選択矩形を消す。</summary>
+    public void ClearSelection()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.ClearSelection();
+        }
+        else
+        {
+            _selector.ClearSelection();
+        }
+    }
+
+    /// <summary>選択矩形コントロールへフォーカスを設定する。</summary>
+    public void FocusMarquee()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.FocusMarquee();
+        }
+        else
+        {
+            _selector.FocusMarquee();
+        }
+    }
+
+    /// <summary>選択オーバーレイの再描画を要求する。</summary>
+    public void RequestRedraw()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.RequestRedraw();
+        }
+        else
+        {
+            _selector.RequestRedraw();
+        }
+    }
+
+    /// <summary>切り出しの領域選択オーバーレイの表示と入力の可否を切り替える。</summary>
+    /// <param name="visible">true で可視化し入力を受け付ける。 false で非表示かつ選択を破棄する。</param>
+    /// <remarks>
+    /// 切り出しモードでは EsUtil の切り出しビューの選択有効可否（<see cref="CropViewControl.IsSelectionEnabled"/>）へ委譲する。<br/>
+    /// プレビュー表示時（非切り出し中）は非表示にしておき、切り出しセッション中だけ表示する。
+    /// </remarks>
+    public void SetSelectionOverlayVisible(bool visible)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.IsSelectionEnabled = visible;
+            if (!visible)
+            {
+                _cropView.ClearSelection();
+            }
+
+            _cropView.RequestRedraw();
+            return;
+        }
+
+        _selector.IsVisible = visible;
+        _selector.IsHitTestVisible = visible;
+        if (!visible)
+        {
+            _selector.ClearSelection();
+        }
+
+        _selector.RequestRedraw();
+    }
+
+    /// <summary>領域選択の座標変換ポートを設定する（キャプチャ選択で使う）。</summary>
+    /// <param name="port">座標変換ポート。 null の場合は倍率から解決する。</param>
+    /// <remarks>切り出しは EsUtil の切り出しビューが座標変換を自動で組み立てるため、本設定を使わない。</remarks>
+    public void SetCoordTransform(ICoordTransform? port) => _selector.SetCoordTransform(port);
+
+    /// <summary>ビューポートの変化を領域選択へ通知する。</summary>
+    public void NotifyViewportChanged()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.AreaSelector.NotifyViewportChanged();
+        }
+        else
+        {
+            _selector.NotifyViewportChanged();
+        }
+    }
+
+    /// <summary>ルーペの拡大元画像と表示用の射影を設定する。</summary>
+    /// <param name="source">拡大元のコア画像。 null で解除する。</param>
+    /// <param name="display">表示用の射影（省略可）。</param>
+    public void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.SetLoupeSource(source, display);
+        }
+        else
+        {
+            _selector.SetLoupeSource(source, display);
+        }
+    }
+
+    /// <summary>ルーペ中心（対象座標）を設定して表示を開始する。</summary>
+    /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
+    public void SetLoupePosition(Point sourcePos)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.SetLoupePosition(sourcePos);
+        }
+        else
+        {
+            _selector.SetLoupePosition(sourcePos);
+        }
+    }
+
+    /// <summary>ルーペを非表示にして後片付けする。</summary>
+    public void ClearLoupe()
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            _cropView.ClearLoupe();
+        }
+        else
+        {
+            _selector.ClearLoupe();
+        }
+    }
+
+    // ====================================================================
+    // 内部実装
+    // ====================================================================
+
+    /// <summary>内包する切り出しビューの領域選択（テスト用アクセサ）。</summary>
+    internal AreaSelectorControl CropAreaSelector => _cropView.AreaSelector;
+
+    /// <summary>矩形オーバーレイの子要素（テスト用アクセサ）。</summary>
+    internal IReadOnlyList<Control> RectOverlayChildren => [.. _rectOverlay.Children];
+
+    /// <summary>強調オーバーレイ（テスト用アクセサ）。</summary>
+    internal MarqueeControl HighlightMarquee => _highlight;
+
+    /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
+    private void ApplyMode()
+    {
+        var isCrop = _mode == CaptureSelectorMode.Crop;
+
+        _cropView.IsVisible = isCrop;
+        _cropView.IsHitTestVisible = isCrop;
+        _surround.IsVisible = isCrop;
+        _rectOverlay.IsVisible = isCrop;
+        _highlight.IsVisible = isCrop;
+
+        _selector.IsVisible = !isCrop;
+        _selector.IsHitTestVisible = !isCrop;
+        _selector.Mode = CaptureSelectorModes.ToAreaSelectorMode(_mode);
+
+        var active = ActiveAreaSelector;
+        active.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
+        active.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
+        active.OperationTextProvider = _operationTextProvider;
+        active.InfoTextProvider = _infoTextProvider;
+
+        if (!isCrop)
+        {
+            _selector.HighlightSourceRect = _highlightSourceRect?.ToAvaloniaRect();
+        }
+
+        UpdateRectOverlay();
+        UpdateHighlight();
+    }
+
+    /// <summary>強調矩形を内包する強調オーバーレイへ反映する。</summary>
+    private void UpdateHighlight()
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            _selector.HighlightSourceRect = _highlightSourceRect?.ToAvaloniaRect();
+            return;
+        }
+
+        if (_highlightSourceRect is not { } rect || Source is null)
+        {
+            _highlight.HighlightSourceRect = null;
+            return;
+        }
+
+        var topLeft = SourceToClient(new Point(rect.X, rect.Y));
+        var bottomRight = SourceToClient(new Point(rect.Right, rect.Bottom));
+        _highlight.HighlightSourceRect = OverlayRectLayout.ViewportRectFromCorners(
+            topLeft.ToEsPoint(), bottomRight.ToEsPoint());
+    }
+
+    /// <summary>矩形オーバーレイを再描画する。</summary>
+    private void UpdateRectOverlay()
+    {
+        _rectOverlay.Children.Clear();
+        if (Source is null || Rects.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var rect in Rects)
+        {
+            var topLeft = SourceToClient(new Point(rect.Bounds.X, rect.Bounds.Y));
+            var bottomRight = SourceToClient(new Point(rect.Bounds.Right, rect.Bounds.Bottom));
+
+            var frame = OverlayRectLayout.Resolve(rect, topLeft.ToEsPoint(), bottomRight.ToEsPoint());
+            var rectElement = CreateRectElement(frame);
+
+            Canvas.SetLeft(rectElement, frame.Bounds.X);
+            Canvas.SetTop(rectElement, frame.Bounds.Y);
+            _rectOverlay.Children.Add(rectElement);
+        }
+    }
+
+    /// <summary>コアが確定した描画入力からオーバーレイ矩形の表示要素を作成する。</summary>
+    /// <param name="frame">描画入力（コアが確定した配置・太さ・破線の判定と長さ・色）。</param>
+    /// <returns>作成した Panel（破線の場合は背景色の下層 + 前景色の上層を重ねた要素）。</returns>
+    private static Panel CreateRectElement(OverlayRectFrame frame)
+    {
+        var bounds = frame.Bounds;
+
+        var backgroundElement = new Rectangle
+        {
+            Width = bounds.Width,
+            Height = bounds.Height,
+            Fill = frame.DrawsBackground ? new SolidColorBrush(frame.Background.ToAvaloniaColor()) : null,
+        };
+
+        var foregroundElement = new Rectangle
+        {
+            Width = bounds.Width,
+            Height = bounds.Height,
+            Stroke = new SolidColorBrush(frame.Foreground.ToAvaloniaColor()),
+            StrokeThickness = frame.Thickness,
+            StrokeDashArray = frame.IsDashed ? new AvaloniaList<double>([frame.DashLength, frame.GapLength]) : null,
+        };
+
+        var group = new Panel
+        {
+            Width = bounds.Width,
+            Height = bounds.Height,
+        };
+        group.Children.Add(backgroundElement);
+        group.Children.Add(foregroundElement);
+        return group;
+    }
+
+    /// <summary>切り出しビューのビューポート変化へ追従する。</summary>
+    private void OnCropViewportChanged(object? sender, EventArgs e)
+    {
+        UpdateRectOverlay();
+        UpdateHighlight();
+        _surround.InvalidateVisual();
+        _selector.NotifyViewportChanged();
+        RaiseViewportChanged();
+    }
+
+    /// <summary>切り出しビューの確定要求を本コントロールのイベントへ中継する。</summary>
+    private void OnCropConfirmRequested(object? sender, CropViewConfirmedEventArgs e)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            RaiseConfirmRequested(new AreaSelectorConfirmedEventArgs(e.SelectionSourceRect));
+        }
+    }
+
+    /// <summary>切り出しビューのキャンセル要求を本コントロールのイベントへ中継する。</summary>
+    private void OnCropCancelRequested(object? sender, EventArgs e)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            RaiseCancelRequested();
+        }
+    }
+
+    /// <summary>切り出しビューのルーペ中心更新を本コントロールのイベントへ中継する。</summary>
+    private void OnCropLoupePositionMoved(object? sender, EsUtil.Ui.AvaloniaUI.CropView.LoupePositionEventArgs e)
+    {
+        if (_mode == CaptureSelectorMode.Crop)
+        {
+            RaiseLoupePositionMoved(new LoupePositionEventArgs(e.Position));
+        }
+    }
+
+    /// <summary>切り出しビューのルーペ描画完了で外部提供矩形を描き、イベントを中継する。</summary>
+    private void OnCropLoupeRendered(object? sender, LoupeRenderedEventArgs e)
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            return;
+        }
+
+        if (e.Content.CaptureTopLeft is { } topLeft)
+        {
+            foreach (var rect in Rects)
+            {
+                OverlayRectContextRenderer.Draw(e.Context, rect, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize);
+            }
+        }
+
+        RaiseLoupeRendered(e);
+    }
+
+    /// <summary>領域選択の確定要求を本コントロールのイベントへ中継する。</summary>
+    private void OnSelectorConfirmRequested(object? sender, AreaSelectorConfirmedEventArgs e)
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            RaiseConfirmRequested(e);
+        }
+    }
+
+    /// <summary>領域選択のキャンセル要求を本コントロールのイベントへ中継する。</summary>
+    private void OnSelectorCancelRequested(object? sender, EventArgs e)
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            RaiseCancelRequested();
+        }
+    }
+
+    /// <summary>領域選択のルーペ中心更新を本コントロールのイベントへ中継する。</summary>
+    private void OnSelectorLoupePositionMoved(object? sender, LoupePositionEventArgs e)
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            RaiseLoupePositionMoved(e);
+        }
+    }
+
+    /// <summary>領域選択のルーペ描画完了を本コントロールのイベントへ中継する。</summary>
+    private void OnSelectorLoupeRendered(object? sender, LoupeRenderedEventArgs e)
+    {
+        if (_mode != CaptureSelectorMode.Crop)
+        {
+            RaiseLoupeRendered(e);
+        }
+    }
+
+    /// <summary>確定要求イベントを発火する。</summary>
+    private void RaiseConfirmRequested(AreaSelectorConfirmedEventArgs e)
+    {
+        if (ConfirmRequested is { } handler)
+        {
+            handler(this, e);
+        }
+    }
+
+    /// <summary>キャンセル要求イベントを発火する。</summary>
+    private void RaiseCancelRequested()
+    {
+        if (CancelRequested is { } handler)
+        {
+            handler(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>ルーペ中心更新イベントを発火する。</summary>
+    private void RaiseLoupePositionMoved(LoupePositionEventArgs e)
+    {
+        if (LoupePositionMoved is { } handler)
+        {
+            handler(this, e);
+        }
+    }
+
+    /// <summary>ルーペ描画完了イベントを発火する。</summary>
+    private void RaiseLoupeRendered(LoupeRenderedEventArgs e)
+    {
+        if (LoupeRendered is { } handler)
+        {
+            handler(this, e);
+        }
+    }
+
+    /// <summary>ビューポート変化イベントを発火する。</summary>
+    private void RaiseViewportChanged()
+    {
+        if (ViewportChanged is { } handler)
+        {
+            handler(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>子コントロールをパネル全面へ配置する。</summary>
+    /// <param name="finalSize">パネルの最終サイズ。</param>
+    /// <returns>パネルの最終サイズ。</returns>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var fullRect = new Rect(finalSize);
+        foreach (var child in Children)
+        {
+            child.Arrange(fullRect);
+        }
+
+        return finalSize;
+    }
+}

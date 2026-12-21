@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
@@ -11,7 +11,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Sample.ViewModels;
 /// <summary>メインウィンドウのビューモデル。</summary>
 /// <remarks>
 /// CaptureSessionControl のキャプチャ結果（画像・切り出し範囲）と表示用の説明テキスト、操作ログを保持する。<br/>
-/// プレビューのズーム状態（ズーム率・可否・表示テキスト）は <see cref="CropViewControl"/> が単一所有し、<br/>
+/// プレビューのズーム状態（ズーム率・可否・表示テキスト）は <see cref="CaptureSelectorControl"/> が単一所有し、<br/>
 /// 本クラスは通知された値を表示用に保持する（判断を持たない）。<br/>
 /// CaptureSessionControl の呼び出し（キャプチャ開始・Crop 開始）は View（コードビハインド）が行い、<br/>
 /// 本クラスは結果の受け取りと表示状態の管理を担う。<br/>

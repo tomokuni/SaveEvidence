@@ -45,8 +45,13 @@
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\Loupe\src\EsUtil.Ui.WinUI3.Loupe.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\ZoomView\src\EsUtil.Ui.WinUI3.ZoomView.csproj" />
-    <!-- 領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\SelectionOverlay\src\EsUtil.Ui.WinUI3.SelectionOverlay.csproj" />
+    <!-- キャプチャ選択の複合コントロールと領域選択（4 値モード） -->
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.CropView.Core\src\EsUtil.Feature.CropView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\AreaSelector\src\EsUtil.Ui.WinUI3.AreaSelector.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\CropView\src\EsUtil.Ui.WinUI3.CropView.csproj" />
+    <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Parts.CaptureSelector.ControlWinUI3\src\Parts.CaptureSelector.ControlWinUI3.csproj" />
   </ItemGroup>
 
   <ItemGroup>

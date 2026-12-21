@@ -29,6 +29,7 @@
     <!-- 撮影・切り出しの共通規則（切り出し矩形の計算） -->
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
     <ProjectReference Include="..\..\Parts.CapturePreview.ControlMewUI\src\Parts.CapturePreview.ControlMewUI.csproj" />
+    <ProjectReference Include="..\..\Parts.CaptureSelector.ControlMewUI\src\Parts.CaptureSelector.ControlMewUI.csproj" />
     <!-- 注釈（枠線・吹き出し）の編集レイヤー -->
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Annotation\src\EsUtil.Ui.MewUI.Annotation.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Interop\src\EsUtil.Ui.MewUI.Interop.csproj" />

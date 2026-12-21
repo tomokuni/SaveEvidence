@@ -1,6 +1,6 @@
 # Parts.CapturePreview.ControlWinForms システム仕様書
 
-> **移設済み**: 領域選択の複合コントロール `SelectionOverlayControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.SelectionOverlay`（コアは `EsUtil.Feature.SelectionOverlay.Core`）が提供します。 本アセンブリは内包して使用するだけです。
+> **移設済み**: 領域選択の複合コントロール `CaptureSelectorControl` とそのイベント引数・描画補助は EsUtil の `EsUtil.Ui.WinForms.AreaSelector`（コアは `EsUtil.Feature.AreaSelector.Core`）が提供します。 本アセンブリは内包して使用するだけです。
 
 ## 目次 <!-- omit from toc -->
 
@@ -43,8 +43,8 @@
 graph TD
     HOST["ホスト（アプリの WinForms 画面）"]
     FACADE["CaptureSessionControl（窓口）"]
-    VIEW["CropViewControl（画像表示 + オーバーレイ）"]
-    SEL["SelectionOverlayControl（選択 + 暗転 + ルーペ）"]
+    VIEW["CaptureSelectorControl（画像表示 + オーバーレイ）"]
+    SEL["CaptureSelectorControl（選択 + 暗転 + ルーペ）"]
     ZOOM["ZoomViewControl（ズーム・パン）"]
     CORE["Parts.CapturePreview.Core（UI 非依存の規則）"]
     PLAT["EsUtil.Ui.WinForms.Interop（Interop・描画プリミティブ）"]
@@ -80,21 +80,21 @@ graph TD
 | 型 | 責務 | 状態を持つか |
 | --- | --- | --- |
 | `ZoomViewControl` | ズーム・パン・Fit の入力ブリッジと描画（下地 → 画像 → スクロールバー） | セッション・表示する画像の複製を保持する |
-| `CropViewControl` | 画像表示と 3 つのオーバーレイの重ね合わせ・写像の更新 | 外部提供矩形・強調矩形を保持する |
-| `SelectionOverlayControl` | 選択矩形と ルーペの生成・配置・配線・状態同期・付加情報の描画 | 設定・モードを保持する |
+| `CaptureSelectorControl` | 画像表示と 3 つのオーバーレイの重ね合わせ・写像の更新 | 外部提供矩形・強調矩形を保持する |
+| `CaptureSelectorControl` | 選択矩形と ルーペの生成・配置・配線・状態同期・付加情報の描画 | 設定・モードを保持する |
 | `CaptureSessionControl` | 撮影と切り出しの窓口（排他の受付・設定の共有・生成と破棄） | スロット・設定・サービスを保持する |
 | `CaptureOverlay` | 撮影 1 セッション（退避 → 取得 → 表示 → 確定待ち → 復帰） | 画像・倍率・ハイライトの状態を保持する |
 | `CropSession` | 切り出し 1 セッション（配線・確定・キャンセル・後片付け） | 設定・状態機械・完了通知を保持する |
 | `ZoomGraphicsRenderer` | セッションの値を GDI+ へ写す描画層 | 持たない |
 | `RectOverlayCanvas` / `RectOverlayGraphicsRenderer` | 外部提供矩形のオーバーレイの描画 | 描画する矩形を保持する |
-| `SelectionOverlayGraphicsRenderer` | ルーペ画像上の選択矩形の破線の描画 | 持たない |
+| `AreaSelectorGraphicsRenderer` | ルーペ画像上の選択矩形の破線の描画 | 持たない |
 | `OverlayHitTest` | 入力の透過の規則（無効状態 = ヒットテストを透かす） | 持たない |
 
 ### 4.2 クラス図
 
 ```mermaid
 classDiagram
-    class CropViewControl {
+    class CaptureSelectorControl {
         +Source
         +Rects
         +HighlightSourceRect
@@ -105,7 +105,7 @@ classDiagram
         +ZoomPercent
         +ZoomFit()
     }
-    class SelectionOverlayControl {
+    class CaptureSelectorControl {
         +Options
         +Mode
         +SetSelection()
@@ -119,16 +119,16 @@ classDiagram
     class ZoomGraphicsRenderer
     class RectOverlayCanvas
     class RectOverlayGraphicsRenderer
-    class SelectionOverlayGraphicsRenderer
+    class AreaSelectorGraphicsRenderer
 
     CaptureSessionControl --> CropSession
     CaptureSessionControl --> CaptureOverlay
-    CropViewControl --> ZoomViewControl
-    CropViewControl --> SelectionOverlayControl
-    CropViewControl --> RectOverlayCanvas
+    CaptureSelectorControl --> ZoomViewControl
+    CaptureSelectorControl --> CaptureSelectorControl
+    CaptureSelectorControl --> RectOverlayCanvas
     RectOverlayCanvas --> RectOverlayGraphicsRenderer
     ZoomViewControl --> ZoomGraphicsRenderer
-    SelectionOverlayControl --> SelectionOverlayGraphicsRenderer
+    CaptureSelectorControl --> AreaSelectorGraphicsRenderer
 ```
 
 ### 4.3 状態遷移（撮影と切り出しの排他）
@@ -153,7 +153,7 @@ sequenceDiagram
     participant H as ホスト
     participant F as CaptureSessionControl
     participant S as CropSession
-    participant V as CropViewControl
+    participant V as CaptureSelectorControl
 
     H->>F: StartCropAsync(cropView, form)
     F->>F: 排他の受付（実行中なら null を返す）
@@ -192,7 +192,7 @@ sequenceDiagram
 | 撮影の取得失敗 | コアのサービスが投げる例外をそのまま伝搬する（`Win32Exception` 等） | 取得できない状態では撮影が成立せず、呼び出し側に代替手段が無い |
 | 表示の完了後の例外 | 境界で記録して続行する（`BoundaryCatch` + `LogOperationError`） | 撮影の終了を例外で中断するとセッションが終了できなくなる |
 
-**境界での捕捉は 1 箇所**: 公開ファサード（`ZoomViewControl` / `CropViewControl` / `SelectionOverlayControl` / `CaptureSessionControl`）だけが `catch (Exception ex) when (BoundaryCatch.IsRecoverable(ex))` で例外を記録して再送出します（`git grep BoundaryCatch` で一覧できます）。
+**境界での捕捉は 1 箇所**: 公開ファサード（`ZoomViewControl` / `CaptureSelectorControl` / `CaptureSelectorControl` / `CaptureSessionControl`）だけが `catch (Exception ex) when (BoundaryCatch.IsRecoverable(ex))` で例外を記録して再送出します（`git grep BoundaryCatch` で一覧できます）。
 
 ## 7. ビルドと検証
 

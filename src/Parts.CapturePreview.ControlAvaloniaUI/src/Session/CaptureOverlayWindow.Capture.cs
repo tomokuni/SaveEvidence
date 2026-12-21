@@ -182,7 +182,7 @@ internal sealed partial class CaptureOverlayWindow
     {
         // 未完了ならキャンセルとして完了する（Close() 経由のキャンセルを確実にする）
         CompleteCancelled();
-        SelectionOverlay.ClearLoupe();
+        Selector.ClearLoupe();
         // 表示境界の画像（VirtualScreenImage・ルーペ Source は同じ画像を共有）を解除する
         VirtualScreenImage.Source = null;
         _displayImage?.Dispose();
@@ -231,10 +231,10 @@ internal sealed partial class CaptureOverlayWindow
         // （背景画像と同じ画像を表示しているため、切り出しの複製を作らずに描ける）。
         if (displayImage is not null && !CaptureTypeTraits.IsHighlighted(_captureType))
         {
-            SelectionOverlay.SetLoupeSource(displayImage.GetEsBitmap(), displayImage);
-            if (SelectionOverlay.LoupeCenterPoint is { } center)
+            Selector.SetLoupeSource(displayImage.GetEsBitmap(), displayImage);
+            if (Selector.LoupeCenterPoint is { } center)
             {
-                SelectionOverlay.SetLoupePosition(center);
+                Selector.SetLoupePosition(center);
             }
         }
     }

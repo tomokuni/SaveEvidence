@@ -7,14 +7,16 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.SelectionOverlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
-using EsUtil.Ui.WinForms.SelectionOverlay;
+using EsUtil.Ui.WinForms.AreaSelector;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
@@ -89,7 +91,7 @@ internal sealed class CaptureOverlay
     private IReadOnlyList<(EsRectInt Bounds, double Scale)> _monitorScales = [];
 
     /// <summary>選択コントロール（暗転マスク + 選択またはハイライトの描画）。</summary>
-    private readonly SelectionOverlayControl _selector;
+    private readonly CaptureSelectorControl _selector;
 
     /// <summary>カーソル下の要素を検出するサービス（ハイライト型（スクリーン選択 / ウィンドウ選択）のみ使用する）。</summary>
     private readonly IElementFinder _finder;
@@ -153,14 +155,14 @@ internal sealed class CaptureOverlay
         _settings = settings;
         _log = log ?? NullLogger.Instance;
 
-        _selector = new SelectionOverlayControl
+        _selector = new CaptureSelectorControl
         {
-            Mode = CaptureLabelTexts.ToSelectionMode(type),
+            Mode = CaptureSelectorModes.FromCaptureType(type),
             Logger = _log,
             // 設定はコアのマッパーで 1 値に変換して一括適用する（変換はコアが単一所有する）。
             // 色は描画にだけ必要な設定のため、描画の設定として与える
             // （ルーペの下地色は透明にし、背後の撮影画像を透かす）
-            Options = settings.ToSelectionOverlayOptions(),
+            Options = settings.ToAreaSelectorOptions(),
             MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(settings),
             LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(settings),
         };
@@ -544,7 +546,7 @@ internal sealed class CaptureOverlay
     /// <summary>サイズラベル・情報ラベルの文言を選択コントロールへ反映する。</summary>
     /// <remarks>
     /// 1. サイズラベルは対象座標（＝画像ピクセル）で表示するため、テキストは描画のたびに生成する。<br/>
-    /// 2. 外観（サイズラベル・情報ラベルの色・サイズ）は設定値の変換（<c>SelectionOverlayOptionsMapper</c>）が単一所有する<br/>
+    /// 2. 外観（サイズラベル・情報ラベルの色・サイズ）は設定値の変換（<c>AreaSelectorOptionsMapper</c>）が単一所有する<br/>
     ///    （本メソッドでは設定しない）。<br/>
     /// 3. 操作ラベル・情報ラベルの文言をホスト（キャプチャ文脈）がプロバイダで与える<br/>
     ///    （モード別の文言と情報ラベルの表示可否は <c>CaptureLabelTexts</c> が単一所有する。<br/>

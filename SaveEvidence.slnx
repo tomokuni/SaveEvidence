@@ -43,4 +43,24 @@
     <Project Path="src/Parts.CapturePreview.ControlWinUI3/src/Parts.CapturePreview.ControlWinUI3.csproj" />
     <Project Path="src/Parts.CapturePreview.ControlWinUI3/uitests/Parts.CapturePreview.ControlWinUI3.UiTests.csproj" />
   </Folder>
+  <Folder Name="/src/Parts.CaptureSelector.Core/">
+    <Project Path="src/Parts.CaptureSelector.Core/src/Parts.CaptureSelector.Core.csproj" />
+    <Project Path="src/Parts.CaptureSelector.Core/tests/Parts.CaptureSelector.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/Parts.CaptureSelector.ControlAvaloniaUI/">
+    <Project Path="src/Parts.CaptureSelector.ControlAvaloniaUI/src/Parts.CaptureSelector.ControlAvaloniaUI.csproj" />
+    <Project Path="src/Parts.CaptureSelector.ControlAvaloniaUI/uitests/Parts.CaptureSelector.ControlAvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Parts.CaptureSelector.ControlMewUI/">
+    <Project Path="src/Parts.CaptureSelector.ControlMewUI/src/Parts.CaptureSelector.ControlMewUI.csproj" />
+    <Project Path="src/Parts.CaptureSelector.ControlMewUI/uitests/Parts.CaptureSelector.ControlMewUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Parts.CaptureSelector.ControlWinForms/">
+    <Project Path="src/Parts.CaptureSelector.ControlWinForms/src/Parts.CaptureSelector.ControlWinForms.csproj" />
+    <Project Path="src/Parts.CaptureSelector.ControlWinForms/uitests/Parts.CaptureSelector.ControlWinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Parts.CaptureSelector.ControlWinUI3/">
+    <Project Path="src/Parts.CaptureSelector.ControlWinUI3/src/Parts.CaptureSelector.ControlWinUI3.csproj" />
+    <Project Path="src/Parts.CaptureSelector.ControlWinUI3/uitests/Parts.CaptureSelector.ControlWinUI3.UiTests.csproj" />
+  </Folder>
 </Solution>
