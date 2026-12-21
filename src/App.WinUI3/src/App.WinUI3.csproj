@@ -116,7 +116,6 @@
     <!-- 撮影・切り出しの共通規則（切り出し矩形の計算・設定の写像） -->
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
     <!-- WinUI 3 版の撮影セッション（オーバーレイ・切り出しビュー） -->
-    <ProjectReference Include="..\..\Parts.CapturePreview.ControlWinUI3\src\Parts.CapturePreview.ControlWinUI3.csproj" />
     <ProjectReference Include="..\..\Parts.CaptureSelector.ControlWinUI3\src\Parts.CaptureSelector.ControlWinUI3.csproj" />
     <!-- 注釈（枠線・吹き出し）の編集レイヤー -->
     <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinUI3\Annotation\src\EsUtil.Ui.WinUI3.Annotation.csproj" />

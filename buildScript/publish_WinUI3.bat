@@ -63,7 +63,7 @@ rem  A failure here does not stop the script (a mode that does not need .pri fil
 rem  succeed).
 echo [INFO] WinUI 3: generating the .pri files of the libraries (RID: %RID%)
 for %%p in (
-  "src\Parts.CapturePreview.ControlWinUI3\src\Parts.CapturePreview.ControlWinUI3.csproj"
+  "src\Parts.CaptureSelector.ControlWinUI3\src\Parts.CaptureSelector.ControlWinUI3.csproj"
 ) do dotnet build %%p -c Release -r %RID% -v q --nologo -p:NuGetLockFilePath=packages.%RID%.lock.json >nul 2>&1
 
 rem  Show the lower bound of the Windows App Runtime that the AOT shape needs.

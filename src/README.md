@@ -87,7 +87,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `ZoomViewControl` | あり（EsUtil の `EsUtil.Feature.ZoomView.Core`） | なし（外観 `ZoomViewAppearance` はコアに置く） | `EsUtil.Ui.<UI>.ZoomView`（EsUtil のコントロール。 `CropViewControl` が内包する） |
 | `CaptureSelectorControl` | あり（`Parts.CaptureSelector.Core` の 4 値モードと写像） | なし | `Parts.CaptureSelector.Control<UI>`（AvaloniaUI / MewUI / WinUI3 / WinForms） |
 | `CropViewControl` | あり（EsUtil の `EsUtil.Feature.CropView.Core`） | なし | `EsUtil.Ui.<UI>.CropView`（EsUtil のコントロール。 `CaptureSelectorControl` が内包する） |
-| `CaptureSessionControl` | あり | あり（設定 → 色の写像のみ。 描画手順は持たない） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `CaptureSessionControl` | あり | あり（設定 → 色の写像のみ。 描画手順は持たない） | `Parts.CaptureSelector.Control<UI>`（AvaloniaUI / MewUI / WinUI3 / WinForms） |
 | `AreaSelectorControl` | あり（EsUtil の `EsUtil.Feature.AreaSelector.Core`） | あり（同じアセンブリ。 値の解決 ＋ 付加情報ラベルの体裁） | `EsUtil.Ui.<UI>.AreaSelector`（EsUtil のコントロール） |
 | `ThumbnailControl` | あり（`EsUtil.Feature.Thumbnail.Core`） | あり（`EsUtil.Feature.Thumbnail.Core` に同梱。 提示 + 外観 + 影） | AvaloniaUI / WinForms（EsUtil のコントロール） |
 | `AnnotationLayerControl` | あり（`Feature.Annotation.Core` の `Core/`） | あり（同じアセンブリの `Presenter/`。 描画計画・外観・書式バーの寸法・代表色・選択の解決） | AvaloniaUI / MewUI / WinUI3 / WinForms |

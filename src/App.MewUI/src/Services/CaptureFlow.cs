@@ -1,6 +1,6 @@
 using Aprillz.MewUI;
 using EsUtil.Platform.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Session;
 using EsUtil.SaveEvidence.App.Core.Services;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Services;

@@ -279,27 +279,27 @@ public class CaptureSelectorControlTests
     }
 
     [Fact]
-    internal void SetSelectionOverlayVisible_trueでオーバーレイが可視でヒットテスト可能になる()
+    internal void SetSelectionEnabled_trueでオーバーレイが可視でヒットテスト可能になる()
     {
         var view = CreateView();
 
         // Crop セッション開始時: オーバーレイを可視化し、ヒットテストを有効化する
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
 
         Assert.True(view.CropAreaSelector.IsVisible);
         Assert.True(view.CropAreaSelector.IsHitTestVisible);
     }
 
     [Fact]
-    internal void SetSelectionOverlayVisible_falseで不可視になり選択がクリアされる()
+    internal void SetSelectionEnabled_falseで不可視になり選択がクリアされる()
     {
         var view = CreateView();
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
         view.SetSelection(new Rect(1, 1, 4, 4));
         Assert.True(view.HasSelection);
 
         // Crop セッション終了時: オーバーレイを非表示にし、選択をクリアする
-        view.SetSelectionOverlayVisible(false);
+        view.SetSelectionEnabled(false);
 
         Assert.False(view.CropAreaSelector.IsVisible);
         Assert.False(view.CropAreaSelector.IsHitTestVisible);
@@ -310,7 +310,7 @@ public class CaptureSelectorControlTests
     internal void Source_画像をnullへ戻すと選択がクリアされるがオーバーレイの表示状態は維持される()
     {
         var view = CreateView();
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
         view.SetSelection(new Rect(1, 1, 4, 4));
 
         // 画像あり → 選択状態
@@ -319,14 +319,14 @@ public class CaptureSelectorControlTests
         // 画像を null へ戻す（画像なしに戻る）
         view.Source = null;
 
-        // 選択はクリアされる。 オーバーレイの表示・ヒットテスト状態は SetSelectionOverlayVisible が専任のため維持される。
+        // 選択はクリアされる。 オーバーレイの表示・ヒットテスト状態は SetSelectionEnabled が専任のため維持される。
         Assert.False(view.HasSelection);
         Assert.True(view.CropAreaSelector.IsVisible);
         Assert.True(view.CropAreaSelector.IsHitTestVisible);
     }
 
     [Fact]
-    internal void Source_画像をnullへ戻した後にSetSelectionOverlayVisible_falseで不可視になる()
+    internal void Source_画像をnullへ戻した後にSetSelectionEnabled_falseで不可視になる()
     {
         var view = CreateView();
 
@@ -334,7 +334,7 @@ public class CaptureSelectorControlTests
         view.Source = null;
 
         // Crop セッション終了相当: オーバーレイを非表示にし、選択をクリアする
-        view.SetSelectionOverlayVisible(false);
+        view.SetSelectionEnabled(false);
 
         Assert.False(view.CropAreaSelector.IsVisible);
         Assert.False(view.CropAreaSelector.IsHitTestVisible);
@@ -378,7 +378,7 @@ public class CaptureSelectorControlTests
         window.Show();
         view.Measure(new Size(400, 200));
         view.Arrange(new Rect(0, 0, 400, 200));
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
 
         // オーバーレイ内のドラッグ矩形（ヒットテスト対象）へ実際の Ctrl+ホイールを配送する
         var marquee = FindMarquee(view);
@@ -401,7 +401,7 @@ public class CaptureSelectorControlTests
         view.Measure(new Size(400, 200));
         view.Arrange(new Rect(0, 0, 400, 200));
         view.ZoomPercent = 100;
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
         var before = view.ImageRectViewport();
 
         var marquee = FindMarquee(view);
@@ -430,7 +430,7 @@ public class CaptureSelectorControlTests
         };
         var window = new Window { Width = 400, Height = 200, Content = view };
         window.Show();
-        view.SetSelectionOverlayVisible(true);
+        view.SetSelectionEnabled(true);
         Dispatcher.UIThread.RunJobs();
 
         window.MouseMove(new Point(40, 40));

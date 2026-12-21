@@ -15,7 +15,7 @@ using EsUtil.SaveEvidence.App.WinUI3.Services;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinUI3.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3.Session;
 using EsUtil.Ui.WinUI3.ZoomView;
 using EsUtil.Ui.WinUI3.TextRecognition;
 using EsUtil.Ui.WinUI3.Annotation;

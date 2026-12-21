@@ -235,7 +235,7 @@ buildScript\publish_AvaloniaUI.bat
 | プロジェクト | 役割 |
 | --- | --- |
 | `App.Core` | UI 非依存のモデル・設定・ユーティリティ・表示用 ViewModel（設定モデル / 設定サービス / ファイル名テンプレート / Undo スタック / ホットキー解析 / 表示文字列） |
-| `Parts.CapturePreview.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CaptureSelectorControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
+| `Parts.CaptureSelector.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CaptureSelectorControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
 | `EsUtil.Ui.AvaloniaUI.ColorSelector` | 色選択コントロール（設定画面の色入力。 EsUtil の公開パッケージ） |
 | `EsUtil.Ui.AvaloniaUI.Interop` | プラットフォーム抽象（キャプチャ・要素検出・ウィンドウ操作・ホットキー） |
 

@@ -22,7 +22,7 @@ using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -47,10 +47,10 @@ public sealed partial class MainWindow : Window
     /// <summary>ホットキー押下の購読（クローズ時に解除する。 解除しないと本ウィンドウが通知先に残る）。</summary>
     private readonly IDisposable? _hotKeySubscription;
 
-    /// <summary>Parts.CapturePreview.ControlAvaloniaUI の公開 Facade（キャプチャセッションの窓口）。</summary>
+    /// <summary>Parts.CaptureSelector.ControlAvaloniaUI の公開 Facade（キャプチャセッションの窓口）。</summary>
     private readonly CaptureSessionControl _captureSessionControl = null!;
 
-    /// <summary>Parts.CapturePreview.ControlAvaloniaUI へ注入するロガー（Serilog 経由でファイル出力）。</summary>
+    /// <summary>Parts.CaptureSelector.ControlAvaloniaUI へ注入するロガー（Serilog 経由でファイル出力）。</summary>
     private readonly ILogger _captureSessionControlLogger = null!;
 
     /// <summary>押したままのタイトル バー相当の帯かどうか（まだ移動が始まっていない押下を含む）。</summary>
@@ -90,10 +90,10 @@ public sealed partial class MainWindow : Window
         _viewModel = viewModel;
         _settingsService = (SettingsService)settingsService;
 
-        // Parts.CapturePreview.ControlAvaloniaUI 公開 Facade を生成
+        // Parts.CaptureSelector.ControlAvaloniaUI 公開 Facade を生成
         // ロガーは Serilog（%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log、日次ローテーション・7日で自動削除）へ転送する。
         // AppLog.CreateLogger が Serilog のファイル出力を構成するため、コード内の設定は不要。
-        _captureSessionControlLogger = AppLog.CreateLogger("Parts.CapturePreview.ControlAvaloniaUI");
+        _captureSessionControlLogger = AppLog.CreateLogger("Parts.CaptureSelector.ControlAvaloniaUI");
         _captureSessionControl = new CaptureSessionControl(logger: _captureSessionControlLogger);
         // キャプチャ完了イベントを購読する（同期実行: 画像変更 → 完了後に APP が再表示される）
         _captureSessionControl.CaptureCompleted += OnCaptureCompleted;

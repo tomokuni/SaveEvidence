@@ -81,7 +81,7 @@ App.MewUI ──> App.Core ──> EsUtil.Platform.Core / Parts.CapturePreview.C
     │                              │
     ├──> EsUtil.Ui.MewUI.Interop ────┘（コア型 ⇔ MewUI 型の変換）
     ├──> EsUtil.Platform.Core の Win32 実装（キャプチャ等。Native.Win）
-    └──> Parts.CapturePreview.ControlMewUI ──> Parts.CapturePreview.Core（撮影・切り出しの共通規則、複合コントロールの設定とモード、画像ビューポートの状態と判断）
+    └──> Parts.CaptureSelector.ControlMewUI ──> Parts.CapturePreview.Core（撮影・切り出しの共通規則、複合コントロールの設定とモード、画像ビューポートの状態と判断）
 ```
 
 Avalonia 版 `App.AvaloniaUI` とはコアを共有し、UI 層のみが異なります。
@@ -319,7 +319,7 @@ Avalonia 版と同じ 10 セクションです（縦 1 列。 長さはスクロ
 ## 26. レイアウト（実測済み）
 
 キャプチャページは **3 行の `Grid`（`Rows("Auto,*,Auto")`）** で組み、プレビューを Star 行に置きます。
-プレビューは `Parts.CapturePreview.ControlMewUI`（ドラッグでパン・Ctrl+ホイールでズーム）で、
+プレビューは `Parts.CaptureSelector.ControlMewUI`（ドラッグでパン・Ctrl+ホイールでズーム）で、
 切り出し中はその内側の選択オーバーレイ（`CaptureSelectorControl`）がルーペを重ねます。
 ウィンドウを縮めるとナビがコンパクト表示になり、プレビューも追従します（`mewui-resized.png` 参照）。
 

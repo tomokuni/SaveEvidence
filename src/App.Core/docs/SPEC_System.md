@@ -28,7 +28,7 @@ SaveEvidence の AvaloniaUI / MewUI / WinUI 3 / WinForms ホストが共有す�
 ```mermaid
   A["4 UI ホスト"] --> B[App.Core]
   B --> D[EsUtil.Platform.Core]
-  A --> E[Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop]
+  A --> E[Parts.CaptureSelector.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop]
   A -->|コールバック注入（クリップボード / 上書き確認）| B
 ```
 

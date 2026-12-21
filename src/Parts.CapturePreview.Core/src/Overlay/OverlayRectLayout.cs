@@ -4,7 +4,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 
 /// <summary>オーバーレイ矩形を描画するための配置と外観の計算を単一所有する（純粋関数）。</summary>
 /// <remarks>
-/// オーバーレイ矩形は 3 つの描画経路で描かれる（Avalonia の図形要素 / MewUI の Skia キャンバス / ルーペ画像のラスタ）。<br/>
+/// オーバーレイ矩形は 4 つの UI の描画経路で描かれる（AvaloniaUI / MewUI / WinForms / WinUI 3）。<br/>
 /// 経路ごとに「負サイズをどう扱うか」「太さの下限」「破線かどうか」を判断すると見た目がずれるため、本クラスへ集約する。<br/>
 /// 描画経路は本クラスが確定した <see cref="OverlayRectFrame"/> を描画先の型へ写すだけで、式と判断を持たない。<br/>
 /// UI フレームワークに依存しないため、UI 初期化なしの <c>[Fact]</c> で並列検証できる。

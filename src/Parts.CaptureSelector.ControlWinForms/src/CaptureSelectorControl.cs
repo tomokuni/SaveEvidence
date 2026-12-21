@@ -578,7 +578,7 @@ public sealed class CaptureSelectorControl : UserControl
     /// 上に重なる兄弟があると選択枠がクリップされるため、切り出し中は領域選択を最前面へ出し、<br/>
     /// 終了時は元の重なり順（画像 → 領域選択 → 外部提供矩形 → 強調）へ戻す。
     /// </remarks>
-    public void SetSelectionOverlayVisible(bool visible)
+    public void SetSelectionEnabled(bool visible)
     {
         if (_mode == CaptureSelectorMode.Crop)
         {
@@ -770,8 +770,37 @@ public sealed class CaptureSelectorControl : UserControl
     {
         if (_mode == CaptureSelectorMode.Crop)
         {
+            DrawLoupeRects(e);
             RaiseLoupeRendered(e);
         }
+    }
+
+    /// <summary>ルーペへ外部提供矩形を追加描画する。</summary>
+    /// <param name="e">ルーペの描画先と描画計画。</param>
+    internal IReadOnlyList<OverlayRectLoupeSegment> DrawLoupeRects(LoupeRenderedEventArgs e)
+    {
+        var drawn = new List<OverlayRectLoupeSegment>();
+        if (e.Content.CaptureTopLeft is not { } topLeft)
+        {
+            return drawn;
+        }
+
+        foreach (var rect in Rects)
+        {
+            foreach (var segment in OverlayRectLoupeLayout.EnumerateVisibleSegments(
+                         rect, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize))
+            {
+                e.AddRect(
+                    segment.Bounds.X,
+                    segment.Bounds.Y,
+                    segment.Bounds.Width,
+                    segment.Bounds.Height,
+                    segment.Color.ToPackedArgb());
+                drawn.Add(segment);
+            }
+        }
+
+        return drawn;
     }
 
     /// <summary>領域選択の確定要求を本コントロールのイベントへ中継する。</summary>
@@ -806,6 +835,7 @@ public sealed class CaptureSelectorControl : UserControl
     {
         if (_mode != CaptureSelectorMode.Crop)
         {
+            DrawLoupeRects(e);
             RaiseLoupeRendered(e);
         }
     }

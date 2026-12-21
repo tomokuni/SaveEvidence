@@ -1,5 +1,5 @@
 using EsUtil.Platform.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Session;
 using EsUtil.SaveEvidence.App.Core.Services;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Services;

@@ -94,7 +94,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>CaptureSelectorControl を初期化する。</summary>
     /// <remarks>
     /// EsUtil の切り出しビューと領域選択コントロールを重ね、SaveEvidence 固有の矩形・強調・周囲描画の層を追加する。<br/>
-    /// 切り出しの領域選択はプレビュー表示時に非表示とする（切り出しセッションが <see cref="SetSelectionOverlayVisible"/> で制御する）。
+    /// 切り出しの領域選択はプレビュー表示時に非表示とする（切り出しセッションが <see cref="SetSelectionEnabled"/> で制御する）。
     /// </remarks>
     public CaptureSelectorControl()
     {
@@ -628,7 +628,7 @@ public sealed class CaptureSelectorControl : Panel
     /// 切り出しモードでは EsUtil の切り出しビューの選択有効可否（<see cref="CropViewControl.IsSelectionEnabled"/>）へ委譲する。<br/>
     /// プレビュー表示時（非切り出し中）は非表示にしておき、切り出しセッション中だけ表示する。
     /// </remarks>
-    public void SetSelectionOverlayVisible(bool visible)
+    public void SetSelectionEnabled(bool visible)
     {
         if (_mode == CaptureSelectorMode.Crop)
         {
@@ -877,6 +877,14 @@ public sealed class CaptureSelectorControl : Panel
             return;
         }
 
+        DrawLoupeRects(e);
+        RaiseLoupeRendered(e);
+    }
+
+    /// <summary>ルーペへ外部提供矩形を追加描画する。</summary>
+    /// <param name="e">ルーペの描画先と描画計画。</param>
+    internal void DrawLoupeRects(LoupeRenderedEventArgs e)
+    {
         if (e.Content.CaptureTopLeft is { } topLeft)
         {
             foreach (var rect in Rects)
@@ -884,8 +892,6 @@ public sealed class CaptureSelectorControl : Panel
                 OverlayRectContextRenderer.Draw(e.Context, rect, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize);
             }
         }
-
-        RaiseLoupeRendered(e);
     }
 
     /// <summary>領域選択の確定要求を本コントロールのイベントへ中継する。</summary>
@@ -920,6 +926,7 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (_mode != CaptureSelectorMode.Crop)
         {
+            DrawLoupeRects(e);
             RaiseLoupeRendered(e);
         }
     }

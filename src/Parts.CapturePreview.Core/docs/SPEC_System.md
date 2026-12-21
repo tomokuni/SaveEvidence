@@ -35,7 +35,7 @@
 ### 3.1 レイヤー構造
 
 ```text
-Parts.CapturePreview.ControlAvaloniaUI / Parts.CapturePreview.ControlMewUI（UI 実装）
+Parts.CaptureSelector.ControlAvaloniaUI / Parts.CaptureSelector.ControlMewUI（UI 実装）
         │ 参照
         ▼
 Parts.CapturePreview.Core（本プロジェクト。撮影・切り出しの共通規則と、切り出しビューの画像ビューポートの状態と判断、提示の写像）

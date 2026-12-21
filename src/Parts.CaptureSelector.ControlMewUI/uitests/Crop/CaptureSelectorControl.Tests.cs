@@ -1,7 +1,9 @@
 using Aprillz.MewUI;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.Feature.Loupe;
 using EsUtil.Feature.ZoomView;
+using EsUtil.Ui.MewUI.Loupe;
 using EsUtil.Ui.MewUI.ZoomView;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
@@ -282,6 +284,41 @@ public class CaptureSelectorControlTests
         Assert.Equal(4, control.Count);
     }
 
+    /// <summary>ルーペへ外部提供矩形を描画することを検証する。</summary>
+    [Fact]
+    internal void LoupeRendered_外部矩形を描画する()
+    {
+        using var target = TestHelper.CreateTarget(64, 64);
+        var control = CreateLaidOut();
+        control.Rects =
+        [
+            new OverlayRect(
+                new EsRect(12, 12, 20, 20),
+                OverlayLineStyle.Solid,
+                DrawingColor.Red,
+                DrawingColor.Blue,
+                2),
+        ];
+        var plan = new LoupeDrawPlan(
+            LoupeAppearance.Default,
+            new EsRect(0, 0, 64, 64),
+            null,
+            default,
+            [],
+            [],
+            null,
+            new EsPoint(10, 10),
+            2,
+            64,
+            1);
+        var args = new LoupeRenderedEventArgs(target.Canvas, plan);
+
+        var segments = control.DrawLoupeRects(args);
+
+        Assert.NotEmpty(segments);
+        Assert.All(segments, segment => Assert.Equal(DrawingColor.Red, segment.Color));
+    }
+
     /// <summary>領域選択オーバーレイの既定が非表示・入力不可であることを検証する。</summary>
     /// <remarks>
     /// Crop モードは全面暗転を描くため、プレビュー表示時に可視だと「切り出し中」のような暗転が残る。
@@ -298,18 +335,18 @@ public class CaptureSelectorControlTests
     /// <summary>切り出しセッションの開始・終了で可視性と入力の可否が切り替わることを検証する。</summary>
     /// <remarks>非表示へ戻すときは選択も破棄する（暗転マスク・選択枠の残留を防ぐ。 Avalonia 版と同じ）。</remarks>
     [Fact]
-    internal void SetSelectionOverlayVisible_可視性と入力の可否を切り替え非表示で選択を破棄する()
+    internal void SetSelectionEnabled_可視性と入力の可否を切り替え非表示で選択を破棄する()
     {
         var control = CreateLaidOut();
 
-        control.SetSelectionOverlayVisible(true);
+        control.SetSelectionEnabled(true);
         control.SetSelection(new EsRect(10, 10, 50, 40));
 
         Assert.True(control.CropAreaSelector.IsVisible);
         Assert.True(control.CropAreaSelector.IsHitTestVisible);
         Assert.True(control.HasSelection);
 
-        control.SetSelectionOverlayVisible(false);
+        control.SetSelectionEnabled(false);
 
         Assert.False(control.CropAreaSelector.IsVisible);
         Assert.False(control.CropAreaSelector.IsHitTestVisible);

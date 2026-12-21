@@ -2,9 +2,11 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
+using EsUtil.Feature.Loupe;
 using EsUtil.Feature.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.Feature.ZoomView;
+using EsUtil.Ui.WinForms.Loupe;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
@@ -176,21 +178,56 @@ public sealed class CaptureSelectorControlTests
 
     /// <summary>領域選択オーバーレイの表示を切り替えられることを検証する。</summary>
     [Fact]
-    internal void SetSelectionOverlayVisible_表示を切り替える()
+    internal void SetSelectionEnabled_表示を切り替える()
     {
         using var cropView = new CaptureSelectorControl();
 
         Assert.False(cropView.CropAreaSelector.Visible); // 初期状態は非表示（切り出し中のみ表示する）
 
-        cropView.SetSelectionOverlayVisible(true);
+        cropView.SetSelectionEnabled(true);
         Assert.True(cropView.CropAreaSelector.Visible);
 
         cropView.SetSelection(new EsRect(1, 2, 3, 4));
         Assert.True(cropView.HasSelection);
 
-        cropView.SetSelectionOverlayVisible(false);
+        cropView.SetSelectionEnabled(false);
         Assert.False(cropView.CropAreaSelector.Visible);
         Assert.False(cropView.HasSelection); // 非表示へ戻すときは選択を破棄する
+    }
+
+    /// <summary>ルーペへ外部提供矩形を描画することを検証する。</summary>
+    [Fact]
+    internal void LoupeRendered_外部矩形を描画する()
+    {
+        using var target = TestHelper.CreateTarget(64, 64);
+        using var cropView = new CaptureSelectorControl();
+        cropView.Rects =
+        [
+            new OverlayRect(
+                new EsRect(12, 12, 20, 20),
+                OverlayLineStyle.Solid,
+                DrawingColor.Red,
+                DrawingColor.Blue,
+                2),
+        ];
+        var plan = new LoupeDrawPlan(
+            LoupeAppearance.Default,
+            new EsRect(0, 0, 64, 64),
+            null,
+            default,
+            [],
+            [],
+            null,
+            new EsPoint(10, 10),
+            2,
+            64,
+            1);
+        var args = new LoupeRenderedEventArgs(target.Graphics, plan);
+
+        var segments = cropView.DrawLoupeRects(args);
+
+        Assert.NotEmpty(segments);
+        Assert.All(segments, segment => Assert.Equal(DrawingColor.Red, segment.Color));
     }
 
     /// <summary>選択の設定とクリアが領域選択オーバーレイへ委譲されることを検証する。</summary>

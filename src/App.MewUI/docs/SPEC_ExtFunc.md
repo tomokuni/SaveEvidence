@@ -79,10 +79,10 @@
 | 保存 / コピー / 貼り付け | `Ctrl+S` / `Ctrl+C` / `Ctrl+V` でも実行できる（保存はテンプレート入力中でも効く。 コピー・貼り付けはテキスト入力中は文字編集を優先する。 文字認識の結果があるときは `Ctrl+C` で選択した文字（未選択なら全体）をコピーする） |
 | 切り出し | プレビュー上のドラッグで現在の画像を切り出す（`Ctrl+R` / ツールバーの切り出しボタン / メニューで開始。 非切り出しモードではプレビュー画像のダブルクリックまたは画像の右クリック メニューの「切り出し」でも開始。 再押下で確定 / 選択なしでキャンセル） |
 | 戻す / やり直し | 編集履歴を移動する（撮影・切り出しの直前へ戻せる。 画像がない場合は無効） |
-| プレビュー | 画像をズーム・パンして表示する（ドラッグでパン / Ctrl+ホイールでズーム）。 詳細は [`../../Parts.CapturePreview.ControlMewUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlMewUI/docs/SPEC_API.md) |
+| プレビュー | 画像をズーム・パンして表示する（ドラッグでパン / Ctrl+ホイールでズーム）。 詳細は [`../../Parts.CaptureSelector.ControlMewUI/docs/SPEC_API.md`](../../Parts.CaptureSelector.ControlMewUI/docs/SPEC_API.md) |
 | ズーム操作 | ⊖ / ⊕ / Fit ボタンとズーム率の表示（画像未設定時は可否が false） |
 | ルーペ | 切り出し中のみカーソル位置を拡大し、カーソルの右下（設定のオフセット）へ追従する。 切り出しを確定・キャンセルすると消える。 詳細は [`../../../../EsUtil/EsUtil.Ui.MewUI/Loupe/docs/SPEC_API.md`](../../../../EsUtil/EsUtil.Ui.MewUI/Loupe/docs/SPEC_API.md) |
-| 選択矩形の破線 | 撮影・切り出しの選択中は、ルーペ画像へ選択矩形の破線（2 色交互）を重ねる。 色は設定 `LoupeSelectionRectColorA` / `LoupeSelectionRectColorB`。 詳細は [`../../Parts.CapturePreview.ControlMewUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlMewUI/docs/SPEC_API.md) |
+| 選択矩形の破線 | 撮影・切り出しの選択中は、ルーペ画像へ選択矩形の破線（2 色交互）を重ねる。 色は設定 `LoupeSelectionRectColorA` / `LoupeSelectionRectColorB`。 詳細は [`../../Parts.CaptureSelector.ControlMewUI/docs/SPEC_API.md`](../../Parts.CaptureSelector.ControlMewUI/docs/SPEC_API.md) |
 | ステータス | カーソル座標（`pt:` 付き）/ 画像サイズ（`size:` 付き）/ 保存ファイル名 / 通知メッセージを表示する。 座標と画像サイズは**左寄せの固定幅**（幅の基準は `StatusBarMetrics`、文言は `StatusBarTexts`。 App.Core が単一所有する）。 保存すると通知メッセージが**「保存しました」**に変わる |
 
 ### 3.2 キャプチャ選択の操作
@@ -317,7 +317,7 @@
 | `EsUtil.Platform.Core` | [`SPEC_API.md`](../../../../EsUtil/EsUtil/Platform.Core/docs/SPEC_API.md)（`Native` / `Native.Win` を含む） |
 | `EsUtil.Ui.MewUI.Interop` | [`SPEC_API.md`](../../../../EsUtil/EsUtil.Ui.MewUI/Interop/docs/SPEC_API.md) |
 | `EsUtil.Ui.MewUI.Loupe` | [`SPEC_API.md`](../../../../EsUtil/EsUtil.Ui.MewUI/Loupe/docs/SPEC_API.md) |
-| `Parts.CapturePreview.ControlMewUI` | [`SPEC_API.md`](../../Parts.CapturePreview.ControlMewUI/docs/SPEC_API.md)（切り出しビュー・領域選択を含む） |
+| `Parts.CaptureSelector.ControlMewUI` | [`SPEC_API.md`](../../Parts.CaptureSelector.ControlMewUI/docs/SPEC_API.md)（切り出しビュー・領域選択を含む） |
 
 ## 9. エラー時の挙動
 

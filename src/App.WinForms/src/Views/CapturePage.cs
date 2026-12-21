@@ -17,7 +17,7 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Session;
 using EsUtil.Ui.WinForms.ZoomView;
 using EsUtil.Ui.WinForms.Annotation;
 using Microsoft.Extensions.Logging;

@@ -98,4 +98,27 @@ public class OverlayRectShapesTests
             Assert.InRange(item.Bounds.Y, 100, 130);
         }
     }
+
+    [Fact]
+    internal void Loupe外部矩形_共有セグメントを描画リストへ写す()
+    {
+        var rect = new OverlayRect(
+            new EsRect(12, 12, 20, 20),
+            OverlayLineStyle.Solid,
+            DrawingColor.FromArgb(255, 255, 0, 0),
+            DrawingColor.FromArgb(255, 0, 0, 255),
+            2);
+        var segments = OverlayRectLoupeLayout.EnumerateVisibleSegments(
+            rect, new EsPoint(10, 10), 2, 64);
+        var list = new DrawList();
+
+        foreach (var segment in segments)
+        {
+            list.AddRect(segment.Bounds, segment.Color);
+        }
+
+        Assert.NotEmpty(segments);
+        Assert.True(list.RectCount > 0);
+        Assert.All(list.Rects, item => Assert.Equal(DrawingColor.FromArgb(255, 255, 0, 0), item.Color));
+    }
 }

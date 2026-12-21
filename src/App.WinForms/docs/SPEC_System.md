@@ -23,12 +23,12 @@
 
 ## 1. システム概要
 
-本アプリは、UI 非依存のコア（`App.Core`）と撮影スタック（`Parts.CapturePreview.Core` / `Parts.CapturePreview.ControlWinForms`）、および WinForms 版のプラットフォーム層（`EsUtil.Ui.WinForms.Interop`）を組み合わせ、**UI 層（ページ・サービス・ログ・アイコン）だけを本プロジェクトで実装**します。
+本アプリは、UI 非依存のコア（`App.Core`）と撮影スタック（`Parts.CapturePreview.Core` / `Parts.CaptureSelector.ControlWinForms`）、および WinForms 版のプラットフォーム層（`EsUtil.Ui.WinForms.Interop`）を組み合わせ、**UI 層（ページ・サービス・ログ・アイコン）だけを本プロジェクトで実装**します。
 
 | 関心事 | 所有者 |
 | --- | --- |
 | 設定モデル・設定の読み書き・メイン ViewModel・編集履歴のスタック・ファイル名テンプレート・ホットキー文字列の解析 | `App.Core` |
-| 撮影セッション・切り出しセッション・選択オーバーレイ・切り出しビュー・ラベル文言・切り出し矩形の計算 | `Parts.CapturePreview.Core` / `Parts.CapturePreview.ControlWinForms` |
+| 撮影セッション・切り出しセッション・選択オーバーレイ・切り出しビュー・ラベル文言・切り出し矩形の計算 | `Parts.CapturePreview.Core` / `Parts.CaptureSelector.ControlWinForms` |
 | コア型 ⇔ GDI+ 型の変換・ウィンドウ配置の換算・モニター DPI・GDI+ の描画プリミティブ | `EsUtil.Ui.WinForms.Interop` |
 | 画像の保持・切り出し・縮小・保存（面積平均・GDI+ コーデック）・画面キャプチャ・要素検出・グローバル ホットキー | `EsUtil.Platform.Core`（隣のリポジトリ。 本ソリューションは公開パッケージとして参照する） |
 | 設定の写像（設定 → 撮影設定）・拡張子判定・表示モードの表示名・件数上限付きキャッシュ・サムネイル生成のスケジューラと優先度 | `App.Core`（`internal`。 `InternalsVisibleTo` で本プロジェクトへ公開する） |
@@ -63,7 +63,7 @@ flowchart TD
 
     subgraph capture["撮影スタック"]
         CaptureCore["Parts.CapturePreview.Core"]
-        CaptureWinForms["Parts.CapturePreview.ControlWinForms"]
+        CaptureWinForms["Parts.CaptureSelector.ControlWinForms"]
     end
 
     subgraph platform["プラットフォーム層"]

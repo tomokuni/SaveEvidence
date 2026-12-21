@@ -204,7 +204,7 @@ classDiagram
 | --- | --- |
 | `App.Core` | 設定・ViewModel・画像のコンテナ・保存の実装 |
 | `Parts.CapturePreview.Core` | 切り出しの共通規則・外観設定の型・オーバーレイの型 |
-| `Parts.CapturePreview.ControlWinUI3` | 撮影セッション・切り出しビュー・ズーム ビュー |
+| `Parts.CaptureSelector.ControlWinUI3` | 撮影セッション・切り出しビュー・ズーム ビュー |
 | `EsUtil.Ui.WinUI3.Interop` | コア型と WinUI 3 型の相互変換・描画リストの要素への反映・Composition の画像表示・DIP の換算 |
 
 `EsUtil` リポジトリのプロジェクトは上記の推移参照で解決します。
@@ -220,7 +220,7 @@ classDiagram
   内部型を使う理由は「公開 API を増やさずに UI 実装間で規則を 1 つに保つ」ことです。
 - **`EsUtil` リポジトリの層**は公開パッケージ（`PackageReference`）の推移参照で解決します（本プロジェクトから
   直接参照するのは `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinUI3.Thumbnail` /
-  `EsUtil.Ui.WinUI3.TextRecognition` / `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CapturePreview.ControlWinUI3` です）。
+  `EsUtil.Ui.WinUI3.TextRecognition` / `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CaptureSelector.ControlWinUI3` です）。
 
 ## 6. 例外処理ポリシー
 

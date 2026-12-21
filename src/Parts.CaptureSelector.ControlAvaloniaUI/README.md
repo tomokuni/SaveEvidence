@@ -14,6 +14,7 @@
 SaveEvidence のキャプチャと切り出しを 1 つのモードで切り替える複合コントロール `CaptureSelectorControl`（AvaloniaUI 実装）を提供するライブラリです。 4 値モード（`CaptureSelectorMode`）に応じて、EsUtil の切り出しビュー（`EsUtil.Ui.AvaloniaUI.CropView.CropViewControl`）と領域選択コントロール（`EsUtil.Ui.AvaloniaUI.AreaSelector.AreaSelectorControl`）を使い分けます。
 
 SaveEvidence 固有の付加物（外部提供矩形 `Rects`・切り出しの強調 `HighlightSourceRect`・画像の周囲の影）も本コントロールが重ねて描画します。
+撮影セッションの Facade（`CaptureSessionControl`）、透過ウィンドウ（`CaptureOverlayWindow`）、切り出しセッション（`CropSession`）も同じプロジェクトへ置き、撮影専用の旧 UI プロジェクトは保持しません。
 
 ## 2. 機能一覧
 
@@ -42,7 +43,7 @@ var selector = new CaptureSelectorControl
     Logger = logger,
 };
 selector.Source = previewImage;
-selector.SetSelectionOverlayVisible(true);
+selector.SetSelectionEnabled(true);
 var cropRect = await captureSession.StartCropAsync(selector, hostWindow);
 ```
 
@@ -65,7 +66,7 @@ var result = selector.Mode;
 
 ## 5. テスト
 
-`src/Parts.CaptureSelector.ControlAvaloniaUI/uitests/Parts.CaptureSelector.ControlAvaloniaUI.UiTests.csproj` で `CaptureSelectorControl` の状態・座標変換・外部提供矩形・移動とキャプチャの検証を行います。
+`src/Parts.CaptureSelector.ControlAvaloniaUI/uitests/Parts.CaptureSelector.ControlAvaloniaUI.UiTests.csproj` で `CaptureSelectorControl` と `CaptureSessionControl` の状態・座標変換・外部提供矩形・ルーペ・移動とキャプチャの検証を行います。
 
 ## 6. ライセンス
 

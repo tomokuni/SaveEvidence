@@ -12,7 +12,7 @@
   - [3.2 装飾・ラベル（`MarqueeAppearance` / `LoupeAppearance` / `AreaSelectorLabelOptions`）の外観項目と CaptureSelectorControl での公開有無](#32-装飾ラベルmarqueeappearance--loupeappearance--areaselectorlabeloptionsの外観項目と-captureselectorcontrol-での公開有無)
   - [3.3 LoupeControl の公開外観と CaptureSelectorControl での公開有無](#33-loupecontrol-の公開外観と-captureselectorcontrol-での公開有無)
   - [3.4 CaptureSelectorControl の公開外観プロパティと CaptureSelectorControl での公開有無](#34-captureselectorcontrol-の公開外観プロパティと-captureselectorcontrol-での公開有無)
-  - [3.5 CaptureSelectorControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無](#35-captureselectorcontrol-の公開外観プロパティと-partscapturepreviewcontrolavaloniaui-での公開有無)
+  - [3.5 CaptureSelectorControl の公開外観プロパティと Parts.CaptureSelector.ControlAvaloniaUI での公開有無](#35-captureselectorcontrol-の公開外観プロパティと-partscaptureselectorcontrolavaloniaui-での公開有無)
 - [4. 外観設定](#4-外観設定)
   - [4.1 外観設定（キャプチャページ）の項目](#41-外観設定キャプチャページの項目)
 - [5. 保存設定](#5-保存設定)
@@ -47,7 +47,7 @@
 
 ```text
 app
- ├─ Parts.CapturePreview.ControlAvaloniaUI（CaptureSessionControl：キャプチャセッション統括の Facade）
+ ├─ Parts.CaptureSelector.ControlAvaloniaUI（CaptureSessionControl：キャプチャセッション統括の Facade）
  │    ├─ 画面キャプチャ（ScreenSelect / WindowSelect / AreaSelect）
  │    │    └─ CaptureOverlayWindow（全画面オーバーレイ）
  │    │         └─ CaptureSelectorControl（AreaSelector）
@@ -65,7 +65,7 @@ CaptureSelectorControl（_selectionOverlay）
   └─ EsUtil.Ui.AvaloniaUI.Interop（Avalonia アダプタ）／EsUtil.Platform.Core（抽象・値型。Win32 実装は Native 配下）
 ```
 
-- **`Parts.CapturePreview.ControlAvaloniaUI` は `CaptureSelectorControl` を内包しません**。 `StartCropAsync(CaptureSelectorControl, ...)` の引数として外部から受け取るだけです。
+- **`Parts.CaptureSelector.ControlAvaloniaUI` は `CaptureSelectorControl` を内包しません**。 `StartCropAsync(CaptureSelectorControl, ...)` の引数として外部から受け取るだけです。
 - **切り出しの対象画像は `CaptureSelectorControl.Source`（app が設定するプレビュー画像）から解決**します（画像を引数で渡さない。 確定時の範囲は現在の画像へクランプするため、実行中の差し替えにも追従する）。
 - **`CaptureSelectorControl` のインスタンスは `App.AvaloniaUI` が所有**します（`CapturePage.axaml` の `crop:CaptureSelectorControl x:Name="CropView"`）。 プレビュー表示（`Source` / `CenterAlign` / `Appearance`）は app の責務です。
 - `CaptureSelectorControl` は**2 つの場所**で再利用されます（資源分離・再利用）：
@@ -77,12 +77,12 @@ CaptureSelectorControl（_selectionOverlay）
 ### 2.2 各コントロールが公開する外観プロパティ
 
 外観設定は、階層の各コントロールが**公開 API（`Options` / `Appearance` / `AppearanceSettings` / 個別プロパティ）**として提供する。
-下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`（寸法・表示可否）+ `MarqueeAppearance` / `LoupeAppearance`（色））→ `CaptureSelectorControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
+下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`（寸法・表示可否）+ `MarqueeAppearance` / `LoupeAppearance`（色））→ `CaptureSelectorControl` → `Parts.CaptureSelector.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
 
 | コントロール | 公開する外観プロパティ | 備考 |
 | --- | --- | --- |
-| `App.AvaloniaUI` | — | `Parts.CapturePreview.ControlAvaloniaUI` の `AppearanceSettings`（`CaptureSettings`）へ `CaptureSettingsMapper` で変換して渡す |
-| `Parts.CapturePreview.ControlAvaloniaUI` | `AppearanceSettings`（`CaptureSettings`） | 部分更新（null は現在値維持）。 実行中の Crop セッションへ即時反映 |
+| `App.AvaloniaUI` | — | `Parts.CaptureSelector.ControlAvaloniaUI` の `AppearanceSettings`（`CaptureSettings`）へ `CaptureSettingsMapper` で変換して渡す |
+| `Parts.CaptureSelector.ControlAvaloniaUI` | `AppearanceSettings`（`CaptureSettings`） | 部分更新（null は現在値維持）。 実行中の Crop セッションへ即時反映 |
 | `CaptureSelectorControl` | `AreaSelectorOptions`（`AreaSelectorOptions`）/ `MarqueeAppearance` / `LoupeAppearance` / `ClientToSourceScaling` / `LoupeClientToPixelScaling` / `Appearance` / `CenterAlign` | 設定は `CaptureSelectorControl` へ委譲。 DPI スケーリング・プレビューの下地色は個別プロパティ（コードから動的設定） |
 | `ZoomViewControl` | `Appearance` / `CenterAlign` / `ZoomPercent` / `IsFit` | 画像ビューポートの外観（下地色・スクロールバー） |
 | `CaptureSelectorControl` | `Options`（`AreaSelectorOptions`）/ `MarqueeAppearance`（外観）/ `LoupeAppearance`（`LoupeAppearance`）/ `ClientToSourceScaling` / `DisplayScaleScaling` / `LoupeClientToPixelScaling` / `Mode` / `ShowOuterMask` / `SizeLabelOverrideProvider` / `OperationTextProvider` / `InfoTextProvider` | 下位（Marquee（選択の設定） / 装飾 / Loupe）の設定を一括公開（コアの設定値 1 つ）+ 外観（機能アセンブリの単一値 2 つ: `MarqueeAppearance` / `LoupeAppearance`）+ DPI スケーリングとラベル文言プロバイダを個別公開 |
@@ -104,7 +104,7 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 ```
 
 - 設定画面の変更は `Settings` の `PropertyChanged` で **即時反映** される。
-- Parts.CapturePreview.ControlAvaloniaUI への反映は `CaptureSettings`（nullable record・部分更新）を介して行い、`null` のメンバーは現在値を維持する。
+- Parts.CaptureSelector.ControlAvaloniaUI への反映は `CaptureSettings`（nullable record・部分更新）を介して行い、`null` のメンバーは現在値を維持する。
 - **色はコアの設定値（`AreaSelectorOptions`）に含まれない**。 UI 間で共有する `Parts.CapturePreview.Core`（`CapturePaintMapper`）が `CaptureSettings` から `MarqueeAppearance` / `LoupeAppearance` を組み立て、ホスト（`CropSession` / `CaptureOverlay`）がコントロールの `MarqueeAppearance` / `LoupeAppearance` プロパティへ設定する（写像は UI 非依存層が単一所有する）。
 - テーマ・画像配置・下地色等、app 内で直接処理する項目は個別の購読で反映される。
 - `EsUtil.Ui.AvaloniaUI.Interop` は共通基盤のため、外観設定の公開対象ではない（参考として記載）。
@@ -112,7 +112,7 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 ## 3. 下位コントロールが公開する外観プロパティと上位での公開有無
 
 本節は、**各コントロールが公開する外観プロパティが、直接上位コントロールで公開されているか**を一覧化する。
-下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`）→ `CaptureSelectorControl` → `Parts.CapturePreview.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
+下位コントロールの設定は、`CaptureSelectorControl`（→ `AreaSelectorOptions`）→ `CaptureSelectorControl` → `Parts.CaptureSelector.ControlAvaloniaUI`（→ `CaptureSettings`）→ `App.AvaloniaUI` の順に委譲して公開される。
 各上位コントロールで「直接公開（個別プロパティ）」または「`Options` 経由で公開」かを示す。
 
 ### 3.1 MarqueeControl の公開外観プロパティと CaptureSelectorControl での公開有無
@@ -202,13 +202,13 @@ SettingsPage.axaml（ColorPicker / CheckBox / NumericUpDown / ComboBox）
 - `CaptureSelectorControl` は `CaptureSelectorControl` の `Options` / `MarqueeAppearance` / `LoupeAppearance` と DPI スケーリング個別プロパティをそのまま公開する（型を透過）。
 - `ClientToSourceScaling` / `LoupeClientToPixelScaling` は `Options` には**含まれず**、個別プロパティで公開される（**コードから動的設定**のため設定画面では設定不可）。
 
-### 3.5 CaptureSelectorControl の公開外観プロパティと Parts.CapturePreview.ControlAvaloniaUI での公開有無
+### 3.5 CaptureSelectorControl の公開外観プロパティと Parts.CaptureSelector.ControlAvaloniaUI での公開有無
 
 `CaptureSelectorControl` は自身の公開設定として `AreaSelectorOptions`（`AreaSelectorOptions`）、`ClientToSourceScaling` / `LoupeClientToPixelScaling`、`Appearance`、`CenterAlign` 等を公開する。
-`Parts.CapturePreview.ControlAvaloniaUI` は**`CaptureSettings`（`CaptureSessionControl.AppearanceSettings`）**を公開しており、Crop セッション開始時に `CaptureSettings` → `AreaSelectorOptions`（`ToAreaSelectorOptions`。 コアのマッパー。 **寸法・表示可否のみ**）と `MarqueeAppearance` / `LoupeAppearance`（`Parts.CapturePreview.Core` の `CapturePaintMapper`。 **外観（色・枠線の太さ・表示可否）**）へ変換して `CaptureSelectorControl.AreaSelectorOptions` / `MarqueeAppearance` / `LoupeAppearance` へ設定する。
+`Parts.CaptureSelector.ControlAvaloniaUI` は**`CaptureSettings`（`CaptureSessionControl.AppearanceSettings`）**を公開しており、Crop セッション開始時に `CaptureSettings` → `AreaSelectorOptions`（`ToAreaSelectorOptions`。 コアのマッパー。 **寸法・表示可否のみ**）と `MarqueeAppearance` / `LoupeAppearance`（`Parts.CapturePreview.Core` の `CapturePaintMapper`。 **外観（色・枠線の太さ・表示可否）**）へ変換して `CaptureSelectorControl.AreaSelectorOptions` / `MarqueeAppearance` / `LoupeAppearance` へ設定する。
 DPI スケーリング（`ClientToSourceScaling` / `LoupeClientToPixelScaling`）は `CaptureSettings` に含まれず、セッションが個別プロパティ （`cropView.ClientToSourceScaling` 等）で設定する。
 
-| CaptureSelectorControl の公開プロパティ | Parts.CapturePreview.ControlAvaloniaUI での公開有無 | 設定画面で設定 | 備考 |
+| CaptureSelectorControl の公開プロパティ | Parts.CaptureSelector.ControlAvaloniaUI での公開有無 | 設定画面で設定 | 備考 |
 | --- | --- | --- | --- |
 | `AreaSelectorOptions`（`AreaSelectorOptions`） | ✅ `CaptureSettings`（コアのマッパーで変換） | ✅ | `CaptureSettings` → `AreaSelectorOptions`（寸法・表示可否。 全て設定画面で設定可能） |
 | `MarqueeAppearance` / `LoupeAppearance` （`MarqueeAppearance` / `LoupeAppearance`） | ✅ `CaptureSettings`（`Parts.CapturePreview.Core` の `CapturePaintMapper` で組み立て） | ✅ | **色・枠線の太さ・表示可否はコアの設定マッパーでは写像しない**（写像は UI 非依存層が単一所有し、UI 層のホストが組み立てた外観を設定する） |

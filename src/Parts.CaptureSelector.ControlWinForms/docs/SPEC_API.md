@@ -46,7 +46,7 @@
 | `ClientToSource` / `SourceToClient` | ビューポート座標と対象座標の変換 |
 | `Rects` | 外部提供矩形の一覧（`IReadOnlyList<OverlayRect>`） |
 | `HighlightSourceRect` / `HighlightAppearance` | 切り出しの強調矩形と外観 |
-| `SetSelectionOverlayVisible(bool)` | 切り出しの領域選択オーバーレイの表示と入力の可否の切替 |
+| `SetSelectionEnabled(bool)` | 切り出しの領域選択オーバーレイの表示と入力の可否の切替 |
 
 ### 2.3 キャプチャ選択の API
 

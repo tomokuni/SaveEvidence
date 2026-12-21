@@ -32,7 +32,7 @@
 
 SaveEvidence は、Windows デスクトップ上の画面をキャプチャし、プレビュー・編集・保存するための Avalonia UI アプリケーションです（.NET 11.0 / C# 14 / MVVM）。
 
-本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・保存フォルダ・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CapturePreview.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
+本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・保存フォルダ・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CaptureSelector.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
 
 ## 2. 技術スタック
 
@@ -49,7 +49,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **ログ** | Serilog 4.x + Serilog.Sinks.File（ファイル出力 `%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`）+ Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **シリアル化** | System.Text.Json（設定ファイル） |
 | **テスト** | xUnit v3 の 4 系 / Microsoft Testing Platform / Avalonia.Headless |
-| **依存プロジェクト** | Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
+| **依存プロジェクト** | Parts.CaptureSelector.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
 
 ## 3. アーキテクチャ
 
@@ -59,7 +59,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage）
   → ViewModel Layer（MainViewModel / FolderViewViewModel / UndoViewModel）
     → Model / Service Layer（UndoHistory / SettingsService 等）
-      → 外部ライブラリ（Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop）
+      → 外部ライブラリ（Parts.CaptureSelector.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop）
 ```
 
 ### 3.2 依存方向
@@ -67,7 +67,7 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 - 依存は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - ViewModel は View の詳細（コントロール型）に依存せず、公開プロパティ・コールバックで連携する。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
 
 ## 4. 例外処理ポリシー
 
@@ -81,7 +81,7 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 
 ### 4.2 本プロジェクト固有の例外処理
 
-- キャプチャセッションの例外は Parts.CapturePreview.ControlAvaloniaUI がオーバーレイを閉じて通常状態に復帰する（app は結果を Task で受ける）。
+- キャプチャセッションの例外は Parts.CaptureSelector.ControlAvaloniaUI がオーバーレイを閉じて通常状態に復帰する（app は結果を Task で受ける）。
 - クリップボードからの画像取得に失敗した場合は無視し、既存のプレビューを維持する。
 - サムネイル読み込み（FolderViewPage）の失敗は null を返し、アイテム一覧に影響させない（代替画像のまま表示する）。
 - 背景のサムネイル生成で想定外の例外が発生した場合は Warning で記録して次の生成へ進む（1 件の失敗で一覧の生成を止めない。 `ThumbnailScheduler` の `onError`）。
@@ -136,7 +136,7 @@ flowchart TB
   - ステータスバーへのポインタ座標・画像サイズ表示
   - Ctrl ショートカット（保存 / コピー / 貼り付け / Undo / Redo / 切り出し / ズーム）の一括処理（`OnGlobalKeyDown`）
 - **公開メンバー**: `Initialize(...)` / `ExitCropMode()` / `CleanupCaptureResources()` 等
-- **依存**: MainViewModel / CaptureSelectorControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
+- **依存**: MainViewModel / CaptureSelectorControl（Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
 
 ### 6.3 FolderViewPage
 
@@ -193,7 +193,7 @@ flowchart TB
 
 ### 6.6 CaptureSelectorControl（ズーム・パン表示と領域選択）
 
-ズーム・パン・Fit 表示は **`CaptureSelectorControl`**（内部に `ZoomViewControl` と `CaptureSelectorControl` を内包する複合コントロール。 `Parts.CapturePreview.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CaptureSelectorControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CaptureSelectorControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CaptureSelectorControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CaptureSelectorControl` の `SPEC_System.md` を参照。
+ズーム・パン・Fit 表示は **`CaptureSelectorControl`**（内部に `ZoomViewControl` と `CaptureSelectorControl` を内包する複合コントロール。 `Parts.CaptureSelector.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CaptureSelectorControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CaptureSelectorControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CaptureSelectorControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CaptureSelectorControl` の `SPEC_System.md` を参照。
 
 ### 6.7 ViewModel 群
 
@@ -230,8 +230,8 @@ flowchart TB
 - 依存方向は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - View は ViewModel に依存する（DataBindings とイベントハンドラ経由）。 ViewModel は View の詳細（コントロール型）に依存しない。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
-- キャプチャ・切出しの詳細は Parts.CapturePreview.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- キャプチャ・切出しの詳細は Parts.CaptureSelector.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
 - 注釈の描画・入力・変更履歴は `EsUtil.Ui.AvaloniaUI.Annotation`（`AnnotationEditorPanel` / `AnnotationLayerControl`）と `EsUtil.Feature.Annotation` に委譲し、app は保存（JSON と合成画像の書き出し）だけを担う。
 
 ## 8. ログ
