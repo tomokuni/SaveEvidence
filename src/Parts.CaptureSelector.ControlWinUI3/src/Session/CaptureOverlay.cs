@@ -391,8 +391,10 @@ internal sealed class CaptureOverlay
             // 画像が合成されるまでの 1 フレームは「暗転後の平均色」で覆う
             // （WinUI 3 のウィンドウは透明を表現できないため、下地色の不一致を目立たなくする。
             //  平均色のままだと、その 1 フレームが明るい画面に見える）
-            Background = new SolidColorBrush(ImageColorMath.Composite(
-                ImageColorMath.AverageColor(Screen), _settings.OverlayColor!.Value).ToWinUIColor()),
+            Background = SolidColorBrushCache.GetOrCreate(
+                ImageColorMath.Composite(
+                    ImageColorMath.AverageColor(Screen),
+                    _settings.OverlayColor!.Value)),
         };
 
         // 撮影画像は仮想スクリーンと等倍（領域と同じ縦横比）のため、領域全体へ敷く（Uniform にしない）

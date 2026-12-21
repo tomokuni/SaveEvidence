@@ -69,10 +69,10 @@ public static class CropBoundsMath
             return default;
         }
 
-        var left = Math.Clamp(Round(selection.X), 0, imageWidth);
-        var top = Math.Clamp(Round(selection.Y), 0, imageHeight);
-        var right = Math.Clamp(Round(selection.Right), 0, imageWidth);
-        var bottom = Math.Clamp(Round(selection.Bottom), 0, imageHeight);
+        var left = Math.Clamp(RoundToPixel(selection.X), 0, imageWidth);
+        var top = Math.Clamp(RoundToPixel(selection.Y), 0, imageHeight);
+        var right = Math.Clamp(RoundToPixel(selection.Right), 0, imageWidth);
+        var bottom = Math.Clamp(RoundToPixel(selection.Bottom), 0, imageHeight);
 
         if (right - left < 1 || bottom - top < 1)
         {
@@ -113,15 +113,11 @@ public static class CropBoundsMath
     /// <param name="value">対象の座標。</param>
     /// <returns>四捨五入した値（0.5 は切り上げ）。</returns>
     /// <remarks>
-    /// <see cref="Math.Round(double)"/> の既定は銀行丸め（0.5 を偶数へ）で直感に反するため、<br/>
-    /// ピクセル座標の慣例に合わせて 0.5 は切り上げる（<see cref="MidpointRounding.AwayFromZero"/>）。<br/>
-    /// 同じ丸めを UI が <c>(int)</c> 切り捨てや既定の <see cref="Math.Round(double)"/> で書くと、<br/>
-    /// 同じ座標が UI ごとに 1 ピクセルずれるため、丸め規則として公開する。
+    /// Platform.Core の <see cref="EsPointInt.FromEsPoint(EsPoint, EsRounding)"/> へ委譲し、<br/>
+    /// 0.5 は切り上げる丸め規則を UI と機能アセンブリで共有する。<br/>
+    /// 本メソッドは既存の製品 API とテストからの入口を保つ互換ラッパーである。
     /// </remarks>
-    public static int RoundToPixel(double value) => Round(value);
+    public static int RoundToPixel(double value)
+        => EsPointInt.FromEsPoint(new EsPoint(value, 0)).X;
 
-    /// <summary>座標を四捨五入して整数へ直す（内部用）。</summary>
-    /// <param name="value">対象の座標。</param>
-    /// <returns>四捨五入した値（0.5 は切り上げ）。</returns>
-    private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 }

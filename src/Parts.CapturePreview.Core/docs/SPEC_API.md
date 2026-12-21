@@ -159,7 +159,7 @@
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
 | `ComputeCropBounds` | `EsRectInt ComputeCropBounds(EsRect selection, EsSize imageSize, double minSelectionSize)` | 選択矩形から切り出し範囲を求める。 切り出せない場合は `IsEmpty` が true の矩形 |
-| `RoundToPixel` | `int RoundToPixel(double value)` | 座標を四捨五入して整数へ直す（0.5 は切り上げ。 詳細は 7.17） |
+| `RoundToPixel` | `int RoundToPixel(double value)` | Platform.Core の整数座標変換へ委譲して座標を四捨五入し、0.5 は切り上げる（詳細は 7.17） |
 | `ToPixelRect` | `EsRectInt ToPixelRect(EsRect selection, EsSize imageSize)` | 半開区間のまま画像内の整数矩形へ変換（クランプ・四捨五入） |
 | `ToClosedInterval` | `EsRectInt ToClosedInterval(EsRectInt rect)` | 終点の 1 ピクセルを加える（`+1` のみ。 クランプはしない） |
 | `ToClosedInterval` | `EsRectInt ToClosedInterval(EsRectInt rect, EsSize imageSize)` | 終点の 1 ピクセルを加える（画像の端でクランプ） |
@@ -434,9 +434,9 @@ UI が発明してはいけない運用方針値を単一所有します。
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
-| `RoundToPixel` | `int RoundToPixel(double value)` | 座標を四捨五入して整数へ直す（0.5 は切り上げ = `MidpointRounding.AwayFromZero`） |
+| `RoundToPixel` | `int RoundToPixel(double value)` | Platform.Core の `EsPointInt.FromEsPoint` に委譲して四捨五入する（0.5 は切り上げ） |
 
-同じ丸めを UI が `(int)` 切り捨てや既定の `Math.Round` で書くと、同じ座標が UI ごとに 1 ピクセルずれるため公開します。
+既存の製品 API とテストの互換性を保つ互換ラッパーです。同じ丸めを UI が個別に実装しないよう、Platform.Core の整数座標変換へ委譲します。
 
 ### 7.18 AreaSelectorOptionsMapper
 

@@ -158,7 +158,7 @@ public class CropBoundsMathTests
     [InlineData(0.0, 0)]
     internal void RoundToPixel_0_5は切り上げる(double value, int expected)
     {
-        // 銀行丸め（0.5 を偶数へ）にならないこと（ピクセル座標の慣例）
+        // Platform.Core の整数座標変換へ委譲し、銀行丸めにならないことを検証する
         Assert.Equal(expected, CropBoundsMath.RoundToPixel(value));
     }
 

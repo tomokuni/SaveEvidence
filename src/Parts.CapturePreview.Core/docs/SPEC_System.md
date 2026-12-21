@@ -423,7 +423,7 @@ sequenceDiagram
 - **切り出し規則を 1 箇所に置く**: 終点のピクセルを含めるか（矩形の `EsRectInterval`）と端のクランプという切り出しの規則は `CropBoundsMath` が単一所有し、撮影の確定（`CropClipMath`）と切り出し（`CropSession`）が委譲する。 規則が複数箇所にあると、同じドラッグでも 1 px 異なる矩形になる。
 - **色は `System.Drawing.Color`**: UI 非依存のプリミティブ（`System.Drawing.Primitives`）で、MewUI のコントロールがそのまま受け取れる。 設定から複合コントロールの設定値（`AreaSelectorOptions`）への変換は本プロジェクトの `AreaSelectorOptionsMapper` が単一所有する（両 UI で同じ変換を使う）。 ただし**色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる）。
 - **判定を「クランプ前の値」で行う**: 画像外へ出た選択矩形を「大きい」と誤判定しないため、最小サイズの判定は画像内へクランプする前の値で行う。
-- **丸めは 0.5 を切り上げ**: `Math.Round` の既定（銀行丸め）はピクセル座標の直感に反するため `MidpointRounding.AwayFromZero` を使う。
+- **丸めは 0.5 を切り上げ**: Platform.Core の `EsPointInt.FromEsPoint` が単一所有し、機能コアとUIはその入口へ委譲する。
 - **矩形の描画判断を 1 箇所に置く**: 負サイズのクランプ・太さの 1 ピクセル下限・破線かどうか・背景色を使うかは `OverlayRectLayout` が単一所有する。 経路（ベクターの図形要素 / ラスタライズ）ごとに判断すると見た目がずれる。
 - **モードの解釈を 1 箇所に置く**: モードと表示可否（選択矩形・破線・ルーペ）の対応は `AreaSelectorState` が単一所有する。 UI が `switch` を書くと片方の UI だけ挙動がずれる。 暗転マスクの可否は設定（暗転色が見えるか）が単一所有し、全面暗転と注目矩形の外側の暗転の切り替えは描画計画が注目矩形の有無で行う（ハイライトのみのモードでも設定した暗転色を反映する）。
 - **画像ビューポートの状態と判断は EsUtil が所有する**: 実効ズーム率の導出・可否・遷移の適用・パン・スクロールバーは EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有する（本プロジェクトは所有しない）。

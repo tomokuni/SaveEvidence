@@ -162,7 +162,7 @@ public sealed class CaptureSelectorControl : Panel
 
     /// <summary>現在のモードで使う領域選択コントロールを取得する。</summary>
     private AreaSelectorControl ActiveAreaSelector
-        => _mode == CaptureSelectorMode.Crop ? _cropView.AreaSelector : _selector;
+        => CaptureSelectorModes.IsCrop(_mode) ? _cropView.AreaSelector : _selector;
 
     // ====================================================================
     // 公開 API: 設定・外観
@@ -172,10 +172,10 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>領域選択の複合設定。 既定は <see cref="AreaSelectorOptions.Default"/>。</value>
     public AreaSelectorOptions Options
     {
-        get => _mode == CaptureSelectorMode.Crop ? _cropView.Options.AreaSelector : _selector.Options;
+        get => CaptureSelectorModes.IsCrop(_mode) ? _cropView.Options.AreaSelector : _selector.Options;
         set
         {
-            if (_mode == CaptureSelectorMode.Crop)
+            if (CaptureSelectorModes.IsCrop(_mode))
             {
                 _cropView.Options = _cropView.Options with { AreaSelector = value };
             }
@@ -194,10 +194,10 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>外観の単一値。 既定は <see cref="MarqueeAppearance.Default"/>。</value>
     public MarqueeAppearance MarqueeAppearance
     {
-        get => _mode == CaptureSelectorMode.Crop ? _cropView.MarqueeAppearance : _selector.MarqueeAppearance;
+        get => CaptureSelectorModes.IsCrop(_mode) ? _cropView.MarqueeAppearance : _selector.MarqueeAppearance;
         set
         {
-            if (_mode == CaptureSelectorMode.Crop)
+            if (CaptureSelectorModes.IsCrop(_mode))
             {
                 _cropView.MarqueeAppearance = value;
             }
@@ -212,10 +212,10 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>外観の単一値。 既定は <see cref="LoupeAppearance.Default"/>。</value>
     public LoupeAppearance LoupeAppearance
     {
-        get => _mode == CaptureSelectorMode.Crop ? _cropView.LoupeAppearance : _selector.LoupeAppearance;
+        get => CaptureSelectorModes.IsCrop(_mode) ? _cropView.LoupeAppearance : _selector.LoupeAppearance;
         set
         {
-            if (_mode == CaptureSelectorMode.Crop)
+            if (CaptureSelectorModes.IsCrop(_mode))
             {
                 _cropView.LoupeAppearance = value;
             }
@@ -493,10 +493,10 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>強調する矩形。 未設定（null）の場合は強調しない。</value>
     public EsRect? HighlightSourceRect
     {
-        get => _mode == CaptureSelectorMode.Crop ? _highlightSourceRect : _selector.HighlightSourceRect?.ToEsRect();
+        get => CaptureSelectorModes.IsCrop(_mode) ? _highlightSourceRect : _selector.HighlightSourceRect?.ToEsRect();
         set
         {
-            if (_mode == CaptureSelectorMode.Crop)
+            if (CaptureSelectorModes.IsCrop(_mode))
             {
                 _highlightSourceRect = value;
                 UpdateHighlight();
@@ -546,7 +546,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>選択の確定を要求する（Enter キー相当）。</summary>
     public void RequestConfirm()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.RequestConfirm();
         }
@@ -559,7 +559,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>選択のキャンセルを要求する（Escape キー相当）。</summary>
     public void RequestCancel()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.RequestCancel();
         }
@@ -573,7 +573,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <param name="rect">設定する矩形（対象座標）。</param>
     public void SetSelection(Rect rect)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.SetSelection(rect);
         }
@@ -586,7 +586,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>選択矩形を消す。</summary>
     public void ClearSelection()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.ClearSelection();
         }
@@ -599,7 +599,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>選択矩形コントロールへフォーカスを設定する。</summary>
     public void FocusMarquee()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.FocusMarquee();
         }
@@ -612,7 +612,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>選択オーバーレイの再描画を要求する。</summary>
     public void RequestRedraw()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.RequestRedraw();
         }
@@ -630,7 +630,7 @@ public sealed class CaptureSelectorControl : Panel
     /// </remarks>
     public void SetSelectionEnabled(bool visible)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.IsSelectionEnabled = visible;
             if (!visible)
@@ -660,7 +660,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>ビューポートの変化を領域選択へ通知する。</summary>
     public void NotifyViewportChanged()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.AreaSelector.NotifyViewportChanged();
         }
@@ -675,7 +675,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <param name="display">表示用の射影（省略可）。</param>
     public void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.SetLoupeSource(source, display);
         }
@@ -689,7 +689,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
     public void SetLoupePosition(Point sourcePos)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.SetLoupePosition(sourcePos);
         }
@@ -702,7 +702,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>ルーペを非表示にして後片付けする。</summary>
     public void ClearLoupe()
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             _cropView.ClearLoupe();
         }
@@ -728,7 +728,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
     private void ApplyMode()
     {
-        var isCrop = _mode == CaptureSelectorMode.Crop;
+        var isCrop = CaptureSelectorModes.IsCrop(_mode);
 
         _cropView.IsVisible = isCrop;
         _cropView.IsHitTestVisible = isCrop;
@@ -758,7 +758,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>強調矩形を内包する強調オーバーレイへ反映する。</summary>
     private void UpdateHighlight()
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             _selector.HighlightSourceRect = _highlightSourceRect?.ToAvaloniaRect();
             return;
@@ -810,14 +810,16 @@ public sealed class CaptureSelectorControl : Panel
         {
             Width = bounds.Width,
             Height = bounds.Height,
-            Fill = frame.DrawsBackground ? new SolidColorBrush(frame.Background.ToAvaloniaColor()) : null,
+            Fill = frame.DrawsBackground
+                ? SolidColorBrushCache.GetOrCreate(frame.Background)
+                : null,
         };
 
         var foregroundElement = new Rectangle
         {
             Width = bounds.Width,
             Height = bounds.Height,
-            Stroke = new SolidColorBrush(frame.Foreground.ToAvaloniaColor()),
+            Stroke = SolidColorBrushCache.GetOrCreate(frame.Foreground),
             StrokeThickness = frame.Thickness,
             StrokeDashArray = frame.IsDashed ? new AvaloniaList<double>([frame.DashLength, frame.GapLength]) : null,
         };
@@ -845,7 +847,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>切り出しビューの確定要求を本コントロールのイベントへ中継する。</summary>
     private void OnCropConfirmRequested(object? sender, CropViewConfirmedEventArgs e)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseConfirmRequested(new AreaSelectorConfirmedEventArgs(e.SelectionSourceRect));
         }
@@ -854,7 +856,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>切り出しビューのキャンセル要求を本コントロールのイベントへ中継する。</summary>
     private void OnCropCancelRequested(object? sender, EventArgs e)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseCancelRequested();
         }
@@ -863,7 +865,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>切り出しビューのルーペ中心更新を本コントロールのイベントへ中継する。</summary>
     private void OnCropLoupePositionMoved(object? sender, EsUtil.Ui.AvaloniaUI.CropView.LoupePositionEventArgs e)
     {
-        if (_mode == CaptureSelectorMode.Crop)
+        if (CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseLoupePositionMoved(new LoupePositionEventArgs(e.Position));
         }
@@ -872,7 +874,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>切り出しビューのルーペ描画完了で外部提供矩形を描き、イベントを中継する。</summary>
     private void OnCropLoupeRendered(object? sender, LoupeRenderedEventArgs e)
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             return;
         }
@@ -897,7 +899,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>領域選択の確定要求を本コントロールのイベントへ中継する。</summary>
     private void OnSelectorConfirmRequested(object? sender, AreaSelectorConfirmedEventArgs e)
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseConfirmRequested(e);
         }
@@ -906,7 +908,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>領域選択のキャンセル要求を本コントロールのイベントへ中継する。</summary>
     private void OnSelectorCancelRequested(object? sender, EventArgs e)
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseCancelRequested();
         }
@@ -915,7 +917,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>領域選択のルーペ中心更新を本コントロールのイベントへ中継する。</summary>
     private void OnSelectorLoupePositionMoved(object? sender, LoupePositionEventArgs e)
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             RaiseLoupePositionMoved(e);
         }
@@ -924,7 +926,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>領域選択のルーペ描画完了を本コントロールのイベントへ中継する。</summary>
     private void OnSelectorLoupeRendered(object? sender, LoupeRenderedEventArgs e)
     {
-        if (_mode != CaptureSelectorMode.Crop)
+        if (!CaptureSelectorModes.IsCrop(_mode))
         {
             DrawLoupeRects(e);
             RaiseLoupeRendered(e);
