@@ -183,7 +183,7 @@ public sealed partial class UndoPage : ViewModePageBase
     protected override void SaveViewModeSettings()
     {
         SettingsService.Current.UndoViewModeIndex = _viewModel.SelectedViewModeIndex;
-        SettingsService.Save();
+        SettingsService.SaveDeferred();
     }
 
     /// <summary>Undo / Redo 履歴と現在の画像を読み込んで一覧を再構築する。</summary>

@@ -92,7 +92,7 @@ internal static class UndoPage
 
             view.SelectedViewModeIndex = index;
             settingsService.Current.UndoViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             for (var i = 0; i < modeButtons.Length; i++)
             {
                 modeButtons[i].IsChecked = i == index;

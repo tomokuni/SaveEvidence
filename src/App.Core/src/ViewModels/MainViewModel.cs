@@ -329,7 +329,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             Settings.AutoSave = value;
-            _settingsService.Save();
+            _settingsService.SaveDeferred();
             OnPropertyChanged();
         }
     }
@@ -353,7 +353,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             Settings.HideTaskbarOnCapture = value;
-            _settingsService.Save();
+            _settingsService.SaveDeferred();
             OnPropertyChanged();
         }
     }
@@ -516,7 +516,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnFileNameTemplateTextChanged(string value)
     {
         _settingsService.Current.FileNameTemplate = value;
-        _settingsService.Save();
+        _settingsService.SaveDeferred();
         UpdateValidation();
 
         // テンプレートが変わると保存できるようになる（未保存のまま・保存時の +1 のままは保存できない）
@@ -528,7 +528,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnSaveFolderPathChanged(string value)
     {
         _settingsService.Current.SaveFolderPath = value;
-        _settingsService.Save();
+        _settingsService.SaveDeferred();
         UpdateSaveFolderResolution();
     }
 

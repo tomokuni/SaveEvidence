@@ -7,7 +7,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Caching;
-using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
@@ -351,7 +350,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         var settings = SettingsService.Current;
         settings.FolderViewModeIndex = _viewModel.SelectedViewModeIndex;
         settings.FolderViewSortAscending = _viewModel.IsSortAscending;
-        SettingsService.Save();
+        SettingsService.SaveDeferred();
     }
 
     /// <summary>ファイル一覧を再読み込みする。</summary>
@@ -404,15 +403,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
             return;
         }
 
-        var files = Directory.GetFiles(folderPath, "*.*")
-            .Where(static f => EsImageFileExtensions.IsImageFile(f) && !AnnotationJson.IsCompanionFile(f))
-            .ToList();
-
-        // ソート順を適用（比較子を選択。 名前順・大文字小文字を区別しない）
-        IComparer<string> comparer = _viewModel.IsSortAscending
-            ? StringComparer.OrdinalIgnoreCase
-            : Comparer<string>.Create(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(b, a));
-        files.Sort(comparer);
+        var files = FolderImageListReader.Read(folderPath, _viewModel.IsSortAscending).ToList();
 
         var iconSize = GetIconSize();
         var placeholder = ThumbnailPlaceholder.Get(iconSize);

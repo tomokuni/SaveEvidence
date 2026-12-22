@@ -10,6 +10,15 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 /// </remarks>
 public static class CaptureSelectorModes
 {
+    /// <summary>4 値モードから内包コントロールへ適用する表示・動作計画を解決する。</summary>
+    /// <param name="mode">4 値モード。</param>
+    /// <returns>切り出しビューと領域選択コントロールへ適用する計画。</returns>
+    public static CaptureSelectorModePlan Resolve(CaptureSelectorMode mode)
+        => new(
+            IsCrop(mode),
+            IsHighlighted(mode),
+            ToAreaSelectorMode(mode));
+
     /// <summary>キャプチャ種別から 4 値モードを取得する。</summary>
     /// <param name="captureType">キャプチャ種別。</param>
     /// <returns>対応する 4 値モード。 未定義の種別は <see cref="CaptureSelectorMode.AreaSelect"/> として扱う。</returns>

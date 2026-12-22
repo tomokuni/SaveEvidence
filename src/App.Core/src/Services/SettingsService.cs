@@ -40,6 +40,7 @@ public sealed class SettingsService : ISettingsService
 
     private readonly Settings _current;
     private string? _lastSavedJson;
+    private readonly SettingsSaveDebouncer _debouncer;
 
     /// <summary>JSON ソース生成コンテキストを指定して設定管理を初期化する。</summary>
     /// <param name="context">ソース生成コンテキスト（<c>Settings</c> を含むもの）。 null 不可。</param>
@@ -60,6 +61,7 @@ public sealed class SettingsService : ISettingsService
         _settingsTypeInfo = _jsonOptions.GetTypeInfo<Settings>();
         var isFirstRun = !File.Exists(s_settingsFilePath);
         _current = LoadInternal();
+        _debouncer = new SettingsSaveDebouncer(Save);
 
         // 設定ファイルが無ければ既定値で作る（起動しただけでファイルができる）。
         // 初回起動から全項目を見せられるようにし、利用者が値を探して手で作る必要を無くす。
@@ -83,6 +85,8 @@ public sealed class SettingsService : ISettingsService
     /// </remarks>
     public void Save()
     {
+        _debouncer.CancelPending();
+
         SaveFailedEventArgs? failure = null;
         lock (_lock)
         {
@@ -106,6 +110,9 @@ public sealed class SettingsService : ISettingsService
             RaiseSaveFailed(failure);
         }
     }
+
+    /// <inheritdoc/>
+    public void SaveDeferred() => _debouncer.Request();
 
     /// <inheritdoc/>
     public event EventHandler<SaveFailedEventArgs>? SaveFailed;

@@ -43,12 +43,7 @@ internal static class OverlayRectContextRenderer
     /// <summary>色に対応するブラシを取得する（半透明は不透明度を保持したブラシにする）。</summary>
     /// <param name="color">描画色（透明度を含む）。</param>
     /// <returns>描画に使うブラシ。</returns>
-    /// <remarks>
-    /// 半透明は共有キャッシュの対象にしない（不透明度ごとのブラシを無限に作らないため、その都度生成する）。<br/>
-    /// 不透明は <see cref="SolidColorBrushCache"/> が共有する。
-    /// </remarks>
+    /// <remarks>色の型変換と透明度を含むブラシの共有は <see cref="SolidColorBrushCache"/> が行う。</remarks>
     private static IBrush ResolveBrush(DrawingColor color)
-        => color.A == 255
-            ? SolidColorBrushCache.GetOrCreate(color)
-            : new SolidColorBrush(Avalonia.Media.Color.FromArgb(color.A, color.R, color.G, color.B));
+        => SolidColorBrushCache.GetOrCreate(color);
 }

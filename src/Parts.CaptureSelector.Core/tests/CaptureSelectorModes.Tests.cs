@@ -48,4 +48,19 @@ public class CaptureSelectorModesTests
         Assert.True(CaptureSelectorModes.IsCrop(CaptureSelectorMode.Crop));
         Assert.False(CaptureSelectorModes.IsCrop(CaptureSelectorMode.AreaSelect));
     }
+
+    /// <summary>モードの表示計画を切り出し・ハイライト・領域選択モードへ解決する。</summary>
+    [Fact]
+    internal void Resolve_モードから適用計画を解決する()
+    {
+        var crop = CaptureSelectorModes.Resolve(CaptureSelectorMode.Crop);
+        Assert.True(crop.IsCrop);
+        Assert.False(crop.IsHighlighted);
+        Assert.Equal(AreaSelectorMode.Select, crop.AreaSelectorMode);
+
+        var screen = CaptureSelectorModes.Resolve(CaptureSelectorMode.ScreenSelect);
+        Assert.False(screen.IsCrop);
+        Assert.True(screen.IsHighlighted);
+        Assert.Equal(AreaSelectorMode.Highlight, screen.AreaSelectorMode);
+    }
 }

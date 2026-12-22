@@ -728,7 +728,8 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
     private void ApplyMode()
     {
-        var isCrop = CaptureSelectorModes.IsCrop(_mode);
+        var plan = CaptureSelectorModes.Resolve(_mode);
+        var isCrop = plan.IsCrop;
 
         _cropView.IsVisible = isCrop;
         _cropView.IsHitTestVisible = isCrop;
@@ -738,7 +739,7 @@ public sealed class CaptureSelectorControl : Panel
 
         _selector.IsVisible = !isCrop;
         _selector.IsHitTestVisible = !isCrop;
-        _selector.Mode = CaptureSelectorModes.ToAreaSelectorMode(_mode);
+        _selector.Mode = plan.AreaSelectorMode;
 
         var active = ActiveAreaSelector;
         active.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
@@ -779,23 +780,32 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>矩形オーバーレイを再描画する。</summary>
     private void UpdateRectOverlay()
     {
-        _rectOverlay.Children.Clear();
         if (Source is null || Rects.Count == 0)
         {
+            _rectOverlay.Children.Clear();
             return;
         }
 
-        foreach (var rect in Rects)
+        while (_rectOverlay.Children.Count > Rects.Count)
         {
+            _rectOverlay.Children.RemoveAt(_rectOverlay.Children.Count - 1);
+        }
+
+        for (var i = 0; i < Rects.Count; i++)
+        {
+            var rect = Rects[i];
             var topLeft = SourceToClient(new Point(rect.Bounds.X, rect.Bounds.Y));
             var bottomRight = SourceToClient(new Point(rect.Bounds.Right, rect.Bounds.Bottom));
 
             var frame = OverlayRectLayout.Resolve(rect, topLeft.ToEsPoint(), bottomRight.ToEsPoint());
-            var rectElement = CreateRectElement(frame);
-
-            Canvas.SetLeft(rectElement, frame.Bounds.X);
-            Canvas.SetTop(rectElement, frame.Bounds.Y);
-            _rectOverlay.Children.Add(rectElement);
+            if (i < _rectOverlay.Children.Count && _rectOverlay.Children[i] is Panel existing)
+            {
+                ApplyRectElement(existing, frame);
+            }
+            else
+            {
+                _rectOverlay.Children.Add(CreateRectElement(frame));
+            }
         }
     }
 
@@ -810,18 +820,12 @@ public sealed class CaptureSelectorControl : Panel
         {
             Width = bounds.Width,
             Height = bounds.Height,
-            Fill = frame.DrawsBackground
-                ? SolidColorBrushCache.GetOrCreate(frame.Background)
-                : null,
         };
 
         var foregroundElement = new Rectangle
         {
             Width = bounds.Width,
             Height = bounds.Height,
-            Stroke = SolidColorBrushCache.GetOrCreate(frame.Foreground),
-            StrokeThickness = frame.Thickness,
-            StrokeDashArray = frame.IsDashed ? new AvaloniaList<double>([frame.DashLength, frame.GapLength]) : null,
         };
 
         var group = new Panel
@@ -831,7 +835,53 @@ public sealed class CaptureSelectorControl : Panel
         };
         group.Children.Add(backgroundElement);
         group.Children.Add(foregroundElement);
+        ApplyRectElement(group, frame);
         return group;
+    }
+
+    /// <summary>再利用する矩形要素へ描画値を差分適用する。</summary>
+    private static void ApplyRectElement(Panel group, OverlayRectFrame frame)
+    {
+        var hasPrevious = group.Tag is OverlayRectFrame;
+        var previous = group.Tag is OverlayRectFrame value ? value : default;
+        if (hasPrevious && previous == frame)
+        {
+            return;
+        }
+
+        var bounds = frame.Bounds;
+        group.Width = bounds.Width;
+        group.Height = bounds.Height;
+        Canvas.SetLeft(group, bounds.X);
+        Canvas.SetTop(group, bounds.Y);
+
+        var background = (Rectangle)group.Children[0];
+        var foreground = (Rectangle)group.Children[1];
+        if (!hasPrevious || previous.DrawsBackground != frame.DrawsBackground
+            || previous.Background != frame.Background)
+        {
+            background.Fill = frame.DrawsBackground
+                ? SolidColorBrushCache.GetOrCreate(frame.Background)
+                : null;
+        }
+
+        if (!hasPrevious || previous.Foreground != frame.Foreground)
+        {
+            foreground.Stroke = SolidColorBrushCache.GetOrCreate(frame.Foreground);
+        }
+        if (!hasPrevious || previous.Thickness != frame.Thickness)
+        {
+            foreground.StrokeThickness = frame.Thickness;
+        }
+        if (!hasPrevious || previous.IsDashed != frame.IsDashed
+            || previous.DashLength != frame.DashLength
+            || previous.GapLength != frame.GapLength)
+        {
+            foreground.StrokeDashArray = frame.IsDashed
+                ? new AvaloniaList<double>([frame.DashLength, frame.GapLength])
+                : null;
+        }
+        group.Tag = frame;
     }
 
     /// <summary>切り出しビューのビューポート変化へ追従する。</summary>
@@ -840,7 +890,6 @@ public sealed class CaptureSelectorControl : Panel
         UpdateRectOverlay();
         UpdateHighlight();
         _surround.InvalidateVisual();
-        _selector.NotifyViewportChanged();
         RaiseViewportChanged();
     }
 

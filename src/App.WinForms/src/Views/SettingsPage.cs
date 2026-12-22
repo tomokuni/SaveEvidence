@@ -15,7 +15,7 @@ namespace EsUtil.SaveEvidence.App.WinForms.Views;
 /// <summary>設定ページ（7 セクションの縦 1 列。 変更はその場で設定ファイルへ保存する）。</summary>
 /// <remarks>
 /// <b>セクション</b>: 保存 / 画像 / キャプチャ / 矩形選択範囲の制限 / ホットキー / 外観設定 / ログ。<br/>
-/// <b>即時保存</b>: 入力のたびに <see cref="ISettingsService.Save"/> を呼ぶ（「適用」ボタンを持たない）。<br/>
+/// <b>遅延保存</b>: 入力の連続変更を <see cref="ISettingsService.SaveDeferred"/> にまとめる（「適用」ボタンを持たない）。<br/>
 /// <b>色の入力</b>: 色の選択は GDI+ の色ダイアログで行う（色と不透明度は設定の <c>#AARRGGBB</c> 形式で保持する）。<br/>
 /// <b>反映</b>: 外観設定の変更は設定の変更通知を通じてキャプチャページの撮影セッションへ反映される。
 /// </remarks>
@@ -231,7 +231,7 @@ internal static class SettingsPage
         void Save()
         {
             settingsService.Current.SaveFolderPath = text.Text;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             var resolved = MainViewModel.ResolveSaveFolderPath(text.Text, settingsService.Current.FolderAliases);
             var valid = !string.IsNullOrEmpty(resolved) && Directory.Exists(resolved);
             text.BackColor = valid ? AppStyles.PageBackground : Color.FromArgb(0x50, 0x20, 0x20);
@@ -456,7 +456,7 @@ internal static class SettingsPage
 
         // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
         aliases.CollectionChanged += (_, _) => Rebuild();
-        aliases.Changed += (_, _) => settingsService.Save();
+        aliases.Changed += (_, _) => settingsService.SaveDeferred();
         Rebuild();
 
         return accordion;
@@ -501,7 +501,7 @@ internal static class SettingsPage
             value =>
             {
                 settingsService.Current.CenterAlign = value;
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }));
 
         // 起動直後の画像の選択肢（表示名は列挙の説明属性が単一所有する）
@@ -526,7 +526,7 @@ internal static class SettingsPage
             }
 
             settingsService.Current.StartupPreview = modes[combo.SelectedIndex];
-            settingsService.Save();
+            settingsService.SaveDeferred();
         };
 
         section.Body.Controls.Add(UiFactory.CreateRow(
@@ -681,7 +681,7 @@ internal static class SettingsPage
             value =>
             {
                 settingsService.Current.HideMainWindowOnCapture = value;
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }));
 
         // キャプチャ ページのツールバーと同じ項目を編集するため、値は ViewModel を通す
@@ -706,7 +706,7 @@ internal static class SettingsPage
             value =>
             {
                 settingsService.Current.UseWindowsGraphicsCapture = value;
-                settingsService.Save();
+                settingsService.SaveDeferred();
             },
             WindowsGraphicsCaptureSupport.IsSupported,
             WindowsGraphicsCaptureSupport.DescribeUnsupportedReason());
@@ -718,7 +718,7 @@ internal static class SettingsPage
             value =>
             {
                 settingsService.Current.HideCaptureBorder = value;
-                settingsService.Save();
+                settingsService.SaveDeferred();
             },
             IsBorderAvailable(),
             BorderUnavailableReason());
@@ -759,7 +759,7 @@ internal static class SettingsPage
             value =>
             {
                 settingsService.Current.ClampToSourceBounds = value;
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }));
 
         // 初期表示は閉じる（アコーディオン）
@@ -804,7 +804,7 @@ internal static class SettingsPage
                     // クリアは「未設定」を意味する（登録側が未設定をスキップする）
                     text.BackColor = AppStyles.PageBackground;
                     set(EsInput.NoHotKey);
-                    settingsService.Save();
+                    settingsService.SaveDeferred();
                     return;
                 }
 
@@ -821,7 +821,7 @@ internal static class SettingsPage
                 set(parsed);
 
                 // 変更通知を通じてホットキーを登録し直す（起動時と同じ経路を使う）
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }
 
             text.Leave += (_, _) => Commit();
@@ -856,7 +856,7 @@ internal static class SettingsPage
         reset.Click += (_, _) =>
         {
             settings.ResetAppearanceToDefaults();
-            settingsService.Save();
+            settingsService.SaveDeferred();
             MessageBox.Show(
                 "外観設定をデフォルト値へ戻しました。 表示中の値は反映されません。",
                 "外観設定",
@@ -929,7 +929,7 @@ internal static class SettingsPage
             box.CheckedChanged += (_, _) =>
             {
                 set(box.Checked);
-                settingsService.Save();
+                settingsService.SaveDeferred();
             };
             AddRow(name, caption, box);
         }
@@ -940,7 +940,7 @@ internal static class SettingsPage
             AddRow(name, caption, UiFactory.CreateColorButton(color, selected =>
             {
                 set(UiFactory.FormatColor(selected));
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }));
         }
 
@@ -950,7 +950,7 @@ internal static class SettingsPage
             input.ValueChanged += (_, _) =>
             {
                 set((int)input.Value);
-                settingsService.Save();
+                settingsService.SaveDeferred();
             };
             AddRow(name, caption, input);
         }
@@ -961,7 +961,7 @@ internal static class SettingsPage
             input.ValueChanged += (_, _) =>
             {
                 set((double)input.Value);
-                settingsService.Save();
+                settingsService.SaveDeferred();
             };
             AddRow(name, caption, input);
         }
@@ -1073,7 +1073,7 @@ internal static class SettingsPage
             AddRow(caption, UiFactory.CreateColorButton(color, selected =>
             {
                 set(UiFactory.FormatColor(selected));
-                settingsService.Save();
+                settingsService.SaveDeferred();
             }));
         }
 
@@ -1083,7 +1083,7 @@ internal static class SettingsPage
             input.ValueChanged += (_, _) =>
             {
                 set((double)input.Value);
-                settingsService.Save();
+                settingsService.SaveDeferred();
             };
             AddRow(caption, input);
         }
@@ -1167,7 +1167,7 @@ internal static class SettingsPage
             }
 
             settingsService.Current.LogOutputLevel = levels[level.SelectedIndex];
-            settingsService.Save();
+            settingsService.SaveDeferred();
         };
         section.Body.Controls.Add(UiFactory.CreateRow("出力ログレベル", level));
 

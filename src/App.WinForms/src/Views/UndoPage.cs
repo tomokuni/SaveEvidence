@@ -201,7 +201,7 @@ internal static class UndoPage
 
             selectedIndex = index;
             settingsService.Current.UndoViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncModeButtons();
             list.ImageWidth = settingsService.Current.GetIconSize(index);
             Rebuild(force: true);

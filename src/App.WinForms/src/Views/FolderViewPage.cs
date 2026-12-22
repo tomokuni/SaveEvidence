@@ -220,7 +220,7 @@ internal static class FolderViewPage
 
             selectedIndex = index;
             settingsService.Current.FolderViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncModeButtons();
             list.ImageWidth = settingsService.Current.GetIconSize(index);
             list.Refresh();
@@ -248,7 +248,7 @@ internal static class FolderViewPage
             }
 
             settingsService.Current.FolderViewSortAscending = ascending;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncSortButtons();
             Rebuild(force: true);
         }
@@ -328,7 +328,7 @@ internal static class FolderViewPage
 
         void ApplyImages(List<string> files, string folderPath, int iconSize, bool ascending, bool force)
         {
-            var key = $"{folderPath}|{iconSize}|{ascending}|{files.Count}";
+            var key = $"{folderPath}|{iconSize}|{ascending}|{string.Join('\0', files)}";
             if (!force && string.Equals(key, builtKey, StringComparison.Ordinal))
             {
                 return;
@@ -462,27 +462,7 @@ internal static class FolderViewPage
 
         // フォルダ内の画像ファイルを列挙する。
         List<string> EnumerateImages(string folderPath)
-        {
-            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
-            {
-                return [];
-            }
-
-            try
-            {
-                var files = Directory.GetFiles(folderPath, "*.*")
-                    .Where(path => EsImageFileExtensions.IsImageFile(path) && !AnnotationJson.IsCompanionFile(path))
-                    .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-                return files;
-            }
-            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-            {
-                // アクセス拒否・パスの消失などで一覧が空になる原因を追跡できるようにする
-                s_logger.LogFolderLoadError(ex, folderPath);
-                return [];
-            }
-        }
+            => [.. FolderImageListReader.Read(folderPath, isSortAscending: true)];
     }
 
     /// <summary>ファイルを OS の既定アプリで開く。</summary>

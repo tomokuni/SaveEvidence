@@ -323,7 +323,7 @@ internal sealed partial class MainWindow
             if (string.Equals(e.PropertyName, nameof(MainViewModel.IsNavigationExpanded), StringComparison.Ordinal))
             {
                 settingsService.Current.IsNavigationExpanded = viewModel.IsNavigationExpanded;
-                settingsService.Save();
+                settingsService.SaveDeferred();
                 ApplyNavigationLayout();
             }
         };

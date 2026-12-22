@@ -124,7 +124,7 @@ internal static class FolderViewPage
 
             viewModel.SelectedViewModeIndex = index;
             settingsService.Current.FolderViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SynchronizeChecks(modeButtons, index);
             Rebuild();
         }
@@ -166,7 +166,7 @@ internal static class FolderViewPage
 
             viewModel.IsSortAscending = ascending;
             settingsService.Current.FolderViewSortAscending = ascending;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SynchronizeChecks(sortButtons, ascending ? 0 : 1);
             Rebuild();
         }

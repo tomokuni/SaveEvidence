@@ -90,7 +90,7 @@ internal static class UndoPage
 
                 selectedIndex = index;
                 settingsService.Current.UndoViewModeIndex = index;
-                settingsService.Save();
+                settingsService.SaveDeferred();
                 SyncModeButtons();
                 Rebuild();
                 return;

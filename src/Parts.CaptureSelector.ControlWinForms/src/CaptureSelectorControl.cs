@@ -681,7 +681,8 @@ public sealed class CaptureSelectorControl : UserControl
     /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
     private void ApplyMode()
     {
-        var isCrop = CaptureSelectorModes.IsCrop(_mode);
+        var plan = CaptureSelectorModes.Resolve(_mode);
+        var isCrop = plan.IsCrop;
 
         _cropView.Visible = isCrop;
         _rectOverlay.Visible = isCrop && _rects.Count > 0;
@@ -689,7 +690,7 @@ public sealed class CaptureSelectorControl : UserControl
 
         _selector.Visible = !isCrop;
         _selector.Enabled = !isCrop;
-        _selector.Mode = CaptureSelectorModes.ToAreaSelectorMode(_mode);
+        _selector.Mode = plan.AreaSelectorMode;
         if (!isCrop)
         {
             _selector.BringToFront();
@@ -733,7 +734,6 @@ public sealed class CaptureSelectorControl : UserControl
     private void OnCropViewportChanged(object? sender, EventArgs e)
     {
         _rectOverlay.Invalidate();
-        _selector.NotifyViewportChanged();
         UpdateHighlight();
         RaiseViewportChanged();
     }

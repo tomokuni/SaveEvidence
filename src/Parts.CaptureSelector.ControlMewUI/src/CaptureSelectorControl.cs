@@ -624,7 +624,8 @@ public sealed class CaptureSelectorControl : Grid
     /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
     private void ApplyMode()
     {
-        var isCrop = CaptureSelectorModes.IsCrop(_mode);
+        var plan = CaptureSelectorModes.Resolve(_mode);
+        var isCrop = plan.IsCrop;
 
         _cropView.IsVisible = isCrop;
         _cropView.IsHitTestVisible = isCrop;
@@ -633,7 +634,7 @@ public sealed class CaptureSelectorControl : Grid
 
         _selector.IsVisible = !isCrop;
         _selector.IsHitTestVisible = !isCrop;
-        _selector.Mode = CaptureSelectorModes.ToAreaSelectorMode(_mode);
+        _selector.Mode = plan.AreaSelectorMode;
 
         var active = ActiveAreaSelector;
         active.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
@@ -673,7 +674,6 @@ public sealed class CaptureSelectorControl : Grid
     private void OnCropViewportChanged(object? sender, EventArgs e)
     {
         _rectOverlay.InvalidateVisual();
-        _selector.NotifyViewportChanged();
         UpdateHighlight();
         RaiseViewportChanged();
     }

@@ -361,7 +361,7 @@ internal static class SettingsPage
 
         // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
         aliases.CollectionChanged += (_, _) => Rebuild();
-        aliases.Changed += (_, _) => settingsService.Save();
+        aliases.Changed += (_, _) => settingsService.SaveDeferred();
         Rebuild();
 
         // 初期表示は閉じる（開閉できるアコーディオン。 表が長いため、保存設定の他の項目を隠さない）

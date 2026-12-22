@@ -62,6 +62,12 @@ internal static class FolderViewPage
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
         var currentFiles = new List<string>();
 
+        // 同じフォルダー・並び・サイズなら再構築しないための直前の組み立て条件
+        var builtFiles = new List<string>();
+        var builtFolderPath = "";
+        var builtIconSize = -1;
+        var builtAscending = true;
+
         // 最後に優先度を付けた可視領域（変わっていなければ付け直さない）
         var lastViewportTop = double.NaN;
         var lastViewportBottom = double.NaN;
@@ -102,19 +108,32 @@ internal static class FolderViewPage
         {
             var folderPath = main.SaveFolderPathResolved;
             viewModel.FolderPathText = folderPath;
+            var files = LoadFiles(folderPath, viewModel.IsSortAscending);
+            var iconSize = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
+
+            if (string.Equals(folderPath, builtFolderPath, StringComparison.Ordinal)
+                && iconSize == builtIconSize
+                && viewModel.IsSortAscending == builtAscending
+                && files.SequenceEqual(builtFiles, StringComparer.OrdinalIgnoreCase))
+            {
+                viewModel.ItemCount = files.Count;
+                return;
+            }
 
             // 前回の生成要求を破棄する（別のフォルダ・別の寸法向けの生成を残さない）
             thumbnails.Clear();
             requested.Clear();
 
             list.ClearItems();
-            list.ImageWidth = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
-
-            var files = LoadFiles(folderPath, viewModel.IsSortAscending);
-            var iconSize = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
+            list.ImageWidth = iconSize;
 
             currentFiles.Clear();
             currentFiles.AddRange(files);
+            builtFolderPath = folderPath;
+            builtIconSize = iconSize;
+            builtAscending = viewModel.IsSortAscending;
+            builtFiles.Clear();
+            builtFiles.AddRange(files);
 
             // 保持数は表示する件数以上にする（生成の途中で表示中のサムネイルが破棄されないようにする）
             var capacity = Math.Max(CacheCapacity, files.Count);
@@ -493,7 +512,7 @@ internal static class FolderViewPage
     {
         settingsService.Current.FolderViewModeIndex = viewModel.SelectedViewModeIndex;
         settingsService.Current.FolderViewSortAscending = viewModel.IsSortAscending;
-        settingsService.Save();
+        settingsService.SaveDeferred();
     }
 
     /// <summary>トグルボタンの選択状態を選択中のインデックスへ揃える。</summary>
@@ -516,32 +535,7 @@ internal static class FolderViewPage
     /// （アクセス拒否のフォルダを指定した場合にページごと落ちるのを防ぐ）。
     /// </remarks>
     private static List<string> LoadFiles(string folderPath, bool ascending)
-    {
-        if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
-        {
-            return [];
-        }
-
-        try
-        {
-            var files = Directory.GetFiles(folderPath, "*.*")
-                .Where(static f => EsImageFileExtensions.IsImageFile(f) && !AnnotationJson.IsCompanionFile(f))
-                .ToList();
-
-            IComparer<string> comparer = ascending
-                ? StringComparer.OrdinalIgnoreCase
-                : Comparer<string>.Create(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(b, a));
-            files.Sort(comparer);
-
-            return files;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // 一覧が空になる原因を追跡できるよう記録する（表示は空の一覧で継続する）
-            s_logger.LogFolderLoadError(ex, folderPath);
-            return [];
-        }
-    }
+        => [.. FolderImageListReader.Read(folderPath, ascending)];
 
     /// <summary>ファイルを OS の既定アプリで開く。</summary>
     /// <param name="filePath">対象のファイルパス。</param>

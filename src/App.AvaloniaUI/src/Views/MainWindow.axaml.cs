@@ -155,7 +155,7 @@ public sealed partial class MainWindow : Window
             if (string.Equals(e.PropertyName, nameof(MainViewModel.IsNavigationExpanded), StringComparison.Ordinal))
             {
                 _settingsService.Current.IsNavigationExpanded = _viewModel.IsNavigationExpanded;
-                _settingsService.Save();
+                _settingsService.SaveDeferred();
 
                 // 開閉に応じてナビパネルの高さを調整する（閉じたらコンテンツ分に縮む）
                 UpdateNavPanelLayout();

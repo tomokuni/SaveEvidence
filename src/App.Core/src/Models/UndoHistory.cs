@@ -14,7 +14,7 @@ namespace EsUtil.SaveEvidence.App.Core.Models;
 public sealed class UndoHistory
 {
     /// <summary>Undo の最大保存段数。</summary>
-    public const int MaxCount = 5;
+    public const int MaxCount = 3;
 
     private readonly List<EsReadOnlyBitmap> _stack = new(MaxCount);
     private readonly List<EsReadOnlyBitmap> _redoStack = new(MaxCount);
