@@ -1159,7 +1159,7 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textRecognition.Presentation.Clear();
+                textRecognition.Document = null;
                 return;
             }
 
@@ -1169,13 +1169,13 @@ internal static class CapturePage
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textRecognition.Document, document))
             {
-                textRecognition.Presentation.SetDocument(document);
+                textRecognition.Document = document;
             }
 
-            textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
-            textRecognition.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
-            textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
-            textRecognition.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
+            textRecognition.ImageDisplayRect = imageDisplayRect;
+            textRecognition.SelectionMode = viewModel.TextRecognitionSelectionMode;
+            textRecognition.Selection = viewModel.TextRecognitionSelection;
+            textRecognition.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）
@@ -1394,7 +1394,7 @@ internal static class CapturePage
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
                 layer.SourcePixelHeight = image.Size.Height;
-                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                layer.Document = layer.CreateDocument(image.Size.Width, image.Size.Height);
             }
             else
             {
@@ -1520,8 +1520,16 @@ internal static class CapturePage
                     cropView.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
+                    var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                    var zoomDirection = e.IsControlDown
+                        ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                        : (ZoomDirection?)null;
+                    if (e.IsShiftDown)
+                    {
+                        zoomDirection = null;
+                    }
                     cropView.ForwardWheel(
-                        new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, point);
+                        new Vector(0, e.WheelDelta), panAxis, zoomDirection, point);
                     break;
                 case AnnotationPreviewGesture.Hover:
                     HandleHover(point.X, point.Y);
@@ -1617,7 +1625,7 @@ internal static class CapturePage
 
         try
         {
-            var document = annotation.Layer.Core.Load(documentPath);
+            var document = annotation.Layer.LoadDocument(documentPath);
             var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
             if (imagePath is null)
             {
@@ -1653,7 +1661,7 @@ internal static class CapturePage
     /// </remarks>
     private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
     {
-        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
             composed?.Save(AnnotationJson.GetComposedPath(imagePath));

@@ -7,7 +7,6 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3.Crop;
@@ -383,36 +382,30 @@ public sealed partial class CaptureSelectorControl : Grid
 
     /// <summary>ホイールの操作を反映する。</summary>
     /// <param name="delta">ホイールの移動量。</param>
-    /// <param name="shift">Shift キーが押されているかどうか。</param>
-    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
+    /// <param name="panAxis">Shift 併用時のパン軸。 Shift 非併用時も垂直パンへ使う。</param>
+    /// <param name="zoomDirection">Ctrl 併用時のズーム方向。 null の場合はパンする。</param>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
+    public void ForwardWheel(EsVector delta, EsAxis panAxis, ZoomDirection? zoomDirection, EsPoint position)
     {
-        if (shift)
+        if (zoomDirection is { } direction)
         {
-            _cropView.PanByWheel(delta, true);
+            _cropView.ZoomByWheel(direction, position);
             return;
         }
 
-        if (zoomIn)
-        {
-            _cropView.ZoomByWheel(delta.Y > 0 || delta.X > 0, position);
-            return;
-        }
-
-        _cropView.PanByWheel(delta, false);
+        _cropView.PanByWheel(delta, panAxis);
     }
 
     /// <summary>ホイールの回転量でビューポートをパンする。</summary>
     /// <param name="delta">ホイールの回転量。</param>
-    /// <param name="shift">Shift 併用かどうか。</param>
-    public void PanByWheel(EsVector delta, bool shift) => _cropView.PanByWheel(delta, shift);
+    /// <param name="axis">パンする軸。</param>
+    public void PanByWheel(EsVector delta, EsAxis axis) => _cropView.PanByWheel(delta, axis);
 
     /// <summary>Ctrl+ホイールのズームを適用する。</summary>
-    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="direction">ズームインまたはズームアウトの方向。</param>
     /// <param name="viewportPosition">ズーム中心とする位置。 null の場合はビューポート中心。</param>
-    public void ZoomByWheel(bool zoomIn, EsPoint? viewportPosition = null)
-        => _cropView.ZoomByWheel(zoomIn, viewportPosition);
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? viewportPosition = null)
+        => _cropView.ZoomByWheel(direction, viewportPosition);
 
     /// <summary>コントロールのローカル座標をこのコントロール自身のローカル座標へ変換する。</summary>
     /// <param name="element">変換元の要素。</param>

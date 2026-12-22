@@ -1,8 +1,8 @@
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using Xunit;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Capture;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Presentation;
 
 /// <summary><see cref="CaptureLabelTexts"/> の単体テスト（操作ラベル・情報ラベル）。</summary>
 /// <remarks>

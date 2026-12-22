@@ -1,7 +1,7 @@
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using Xunit;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Presentation;
 
 /// <summary><see cref="OverlayLineDash"/> の仕様テスト（破線パターンの単一所有）。</summary>
 /// <remarks>

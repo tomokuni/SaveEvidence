@@ -1,6 +1,6 @@
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>キャプチャの選択 UI が表示するラベル文言（操作ラベル・情報ラベル）と言葉の選定を単一所有する。</summary>
 /// <remarks>

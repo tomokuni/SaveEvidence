@@ -121,6 +121,11 @@ public static class AppPalette
     /// <remarks>WinUI 3 の <c>NavigationViewItem</c> の選択状態と同じ値（実測 2026-10-17）。</remarks>
     public static uint NavItemSelected(bool isDark) => isDark ? 0xFF373737 : 0xFFDEDEDE;
 
+    /// <summary>サムネイル項目にカーソルが重なったときの背景色を取得する。</summary>
+    /// <param name="isDark">暗色テーマかどうか。</param>
+    /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
+    public static uint ThumbnailItemHover(bool isDark) => isDark ? 0xFF303030 : 0xFFDADADA;
+
     /// <summary>ナビゲーション項目の選択を示す左端のマークの色を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>

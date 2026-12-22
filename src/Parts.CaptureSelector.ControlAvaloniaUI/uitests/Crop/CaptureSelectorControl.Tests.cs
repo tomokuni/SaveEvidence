@@ -7,7 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;

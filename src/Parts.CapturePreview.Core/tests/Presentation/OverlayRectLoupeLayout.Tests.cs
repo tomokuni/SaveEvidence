@@ -1,9 +1,9 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Presentation;
 
 /// <summary><see cref="OverlayRectLoupeLayout"/> のルーペ矩形幾何テスト。</summary>
 public class OverlayRectLoupeLayoutTests

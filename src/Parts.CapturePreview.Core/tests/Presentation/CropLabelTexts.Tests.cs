@@ -1,8 +1,8 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using Xunit;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Crop;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Tests.Presentation;
 
 /// <summary><see cref="CropLabelTexts"/> の仕様テスト（UI 非依存・並列実行）。</summary>
 /// <remarks>切り出し固有の書式（区間の流儀に応じたピクセル数とズーム率）と、未選択時の表示可否を固定する。</remarks>

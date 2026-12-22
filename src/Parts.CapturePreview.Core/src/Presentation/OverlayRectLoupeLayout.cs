@@ -1,7 +1,7 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>外部提供矩形をルーペ画像へ描画する幾何を単一所有する。</summary>
 /// <remarks>
@@ -49,7 +49,7 @@ public static class OverlayRectLoupeLayout
         var dashLength = CropBoundsMath.RoundToPixel(dashLengthValue);
         var gapLength = CropBoundsMath.RoundToPixel(gapLengthValue);
 
-        void AddSpan(OverlayDashWalk.Span span)
+        void AddSpan(EsPixelDashSpan span)
         {
             var fixedPixel = CropBoundsMath.RoundToPixel(span.FixedCoord);
             EsRect bounds = span.Horizontal
@@ -71,28 +71,28 @@ public static class OverlayRectLoupeLayout
                 color));
         }
 
-        OverlayDashWalk.ForEach(
+        EsPixelDashWalk.ForEach(
             new EsPoint(x, y),
             new EsPoint(x + width, y),
             dashed,
             dashLength,
             gapLength,
             AddSpan);
-        OverlayDashWalk.ForEach(
+        EsPixelDashWalk.ForEach(
             new EsPoint(x, y + height),
             new EsPoint(x + width, y + height),
             dashed,
             dashLength,
             gapLength,
             AddSpan);
-        OverlayDashWalk.ForEach(
+        EsPixelDashWalk.ForEach(
             new EsPoint(x, y),
             new EsPoint(x, y + height),
             dashed,
             dashLength,
             gapLength,
             AddSpan);
-        OverlayDashWalk.ForEach(
+        EsPixelDashWalk.ForEach(
             new EsPoint(x + width, y),
             new EsPoint(x + width, y + height),
             dashed,

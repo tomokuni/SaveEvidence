@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>切り出し（プレビュー内の Crop）のサイズ情報ラベルの文言を単一所有する。</summary>
 /// <remarks>

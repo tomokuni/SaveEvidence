@@ -1,4 +1,4 @@
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>オーバーレイ矩形（外部提供の矩形）の枠線スタイル。</summary>
 public enum OverlayLineStyle

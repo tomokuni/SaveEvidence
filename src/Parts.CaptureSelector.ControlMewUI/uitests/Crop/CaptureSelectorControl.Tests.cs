@@ -1,6 +1,6 @@
 using Aprillz.MewUI;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
@@ -235,7 +235,7 @@ public class CaptureSelectorControlTests
         var count = 0;
         control.ViewportChanged += (_, _) => count++;
 
-        control.PanByWheel(new EsVector(1, 0), shift: false);
+        control.PanByWheel(new EsVector(1, 0), EsAxis.Y);
 
         Assert.True(count > 0);
     }

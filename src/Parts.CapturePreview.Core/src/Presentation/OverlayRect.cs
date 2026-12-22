@@ -1,7 +1,7 @@
 using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>オーバーレイとして表示する矩形の描画情報。</summary>
 /// <param name="Bounds">矩形（対象座標 = 元画像ピクセル座標）。</param>

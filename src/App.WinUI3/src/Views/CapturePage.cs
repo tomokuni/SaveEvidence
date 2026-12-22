@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Feature.Thumbnail;
+using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
@@ -982,8 +983,16 @@ internal static class CapturePage
                     UpdatePointerText(viewModel, crop, position);
                     break;
                 case AnnotationPreviewGesture.Wheel:
+                    var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                    var zoomDirection = e.IsControlDown
+                        ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                        : (ZoomDirection?)null;
+                    if (e.IsShiftDown)
+                    {
+                        zoomDirection = null;
+                    }
                     crop.ForwardWheel(
-                        new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, position);
+                        new EsVector(0, e.WheelDelta), panAxis, zoomDirection, position);
                     break;
             }
         }
@@ -1008,7 +1017,7 @@ internal static class CapturePage
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
                 layer.SourcePixelHeight = image.Size.Height;
-                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                layer.Document = layer.CreateDocument(image.Size.Width, image.Size.Height);
             }
             else
             {
@@ -1069,7 +1078,7 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textOverlayLocal.Presentation.Clear();
+                textOverlayLocal.Document = null;
                 return;
             }
 
@@ -1079,13 +1088,13 @@ internal static class CapturePage
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textOverlayLocal.Document, document))
             {
-                textOverlayLocal.Presentation.SetDocument(document);
+                textOverlayLocal.Document = document;
             }
 
-            textOverlayLocal.Presentation.ImageDisplayRect = imageDisplayRect;
-            textOverlayLocal.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
-            textOverlayLocal.Presentation.Selection = viewModel.TextRecognitionSelection;
-            textOverlayLocal.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
+            textOverlayLocal.ImageDisplayRect = imageDisplayRect;
+            textOverlayLocal.SelectionMode = viewModel.TextRecognitionSelectionMode;
+            textOverlayLocal.Selection = viewModel.TextRecognitionSelection;
+            textOverlayLocal.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）。
@@ -1319,7 +1328,7 @@ internal static class CapturePage
 
         try
         {
-            var document = annotation.Layer.Core.Load(filePath);
+            var document = annotation.Layer.LoadDocument(filePath);
             var imagePath = AnnotationJson.ResolveImagePath(filePath, document);
             if (imagePath is null)
             {
@@ -1353,7 +1362,7 @@ internal static class CapturePage
     /// </remarks>
     private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
     {
-        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
             composed?.Save(AnnotationJson.GetComposedPath(imagePath));

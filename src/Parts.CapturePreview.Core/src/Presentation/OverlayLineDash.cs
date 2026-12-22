@@ -1,4 +1,4 @@
-namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
+namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>オーバーレイ矩形の枠線スタイルに対応するダッシュ長を単一所有する。</summary>
 /// <remarks>

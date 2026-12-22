@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using EsUtil.Feature.Thumbnail;
+using EsUtil.Feature.ZoomView;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -627,7 +628,7 @@ public sealed partial class CapturePage : UserControl
     {
         if (!_viewModel.IsTextRecognitionVisible || _viewModel.TextRecognitionDocument is not { } document)
         {
-            TextRecognitionOverlay.Presentation.Clear();
+            TextRecognitionOverlay.Document = null;
             return;
         }
 
@@ -637,13 +638,13 @@ public sealed partial class CapturePage : UserControl
         // 結果が差し替わったときだけ設定する
         if (!ReferenceEquals(TextRecognitionOverlay.Document, document))
         {
-            TextRecognitionOverlay.Presentation.SetDocument(document);
+            TextRecognitionOverlay.Document = document;
         }
 
-        TextRecognitionOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
-        TextRecognitionOverlay.Presentation.SelectionMode = _viewModel.TextRecognitionSelectionMode;
-        TextRecognitionOverlay.Presentation.Selection = _viewModel.TextRecognitionSelection;
-        TextRecognitionOverlay.Presentation.RectangleSelection = _viewModel.TextRecognitionRectangleSelection;
+        TextRecognitionOverlay.ImageDisplayRect = imageDisplayRect;
+        TextRecognitionOverlay.SelectionMode = _viewModel.TextRecognitionSelectionMode;
+        TextRecognitionOverlay.Selection = _viewModel.TextRecognitionSelection;
+        TextRecognitionOverlay.RectangleSelection = _viewModel.TextRecognitionRectangleSelection;
     }
 
     /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>
@@ -770,7 +771,7 @@ public sealed partial class CapturePage : UserControl
         {
             if (_viewModel.PreviewImage is { } image)
             {
-                _annotationDocument = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                _annotationDocument = layer.CreateDocument(image.Size.Width, image.Size.Height);
                 // 注釈レイヤーはコアの画像を受け取る（4 つの UI 版で同じ契約）。 表示境界の画像は CropView 用に別途包む
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
@@ -915,11 +916,11 @@ public sealed partial class CapturePage : UserControl
     {
         if (_annotationDocument is not { } document)
         {
-            AnnotationEditor.Layer.Core.TryRemoveCompanionFiles(imagePath);
+            AnnotationEditor.Layer.TryRemoveCompanionFiles(imagePath);
             return Task.CompletedTask;
         }
 
-        AnnotationEditor.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, document, () =>
+        AnnotationEditor.Layer.SaveOrRemoveCompanionFiles(imagePath, document, () =>
         {
             using var composed = AnnotationEditor.Layer.RenderComposedImage();
             composed.Save(AnnotationJson.GetComposedPath(imagePath));
@@ -1334,7 +1335,7 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
-        var document = AnnotationEditor.Layer.Core.Load(documentPath);
+        var document = AnnotationEditor.Layer.LoadDocument(documentPath);
         var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
         if (imagePath is null)
         {
@@ -1550,7 +1551,15 @@ public sealed partial class CapturePage : UserControl
                 CropView.EndPan();
                 break;
             case AnnotationPreviewGesture.Wheel:
-                CropView.ForwardWheel(new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, position);
+                var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                var zoomDirection = e.IsControlDown
+                    ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                    : (ZoomDirection?)null;
+                if (e.IsShiftDown)
+                {
+                    zoomDirection = null;
+                }
+                CropView.ForwardWheel(new Vector(0, e.WheelDelta), panAxis, zoomDirection, position);
                 break;
             case AnnotationPreviewGesture.Hover:
                 UpdatePointerFromPosition(position);

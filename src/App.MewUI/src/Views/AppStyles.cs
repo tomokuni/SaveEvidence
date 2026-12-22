@@ -306,9 +306,9 @@ internal static class AppStyles
     private static readonly MewUIColor s_cardBorderDark = ToColor(AppPalette.CardBorder(isDark: true));
 
     /// <summary>一覧アイテムのホバー時の背景色を取得する（現在のテーマ）。</summary>
-    /// <returns>ホバー時の背景色。 値は <see cref="ThumbnailTileMetrics.HoverBackground"/>（App.Core）が単一所有する。</returns>
+    /// <returns>ホバー時の背景色。 値は <see cref="AppPalette.ThumbnailItemHover(bool)"/>（App.Core）が単一所有する。</returns>
     public static MewUIColor CurrentThumbnailHoverBackground
-        => ToColor(ThumbnailTileMetrics.HoverBackground(IconLoader.IsDarkTheme()));
+        => ToColor(AppPalette.ThumbnailItemHover(IconLoader.IsDarkTheme()));
 
     /// <summary>ツールバーの区切り線（縦の細線）を生成する。</summary>
     /// <returns>高さ 20 DIP の縦線。</returns>

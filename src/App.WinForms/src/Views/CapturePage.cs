@@ -12,8 +12,8 @@ using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
 using EsUtil.SaveEvidence.App.WinForms.Services;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
@@ -141,7 +141,7 @@ internal static class CapturePage
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
                 textOverlay.Visible = false;
-                textOverlay.Presentation.Clear();
+                textOverlay.Document = null;
                 textOverlay.ImageDisplayRect = EsRect.Empty;
                 return;
             }
@@ -153,13 +153,13 @@ internal static class CapturePage
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textOverlay.Document, document))
             {
-                textOverlay.Presentation.SetDocument(document);
+                textOverlay.Document = document;
             }
 
-            textOverlay.Presentation.ImageDisplayRect = rect;
-            textOverlay.Presentation.SelectionMode = viewModel.TextRecognitionSelectionMode;
-            textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
-            textOverlay.Presentation.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
+            textOverlay.ImageDisplayRect = rect;
+            textOverlay.SelectionMode = viewModel.TextRecognitionSelectionMode;
+            textOverlay.Selection = viewModel.TextRecognitionSelection;
+            textOverlay.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
             textOverlay.ImageDisplayRect = rect;
         }
 
@@ -217,7 +217,7 @@ internal static class CapturePage
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
                 layer.SourcePixelHeight = image.Size.Height;
-                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                layer.Document = layer.CreateDocument(image.Size.Width, image.Size.Height);
             }
             else
             {
@@ -557,8 +557,16 @@ internal static class CapturePage
                     crop.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
+                    var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                    var zoomDirection = e.IsControlDown
+                        ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                        : (ZoomDirection?)null;
+                    if (e.IsShiftDown)
+                    {
+                        zoomDirection = null;
+                    }
                     crop.ForwardWheel(
-                        new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, esPoint);
+                        new EsVector(0, e.WheelDelta), panAxis, zoomDirection, esPoint);
                     break;
                 case AnnotationPreviewGesture.Hover:
                     OnPointerMoved(position);
@@ -629,10 +637,12 @@ internal static class CapturePage
         // 注釈レイヤーが入力を受ける間も、ポインタ位置の表示・ホイールのズーム・ドラッグのパンを
         // プレビューへ渡す（レイヤーは透過するが、編集コントロールが受け取るためここで転送する）。
         annotation.MouseMove += (_, e) => OnPointerMoved(e.Location);
-        annotation.MouseWheel += (_, e) => crop.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
+        annotation.MouseWheel += (_, e) => crop.ZoomByWheel(
+            e.Delta > 0 ? ZoomDirection.In : ZoomDirection.Out,
+            new EsPoint(e.X, e.Y));
         annotation.MouseDown += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && !annotation.Layer.IsOverAnnotation(new EsPoint(e.Location.X, e.Location.Y)))
+            if (e.Button == MouseButtons.Left && !annotation.Layer.HitTest(new EsPoint(e.Location.X, e.Location.Y)))
             {
                 crop.BeginPan(new EsPoint(e.X, e.Y));
             }
@@ -1068,7 +1078,7 @@ internal static class CapturePage
 
         try
         {
-            var document = annotation.Layer.Core.Load(dialog.FileName);
+            var document = annotation.Layer.LoadDocument(dialog.FileName);
             var imagePath = AnnotationJson.ResolveImagePath(dialog.FileName, document);
             if (imagePath is null)
             {
@@ -1114,7 +1124,7 @@ internal static class CapturePage
     /// </remarks>
     private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
     {
-        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
             composed?.Save(AnnotationJson.GetComposedPath(imagePath));
