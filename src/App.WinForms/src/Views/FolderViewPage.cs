@@ -41,6 +41,7 @@ internal static class FolderViewPage
         var scheduler = new ThumbnailScheduler(
             ex => s_logger.LogThumbnailGenerateError(ex), idleInterval: TimeSpan.FromMilliseconds(100));
         var requests = new List<(int Index, ThumbnailScheduler.ThumbnailRequest Request)>();
+        var folderWatcher = new FolderImageListWatcher();
 
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
         var currentFiles = new List<string>();
@@ -154,6 +155,8 @@ internal static class FolderViewPage
 
         ApplyAppearance();
         SyncSortButtons();
+        folderWatcher!.Changed += OnFolderWatcherChanged;
+        viewModel!.PropertyChanged += OnSaveFolderChanged;
 
         return new PageContent(
             root,
@@ -165,7 +168,11 @@ internal static class FolderViewPage
                 scheduler.IsActive = true;
                 Rebuild(force: false);
             },
-            OnDeactivated: () => scheduler.IsActive = false,
+            OnDeactivated: () =>
+            {
+                scheduler.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: () =>
             {
                 // 起動後は低負荷で先に生成しておく（ページを開いたときに待たせない）
@@ -267,9 +274,12 @@ internal static class FolderViewPage
         // 同じ条件で組み直さない理由: 表示のたびに縮小し直すと、先読みした結果が無駄になる。
         void Rebuild(bool force)
         {
-            var folderPath = MainViewModel.ResolveSaveFolderPath(settingsService.Current.SaveFolderPath, settingsService.Current.FolderAliases);
-            folderLabel.Text = folderPath;
-            folderView.FolderPathText = folderPath;
+            var folderPath = MainViewModel.ResolveSaveFolderPath(
+                settingsService!.Current.SaveFolderPath,
+                settingsService.Current.FolderAliases);
+            folderLabel!.Text = folderPath;
+            folderView!.FolderPathText = folderPath;
+            folderWatcher!.Start(folderPath, settingsService.Current.FolderViewSortAscending);
 
             var iconSize = settingsService.Current.GetIconSize(selectedIndex);
             var ascending = settingsService.Current.FolderViewSortAscending;
@@ -280,6 +290,19 @@ internal static class FolderViewPage
             }
 
             _ = LoadImagesAsync(form, generation, folderPath, iconSize, ascending, force);
+        }
+
+        // ファイルシステム変更と保存フォルダー変更をUIスレッドへ戻して一覧へ反映する
+        void OnFolderWatcherChanged(object? sender, FolderImageListChangedEventArgs e)
+            => list!.BeginInvoke(new Action(() => Rebuild(force: false)));
+
+        void OnSaveFolderChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(MainViewModel.SaveFolderPathResolved)
+                or nameof(MainViewModel.SaveFolderPath))
+            {
+                list!.BeginInvoke(new Action(() => Rebuild(force: false)));
+            }
         }
 
         async Task LoadImagesAsync(
@@ -328,6 +351,7 @@ internal static class FolderViewPage
 
         void ApplyImages(List<string> files, string folderPath, int iconSize, bool ascending, bool force)
         {
+            folderWatcher.UpdateSnapshot(files);
             var key = $"{folderPath}|{iconSize}|{ascending}|{string.Join('\0', files)}";
             if (!force && string.Equals(key, builtKey, StringComparison.Ordinal))
             {
@@ -342,24 +366,24 @@ internal static class FolderViewPage
 
             if (files.Count == 0)
             {
-                list.ClearItems();
-                currentFiles.Clear();
-                countLabel.Text = ViewModeDisplay.GetItemCountText(0);
-                folderView.ItemCount = 0;
+                list!.ClearItems();
+                currentFiles!.Clear();
+                countLabel!.Text = ViewModeDisplay.GetItemCountText(0);
+                folderView!.ItemCount = 0;
                 return;
             }
 
-            list.ClearItems();
-            list.ImageWidth = iconSize;
-            currentFiles.Clear();
-            currentFiles.AddRange(files);
+            list!.ClearItems();
+            list!.ImageWidth = iconSize;
+            currentFiles!.Clear();
+            currentFiles!.AddRange(files);
             foreach (var file in files)
             {
                 list.Add(null, Path.GetFileName(file), toolTip: file, tag: file);
             }
 
-            countLabel.Text = ViewModeDisplay.GetItemCountText(list.ItemCount);
-            folderView.ItemCount = list.ItemCount;
+            countLabel!.Text = ViewModeDisplay.GetItemCountText(list.ItemCount);
+            folderView!.ItemCount = list!.ItemCount;
 
             // 生成は背景へ依頼する（一覧は先に表示し、できた 1 件から差し替える）
             var capacity = Math.Max(list.ItemCount, list.ItemCount);

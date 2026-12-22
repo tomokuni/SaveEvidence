@@ -47,6 +47,9 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <remarks>ページはアプリの生存期間で 1 つ生成されるため、明示的に破棄しない（終了時にプロセスごと解放される）。</remarks>
     private readonly ThumbnailScheduler _thumbnailScheduler = null!;
 
+    /// <summary>保存フォルダーの画像一覧変更を監視する。</summary>
+    private readonly FolderImageListWatcher _folderWatcher = new();
+
     /// <summary>生成中の要求（一覧の位置と対応する。 生成済みの位置は null）。</summary>
     private readonly List<ThumbnailScheduler.ThumbnailRequest?> _thumbnailRequests = [];
 
@@ -96,6 +99,9 @@ public sealed partial class FolderViewPage : ViewModePageBase
             Program.SettingsService,
             Program.ServiceProvider.GetRequiredService<MainViewModel>(),
             ExtraLargeButton, LargeButton, MediumButton);
+
+        _folderWatcher.Changed += OnFolderWatcherChanged;
+        MainViewModel.PropertyChanged += OnMainViewModelPropertyChanged;
     }
 
     /// <summary>一覧の右クリック メニュー（コピー / 削除）。</summary>
@@ -303,7 +309,53 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <summary>ページの表示状態に合わせてサムネイル生成の負荷を切り替える。</summary>
     /// <param name="isVisible">表示された場合は true、隠された場合は false。</param>
     /// <inheritdoc/>
-    protected override void OnPageVisibilityChanged(bool isVisible) => _thumbnailScheduler.IsActive = isVisible;
+    protected override void OnPageVisibilityChanged(bool isVisible)
+    {
+        _thumbnailScheduler.IsActive = isVisible;
+        if (isVisible)
+        {
+            _folderWatcher.Start(MainViewModel.SaveFolderPathResolved, _viewModel.IsSortAscending);
+        }
+        else
+        {
+            _folderWatcher.Stop();
+        }
+    }
+
+    /// <summary>保存フォルダーの設定変更と一覧変更をUIスレッドへ戻して反映する。</summary>
+    private void OnMainViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (nameof(MainViewModel.SaveFolderPathResolved)
+            or nameof(MainViewModel.SaveFolderPath)))
+        {
+            return;
+        }
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            LoadFiles();
+            return;
+        }
+
+        Dispatcher.UIThread.Post(LoadFiles);
+    }
+
+    /// <summary>ファイルシステム変更をUIスレッドへ戻して一覧へ反映する。</summary>
+    private void OnFolderWatcherChanged(object? sender, FolderImageListChangedEventArgs e)
+    {
+        if (!IsVisible)
+        {
+            return;
+        }
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            LoadFiles();
+            return;
+        }
+
+        Dispatcher.UIThread.Post(LoadFiles);
+    }
 
     /// <summary>起動後にページを表示する前に一覧を構築し、サムネイルを低負荷で生成しておく。</summary>
     /// <remarks>
@@ -383,6 +435,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
     {
         var folderPath = MainViewModel.SaveFolderPathResolved;
         _viewModel.FolderPathText = folderPath;
+        _folderWatcher.Start(folderPath, _viewModel.IsSortAscending);
 
         // 前回の生成要求を破棄する（別のフォルダ・別の寸法向けの生成を残さない）
         _thumbnailScheduler.Clear();
@@ -400,6 +453,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         }
 
         var files = FolderImageListReader.Read(folderPath, _viewModel.IsSortAscending).ToList();
+        _folderWatcher.UpdateSnapshot(files);
 
         var iconSize = GetIconSize();
         var placeholder = ThumbnailPlaceholder.Get(iconSize);

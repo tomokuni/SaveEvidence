@@ -56,6 +56,9 @@ internal static class FolderViewPage
         // サムネイルの生成は背景で行う（表示中は並列・非表示では 1 件ずつ）
         var thumbnails = ThumbnailBackground.CreateScheduler();
 
+        // 保存フォルダーのファイル変更を監視し、実差分だけ一覧へ反映する
+        var folderWatcher = new FolderImageListWatcher();
+
         // 生成中の要求と、その項目の要素（一覧の位置は上方が小さい）
         var requested = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
 
@@ -108,7 +111,9 @@ internal static class FolderViewPage
         {
             var folderPath = main.SaveFolderPathResolved;
             viewModel.FolderPathText = folderPath;
+            folderWatcher.Start(folderPath, viewModel.IsSortAscending);
             var files = LoadFiles(folderPath, viewModel.IsSortAscending);
+            folderWatcher.UpdateSnapshot(files);
             var iconSize = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
 
             if (string.Equals(folderPath, builtFolderPath, StringComparison.Ordinal)
@@ -153,6 +158,19 @@ internal static class FolderViewPage
 
             viewModel.ItemCount = files.Count;
         }
+
+        // ファイルシステム変更は監視スレッドから届くため、要素への反映だけUIディスパッチへ戻す
+        folderWatcher.Changed += (_, _) =>
+        {
+            if (Application.IsRunning && Application.Current is { } app && app.Dispatcher is { } dispatcher)
+            {
+                dispatcher.BeginInvoke(DispatcherPriority.Input, Rebuild);
+            }
+            else
+            {
+                Rebuild();
+            }
+        };
 
         // 表示モードの切り替え（解除は許さない。 常に 1 つを選択状態に保つ）
         var modeButtons = new ToggleButton[ViewModeDisplay.Count];
@@ -390,7 +408,11 @@ internal static class FolderViewPage
         Restore();
         return new PageContent(
             content, Activate,
-            OnDeactivated: () => thumbnails.IsActive = false,
+            OnDeactivated: () =>
+            {
+                thumbnails.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: WarmUp,
             // Delete キーで選択中の画像をごみ箱へ移動する（確認ダイアログあり）。 Ctrl+C はコピーする
             OnKeyDown: e =>

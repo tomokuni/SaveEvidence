@@ -63,6 +63,7 @@
 | `Models.Settings` / `Models.FileNameTemplate` / `Models.UndoHistory` | `public` | 任意 |
 | `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults` | `public` | 任意 |
 | `Services.FolderAliasResolver` | `public` | 任意 |
+| `Services.FolderImageListReader` / `Services.FolderImageListDiff` / `Services.FolderImageListChangedEventArgs` / `Services.FolderImageListWatcher` | `public` | 任意 |
 | `Services.ISettingsService` / `Services.SettingsService` | `public` | 任意 |
 | `Services.StatusMessages` / `Services.AppPalette` / `Services.NavPanelMetrics` / `Services.StartupPreviewImage` / `Services.EnumDisplayNames` / `Services.ColorTextFormatDisplay` / `Services.SettingsMetrics` / `Services.ToolbarMetrics` / `Services.ZoomMenuLevels` / `Icons.CaptureIconFiles` | `public` | 任意 |
 | `Services.IImageWriter` | `public` | 任意 |
@@ -182,7 +183,8 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 | メンバー | 説明 |
 | --- | --- |
-| `MaxCount` | Undo の最大保存段数（5） |
+| `DefaultMaxRetainedMemoryBytes` | Undo と Redo が既定で保持する画素メモリ上限 |
+| `RetainedMemoryBytes` / `MaxRetainedMemoryBytes` | 現在の保持量と設定された上限（バイト） |
 | `Count` / `RedoCount` | 現在の Undo / Redo スタック深度 |
 | `IsRestoring` | Undo 復元中かどうか（復元中の `Push` を無視するために使用） |
 | `GetUndoHistory()` / `GetRedoHistory()` | スタック内の画像を古い順に取得する（読み取り専用。 変更・破棄してはならない） |

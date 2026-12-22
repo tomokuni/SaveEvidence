@@ -45,6 +45,7 @@ internal static class FolderViewPage
         var settingsService = services.Settings;
         var viewModel = services.FolderView;
         var thumbnails = ThumbnailBackground.CreateScheduler();
+        var folderWatcher = new FolderImageListWatcher();
 
         // 表示モードとソート順は設定から復元する
         viewModel.SelectedViewModeIndex = ViewModeDisplay.ClampIndex(settingsService.Current.FolderViewModeIndex);
@@ -296,8 +297,10 @@ internal static class FolderViewPage
             var folderPath = main.SaveFolderPathResolved;
             viewModel.FolderPathText = folderPath;
             folderText.Text = folderPath;
+            folderWatcher.Start(folderPath, viewModel.IsSortAscending);
 
             var files = ReadFiles(folderPath, viewModel.IsSortAscending, s_logger);
+            folderWatcher.UpdateSnapshot(files);
 
             // 同じ内容なら並べ直さない: 並べ直すと項目の要素とサムネイルの生成（復号）を作り直すため、
             // ページを表示するたびに作り直すと切り替えが待たされる（実測 2026-10-25: 31 件で目視できる遅さ）。
@@ -352,6 +355,36 @@ internal static class FolderViewPage
             sortText.Text = viewModel.SortStatusText;
         }
 
+        var folderDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+
+        // ファイルシステム変更と保存フォルダー変更はUIキューへ戻して一覧へ反映する
+        folderWatcher.Changed += (_, _) =>
+        {
+            if (folderDispatcherQueue?.HasThreadAccess == true)
+            {
+                Rebuild();
+            }
+            else
+            {
+                folderDispatcherQueue?.TryEnqueue(Rebuild);
+            }
+        };
+        main.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainViewModel.SaveFolderPathResolved)
+                or nameof(MainViewModel.SaveFolderPath))
+            {
+                if (folderDispatcherQueue?.HasThreadAccess == true)
+                {
+                    Rebuild();
+                }
+                else
+                {
+                    folderDispatcherQueue?.TryEnqueue(Rebuild);
+                }
+            }
+        };
+
         return new PageContent(
             page,
             OnActivated: () =>
@@ -361,7 +394,11 @@ internal static class FolderViewPage
                 SynchronizeChecks(sortButtons, viewModel.IsSortAscending ? 0 : 1);
                 Rebuild();
             },
-            OnDeactivated: () => thumbnails.IsActive = false,
+            OnDeactivated: () =>
+            {
+                thumbnails.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: () =>
             {
                 // 表示前に一覧を構築し、低負荷で生成を始める（キャプチャ ページの操作は妨げない）
