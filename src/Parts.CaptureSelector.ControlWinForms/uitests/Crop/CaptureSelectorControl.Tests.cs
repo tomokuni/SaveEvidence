@@ -28,10 +28,34 @@ public sealed class CaptureSelectorControlTests
     {
         using var cropView = new CaptureSelectorControl();
 
-        Assert.NotNull(cropView.ZoomView);
         Assert.Equal(CaptureSelectorMode.Crop, cropView.Mode);
         Assert.Equal(AreaSelectorOptions.Default, cropView.Options);
         Assert.False(cropView.HasSelection);
+    }
+
+    [Fact]
+    internal void Lazy_モード切替で未使用の領域選択を初回だけ生成する()
+    {
+        using var cropView = new CaptureSelectorControl();
+
+        Assert.True(cropView.IsCropViewCreated);
+        Assert.False(cropView.IsSelectorCreated);
+        Assert.True(cropView.IsRectOverlayCreated);
+
+        cropView.Logger = null!;
+        cropView.LogPrefix = "[LazyTest]";
+        cropView.SetCoordTransform(null);
+        Assert.False(cropView.IsSelectorCreated);
+
+        cropView.Mode = CaptureSelectorMode.AreaSelect;
+
+        Assert.True(cropView.IsCropViewCreated);
+        Assert.True(cropView.IsSelectorCreated);
+        Assert.True(cropView.IsRectOverlayCreated);
+
+        cropView.Mode = CaptureSelectorMode.Crop;
+        Assert.True(cropView.IsSelectorCreated);
+        cropView.LogPrefix = null;
     }
 
     /// <summary>強調の既定の外観が共有層の値と一致することを検証する。</summary>
@@ -50,7 +74,7 @@ public sealed class CaptureSelectorControlTests
         cropView.Source = image;
 
         Assert.Same(image, cropView.Source);
-        Assert.Same(image, cropView.ZoomView.Source);
+        Assert.Same(image, cropView.Source);
     }
 
     /// <summary>画像を null へ戻せることを検証する。</summary>
@@ -64,7 +88,7 @@ public sealed class CaptureSelectorControlTests
         cropView.Source = null;
 
         Assert.Null(cropView.Source);
-        Assert.Null(cropView.ZoomView.Source);
+        Assert.Null(cropView.Source);
     }
 
     /// <summary>外観の設定が内包するズームビューへ委譲されることを検証する。</summary>
@@ -76,7 +100,7 @@ public sealed class CaptureSelectorControlTests
 
         cropView.Appearance = appearance;
 
-        Assert.Equal(appearance, cropView.ZoomView.Appearance);
+        Assert.Equal(appearance, cropView.Appearance);
     }
 
     /// <summary>強調の外観の設定が強調オーバーレイへ委譲されることを検証する。</summary>
@@ -182,16 +206,16 @@ public sealed class CaptureSelectorControlTests
     {
         using var cropView = new CaptureSelectorControl();
 
-        Assert.False(cropView.CropAreaSelector.Visible); // 初期状態は非表示（切り出し中のみ表示する）
+        Assert.False(cropView.IsAreaSelectorVisible); // 初期状態は非表示（切り出し中のみ表示する）
 
         cropView.SetSelectionEnabled(true);
-        Assert.True(cropView.CropAreaSelector.Visible);
+        Assert.True(cropView.IsAreaSelectorVisible);
 
         cropView.SetSelection(new EsRect(1, 2, 3, 4));
         Assert.True(cropView.HasSelection);
 
         cropView.SetSelectionEnabled(false);
-        Assert.False(cropView.CropAreaSelector.Visible);
+        Assert.False(cropView.IsAreaSelectorVisible);
         Assert.False(cropView.HasSelection); // 非表示へ戻すときは選択を破棄する
     }
 

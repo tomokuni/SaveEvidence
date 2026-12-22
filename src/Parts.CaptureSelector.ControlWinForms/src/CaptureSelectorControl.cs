@@ -36,14 +36,32 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
 /// </remarks>
 public sealed class CaptureSelectorControl : UserControl
 {
+    /// <summary>切り出しビュー（EsUtil の複合コントロール）を遅延生成する。</summary>
+    private readonly Lazy<CropViewControl> _cropViewLazy;
+
     /// <summary>切り出しビュー（EsUtil の複合コントロール）。 切り出しモードで使う。</summary>
-    private readonly CropViewControl _cropView = new() { Dock = DockStyle.Fill };
+    private CropViewControl _cropView => _cropViewLazy.Value;
+
+    /// <summary>キャプチャ選択の領域選択コントロールを遅延生成する。</summary>
+    private readonly Lazy<AreaSelectorControl> _selectorLazy;
 
     /// <summary>キャプチャ選択の領域選択コントロール（EsUtil の複合コントロール）。 キャプチャ選択モードで使う。</summary>
-    private readonly AreaSelectorControl _selector = new() { Dock = DockStyle.Fill };
+    private AreaSelectorControl _selector => _selectorLazy.Value;
+
+    /// <summary>外部提供矩形のオーバーレイを遅延生成する。</summary>
+    private readonly Lazy<RectOverlayCanvas> _rectOverlayLazy;
 
     /// <summary>外部提供矩形のオーバーレイ（透明。 入力は下のズームビューへ通す）。</summary>
-    private readonly RectOverlayCanvas _rectOverlay;
+    private RectOverlayCanvas _rectOverlay => _rectOverlayLazy.Value;
+
+    /// <summary>切り出しビューが子として登録済みかどうか。</summary>
+    private bool _cropViewAdded;
+
+    /// <summary>キャプチャ選択の領域選択コントロールが子として登録済みかどうか。</summary>
+    private bool _selectorAdded;
+
+    /// <summary>矩形オーバーレイが子として登録済みかどうか。</summary>
+    private bool _rectOverlayAdded;
 
     /// <summary>切り出しの強調オーバーレイ（ホストが与える強調矩形を描く装飾専用の選択矩形コントロール）。</summary>
     private readonly MarqueeControl _highlight = new(new NeverHideCursorService());
@@ -56,6 +74,9 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>強調する矩形（対象座標）。</summary>
     private EsRect? _highlightSourceRect;
+
+    /// <summary>キャプチャ選択モードへ適用する座標変換ポート。</summary>
+    private ICoordTransform? _coordTransformPort;
 
     /// <summary>内部ロガー。</summary>
     private ILogger _logger = NullLogger.Instance;
@@ -78,36 +99,12 @@ public sealed class CaptureSelectorControl : UserControl
     /// <summary>CaptureSelectorControl を初期化する。</summary>
     public CaptureSelectorControl()
     {
-        _rectOverlay = new RectOverlayCanvas(_cropView.ZoomView) { Dock = DockStyle.Fill };
+        _cropViewLazy = new Lazy<CropViewControl>(CreateCropView);
+        _selectorLazy = new Lazy<AreaSelectorControl>(CreateSelector);
+        _rectOverlayLazy = new Lazy<RectOverlayCanvas>(CreateRectOverlay);
         _highlight.Appearance = HighlightDefaultAppearance;
         _highlight.Enabled = false;
         _highlight.Dock = DockStyle.Fill;
-        _cropView.IsSelectionEnabled = false;
-
-        _cropView.Logger = _logger;
-        _selector.Logger = _logger;
-
-        // 重ねる相手（切り出しビューのズームビュー）の子にする（親の描画を透かして画像の上へ描ける）
-        _cropView.ZoomView.Controls.Add(_rectOverlay);
-        _cropView.ZoomView.Controls.Add(_highlight);
-        _rectOverlay.BringToFront();
-        _highlight.BringToFront();
-
-        _selector.Visible = false;
-        Controls.Add(_cropView);
-        Controls.Add(_selector);
-        _selector.BringToFront();
-
-        _cropView.ViewportChanged += OnCropViewportChanged;
-        _cropView.ConfirmRequested += OnCropConfirmRequested;
-        _cropView.CancelRequested += OnCropCancelRequested;
-        _cropView.LoupePositionMoved += OnCropLoupePositionMoved;
-        _cropView.LoupeRendered += OnCropLoupeRendered;
-
-        _selector.ConfirmRequested += OnSelectorConfirmRequested;
-        _selector.CancelRequested += OnSelectorCancelRequested;
-        _selector.LoupePositionMoved += OnSelectorLoupePositionMoved;
-        _selector.LoupeRendered += OnSelectorLoupeRendered;
 
         ApplyMode();
     }
@@ -130,18 +127,6 @@ public sealed class CaptureSelectorControl : UserControl
         }
     }
 
-    /// <summary>内包する切り出しビュー（EsUtil の <see cref="CropViewControl"/>）を取得する。</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public CropViewControl CropView => _cropView;
-
-    /// <summary>現在のモードで使う領域選択コントロールを取得する。</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public AreaSelectorControl AreaSelector => ActiveAreaSelector;
-
-    /// <summary>現在のモードで使う領域選択コントロールを取得する。</summary>
-    private AreaSelectorControl ActiveAreaSelector
-        => CaptureSelectorModes.IsCrop(_mode) ? _cropView.AreaSelector : _selector;
-
     /// <summary>領域選択の設定を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public AreaSelectorOptions Options
@@ -162,7 +147,10 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>暗転マスクを描くかどうかを取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool ShowOuterMask => ActiveAreaSelector.ShowOuterMask;
+    public bool ShowOuterMask
+        => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.ShowOuterMask
+            : _selector.ShowOuterMask;
 
     /// <summary>選択矩形コントロールの外観を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -208,7 +196,7 @@ public sealed class CaptureSelectorControl : UserControl
         set
         {
             _sizeLabelOverrideProvider = value;
-            ActiveAreaSelector.SizeLabelOverrideProvider = value;
+            ApplyActiveAreaSelectorLabelProviders();
         }
     }
 
@@ -220,7 +208,7 @@ public sealed class CaptureSelectorControl : UserControl
         set
         {
             _sizeLabelDisplayScalingProvider = value;
-            ActiveAreaSelector.SizeLabelDisplayScalingProvider = value;
+            ApplyActiveAreaSelectorLabelProviders();
         }
     }
 
@@ -232,7 +220,7 @@ public sealed class CaptureSelectorControl : UserControl
         set
         {
             _operationTextProvider = value;
-            ActiveAreaSelector.OperationTextProvider = value;
+            ApplyActiveAreaSelectorLabelProviders();
         }
     }
 
@@ -244,7 +232,7 @@ public sealed class CaptureSelectorControl : UserControl
         set
         {
             _infoTextProvider = value;
-            ActiveAreaSelector.InfoTextProvider = value;
+            ApplyActiveAreaSelectorLabelProviders();
         }
     }
 
@@ -252,24 +240,42 @@ public sealed class CaptureSelectorControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double ClientToSourceScaling
     {
-        get => ActiveAreaSelector.ClientToSourceScaling;
-        set => ActiveAreaSelector.ClientToSourceScaling = value;
+        get => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.ClientToSourceScaling
+            : _selector.ClientToSourceScaling;
+        set
+        {
+            if (CaptureSelectorModes.IsCrop(_mode)) _cropView.ClientToSourceScaling = value;
+            else _selector.ClientToSourceScaling = value;
+        }
     }
 
     /// <summary>サイズラベル表示用の DPI スケーリング係数を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double DisplayScaleScaling
     {
-        get => ActiveAreaSelector.DisplayScaleScaling;
-        set => ActiveAreaSelector.DisplayScaleScaling = value;
+        get => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.DisplayScaleScaling
+            : _selector.DisplayScaleScaling;
+        set
+        {
+            if (CaptureSelectorModes.IsCrop(_mode)) _cropView.DisplayScaleScaling = value;
+            else _selector.DisplayScaleScaling = value;
+        }
     }
 
     /// <summary>ルーペの DIP → 物理ピクセル倍率を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double LoupeClientToPixelScaling
     {
-        get => ActiveAreaSelector.LoupeClientToPixelScaling;
-        set => ActiveAreaSelector.LoupeClientToPixelScaling = value;
+        get => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.LoupeClientToPixelScaling
+            : _selector.LoupeClientToPixelScaling;
+        set
+        {
+            if (CaptureSelectorModes.IsCrop(_mode)) _cropView.LoupeClientToPixelScaling = value;
+            else _selector.LoupeClientToPixelScaling = value;
+        }
     }
 
     /// <summary>ログの出力先を取得または設定する。</summary>
@@ -281,7 +287,10 @@ public sealed class CaptureSelectorControl : UserControl
         {
             _logger = value ?? NullLogger.Instance;
             _cropView.Logger = _logger;
-            _selector.Logger = _logger;
+            if (_selectorLazy.IsValueCreated)
+            {
+                _selector.Logger = _logger;
+            }
         }
     }
 
@@ -295,7 +304,10 @@ public sealed class CaptureSelectorControl : UserControl
             _logPrefix = value;
             CapturePreviewLogMessage.SetPrefix(value);
             _cropView.LogPrefix = value;
-            _selector.LogPrefix = value;
+            if (_selectorLazy.IsValueCreated)
+            {
+                _selector.LogPrefix = value;
+            }
         }
     }
 
@@ -339,6 +351,10 @@ public sealed class CaptureSelectorControl : UserControl
         set => _cropView.ZoomPercent = value;
     }
 
+    /// <summary>現在 Fit 表示中かどうかを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsFit => _cropView.IsFit;
+
     /// <summary>ズームイン可能かどうかを取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool CanZoomIn => _cropView.CanZoomIn;
@@ -347,9 +363,17 @@ public sealed class CaptureSelectorControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool CanZoomOut => _cropView.CanZoomOut;
 
-    /// <summary>内包するズームビューコントロールを取得する。</summary>
+    /// <summary>画像の周囲へ描く処理を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ZoomViewControl ZoomView => _cropView.ZoomView;
+    public Action<Graphics, RectangleF, double>? SurroundRenderer
+    {
+        get => _cropView.SurroundRenderer;
+        set => _cropView.SurroundRenderer = value;
+    }
+
+    /// <summary>現在のクライアントDPIを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int ResolveDeviceDpi() => _cropView.ResolveDeviceDpi();
 
     /// <summary>ズーム率が変更されたときに発火する。</summary>
     public event EventHandler<ZoomChangedEventArgs>? ZoomChanged
@@ -363,7 +387,7 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は空の矩形。</returns>
-    public EsRect ImageRectViewport() => _cropView.ZoomView.ImageRectViewport();
+    public EsRect ImageRectViewport() => _cropView.ImageRectViewport();
 
     /// <summary>ズームインする（段階遷移）。</summary>
     public void ZoomIn() => _cropView.ZoomIn();
@@ -391,18 +415,18 @@ public sealed class CaptureSelectorControl : UserControl
     /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
     public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
-        => _cropView.ZoomView.ForwardWheel(delta, shift, zoomIn, position);
+        => _cropView.ForwardWheel(delta, shift, zoomIn, position);
 
     /// <summary>ホイールの回転量でビューポートをパンする。</summary>
     /// <param name="delta">ホイールの回転量。</param>
     /// <param name="shift">Shift 併用かどうか。</param>
-    public void PanByWheel(EsVector delta, bool shift) => _cropView.ZoomView.PanByWheel(delta, shift);
+    public void PanByWheel(EsVector delta, bool shift) => _cropView.PanByWheel(delta, shift);
 
     /// <summary>Ctrl+ホイールのズームを適用する。</summary>
     /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
     /// <param name="viewportPosition">ズーム中心とする位置。 null の場合はビューポート中心。</param>
     public void ZoomByWheel(bool zoomIn, EsPoint? viewportPosition = null)
-        => _cropView.ZoomView.ZoomByWheel(zoomIn, viewportPosition);
+        => _cropView.ZoomByWheel(zoomIn, viewportPosition);
 
     /// <summary>指定のコントロールのローカル座標をこのコントロール自身のローカル座標へ変換する。</summary>
     /// <param name="source">変換元のコントロール。 null 不可。</param>
@@ -435,7 +459,10 @@ public sealed class CaptureSelectorControl : UserControl
             ArgumentNullException.ThrowIfNull(value);
 
             _rects = value;
-            _rectOverlay.SetRects(value);
+            if (_rectOverlayLazy.IsValueCreated)
+            {
+                _rectOverlay.SetRects(value);
+            }
         }
     }
 
@@ -471,15 +498,32 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>選択矩形があるかどうかを取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool HasSelection => ActiveAreaSelector.HasSelection;
+    public bool HasSelection
+        => CaptureSelectorModes.IsCrop(_mode) ? _cropView.HasSelection : _selector.HasSelection;
+
+    /// <summary>現在のモードの領域選択コントロールを表示するかどうかを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsAreaSelectorVisible
+        => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.IsSelectionEnabled
+            : true;
+
+    /// <summary>現在のモードの領域選択コントロールが入力を受け取るかどうかを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsAreaSelectorHitTestVisible
+        => CaptureSelectorModes.IsCrop(_mode)
+            ? _cropView.IsSelectionEnabled
+            : true;
 
     /// <summary>選択矩形（対象座標）を取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public EsRect SelectionSourceRect => ActiveAreaSelector.SelectionSourceRect;
+    public EsRect SelectionSourceRect
+        => CaptureSelectorModes.IsCrop(_mode) ? _cropView.SelectionSourceRect : _selector.SelectionSourceRect;
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public EsPoint? LoupeCenterPoint => ActiveAreaSelector.LoupeCenterPoint;
+    public EsPoint? LoupeCenterPoint
+        => CaptureSelectorModes.IsCrop(_mode) ? _cropView.LoupeCenterPoint : _selector.LoupeCenterPoint;
 
     /// <summary>選択確定要求イベント。</summary>
     public event EventHandler<AreaSelectorConfirmedEventArgs>? ConfirmRequested;
@@ -585,17 +629,20 @@ public sealed class CaptureSelectorControl : UserControl
             _cropView.IsSelectionEnabled = visible;
             if (visible)
             {
-                _cropView.AreaSelector.BringToFront();
+                _cropView.BringAreaSelectorToFront();
             }
             else
             {
                 _cropView.ClearSelection();
-                _rectOverlay.BringToFront();
+                if (_rectOverlayLazy.IsValueCreated)
+                {
+                    _rectOverlay.BringToFront();
+                }
                 _highlight.BringToFront();
             }
 
-            _cropView.AreaSelector.RequestRedraw();
-            _cropView.AreaSelector.PerformLayout();
+            _cropView.RequestAreaSelectorRedraw();
+            _cropView.PerformAreaSelectorLayout();
             return;
         }
 
@@ -616,14 +663,21 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>領域選択の座標変換ポートを設定する（キャプチャ選択で使う）。</summary>
     /// <param name="port">座標変換ポート。 null の場合は倍率から解決する。</param>
-    public void SetCoordTransform(ICoordTransform? port) => _selector.SetCoordTransform(port);
+    public void SetCoordTransform(ICoordTransform? port)
+    {
+        _coordTransformPort = port;
+        if (!CaptureSelectorModes.IsCrop(_mode))
+        {
+            _selector.SetCoordTransform(port);
+        }
+    }
 
     /// <summary>ビューポートの変化を領域選択へ通知する。</summary>
     public void NotifyViewportChanged()
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.AreaSelector.NotifyViewportChanged();
+            _cropView.NotifyAreaSelectorViewportChanged();
         }
         else
         {
@@ -672,11 +726,87 @@ public sealed class CaptureSelectorControl : UserControl
         }
     }
 
-    /// <summary>内包する切り出しビューの領域選択（テスト用アクセサ）。</summary>
-    internal AreaSelectorControl CropAreaSelector => _cropView.AreaSelector;
-
     /// <summary>強調オーバーレイ（テスト用アクセサ）。</summary>
     internal MarqueeControl HighlightMarquee => _highlight;
+
+    /// <summary>切り出しビューが生成済みかどうか（テスト用）。</summary>
+    internal bool IsCropViewCreated => _cropViewLazy.IsValueCreated;
+
+    /// <summary>キャプチャ選択の領域選択コントロールが生成済みかどうか（テスト用）。</summary>
+    internal bool IsSelectorCreated => _selectorLazy.IsValueCreated;
+
+    /// <summary>矩形オーバーレイが生成済みかどうか（テスト用）。</summary>
+    internal bool IsRectOverlayCreated => _rectOverlayLazy.IsValueCreated;
+
+    /// <summary>切り出しビューを遅延生成する。</summary>
+    private CropViewControl CreateCropView()
+    {
+        var cropView = new CropViewControl
+        {
+            Dock = DockStyle.Fill,
+            IsSelectionEnabled = false,
+            Logger = _logger,
+        };
+        cropView.ViewportChanged += OnCropViewportChanged;
+        cropView.ConfirmRequested += OnCropConfirmRequested;
+        cropView.CancelRequested += OnCropCancelRequested;
+        cropView.LoupePositionMoved += OnCropLoupePositionMoved;
+        cropView.LoupeRendered += OnCropLoupeRendered;
+        return cropView;
+    }
+
+    /// <summary>キャプチャ選択の領域選択コントロールを遅延生成する。</summary>
+    private AreaSelectorControl CreateSelector()
+    {
+        var selector = new AreaSelectorControl
+        {
+            Dock = DockStyle.Fill,
+            Visible = false,
+            Logger = _logger,
+            LogPrefix = _logPrefix,
+        };
+        selector.SetCoordTransform(_coordTransformPort);
+        selector.ConfirmRequested += OnSelectorConfirmRequested;
+        selector.CancelRequested += OnSelectorCancelRequested;
+        selector.LoupePositionMoved += OnSelectorLoupePositionMoved;
+        selector.LoupeRendered += OnSelectorLoupeRendered;
+        return selector;
+    }
+
+    /// <summary>矩形オーバーレイを遅延生成する。</summary>
+    private RectOverlayCanvas CreateRectOverlay()
+    {
+        RectOverlayCanvas? overlay = null;
+        _cropView.UseZoomView(view =>
+        {
+            overlay = new RectOverlayCanvas(view) { Dock = DockStyle.Fill };
+            view.Controls.Add(overlay);
+            view.Controls.Add(_highlight);
+            overlay.BringToFront();
+            _highlight.BringToFront();
+        });
+        return overlay!;
+    }
+
+    /// <summary>現在のモードの領域選択コントロールへ付加ラベルのプロバイダを適用する。</summary>
+    private void ApplyActiveAreaSelectorLabelProviders()
+    {
+        if (CaptureSelectorModes.IsCrop(_mode))
+        {
+            _cropView.ApplyAreaSelectorLabelProviders(
+                _sizeLabelOverrideProvider,
+                _sizeLabelDisplayScalingProvider,
+                _operationTextProvider,
+                _infoTextProvider);
+        }
+        else
+        {
+            _selector.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
+            _selector.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
+            _selector.OperationTextProvider = _operationTextProvider;
+            _selector.InfoTextProvider = _infoTextProvider;
+        }
+    }
 
     /// <summary>モードに応じて内包コントロールの表示と動作モードを切り替える。</summary>
     private void ApplyMode()
@@ -684,23 +814,51 @@ public sealed class CaptureSelectorControl : UserControl
         var plan = CaptureSelectorModes.Resolve(_mode);
         var isCrop = plan.IsCrop;
 
-        _cropView.Visible = isCrop;
-        _rectOverlay.Visible = isCrop && _rects.Count > 0;
-        _highlight.Visible = isCrop;
-
-        _selector.Visible = !isCrop;
-        _selector.Enabled = !isCrop;
-        _selector.Mode = plan.AreaSelectorMode;
-        if (!isCrop)
+        if (isCrop)
         {
-            _selector.BringToFront();
+            if (!_cropViewAdded)
+            {
+                Controls.Add(_cropView);
+                _cropViewAdded = true;
+            }
+            if (!_rectOverlayAdded)
+            {
+                _ = _rectOverlay;
+                _rectOverlayAdded = true;
+            }
+        }
+        else
+        {
+            if (!_selectorAdded)
+            {
+                Controls.Add(_selector);
+                _selector.BringToFront();
+                _selectorAdded = true;
+            }
         }
 
-        var active = ActiveAreaSelector;
-        active.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
-        active.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
-        active.OperationTextProvider = _operationTextProvider;
-        active.InfoTextProvider = _infoTextProvider;
+        if (_cropViewLazy.IsValueCreated)
+        {
+            _cropView.Visible = isCrop;
+        }
+        if (_rectOverlayLazy.IsValueCreated)
+        {
+            _rectOverlay.Visible = isCrop && _rects.Count > 0;
+        }
+        _highlight.Visible = isCrop;
+
+        if (_selectorLazy.IsValueCreated)
+        {
+            _selector.Visible = !isCrop;
+            _selector.Enabled = !isCrop;
+            _selector.Mode = plan.AreaSelectorMode;
+            if (!isCrop)
+            {
+                _selector.BringToFront();
+            }
+        }
+
+        ApplyActiveAreaSelectorLabelProviders();
 
         if (!isCrop)
         {

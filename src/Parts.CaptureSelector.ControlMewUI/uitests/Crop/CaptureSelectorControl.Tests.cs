@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.ZoomView;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.Ui.MewUI.Loupe;
 using EsUtil.Ui.MewUI.ZoomView;
 using Xunit;
@@ -52,12 +53,36 @@ public class CaptureSelectorControlTests
         Assert.Null(control.Source);
         Assert.True(control.CenterAlign);
         Assert.Empty(control.Rects);
-        Assert.NotNull(control.ZoomView);
         Assert.False(control.CanZoomIn);
         Assert.False(control.CanZoomOut);
 
-        // 外観は内包するズームビューの既定値（コアの単一所有値）をそのまま公開する
+        // 外観はズームビューの既定値（コアの単一所有値）をFacade経由で公開する
         Assert.Equal(ZoomViewAppearance.Default, control.Appearance);
+    }
+
+    [Fact]
+    internal void Lazy_モード切替で未使用の領域選択を初回だけ生成する()
+    {
+        var control = new CaptureSelectorControl();
+
+        Assert.True(control.IsCropViewCreated);
+        Assert.False(control.IsSelectorCreated);
+        Assert.True(control.IsRectOverlayCreated);
+
+        control.Logger = null!;
+        control.LogPrefix = "[LazyTest]";
+        control.SetCoordTransform(null);
+        Assert.False(control.IsSelectorCreated);
+
+        control.Mode = CaptureSelectorMode.AreaSelect;
+
+        Assert.True(control.IsCropViewCreated);
+        Assert.True(control.IsSelectorCreated);
+        Assert.True(control.IsRectOverlayCreated);
+
+        control.Mode = CaptureSelectorMode.Crop;
+        Assert.True(control.IsSelectorCreated);
+        control.LogPrefix = null;
     }
 
     /// <summary>Rects の設定が保持されることを検証する。</summary>
@@ -143,8 +168,8 @@ public class CaptureSelectorControlTests
         control.Source = image;
 
         Assert.Same(image, control.Source);
-        Assert.Same(image, control.ZoomView.Source);
-        Assert.True(control.ZoomView.IsFit);
+        Assert.Same(image, control.Source);
+        Assert.True(control.IsFit);
     }
 
     /// <summary>ズーム操作が内包するズームビューへ委譲されることを検証する。</summary>
@@ -162,7 +187,7 @@ public class CaptureSelectorControlTests
         Assert.Equal(50, control.ZoomPercent, 3);
 
         control.ZoomFit();
-        Assert.True(control.ZoomView.IsFit);
+        Assert.True(control.IsFit);
 
         control.ZoomPercent = 100;
         Assert.Equal(100, control.ZoomPercent, 3);
@@ -176,8 +201,8 @@ public class CaptureSelectorControlTests
         var control = CreateLaidOut(100, 100);
         control.Source = image;
 
-        Assert.Equal(control.ZoomView.CanZoomIn, control.CanZoomIn);
-        Assert.Equal(control.ZoomView.CanZoomOut, control.CanZoomOut);
+        Assert.True(control.CanZoomIn);
+        Assert.True(control.CanZoomOut);
     }
 
     /// <summary>ズームイベントが中継されることを検証する。</summary>
@@ -210,7 +235,7 @@ public class CaptureSelectorControlTests
         var count = 0;
         control.ViewportChanged += (_, _) => count++;
 
-        control.ZoomView.PanByWheel(new EsVector(1, 0), shift: false);
+        control.PanByWheel(new EsVector(1, 0), shift: false);
 
         Assert.True(count > 0);
     }
@@ -255,7 +280,7 @@ public class CaptureSelectorControlTests
         control.Appearance = appearance;
 
         Assert.Equal(appearance, control.Appearance);
-        Assert.Equal(appearance, control.ZoomView.Appearance);
+        Assert.Equal(appearance, control.Appearance);
     }
 
     /// <summary>CenterAlign の設定が内包するズームビューへ委譲されることを検証する。</summary>
@@ -267,21 +292,21 @@ public class CaptureSelectorControlTests
         control.CenterAlign = false;
 
         Assert.False(control.CenterAlign);
-        Assert.False(control.ZoomView.IsCenterAlign);
+        Assert.False(control.CenterAlign);
     }
 
-    /// <summary>子要素（ズームビュー・領域選択オーバーレイ・矩形オーバーレイ・強調オーバーレイ）が 4 つ配置されることを検証する。</summary>
+    /// <summary>切り出しモードの子要素（切り出しビュー・矩形オーバーレイ・強調オーバーレイ）が 3 つ配置されることを検証する。</summary>
     /// <remarks>
-    /// 領域選択オーバーレイは切り出しセッションが可視化する（普段は非表示）。<br/>
-    /// 順序は「ズームビュー（最下層）→ 領域選択 → 矩形 → 強調（最上層）」で、切り出し中も
-    /// 自動切り出しの強調が暗転より上に残る（Avalonia 版と同じ重なり順）。
+    /// 領域選択コントロールはキャプチャ選択モードへ切り替えるまで生成しない。<br/>
+    /// 順序は「切り出しビュー（最下層）→ 矩形 → 強調（最上層）」で、切り出し中も
+    /// 自動切り出しの強調が暗転より上に残る。
     /// </remarks>
     [Fact]
-    internal void 子要素がズームビューとオーバーレイの4つである()
+    internal void 子要素が切り出しビューとオーバーレイの3つである()
     {
         var control = CreateLaidOut();
 
-        Assert.Equal(4, control.Count);
+        Assert.Equal(3, control.Count);
     }
 
     /// <summary>ルーペへ外部提供矩形を描画することを検証する。</summary>
@@ -328,8 +353,8 @@ public class CaptureSelectorControlTests
     {
         var control = CreateLaidOut();
 
-        Assert.False(control.CropAreaSelector.IsVisible);
-        Assert.False(control.CropAreaSelector.IsHitTestVisible);
+        Assert.False(control.IsAreaSelectorVisible);
+        Assert.False(control.IsAreaSelectorHitTestVisible);
     }
 
     /// <summary>切り出しセッションの開始・終了で可視性と入力の可否が切り替わることを検証する。</summary>
@@ -342,14 +367,14 @@ public class CaptureSelectorControlTests
         control.SetSelectionEnabled(true);
         control.SetSelection(new EsRect(10, 10, 50, 40));
 
-        Assert.True(control.CropAreaSelector.IsVisible);
-        Assert.True(control.CropAreaSelector.IsHitTestVisible);
+        Assert.True(control.IsAreaSelectorVisible);
+        Assert.True(control.IsAreaSelectorHitTestVisible);
         Assert.True(control.HasSelection);
 
         control.SetSelectionEnabled(false);
 
-        Assert.False(control.CropAreaSelector.IsVisible);
-        Assert.False(control.CropAreaSelector.IsHitTestVisible);
+        Assert.False(control.IsAreaSelectorVisible);
+        Assert.False(control.IsAreaSelectorHitTestVisible);
         Assert.False(control.HasSelection);
     }
 
@@ -359,12 +384,8 @@ public class CaptureSelectorControlTests
     {
         var control = CreateLaidOut();
 
-        Assert.Same(control.ZoomView.Logger, control.Logger);
-
-        // null は NullLogger へフォールバックし、内包するズームビューと同一のインスタンスを共有する
         control.Logger = null!;
 
         Assert.NotNull(control.Logger);
-        Assert.Same(control.ZoomView.Logger, control.Logger);
     }
 }

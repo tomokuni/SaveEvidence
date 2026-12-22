@@ -9,8 +9,6 @@ using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
-using EsUtil.Ui.AvaloniaUI.Loupe;
-using EsUtil.Ui.AvaloniaUI.AreaSelector;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
@@ -25,7 +23,7 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Tests.Crop;
 /// 対象: <c>CaptureSelectorControl.cs</c>（画像表示 + 領域選択 + 外部提供矩形の統合コントロール）。<br/>
 /// 公開 API: Source / Rects / SelectionMode / ZoomPercent / ZoomIn / ZoomOut / Fit /
 /// SetSelection / ClearSelection / SetCoordTransform / 座標変換（SourceToClient / ClientToSource）。<br/>
-/// パブリック API 経由で内包コントロール（ZoomViewControl / CropAreaSelector）との連携を検証する。
+/// パブリック API 経由で切り出しビューの状態と連携を検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
 public class CaptureSelectorControlTests
@@ -38,6 +36,30 @@ public class CaptureSelectorControlTests
         view.Measure(new Size(400, 200));
         view.Arrange(new Rect(0, 0, 400, 200));
         return view;
+    }
+
+    [Fact]
+    internal void Lazy_モード切替で未使用の領域選択を初回だけ生成する()
+    {
+        var view = new CaptureSelectorControl();
+
+        Assert.True(view.IsCropViewCreated);
+        Assert.False(view.IsSelectorCreated);
+
+        view.Logger = null!;
+        view.LogPrefix = "[LazyTest]";
+        view.SetCoordTransform(null);
+        Assert.False(view.IsSelectorCreated);
+
+        view.Mode = CaptureSelectorMode.AreaSelect;
+
+        Assert.True(view.IsCropViewCreated);
+        Assert.True(view.IsSelectorCreated);
+
+        view.Mode = CaptureSelectorMode.Crop;
+        Assert.True(view.IsCropViewCreated);
+        Assert.True(view.IsSelectorCreated);
+        view.LogPrefix = null;
     }
 
     [Fact]
@@ -60,8 +82,8 @@ public class CaptureSelectorControlTests
         var display = EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Blue);
         var view = new CaptureSelectorControl { Source = display };
 
-        Assert.Same(display.GetEsBitmap(), GetLoupe(view.CropAreaSelector).Source);
-        Assert.Same(display, GetLoupe(view.CropAreaSelector).DisplaySource);
+        Assert.Same(display.GetEsBitmap(), view.LoupeSource);
+        Assert.Same(display, view.LoupeDisplaySource);
     }
 
     /// <summary>ルーペの拡大元と表示用の射影を明示的に設定・解除できることを検証する。</summary>
@@ -73,14 +95,14 @@ public class CaptureSelectorControlTests
 
         view.SetLoupeSource(display.GetEsBitmap(), display);
 
-        Assert.Same(display.GetEsBitmap(), GetLoupe(view.CropAreaSelector).Source);
-        Assert.Same(display, GetLoupe(view.CropAreaSelector).DisplaySource);
+        Assert.Same(display.GetEsBitmap(), view.LoupeSource);
+        Assert.Same(display, view.LoupeDisplaySource);
 
         // 解除すると拡大元と表示用の射影の両方が外れる（片方だけ残さない）
         view.ClearLoupe();
 
-        Assert.Null(GetLoupe(view.CropAreaSelector).Source);
-        Assert.Null(GetLoupe(view.CropAreaSelector).DisplaySource);
+        Assert.Null(view.LoupeSource);
+        Assert.Null(view.LoupeDisplaySource);
     }
 
     [Fact]
@@ -262,8 +284,8 @@ public class CaptureSelectorControlTests
         // 画像なし（初期状態 Source = null）のとき、領域選択（Marquee）はヒットテスト不可かつ不可視
         // （Crop モードの全面暗転がプレビューを暗くしないよう、オーバーレイごと非表示にする）。
         Assert.Null(view.Source);
-        Assert.False(view.CropAreaSelector.IsHitTestVisible);
-        Assert.False(view.CropAreaSelector.IsVisible);
+        Assert.False(view.IsAreaSelectorHitTestVisible);
+        Assert.False(view.IsAreaSelectorVisible);
     }
 
     [Fact]
@@ -274,8 +296,8 @@ public class CaptureSelectorControlTests
         // 画像あり（Source 非 null）でも、オーバーレイは Crop セッションが制御するため自動では可視化しない
         // （キャプチャ完了直後に Crop モードの暗転が残るのを防ぐ）。
         Assert.NotNull(view.Source);
-        Assert.False(view.CropAreaSelector.IsHitTestVisible);
-        Assert.False(view.CropAreaSelector.IsVisible);
+        Assert.False(view.IsAreaSelectorHitTestVisible);
+        Assert.False(view.IsAreaSelectorVisible);
     }
 
     [Fact]
@@ -286,8 +308,8 @@ public class CaptureSelectorControlTests
         // Crop セッション開始時: オーバーレイを可視化し、ヒットテストを有効化する
         view.SetSelectionEnabled(true);
 
-        Assert.True(view.CropAreaSelector.IsVisible);
-        Assert.True(view.CropAreaSelector.IsHitTestVisible);
+        Assert.True(view.IsAreaSelectorVisible);
+        Assert.True(view.IsAreaSelectorHitTestVisible);
     }
 
     [Fact]
@@ -301,8 +323,8 @@ public class CaptureSelectorControlTests
         // Crop セッション終了時: オーバーレイを非表示にし、選択をクリアする
         view.SetSelectionEnabled(false);
 
-        Assert.False(view.CropAreaSelector.IsVisible);
-        Assert.False(view.CropAreaSelector.IsHitTestVisible);
+        Assert.False(view.IsAreaSelectorVisible);
+        Assert.False(view.IsAreaSelectorHitTestVisible);
         Assert.False(view.HasSelection);
     }
 
@@ -321,8 +343,8 @@ public class CaptureSelectorControlTests
 
         // 選択はクリアされる。 オーバーレイの表示・ヒットテスト状態は SetSelectionEnabled が専任のため維持される。
         Assert.False(view.HasSelection);
-        Assert.True(view.CropAreaSelector.IsVisible);
-        Assert.True(view.CropAreaSelector.IsHitTestVisible);
+        Assert.True(view.IsAreaSelectorVisible);
+        Assert.True(view.IsAreaSelectorHitTestVisible);
     }
 
     [Fact]
@@ -336,8 +358,8 @@ public class CaptureSelectorControlTests
         // Crop セッション終了相当: オーバーレイを非表示にし、選択をクリアする
         view.SetSelectionEnabled(false);
 
-        Assert.False(view.CropAreaSelector.IsVisible);
-        Assert.False(view.CropAreaSelector.IsHitTestVisible);
+        Assert.False(view.IsAreaSelectorVisible);
+        Assert.False(view.IsAreaSelectorHitTestVisible);
     }
 
     // ====================================================================
@@ -445,9 +467,4 @@ public class CaptureSelectorControlTests
     }
 
 
-    /// <summary>AreaSelectorControl が内包するルーペ コントロールを取得する（テスト用の内部アクセサ）。</summary>
-    /// <param name="overlay">選択オーバーレイ。</param>
-    /// <returns>内包するルーペ コントロール。</returns>
-    /// <remarks>内包コントロールの取得は内部 API のため、別アセンブリのテストからはリフレクションで参照する。</remarks>
-    private static LoupeControl GetLoupe(AreaSelectorControl overlay) => overlay.Loupe;
 }

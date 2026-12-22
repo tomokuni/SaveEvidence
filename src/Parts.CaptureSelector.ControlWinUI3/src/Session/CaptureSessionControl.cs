@@ -201,7 +201,7 @@ public sealed class CaptureSessionControl : IDisposable
     /// 画像が設定されていない場合は、開始できなかったことを null の結果で表す（実行中の再呼び出しと同じ表現）。<br/>
     /// 切り出しの境界（元画像の範囲）は開始時に固定せず、確定時に<b>現在の画像</b>から都度解決する<br/>
     /// （実行中に画像が差し替わっても、差し替え後の画像の範囲で切り出せる）。<br/>
-    /// ズーム・パン・Fit・座標変換は <paramref name="cropView"/> が内包する <see cref="CaptureSelectorControl.ZoomView"/> が単一所有する。<br/>
+    /// ズーム・パン・Fit・座標変換は <paramref name="cropView"/> が公開するFacadeメソッドへ集約する。<br/>
     /// 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は <paramref name="cropView"/> が内部で完結する（上位の配線は不要）。<br/>
     /// 実行中に同一インスタンスへ再呼び出しされた場合は完了済みのタスク（結果 null）を返す。<br/>
     /// 結果の型はコア型（<see cref="EsRectInt"/>）とし、UI 型は境界より外へ出さない。

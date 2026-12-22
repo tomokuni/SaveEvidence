@@ -22,7 +22,6 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Session;
-using EsUtil.Ui.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Core.Contract;
 
@@ -1388,7 +1387,7 @@ internal static class CapturePage
             // 取り直さないと前の画像の矩形のまま注釈がずれる（実測 2026-11-20）。
             // 座標はズーム ビューから注釈レイヤーへ写す（内部の余白・枠の分のずれを吸収する）
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropView.ImageRectViewport(), cropView.ZoomView, annotationEditor.Layer);
+                cropView.ImageRectViewport(), cropView, annotationEditor.Layer);
 
             var layer = annotationEditor.Layer;
             if (viewModel.PreviewImage is { } image)
@@ -1426,7 +1425,7 @@ internal static class CapturePage
             // 内部の余白・枠の分だけ原点がずれることがある。 写さないと注釈が画像の左上へ
             // ずれてはみ出す（実測 2026-11-21）。
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropForAnnotation.ImageRectViewport(), cropForAnnotation.ZoomView, annotationEditor.Layer);
+                cropForAnnotation.ImageRectViewport(), cropForAnnotation, annotationEditor.Layer);
         }
 
         SyncAnnotationOverlay();
@@ -1455,7 +1454,7 @@ internal static class CapturePage
 
         // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
-        cropView.ZoomView.SurroundRenderer = ShadowRenderer.Render;
+        cropView.SurroundRenderer = ShadowRenderer.Render;
 
         // テーマが変わったら下地色（テーマの背景色）を描き直す
         AppStyles.ThemeChanged += (_, _) => ApplyPreviewBackground(cropView);
@@ -1463,8 +1462,6 @@ internal static class CapturePage
         // マウス移動はヒットテスト対象の要素（ズームビュー）だけが受け取るため、ズームビューへ購読する
         // （祖先の CaptureSelectorControl へは移動イベントが届かない）。 ズームビューはプレビュー領域全体を占めるため、
         // 座標系は CaptureSelectorControl と一致する。
-        var zoomView = cropView.ZoomView;
-
         // マウス操作はヒットテストされた要素から親へ伝わる（兄弟へは伝わらない）。 注釈レイヤーはヒットテストを
         // 透過するため、実際の宛先は注釈レイヤー・切り出しビューのいずれかになる。 どちらでも受け取れるよう、
         // 共通の親（プレビューと同じ座標系の host）で受ける。
@@ -1515,16 +1512,16 @@ internal static class CapturePage
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.DragStart:
-                    zoomView.BeginPan(point);
+                    cropView.BeginPan(point);
                     break;
                 case AnnotationPreviewGesture.DragMove:
-                    zoomView.PanTo(point);
+                    cropView.PanTo(point);
                     break;
                 case AnnotationPreviewGesture.DragEnd:
-                    zoomView.EndPan();
+                    cropView.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
-                    zoomView.ForwardWheel(
+                    cropView.ForwardWheel(
                         new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, point);
                     break;
                 case AnnotationPreviewGesture.Hover:
@@ -1539,7 +1536,7 @@ internal static class CapturePage
         void HandleHover(double x, double y)
         {
             var point = new EsPoint(x, y);
-            UpdatePointerText(viewModel, zoomView, point);
+            UpdatePointerText(viewModel, cropView, point);
         }
         // 中央寄せを変えたときにプレビューへ即時反映する
         settings.PropertyChanged += (_, e) =>
@@ -1833,7 +1830,10 @@ internal static class CapturePage
     /// 2. カーソルが画像の表示矩形の外にある場合は "-" を表示する（画像外の余白を座標として扱わない）。<br/>
     /// 3. 表示座標を対象座標（元画像ピクセル）へ変換し、画像の範囲内へクランプして表示する。
     /// </remarks>
-    private static void UpdatePointerText(MainViewModel viewModel, ZoomViewControl view, EsPoint? cursorDip)
+    private static void UpdatePointerText(
+        MainViewModel viewModel,
+        EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.CaptureSelectorControl view,
+        EsPoint? cursorDip)
     {
         if (viewModel.PreviewImage is not { } image || cursorDip is not { } position)
         {
@@ -1852,7 +1852,7 @@ internal static class CapturePage
             return;
         }
 
-        var content = view.ClientToDisplayedSource(position);
+        var content = view.ClientToSource(position);
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
     }
@@ -1887,7 +1887,10 @@ internal static class CapturePage
     /// <c>TranslatePoint</c> が例外になる（実測 2026-11-21）。 その場合も矩形そのものは正しいので
     /// そのまま使う（重なった後の再計算で直る）。
     /// </remarks>
-    private static EsRect ResolveOverlayRect(EsRect rect, ZoomViewControl view, AnnotationLayerControl target)
+    private static EsRect ResolveOverlayRect(
+        EsRect rect,
+        EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.CaptureSelectorControl view,
+        AnnotationLayerControl target)
     {
         // **MewUI の Bounds はウィンドウの絶対座標**である（親からの相対ではない）。 したがって
         // 差を取るだけで写せる。 <c>TranslatePoint</c> は対象が同じ視覚ツリーに無い場合に変換せず

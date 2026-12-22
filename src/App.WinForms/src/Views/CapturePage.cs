@@ -262,7 +262,7 @@ internal static class CapturePage
 
         // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
-        crop.ZoomView.SurroundRenderer = ShadowDrawer.Draw;
+        crop.SurroundRenderer = ShadowDrawer.Draw;
 
         var zoomSlider = new TrackBar
         {
@@ -549,16 +549,16 @@ internal static class CapturePage
 
                     break;
                 case AnnotationPreviewGesture.DragStart:
-                    crop.ZoomView.BeginDragPan(esPoint);
+                    crop.BeginDragPan(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragMove:
-                    crop.ZoomView.DragPan(esPoint);
+                    crop.DragPan(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragEnd:
-                    crop.ZoomView.EndDragPan();
+                    crop.EndDragPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
-                    crop.ZoomView.ForwardWheel(
+                    crop.ForwardWheel(
                         new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, esPoint);
                     break;
                 case AnnotationPreviewGesture.Hover:
@@ -626,20 +626,20 @@ internal static class CapturePage
             return item;
         }
         // 入力はズームビューが受け取る（切り出しビュー自身は子へ入力を渡すだけのため）
-        crop.ZoomView.MouseMove += (_, e) => OnPointerMoved(e.Location);
+        crop.MouseMove += (_, e) => OnPointerMoved(e.Location);
         // 注釈レイヤーが入力を受ける間も、ポインタ位置の表示・ホイールのズーム・ドラッグのパンを
         // プレビューへ渡す（レイヤーは透過するが、編集コントロールが受け取るためここで転送する）。
         annotation.MouseMove += (_, e) => OnPointerMoved(e.Location);
-        annotation.MouseWheel += (_, e) => crop.ZoomView.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
+        annotation.MouseWheel += (_, e) => crop.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
         annotation.MouseDown += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && !annotation.Layer.IsOverAnnotation(new EsPoint(e.Location.X, e.Location.Y)))
             {
-                crop.ZoomView.BeginDragPan(new EsPoint(e.X, e.Y));
+                crop.BeginDragPan(new EsPoint(e.X, e.Y));
             }
         };
-        annotation.MouseMove += (_, e) => crop.ZoomView.DragPan(new EsPoint(e.X, e.Y));
-        annotation.MouseUp += (_, _) => crop.ZoomView.EndDragPan();
+        annotation.MouseMove += (_, e) => crop.DragPan(new EsPoint(e.X, e.Y));
+        annotation.MouseUp += (_, _) => crop.EndDragPan();
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -866,7 +866,7 @@ internal static class CapturePage
         {
             // クライアント座標（物理ピクセル）→ ビューポート座標（DIP）→ 対象座標（元画像ピクセル）の順に変換する
             // （座標変換の規則は CaptureSelectorControl が単一所有する）
-            var scaling = DpiScaler.ToScaling(crop.ZoomView.DeviceDpi);
+            var scaling = DpiScaler.ToScaling(crop.ResolveDeviceDpi());
             var viewport = new EsPoint(
                 DpiScaler.ToDip(location.X, scaling), DpiScaler.ToDip(location.Y, scaling));
             var source = crop.ClientToSource(viewport);

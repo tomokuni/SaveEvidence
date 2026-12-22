@@ -3,12 +3,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using EsUtil.Feature.Thumbnail;
-using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
@@ -43,9 +42,6 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <summary>サムネイルのキャッシュの最小保持数。</summary>
     /// <remarks>一覧が表示する件数がこれより少ない場合でも、この数までは保持する（一覧間の行き来で再復号しない）。</remarks>
     private const int ThumbnailCacheCapacity = 100;
-
-    private static readonly CapacityLimitedCache<(string Path, int Size, DateTime LastWrite), Bitmap?> s_thumbnailCache =
-        new(static key => LoadBitmap(key.Path, key.Size), ThumbnailCacheCapacity);
 
     /// <summary>背景のサムネイル生成（非表示では 1 件ずつ、表示中は並列）。</summary>
     /// <remarks>ページはアプリの生存期間で 1 つ生成されるため、明示的に破棄しない（終了時にプロセスごと解放される）。</remarks>
@@ -424,9 +420,9 @@ public sealed partial class FolderViewPage : ViewModePageBase
             _filePaths.Add(file);
 
             // 生成済みはその場で表示し、未生成は代替画像を表示して背景へ回す
-            if (GetCachedThumbnail(file, iconSize) is { } cached)
+            if (GetCachedThumbnail(file, iconSize, capacity) is { } cached)
             {
-                FileListBox.Add(cached.ToEsReadOnlyBitmap(), Path.GetFileName(file), toolTip: file, tag: file);
+                FileListBox.Add(cached, Path.GetFileName(file), toolTip: file, tag: file);
                 _thumbnailRequests.Add(null);
             }
             else
@@ -477,14 +473,16 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <summary>生成済みのサムネイルをキャッシュから取得する（生成はしない）。</summary>
     /// <param name="filePath">対象のファイルパス。</param>
     /// <param name="size">サムネイルの幅（ピクセル）。</param>
+    /// <param name="capacity">サムネイルのキャッシュの最大保持数。</param>
     /// <returns>キャッシュにあるサムネイル。 無い場合は null。</returns>
     /// <remarks>キーに更新日時を含めるため、ファイルの内容が変われば再生成される。</remarks>
-    private static Bitmap? GetCachedThumbnail(string filePath, int size)
+    private static EsReadOnlyBitmap? GetCachedThumbnail(string filePath, int size, int capacity)
     {
         try
         {
-            (string Path, int Size, DateTime LastWrite) key = (filePath, size, File.GetLastWriteTimeUtc(filePath));
-            return s_thumbnailCache.TryGetValue(key, out var cached) ? cached : null;
+            return ThumbnailImageLoader.TryGetCached(filePath, size, capacity, out var cached, s_logger)
+                ? cached
+                : null;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -518,7 +516,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
             {
                 if (token.IsCancellationRequested) return;
 
-                FileListBox.SetImage(index, (thumbnail ?? fallback).ToEsReadOnlyBitmap());
+                FileListBox.SetImage(index, thumbnail ?? fallback.ToEsReadOnlyBitmap());
             });
 
             return ValueTask.CompletedTask;
@@ -538,16 +536,11 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// サムネイルが破棄される（上限超過時はキャッシュが保持する値を破棄するため、描画が破棄済みの
     /// バッファへ触れる）。
     /// </remarks>
-    private static Bitmap? LoadThumbnail(string filePath, int size, int capacity)
+    private static EsReadOnlyBitmap? LoadThumbnail(string filePath, int size, int capacity)
     {
         try
         {
-            var lastWrite = File.GetLastWriteTimeUtc(filePath);
-            (string Path, int Size, DateTime LastWrite) key = (filePath, size, lastWrite);
-
-            // 保持数は呼び出しのたびに決まる（表示する件数）ため、上限を先に更新してから取得する
-            s_thumbnailCache.Capacity = Math.Max(1, capacity);
-            return s_thumbnailCache.GetOrAdd(key);
+            return ThumbnailImageLoader.Load(filePath, size, capacity, s_logger);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -556,20 +549,6 @@ public sealed partial class FolderViewPage : ViewModePageBase
             return null;
         }
     }
-
-    /// <summary>画像ファイルを縮小デコードして Avalonia の画像へ変換する。</summary>
-    /// <param name="filePath">対象のファイルパス。</param>
-    /// <param name="size">サムネイルの幅（ピクセル）。</param>
-    /// <returns>サムネイル。 復号できない場合は null。</returns>
-    /// <remarks>
-    /// <b>縮小デコードは <see cref="ThumbnailImageLoader"/>（EsUtil）が単一所有する</b>
-    /// （MewUI / WinUI 3 / WinForms 版と同じ画質・同じ EXIF の扱いになる）。
-    /// 本クラスは<b>変換した画像のキャッシュ</b>だけを持つ（一覧の行は描画のたびに画像を参照するため）。
-    /// </remarks>
-    private static Bitmap? LoadBitmap(string filePath, int size)
-        => ThumbnailImageLoader.Load(filePath, size, s_thumbnailCache.Capacity) is { } source
-            ? source.ToAvaloniaBitmap()
-            : null;
 
     /// <summary>昇順ボタンクリック。</summary>
     private void OnSortAscendingClick(object? sender, RoutedEventArgs e)

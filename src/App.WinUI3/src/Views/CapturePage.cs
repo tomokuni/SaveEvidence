@@ -16,7 +16,6 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3.Session;
-using EsUtil.Ui.WinUI3.ZoomView;
 using EsUtil.Ui.WinUI3.TextRecognition;
 using EsUtil.Ui.WinUI3.Annotation;
 using EsUtil.Ui.WinUI3.ColorSelector;
@@ -885,9 +884,6 @@ internal static class CapturePage
 
         // カーソル移動はヒットテスト対象の要素（ズーム ビュー）だけが受け取るため、ズーム ビューへ購読する。
         // ズーム ビューはプレビュー領域全体を占めるため、座標系は切り出しビューと一致する
-        var zoomView = crop.ZoomView;
-        _ = zoomView;
-
         // ポインタの移動・退出・ダブルクリックは注釈レイヤーが受け取って PreviewGestureRequested で通知する
         // （注釈レイヤーがプレビュー領域の入力の所有者である）。
 
@@ -984,7 +980,7 @@ internal static class CapturePage
                     crop.EndPan();
                     break;
                 case AnnotationPreviewGesture.Hover:
-                    UpdatePointerText(viewModel, crop.ZoomView, position);
+                    UpdatePointerText(viewModel, crop, position);
                     break;
                 case AnnotationPreviewGesture.Wheel:
                     crop.ForwardWheel(
@@ -1052,7 +1048,7 @@ internal static class CapturePage
 
         // 画像の 4 辺・4 隅の影（ぼかしの広がりと濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // Composition の DropShadow を使うため、画像と同じ面に合成され、要素を増やさない
-        crop.ZoomView.SetShadow(ThumbnailShadowPlan.Default.BlurRadius, ThumbnailShadowPlan.Default.ColorArgb);
+        crop.SetShadow(ThumbnailShadowPlan.Default.BlurRadius, ThumbnailShadowPlan.Default.ColorArgb);
 
         // 起動直後は XamlRoot が無くスケーリングを取得できないため、読み込み後に外観を反映し直す
         crop.Loaded += (_, _) => session.AppearanceSettings = CaptureSettingsMapper.From(settings, ReadRenderScaling(crop));
@@ -1595,7 +1591,10 @@ internal static class CapturePage
     /// <remarks>
     /// 画像が無い・カーソルが画像の表示矩形の外にある場合は "-" を表示する。
     /// </remarks>
-    private static void UpdatePointerText(MainViewModel viewModel, ZoomViewControl view, EsPoint cursorDip)
+    private static void UpdatePointerText(
+        MainViewModel viewModel,
+        EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3.CaptureSelectorControl view,
+        EsPoint cursorDip)
     {
         if (viewModel.PreviewImage is not { } image)
         {
@@ -1612,7 +1611,7 @@ internal static class CapturePage
             return;
         }
 
-        var content = view.ClientToDisplayedSource(cursorDip);
+        var content = view.ClientToSource(cursorDip);
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
     }
