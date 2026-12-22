@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
@@ -40,7 +41,7 @@ public sealed class SettingsService : ISettingsService
 
     private readonly Settings _current;
     private string? _lastSavedJson;
-    private readonly SettingsSaveDebouncer _debouncer;
+    private readonly DebounceTimer _debouncer;
 
     /// <summary>JSON ソース生成コンテキストを指定して設定管理を初期化する。</summary>
     /// <param name="context">ソース生成コンテキスト（<c>Settings</c> を含むもの）。 null 不可。</param>
@@ -61,7 +62,7 @@ public sealed class SettingsService : ISettingsService
         _settingsTypeInfo = _jsonOptions.GetTypeInfo<Settings>();
         var isFirstRun = !File.Exists(s_settingsFilePath);
         _current = LoadInternal();
-        _debouncer = new SettingsSaveDebouncer(Save);
+        _debouncer = new DebounceTimer(Save);
 
         // 設定ファイルが無ければ既定値で作る（起動しただけでファイルができる）。
         // 初回起動から全項目を見せられるようにし、利用者が値を探して手で作る必要を無くす。

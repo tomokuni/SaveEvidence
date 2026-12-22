@@ -1,6 +1,5 @@
 using EsUtil.Platform.Core;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
 using EsUtil.SaveEvidence.App.Core.Models;

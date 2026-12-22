@@ -1,8 +1,7 @@
 using EsUtil.Feature.TextRecognition;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.Annotation;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Input;

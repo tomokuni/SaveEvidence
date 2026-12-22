@@ -23,7 +23,6 @@ using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Session;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 

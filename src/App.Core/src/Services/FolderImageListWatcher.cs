@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Common;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 
@@ -14,11 +15,17 @@ public sealed class FolderImageListWatcher : IDisposable
 
     private readonly Lock _lock = new();
     private FileSystemWatcher? _watcher;
-    private CancellationTokenSource? _debounceCts;
+    private readonly DebounceTimer _debounceTimer;
     private IReadOnlyList<string> _snapshot = [];
     private string? _folderPath;
     private bool _isSortAscending;
     private bool _disposed;
+
+    /// <summary>フォルダー監視の再列挙をまとめるタイマーを初期化します。</summary>
+    public FolderImageListWatcher()
+    {
+        _debounceTimer = new DebounceTimer(ScanAsync, s_debounceInterval);
+    }
 
     /// <summary>監視中のフォルダー。</summary>
     public string? FolderPath
@@ -137,6 +144,7 @@ public sealed class FolderImageListWatcher : IDisposable
             _disposed = true;
             StopCore();
         }
+        _debounceTimer.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -156,11 +164,7 @@ public sealed class FolderImageListWatcher : IDisposable
                 return;
             }
 
-            _debounceCts?.Cancel();
-            _debounceCts?.Dispose();
-            _debounceCts = new CancellationTokenSource();
-            var token = _debounceCts.Token;
-            _ = ScanAsync(token);
+            _debounceTimer.Request();
         }
     }
 
@@ -169,8 +173,7 @@ public sealed class FolderImageListWatcher : IDisposable
     {
         try
         {
-            await Task.Delay(s_debounceInterval, cancellationToken).ConfigureAwait(false);
-
+            cancellationToken.ThrowIfCancellationRequested();
             string? folderPath;
             bool isSortAscending;
             lock (_lock)
@@ -180,6 +183,7 @@ public sealed class FolderImageListWatcher : IDisposable
             }
 
             var current = FolderImageListReader.Read(folderPath, isSortAscending);
+            cancellationToken.ThrowIfCancellationRequested();
             FolderImageListDiff diff;
             lock (_lock)
             {
@@ -199,10 +203,6 @@ public sealed class FolderImageListWatcher : IDisposable
 
             Changed?.Invoke(this, new FolderImageListChangedEventArgs(diff));
         }
-        catch (OperationCanceledException)
-        {
-            // 後続のファイルシステムイベントにまとめられたため記録しない。
-        }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 再列挙だけが失敗した場合は次のイベントに任せる。
@@ -212,9 +212,7 @@ public sealed class FolderImageListWatcher : IDisposable
     /// <summary>ロック内で監視と保留再列挙を停止する。</summary>
     private void StopCore()
     {
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
-        _debounceCts = null;
+        _debounceTimer.CancelPending();
 
         if (_watcher is null)
         {

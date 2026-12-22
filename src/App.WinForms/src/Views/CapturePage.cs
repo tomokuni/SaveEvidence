@@ -21,7 +21,6 @@ using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Session;
 using EsUtil.Ui.WinForms.ZoomView;
 using EsUtil.Ui.WinForms.Annotation;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
