@@ -235,7 +235,7 @@ internal sealed partial class CaptureOverlayWindow : Window
     /// トリガーされないため、コントロール自身に要求する必要がある。<br/>
     /// 単体テストから呼び出し可能（internal）。
     /// </remarks>
-    internal void RequestOverlayRender() => Selector.RequestRedraw();
+    internal void RequestOverlayRender() => Selector.InvalidateRender();
 
     /// <summary>切り出し元画像の占有範囲（画面物理ピクセル）を取得する。</summary>
     /// <value>仮想スクリーン画像があればその範囲、未取得（背景撮影中）ならウィンドウが覆う仮想スクリーンの範囲。</value>
@@ -314,7 +314,7 @@ internal sealed partial class CaptureOverlayWindow : Window
     /// </remarks>
     private void OnAreaConfirmRequested(object? sender, SelectionConfirmedEventArgs e)
         // 対象（ウィンドウローカル物理ピクセル）→ 画面物理座標の変換はコアが単一所有する
-        => CompleteSelection(CropClipMath.ToScreenRect(e.SelectionSourceRect.ToEsRect(), Position.ToEsPointInt()));
+        => CompleteSelection(CropClipMath.ToScreenRect(e.SelectionSourceRect, Position.ToEsPointInt()));
 
     /// <summary>AreaSelect のキャンセル要求（Esc キー・ダブルクリック外等）を受けてキャプチャをキャンセルする。</summary>
     /// <param name="sender">イベント送信元（CaptureSelectorControl）。</param>

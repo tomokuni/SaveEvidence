@@ -120,7 +120,7 @@ public sealed class CaptureSelectorControl : Panel
 
         // 影などの周辺描画がプレビュー領域の外（ツールバー・ステータスバー）へ出ないよう切り取る
         ClipToBounds = true;
-        _surround.ImageRect = ImageRectViewport;
+        _surround.ImageRect = ResolveImageRectViewport;
         Children.Add(_surround);
         Children.Add(_rectOverlay);
         Children.Add(_highlight);
@@ -371,10 +371,19 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>表示する画像。 null の場合は何も表示しない。</value>
     public IImage? Source
     {
-        get => _cropView.Source;
+        get => _cropViewLazy.IsValueCreated ? _cropView.DisplaySource : null;
         set
         {
-            _cropView.Source = value;
+            if (value is EsBitmapAdapter adapter)
+            {
+                _cropView.Source = adapter.GetEsBitmap();
+                _cropView.DisplaySource = adapter;
+            }
+            else
+            {
+                _cropView.Source = null;
+                _cropView.DisplaySource = value;
+            }
             UpdateRectOverlay();
             UpdateHighlight();
             _surround.InvalidateVisual();
@@ -384,7 +393,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <summary>表示中の画像（切り出しの元画像）を取得する。</summary>
     /// <value>表示中の画像（借用）。 未設定・アダプタ以外の場合は null。</value>
     public EsReadOnlyBitmap? CurrentImage
-        => _cropView.Source is EsBitmapAdapter adapter ? adapter.GetEsBitmap() : null;
+        => _cropView.Source;
 
     /// <summary>ズームビューの外観を取得または設定する。</summary>
     /// <value>外観の単一値。 既定は <see cref="ZoomViewAppearance.Default"/>。</value>
@@ -434,8 +443,10 @@ public sealed class CaptureSelectorControl : Panel
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は空の矩形。</returns>
-    public Rect ImageRectViewport()
-        => _cropViewLazy.IsValueCreated ? _cropView.ImageRectViewport() : default;
+    public Rect ResolveImageRectViewport()
+        => _cropViewLazy.IsValueCreated
+            ? _cropView.ResolveImageRectViewport().ToAvaloniaRect()
+            : default;
 
     /// <summary>ズームインする（段階遷移）。</summary>
     public void ZoomIn() => _cropView.ZoomIn();
@@ -448,11 +459,11 @@ public sealed class CaptureSelectorControl : Panel
 
     /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void BeginPan(Point position) => _cropView.BeginPan(position);
+    public void BeginPan(Point position) => _cropView.BeginPan(position.ToEsPoint());
 
     /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void PanTo(Point position) => _cropView.PanTo(position);
+    public void PanTo(Point position) => _cropView.PanTo(position.ToEsPoint());
 
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
     public void EndPan() => _cropView.EndPan();
@@ -463,28 +474,44 @@ public sealed class CaptureSelectorControl : Panel
     /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
     public void ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)
-        => _cropView.ForwardWheel(delta, shift, zoomIn, position);
+    {
+        if (shift)
+        {
+            _cropView.PanByWheel(delta.ToEsVector(), true);
+            return;
+        }
+
+        if (zoomIn)
+        {
+            _cropView.ZoomByWheel(delta.Y > 0 || delta.X > 0, position.ToEsPoint());
+            return;
+        }
+
+        _cropView.PanByWheel(delta.ToEsVector(), false);
+    }
 
     /// <summary>ホイールの回転量でビューポートをパンする。</summary>
     /// <param name="delta">ホイールの回転量。</param>
     /// <param name="shift">Shift 併用かどうか。</param>
-    public void PanByWheel(Vector delta, bool shift) => _cropView.PanByWheel(delta, shift);
+    public void PanByWheel(Vector delta, bool shift) => _cropView.PanByWheel(delta.ToEsVector(), shift);
 
     /// <summary>Ctrl+ホイールのズームを適用する。</summary>
     /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
     /// <param name="pointerPosition">ズーム中心とする位置。 null の場合はビューポート中心。</param>
     public void ZoomByWheel(bool zoomIn, Point? pointerPosition = null)
-        => _cropView.ZoomByWheel(zoomIn, pointerPosition);
+        => _cropView.ZoomByWheel(zoomIn, pointerPosition?.ToEsPoint());
 
     /// <summary>ビューポート座標を対象座標（元画像ピクセル）へ変換する。</summary>
     /// <param name="viewportPos">ビューポート座標（DIP）。</param>
     /// <returns>対象座標（元画像ピクセル）。</returns>
-    public Point ClientToSource(Point viewportPos) => _cropView.ClientToSource(viewportPos);
+    public Point ClientToSource(Point viewportPos)
+        => _cropView.ClientToSource(viewportPos.ToEsPoint()).ToAvaloniaPoint();
 
     /// <summary>対象座標（元画像ピクセル）をビューポート座標へ変換する。</summary>
     /// <param name="sourcePos">対象座標（元画像ピクセル）。</param>
     /// <returns>ビューポート座標（DIP）。</returns>
-    public Point SourceToClient(Point sourcePos) => _cropView.SourceToClient(sourcePos);
+    public Point SourceToClient(Point sourcePos)
+        => _cropView.SourceToClient(sourcePos.ToEsPoint()).ToAvaloniaPoint();
 
     /// <summary>画像の周囲（影など）を画像より先に描く描画フックを取得または設定する。</summary>
     /// <value>描画先・画像の表示矩形（DIP）・倍率（DIP → 物理ピクセル）を受け取る処理。 null の場合は何も描かない。</value>
@@ -528,7 +555,7 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>強調する矩形。 未設定（null）の場合は強調しない。</value>
     public EsRect? HighlightSourceRect
     {
-        get => CaptureSelectorModes.IsCrop(_mode) ? _highlightSourceRect : _selector.HighlightSourceRect?.ToEsRect();
+        get => CaptureSelectorModes.IsCrop(_mode) ? _highlightSourceRect : _selector.HighlightSourceRect;
         set
         {
             if (CaptureSelectorModes.IsCrop(_mode))
@@ -538,7 +565,7 @@ public sealed class CaptureSelectorControl : Panel
             }
             else
             {
-                _selector.HighlightSourceRect = value?.ToAvaloniaRect();
+                _selector.HighlightSourceRect = value;
             }
         }
     }
@@ -576,32 +603,32 @@ public sealed class CaptureSelectorControl : Panel
     /// <value>選択矩形。 未選択の場合は空の矩形。</value>
     public Rect SelectionSourceRect
         => CaptureSelectorModes.IsCrop(_mode)
-            ? _cropView.SelectionSourceRect
-            : _selector.SelectionSourceRect;
+            ? _cropView.SelectionSourceRect.ToAvaloniaRect()
+            : _selector.SelectionSourceRect.ToAvaloniaRect();
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     public Point? LoupeCenterPoint
         => CaptureSelectorModes.IsCrop(_mode)
-            ? _cropView.LoupeCenterPoint
-            : _selector.LoupeCenterPoint;
+            ? _cropView.LoupeCenterPoint?.ToAvaloniaPoint()
+            : _selector.LoupeCenterPoint?.ToAvaloniaPoint();
 
     /// <summary>ルーペの拡大元画像を取得する。</summary>
     public EsReadOnlyBitmap? LoupeSource
         => CaptureSelectorModes.IsCrop(_mode)
             ? _cropView.LoupeSource
-            : _selector.Loupe.Source;
+            : _selector.LoupeSource;
 
     /// <summary>ルーペの表示用射影を取得する。</summary>
     public IImage? LoupeDisplaySource
         => CaptureSelectorModes.IsCrop(_mode)
             ? _cropView.LoupeDisplaySource
-            : _selector.Loupe.DisplaySource;
+            : _selector.LoupeDisplaySource;
 
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
     public bool IsLoupeVisible
         => CaptureSelectorModes.IsCrop(_mode)
             ? _cropView.IsLoupeVisible
-            : _selector.Loupe.IsVisible;
+            : _selector.IsLoupeVisible;
 
     /// <summary>選択確定要求イベント。</summary>
     public event EventHandler<AreaSelectorConfirmedEventArgs>? ConfirmRequested;
@@ -647,11 +674,11 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.SetSelection(rect);
+            _cropView.SetSelection(rect.ToEsRect());
         }
         else
         {
-            _selector.SetSelection(rect);
+            _selector.SetSelection(rect.ToEsRect());
         }
     }
 
@@ -682,15 +709,15 @@ public sealed class CaptureSelectorControl : Panel
     }
 
     /// <summary>選択オーバーレイの再描画を要求する。</summary>
-    public void RequestRedraw()
+    public void InvalidateRender()
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.RequestRedraw();
+            _cropView.InvalidateRender();
         }
         else
         {
-            _selector.RequestRedraw();
+            _selector.InvalidateRender();
         }
     }
 
@@ -710,7 +737,7 @@ public sealed class CaptureSelectorControl : Panel
                 _cropView.ClearSelection();
             }
 
-            _cropView.RequestRedraw();
+            _cropView.InvalidateRender();
             return;
         }
 
@@ -721,7 +748,7 @@ public sealed class CaptureSelectorControl : Panel
             _selector.ClearSelection();
         }
 
-        _selector.RequestRedraw();
+        _selector.InvalidateRender();
     }
 
     /// <summary>領域選択の座標変換ポートを設定する（キャプチャ選択で使う）。</summary>
@@ -741,7 +768,7 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.NotifyAreaSelectorViewportChanged();
+            _cropView.InvalidateRender();
         }
         else
         {
@@ -770,11 +797,11 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.SetLoupePosition(sourcePos);
+            _cropView.SetLoupePosition(sourcePos.ToEsPoint());
         }
         else
         {
-            _selector.SetLoupePosition(sourcePos);
+            _selector.SetLoupePosition(sourcePos.ToEsPoint());
         }
     }
 
@@ -851,11 +878,10 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.ApplyAreaSelectorLabelProviders(
-                _sizeLabelOverrideProvider,
-                _sizeLabelDisplayScalingProvider,
-                _operationTextProvider,
-                _infoTextProvider);
+            _cropView.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
+            _cropView.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
+            _cropView.OperationTextProvider = _operationTextProvider;
+            _cropView.InfoTextProvider = _infoTextProvider;
         }
         else
         {
@@ -909,7 +935,7 @@ public sealed class CaptureSelectorControl : Panel
 
         if (!isCrop)
         {
-            _selector.HighlightSourceRect = _highlightSourceRect?.ToAvaloniaRect();
+            _selector.HighlightSourceRect = _highlightSourceRect;
         }
 
         UpdateRectOverlay();
@@ -921,7 +947,7 @@ public sealed class CaptureSelectorControl : Panel
     {
         if (!CaptureSelectorModes.IsCrop(_mode))
         {
-            _selector.HighlightSourceRect = _highlightSourceRect?.ToAvaloniaRect();
+            _selector.HighlightSourceRect = _highlightSourceRect;
             return;
         }
 

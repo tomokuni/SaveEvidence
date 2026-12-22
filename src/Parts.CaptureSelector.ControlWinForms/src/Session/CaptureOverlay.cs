@@ -689,7 +689,7 @@ internal sealed class CaptureOverlay
         // 情報ラベル（ウィンドウタイトル）の文言は描画時に評価されるため、表示名が変わった場合だけ再描画を要求する
         if (highlight.TitleChanged)
         {
-            _selector.RequestRedraw();
+            _selector.InvalidateRender();
         }
     }
 

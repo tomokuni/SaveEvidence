@@ -378,8 +378,8 @@ public sealed class CaptureSelectorControl : Grid
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は空の矩形。</returns>
-    public EsRect ImageRectViewport()
-        => _cropViewLazy.IsValueCreated ? _cropView.ImageRectViewport() : default;
+    public EsRect ResolveImageRectViewport()
+        => _cropViewLazy.IsValueCreated ? _cropView.ResolveImageRectViewport() : default;
 
     /// <summary>ズームインする（段階遷移）。</summary>
     public void ZoomIn() => _cropView.ZoomIn();
@@ -407,7 +407,21 @@ public sealed class CaptureSelectorControl : Grid
     /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
     public void ForwardWheel(Aprillz.MewUI.Vector delta, bool shift, bool zoomIn, EsPoint position)
-        => _cropView.ForwardWheel(delta, shift, zoomIn, position);
+    {
+        if (shift)
+        {
+            _cropView.PanByWheel(delta.ToEsVector(), true);
+            return;
+        }
+
+        if (zoomIn)
+        {
+            _cropView.ZoomByWheel(delta.Y > 0 || delta.X > 0, position);
+            return;
+        }
+
+        _cropView.PanByWheel(delta.ToEsVector(), false);
+    }
 
     /// <summary>ホイールの回転量でビューポートをパンする。</summary>
     /// <param name="delta">ホイールの回転量。</param>
@@ -588,15 +602,15 @@ public sealed class CaptureSelectorControl : Grid
     }
 
     /// <summary>選択オーバーレイの再描画を要求する。</summary>
-    public void RequestRedraw()
+    public void InvalidateRender()
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.RequestRedraw();
+            _cropView.InvalidateRender();
         }
         else
         {
-            _selector.RequestRedraw();
+            _selector.InvalidateRender();
         }
     }
 
@@ -612,7 +626,7 @@ public sealed class CaptureSelectorControl : Grid
                 _cropView.ClearSelection();
             }
 
-            _cropView.RequestRedraw();
+            _cropView.InvalidateRender();
             return;
         }
 
@@ -623,7 +637,7 @@ public sealed class CaptureSelectorControl : Grid
             _selector.ClearSelection();
         }
 
-        _selector.RequestRedraw();
+        _selector.InvalidateRender();
     }
 
     /// <summary>領域選択の座標変換ポートを設定する（キャプチャ選択で使う）。</summary>
@@ -642,7 +656,7 @@ public sealed class CaptureSelectorControl : Grid
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.NotifyAreaSelectorViewportChanged();
+            _cropView.InvalidateRender();
         }
         else
         {
@@ -737,22 +751,17 @@ public sealed class CaptureSelectorControl : Grid
 
     /// <summary>矩形オーバーレイを遅延生成する。</summary>
     private RectOverlayCanvas CreateRectOverlay()
-    {
-        RectOverlayCanvas? overlay = null;
-        _cropView.UseZoomView(view => overlay = new RectOverlayCanvas(view));
-        return overlay!;
-    }
+        => new RectOverlayCanvas(_cropView);
 
     /// <summary>現在のモードの領域選択コントロールへ付加ラベルのプロバイダを適用する。</summary>
     private void ApplyActiveAreaSelectorLabelProviders()
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.ApplyAreaSelectorLabelProviders(
-                _sizeLabelOverrideProvider,
-                _sizeLabelDisplayScalingProvider,
-                _operationTextProvider,
-                _infoTextProvider);
+            _cropView.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
+            _cropView.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
+            _cropView.OperationTextProvider = _operationTextProvider;
+            _cropView.InfoTextProvider = _infoTextProvider;
         }
         else
         {

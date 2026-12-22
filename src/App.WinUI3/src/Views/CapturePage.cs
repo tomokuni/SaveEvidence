@@ -923,7 +923,7 @@ internal static class CapturePage
         // 追加メニューを出すかの判断（画像の内側か）は注釈レイヤーが行う（規則はコアが単一所有する）
         annotationEditor.Layer.AddMenuRequested += (_, e) =>
         {
-            var imageRect = crop.ImageRectViewport();
+            var imageRect = crop.ResolveImageRectViewport();
             ShowAnnotationAddMenu(
                 annotationEditor,
                 viewModel,
@@ -962,7 +962,7 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when !session.IsCropping
                     && viewModel.HasPreviewImage
-                    && crop.ImageRectViewport().Contains(position):
+                    && crop.ResolveImageRectViewport().Contains(position):
                     StartCropFromPreview();
                     return;
             }
@@ -993,7 +993,7 @@ internal static class CapturePage
         // プレビューのズーム・パンへ注釈を追従させる
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
-        annotationEditor.Layer.ImageRectProvider = () => crop.ImageRectViewport();
+        annotationEditor.Layer.ImageRectProvider = () => crop.ResolveImageRectViewport();
         void SyncAnnotationOverlay() => annotationEditor.Layer.InvalidateRender();
         SyncAnnotationOverlay();
         crop.ZoomChanged += (_, _) => SyncAnnotationOverlay();
@@ -1073,7 +1073,7 @@ internal static class CapturePage
                 return;
             }
 
-            var rect = crop.ImageRectViewport();
+            var rect = crop.ResolveImageRectViewport();
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
@@ -1601,7 +1601,7 @@ internal static class CapturePage
             return;
         }
 
-        var imageRect = view.ImageRectViewport();
+        var imageRect = view.ResolveImageRectViewport();
         var x = cursorDip.X - imageRect.X;
         var y = cursorDip.Y - imageRect.Y;
         if (x < 0 || y < 0 || x >= imageRect.Width || y >= imageRect.Height)

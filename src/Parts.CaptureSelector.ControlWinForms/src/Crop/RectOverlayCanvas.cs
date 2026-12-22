@@ -2,7 +2,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Overlay;
-using EsUtil.Ui.WinForms.ZoomView;
+using EsUtil.Ui.WinForms.CropView;
 
 namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Crop;
 
@@ -16,23 +16,23 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Crop;
 internal sealed class RectOverlayCanvas : Control
 {
     /// <summary>座標変換の基準とするズームビュー。</summary>
-    private readonly ZoomViewControl _zoomView;
+    private readonly CropViewControl _cropView;
 
     /// <summary>描画する矩形（対象座標）。</summary>
     private IReadOnlyList<OverlayRect> _rects = [];
 
     /// <summary>矩形オーバーレイ コントロールを初期化する。</summary>
-    /// <param name="zoomView">座標変換の基準とするズームビュー。 null 不可。</param>
+    /// <param name="cropView">座標変換の基準とする切り出しビュー。 null 不可。</param>
     /// <remarks>
     /// <b>重ね表示のスタイル設定</b>: 自前で描く（<see cref="ControlStyles.UserPaint"/> /<br/>
     /// <see cref="ControlStyles.AllPaintingInWmPaint"/>）、ちらつきを抑える（<see cref="ControlStyles.OptimizedDoubleBuffer"/> /<br/>
     /// <see cref="ControlStyles.ResizeRedraw"/>）、親の描画を透かす（<see cref="ControlStyles.SupportsTransparentBackColor"/>）。<br/>
     /// <b>入力は受け取らない</b>（無効状態。 下のズームビューが入力を受け取る）。
     /// </remarks>
-    /// <exception cref="ArgumentNullException"><paramref name="zoomView"/> が null の場合。</exception>
-    public RectOverlayCanvas(ZoomViewControl zoomView)
+    /// <exception cref="ArgumentNullException"><paramref name="cropView"/> が null の場合。</exception>
+    public RectOverlayCanvas(CropViewControl cropView)
     {
-        ArgumentNullException.ThrowIfNull(zoomView);
+        ArgumentNullException.ThrowIfNull(cropView);
 
         SetStyle(
             ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
@@ -43,7 +43,7 @@ internal sealed class RectOverlayCanvas : Control
         // 描く矩形が設定されるまでは表示しない（兄弟の描画を覆わない。 SetRects が切り替える）
         Visible = false;
 
-        _zoomView = zoomView;
+        _cropView = cropView;
     }
 
     /// <summary>描画する矩形（対象座標）を設定する。</summary>
@@ -81,7 +81,7 @@ internal sealed class RectOverlayCanvas : Control
         }
 
         // スケーリング係数の正規化（0 以下は基準値）は DpiScaler が単一所有する
-        var scaling = DpiScaler.NormalizeScaling(_zoomView.ResolveClientScaling());
+        var scaling = DpiScaler.NormalizeScaling(_cropView.ResolveClientScaling());
 
         var state = e.Graphics.Save();
         e.Graphics.ScaleTransform((float)scaling, (float)scaling);
@@ -89,8 +89,8 @@ internal sealed class RectOverlayCanvas : Control
         {
             foreach (var rect in _rects)
             {
-                var topLeft = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
-                var bottomRight = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
+                var topLeft = _cropView.SourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
+                var bottomRight = _cropView.SourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
 
                 RectOverlayGraphicsRenderer.Render(e.Graphics, OverlayRectLayout.Resolve(rect, topLeft, bottomRight));
             }

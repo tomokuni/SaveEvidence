@@ -1163,7 +1163,7 @@ internal static class CapturePage
                 return;
             }
 
-            var rect = cropView.ImageRectViewport();
+            var rect = cropView.ResolveImageRectViewport();
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
@@ -1310,7 +1310,7 @@ internal static class CapturePage
             // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
             if (viewModel.IsTextRecognitionVisible)
             {
-                var imageRect = cropView.ImageRectViewport();
+                var imageRect = cropView.ResolveImageRectViewport();
                 if (!viewModel.TryHitTestRecognizedText(
                         new EsPoint(position.X, position.Y),
                         new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
@@ -1386,7 +1386,7 @@ internal static class CapturePage
             // 取り直さないと前の画像の矩形のまま注釈がずれる（実測 2026-11-20）。
             // 座標はズーム ビューから注釈レイヤーへ写す（内部の余白・枠の分のずれを吸収する）
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropView.ImageRectViewport(), cropView, annotationEditor.Layer);
+                cropView.ResolveImageRectViewport(), cropView, annotationEditor.Layer);
 
             var layer = annotationEditor.Layer;
             if (viewModel.PreviewImage is { } image)
@@ -1424,7 +1424,7 @@ internal static class CapturePage
             // 内部の余白・枠の分だけ原点がずれることがある。 写さないと注釈が画像の左上へ
             // ずれてはみ出す（実測 2026-11-21）。
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropForAnnotation.ImageRectViewport(), cropForAnnotation, annotationEditor.Layer);
+                cropForAnnotation.ResolveImageRectViewport(), cropForAnnotation, annotationEditor.Layer);
         }
 
         SyncAnnotationOverlay();
@@ -1503,7 +1503,7 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when cropSession is { IsCropping: false }
                     && viewModel.HasPreviewImage
-                    && cropView.ImageRectViewport().Contains(point):
+                    && cropView.ResolveImageRectViewport().Contains(point):
                     StartCropFromPreview();
                     return;
             }
@@ -1841,7 +1841,7 @@ internal static class CapturePage
         }
 
         // 画像の表示矩形（ビューポート座標）で内外を判定する
-        var imageRect = view.ImageRectViewport();
+        var imageRect = view.ResolveImageRectViewport();
         var x = position.X - imageRect.X;
         var y = position.Y - imageRect.Y;
 

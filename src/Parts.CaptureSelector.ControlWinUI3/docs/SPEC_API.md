@@ -42,7 +42,7 @@
 | `ZoomPercent` / `CanZoomIn` / `CanZoomOut` | 実効ズーム率（%）とズーム可否 |
 | `ZoomIn()` / `ZoomOut()` / `ZoomFit()` | ズーム操作 |
 | `BeginPan / PanTo / EndPan` | ドラッグのパン操作 |
-| `ImageRectViewport()` | 画像の表示矩形（ビューポート座標） |
+| `ResolveImageRectViewport()` | 画像の表示矩形（ビューポート座標） |
 | `ClientToSource` / `SourceToClient` | ビューポート座標と対象座標の変換 |
 | `Rects` | 外部提供矩形の一覧（`IReadOnlyList<OverlayRect>`） |
 | `HighlightSourceRect` / `HighlightAppearance` | 切り出しの強調矩形と外観 |

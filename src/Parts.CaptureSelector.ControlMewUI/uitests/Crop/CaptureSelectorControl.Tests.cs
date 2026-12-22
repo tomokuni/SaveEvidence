@@ -264,7 +264,7 @@ public class CaptureSelectorControlTests
     {
         var control = CreateLaidOut();
 
-        Assert.Equal(default, control.ImageRectViewport());
+        Assert.Equal(default, control.ResolveImageRectViewport());
     }
 
     /// <summary>外観の設定が内包するズームビューへ委譲されることを検証する。</summary>

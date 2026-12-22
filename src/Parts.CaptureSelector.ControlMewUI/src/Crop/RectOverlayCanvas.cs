@@ -3,7 +3,7 @@ using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
-using EsUtil.Ui.MewUI.ZoomView;
+using EsUtil.Ui.MewUI.CropView;
 
 namespace EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Crop;
 
@@ -17,17 +17,17 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Crop;
 internal sealed class RectOverlayCanvas : Control
 {
     /// <summary>座標変換の基準とするズームビュー。</summary>
-    private readonly ZoomViewControl _zoomView;
+    private readonly CropViewControl _cropView;
 
     /// <summary>描画する矩形（対象座標）。</summary>
     private IReadOnlyList<OverlayRect> _rects = [];
 
     /// <summary>矩形オーバーレイの層を初期化する。</summary>
-    /// <param name="zoomView">座標変換の基準とするズームビュー。</param>
+    /// <param name="cropView">座標変換の基準とする切り出しビュー。</param>
     /// <remarks>オーバーレイは透明なため、入力は下のズームビューへ通す。</remarks>
-    public RectOverlayCanvas(ZoomViewControl zoomView)
+    public RectOverlayCanvas(CropViewControl cropView)
     {
-        _zoomView = zoomView;
+        _cropView = cropView;
         IsHitTestVisible = false;
     }
 
@@ -77,8 +77,8 @@ internal sealed class RectOverlayCanvas : Control
         {
             foreach (var rect in _rects)
             {
-                var topLeft = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
-                var bottomRight = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
+                var topLeft = _cropView.SourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
+                var bottomRight = _cropView.SourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
 
                 CropOverlayRenderer.Render(context, OverlayRectLayout.Resolve(rect, topLeft, bottomRight));
             }

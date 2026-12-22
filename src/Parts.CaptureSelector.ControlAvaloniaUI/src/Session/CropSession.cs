@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using EsUtil.Platform.Core.Capture;
@@ -76,7 +75,7 @@ internal sealed class CropSession(
         // 開始ログのサイズは元画像からコアが取り出す（UI は整数へ丸めない）
         _log.LogCropStart(sourceImage);
 
-        void OnConfirm(Rect logicalRect)
+        void OnConfirm(EsRect logicalRect)
         {
             // 切り出しの対象は表示中の画像（差し替え後は差し替え後の画像の範囲で切り出す）。
             // 対象が無い場合は画像が差し替えられた（または破棄された）ため、キャンセルとして扱う
@@ -89,7 +88,7 @@ internal sealed class CropSession(
             if (!_state.TryComplete()) return; // 二重完了を防ぐ
             // UI の矩形型（Rect）は区間の流儀を持てないため、切り出しの手前で付ける
             // （切り出しの対象は常にドラッグ選択 = 範囲選択であり、規則はキャプチャ種別が単一所有する）
-            var selection = logicalRect.ToEsRect().WithInterval(CaptureTypeTraits.ResolveInterval(CaptureType.AreaSelect));
+            var selection = logicalRect.WithInterval(CaptureTypeTraits.ResolveInterval(CaptureType.AreaSelect));
             // 切り出し範囲の計算（画像内へのクランプ・端数の丸め・終点の加算）はコアが単一所有する
             var bounds = CropBoundsMath.ComputeCropBounds(
                 selection, CropClipMath.ImageSize(currentImage), _settings.MinSelectionSize!.Value);

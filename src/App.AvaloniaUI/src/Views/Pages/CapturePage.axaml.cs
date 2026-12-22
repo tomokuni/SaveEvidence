@@ -631,7 +631,7 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
-        var rect = CropView.ImageRectViewport();
+        var rect = CropView.ResolveImageRectViewport();
         var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
         // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
         // 結果が差し替わったときだけ設定する
@@ -799,7 +799,7 @@ public sealed partial class CapturePage : UserControl
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
         AnnotationEditor.Layer.ImageRectProvider = () =>
         {
-            var rect = CropView.ImageRectViewport();
+            var rect = CropView.ResolveImageRectViewport();
             return new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
         };
         AnnotationEditor.Layer.InvalidateVisual();
@@ -843,7 +843,7 @@ public sealed partial class CapturePage : UserControl
         var menu = new ContextMenu();
         if (_viewModel.IsTextRecognitionVisible)
         {
-            var imageRect = CropView.ImageRectViewport();
+            var imageRect = CropView.ResolveImageRectViewport();
             if (!_viewModel.TryHitTestRecognizedText(
                     new EsPoint(viewportPosition.X, viewportPosition.Y),
                     new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
@@ -1164,7 +1164,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>画像の内側の場合は <see langword="true"/>。</returns>
     private bool IsPreviewImagePoint(Point position)
     {
-        var rect = CropView.ImageRectViewport();
+        var rect = CropView.ResolveImageRectViewport();
         return new EsRect(rect.X, rect.Y, rect.Width, rect.Height)
             .Contains(new EsPoint(position.X, position.Y));
     }
@@ -1491,7 +1491,7 @@ public sealed partial class CapturePage : UserControl
         }
 
         // 画像内かどうかを判定する（画像原点を起点とした表示サイズ内か。 矩形は 1 回の計算で取得）
-        var imageRect = CropView.ImageRectViewport();
+        var imageRect = CropView.ResolveImageRectViewport();
         var displayPoint = position - imageRect.Position;
         if (displayPoint.X < 0 || displayPoint.Y < 0 ||
             displayPoint.X >= imageRect.Width || displayPoint.Y >= imageRect.Height)

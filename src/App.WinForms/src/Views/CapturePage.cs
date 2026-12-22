@@ -148,7 +148,7 @@ internal static class CapturePage
 
             textOverlay.Visible = true;
 
-            var rect = crop.ImageRectViewport();
+            var rect = crop.ResolveImageRectViewport();
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textOverlay.Document, document))
@@ -250,7 +250,7 @@ internal static class CapturePage
 
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
-        annotation.Layer.ImageRectProvider = () => crop.ImageRectViewport();
+        annotation.Layer.ImageRectProvider = () => crop.ResolveImageRectViewport();
         void SyncAnnotationOverlay() => annotation.Layer.InvalidateRender();
         SyncAnnotationOverlay();
         crop.ZoomChanged += (_, _) => SyncAnnotationOverlay();
@@ -533,7 +533,7 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when !captureSession.IsCropping
                     && viewModel.HasPreviewImage
-                    && crop.ImageRectViewport().Contains(esPoint):
+                    && crop.ResolveImageRectViewport().Contains(esPoint):
                     ToggleCrop();
                     return;
             }
@@ -548,13 +548,13 @@ internal static class CapturePage
 
                     break;
                 case AnnotationPreviewGesture.DragStart:
-                    crop.BeginDragPan(esPoint);
+                    crop.BeginPan(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragMove:
-                    crop.DragPan(esPoint);
+                    crop.PanTo(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragEnd:
-                    crop.EndDragPan();
+                    crop.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
                     crop.ForwardWheel(
@@ -583,7 +583,7 @@ internal static class CapturePage
             if (viewModel.IsTextRecognitionVisible)
             {
                 if (!viewModel.TryHitTestRecognizedText(
-                        new EsPoint(location.X, location.Y), crop.ImageRectViewport(), out _))
+                        new EsPoint(location.X, location.Y), crop.ResolveImageRectViewport(), out _))
                 {
                     return;
                 }
@@ -634,11 +634,11 @@ internal static class CapturePage
         {
             if (e.Button == MouseButtons.Left && !annotation.Layer.IsOverAnnotation(new EsPoint(e.Location.X, e.Location.Y)))
             {
-                crop.BeginDragPan(new EsPoint(e.X, e.Y));
+                crop.BeginPan(new EsPoint(e.X, e.Y));
             }
         };
-        annotation.MouseMove += (_, e) => crop.DragPan(new EsPoint(e.X, e.Y));
-        annotation.MouseUp += (_, _) => crop.EndDragPan();
+        annotation.MouseMove += (_, e) => crop.PanTo(new EsPoint(e.X, e.Y));
+        annotation.MouseUp += (_, _) => crop.EndPan();
 
         viewModel.PropertyChanged += (_, e) =>
         {

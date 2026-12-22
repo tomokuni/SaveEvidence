@@ -424,13 +424,13 @@ public class CaptureSelectorControlTests
         view.Arrange(new Rect(0, 0, 400, 200));
         view.ZoomPercent = 100;
         view.SetSelectionEnabled(true);
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         var marquee = FindMarquee(view);
         marquee.RaiseEvent(CreateWheel(marquee, window, KeyModifiers.None, 1));
 
         // 1 ノッチ（48 DIP）ぶん表示位置が上へ移動する
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(before.Y - 48.0, after.Y);
         window.Close();
     }

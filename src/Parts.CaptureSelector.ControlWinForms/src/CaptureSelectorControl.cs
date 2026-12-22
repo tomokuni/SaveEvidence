@@ -387,7 +387,7 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は空の矩形。</returns>
-    public EsRect ImageRectViewport() => _cropView.ImageRectViewport();
+    public EsRect ResolveImageRectViewport() => _cropView.ResolveImageRectViewport();
 
     /// <summary>ズームインする（段階遷移）。</summary>
     public void ZoomIn() => _cropView.ZoomIn();
@@ -400,14 +400,14 @@ public sealed class CaptureSelectorControl : UserControl
 
     /// <summary>ドラッグのパンを開始する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void BeginDragPan(EsPoint position) => _cropView.BeginDragPan(position);
+    public void BeginPan(EsPoint position) => _cropView.BeginPan(position);
 
     /// <summary>ドラッグ中のポインタ位置を反映する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void DragPan(EsPoint position) => _cropView.DragPan(position);
+    public void PanTo(EsPoint position) => _cropView.PanTo(position);
 
     /// <summary>ドラッグのパンを終了する。</summary>
-    public void EndDragPan() => _cropView.EndDragPan();
+    public void EndPan() => _cropView.EndPan();
 
     /// <summary>ホイールの操作を反映する。</summary>
     /// <param name="delta">ホイールの移動量。</param>
@@ -415,7 +415,21 @@ public sealed class CaptureSelectorControl : UserControl
     /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
     public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
-        => _cropView.ForwardWheel(delta, shift, zoomIn, position);
+    {
+        if (shift)
+        {
+            _cropView.PanByWheel(delta, true);
+            return;
+        }
+
+        if (zoomIn)
+        {
+            _cropView.ZoomByWheel(delta.Y > 0 || delta.X > 0, position);
+            return;
+        }
+
+        _cropView.PanByWheel(delta, false);
+    }
 
     /// <summary>ホイールの回転量でビューポートをパンする。</summary>
     /// <param name="delta">ホイールの回転量。</param>
@@ -604,15 +618,15 @@ public sealed class CaptureSelectorControl : UserControl
     }
 
     /// <summary>選択オーバーレイの再描画を要求する。</summary>
-    public void RequestRedraw()
+    public void InvalidateRender()
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.RequestRedraw();
+            _cropView.InvalidateRender();
         }
         else
         {
-            _selector.RequestRedraw();
+            _selector.InvalidateRender();
         }
     }
 
@@ -629,7 +643,7 @@ public sealed class CaptureSelectorControl : UserControl
             _cropView.IsSelectionEnabled = visible;
             if (visible)
             {
-                _cropView.BringAreaSelectorToFront();
+                _cropView.InvalidateRender();
             }
             else
             {
@@ -641,8 +655,7 @@ public sealed class CaptureSelectorControl : UserControl
                 _highlight.BringToFront();
             }
 
-            _cropView.RequestAreaSelectorRedraw();
-            _cropView.PerformAreaSelectorLayout();
+            _cropView.InvalidateRender();
             return;
         }
 
@@ -657,8 +670,7 @@ public sealed class CaptureSelectorControl : UserControl
             _selector.ClearSelection();
         }
 
-        _selector.RequestRedraw();
-        _selector.PerformLayout();
+        _selector.InvalidateRender();
     }
 
     /// <summary>領域選択の座標変換ポートを設定する（キャプチャ選択で使う）。</summary>
@@ -677,7 +689,7 @@ public sealed class CaptureSelectorControl : UserControl
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.NotifyAreaSelectorViewportChanged();
+            _cropView.InvalidateRender();
         }
         else
         {
@@ -776,16 +788,12 @@ public sealed class CaptureSelectorControl : UserControl
     /// <summary>矩形オーバーレイを遅延生成する。</summary>
     private RectOverlayCanvas CreateRectOverlay()
     {
-        RectOverlayCanvas? overlay = null;
-        _cropView.UseZoomView(view =>
-        {
-            overlay = new RectOverlayCanvas(view) { Dock = DockStyle.Fill };
-            view.Controls.Add(overlay);
-            view.Controls.Add(_highlight);
-            overlay.BringToFront();
-            _highlight.BringToFront();
-        });
-        return overlay!;
+        var overlay = new RectOverlayCanvas(_cropView) { Dock = DockStyle.Fill };
+        _cropView.Controls.Add(overlay);
+        _cropView.Controls.Add(_highlight);
+        overlay.BringToFront();
+        _highlight.BringToFront();
+        return overlay;
     }
 
     /// <summary>現在のモードの領域選択コントロールへ付加ラベルのプロバイダを適用する。</summary>
@@ -793,11 +801,10 @@ public sealed class CaptureSelectorControl : UserControl
     {
         if (CaptureSelectorModes.IsCrop(_mode))
         {
-            _cropView.ApplyAreaSelectorLabelProviders(
-                _sizeLabelOverrideProvider,
-                _sizeLabelDisplayScalingProvider,
-                _operationTextProvider,
-                _infoTextProvider);
+            _cropView.SizeLabelOverrideProvider = _sizeLabelOverrideProvider;
+            _cropView.SizeLabelDisplayScalingProvider = _sizeLabelDisplayScalingProvider;
+            _cropView.OperationTextProvider = _operationTextProvider;
+            _cropView.InfoTextProvider = _infoTextProvider;
         }
         else
         {

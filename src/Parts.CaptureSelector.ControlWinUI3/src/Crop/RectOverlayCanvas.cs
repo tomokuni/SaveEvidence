@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Overlay;
-using EsUtil.Ui.WinUI3.ZoomView;
+using EsUtil.Ui.WinUI3.CropView;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
 using Microsoft.UI.Xaml.Controls;
 
@@ -18,7 +18,7 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinUI3.Crop;
 internal sealed partial class RectOverlayCanvas : Grid
 {
     /// <summary>座標変換の基準とするズームビュー。</summary>
-    private readonly ZoomViewControl _zoomView;
+    private readonly CropViewControl _cropView;
 
     /// <summary>矩形を表す図形の層。</summary>
     private readonly RectShapeLayer _shapes = new() { IsHitTestVisible = false };
@@ -30,11 +30,11 @@ internal sealed partial class RectOverlayCanvas : Grid
     private IReadOnlyList<OverlayRect> _rects = [];
 
     /// <summary>矩形オーバーレイの層を初期化する。</summary>
-    /// <param name="zoomView">座標変換の基準とするズームビュー。</param>
+    /// <param name="cropView">座標変換の基準とする切り出しビュー。</param>
     /// <remarks>矩形は静止画のため、描画は矩形の設定時とビューポートの変更時だけ更新する。 ヒットテストも無効化する。</remarks>
-    public RectOverlayCanvas(ZoomViewControl zoomView)
+    public RectOverlayCanvas(CropViewControl cropView)
     {
-        _zoomView = zoomView;
+        _cropView = cropView;
 
         // オーバーレイは透明なため、入力は下のズームビューへ通す
         IsHitTestVisible = false;
@@ -61,8 +61,8 @@ internal sealed partial class RectOverlayCanvas : Grid
 
         foreach (var rect in _rects)
         {
-            var topLeft = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
-            var bottomRight = _zoomView.DisplayedSourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
+            var topLeft = _cropView.SourceToClient(new EsPoint(rect.Bounds.X, rect.Bounds.Y));
+            var bottomRight = _cropView.SourceToClient(new EsPoint(rect.Bounds.Right, rect.Bounds.Bottom));
 
             OverlayRectShapes.Add(_drawList, OverlayRectLayout.Resolve(rect, topLeft, bottomRight));
         }
