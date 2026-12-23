@@ -115,8 +115,7 @@ public class CaptureOwnerScopeTests
         }
 
         public void SetBounds(EsPlatformHandle handle, EsRectInt bounds) => log.Add("bounds");
-
-        public void EvacuateWindow(EsPlatformHandle handle) => log.Add("evacuate");
+        public void CloseWindowForRecovery(EsPlatformHandle handle) => log.Add("close-recovery");
 
         public bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)
         {

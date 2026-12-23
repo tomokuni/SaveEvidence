@@ -433,13 +433,13 @@ public sealed partial class CapturePage : UserControl
             switch (e.Key)
             {
                 case Key.C:
-                    AnnotationEditor.CopyTextSelection();
+                    _ = AnnotationEditor.TryCopyAsync();
                     break;
                 case Key.X:
-                    AnnotationEditor.CutTextSelection();
+                    _ = AnnotationEditor.TryCutAsync();
                     break;
                 case Key.V:
-                    AnnotationEditor.PasteText();
+                    _ = AnnotationEditor.PasteAsync();
                     break;
                 default:
                     break;

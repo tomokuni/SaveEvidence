@@ -175,9 +175,9 @@ public class CaptureTypeTraitsTests
         }
 
         /// <inheritdoc/>
-        public IReadOnlyList<ElementFinderResults> ListScreens() => [];
+        public IReadOnlyList<ElementFinderResults> GetScreens() => [];
 
         /// <inheritdoc/>
-        public IReadOnlyList<ElementFinderResults> ListWindows() => [];
+        public IReadOnlyList<ElementFinderResults> GetWindows() => [];
     }
 }

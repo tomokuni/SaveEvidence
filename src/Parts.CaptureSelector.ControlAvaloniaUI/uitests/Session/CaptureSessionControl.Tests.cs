@@ -6,6 +6,7 @@ using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
@@ -36,7 +37,7 @@ public class CaptureSessionControlTests
         public void HideFromTaskSwitcher(EsPlatformHandle handle) { }
         public bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude) => true;
         public void SetBounds(EsPlatformHandle handle, EsRectInt bounds) { }
-        public void EvacuateWindow(EsPlatformHandle handle) { }
+        public void CloseWindowForRecovery(EsPlatformHandle handle) { }
 
         public bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)
         {
@@ -57,8 +58,8 @@ public class CaptureSessionControlTests
     {
         public ElementFinderResults FindWindowUnderCursor(EsPointInt screenPoint) => default;
         public ElementFinderResults FindScreenUnderCursor(EsPointInt screenPoint) => default;
-        public IReadOnlyList<ElementFinderResults> ListScreens() => [];
-        public IReadOnlyList<ElementFinderResults> ListWindows() => [];
+        public IReadOnlyList<ElementFinderResults> GetScreens() => [];
+        public IReadOnlyList<ElementFinderResults> GetWindows() => [];
     }
 
     [Fact]
@@ -143,7 +144,9 @@ public class CaptureSessionControlTests
         Assert.True(owner.IsVisible); // 表示状態のまま（Hide しない）
         await WaitUntilAsync(() => owner.Opacity == 0.0);
         Assert.Equal(0.0, owner.Opacity); // 透明化されている
-        Assert.Equal(new PixelPoint(-32000, -32000), owner.Position); // 画面外へ退避
+        Assert.Equal(
+            new PixelPoint(WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord),
+            owner.Position); // 画面外へ退避
 
         // Cancel() でキャンセル → 0x0 の空結果で完了
         session.Cancel();

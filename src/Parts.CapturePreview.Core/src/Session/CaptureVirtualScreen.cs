@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 
@@ -25,20 +26,7 @@ public static class CaptureVirtualScreen
     /// 座標は画面物理ピクセル（プライマリモニタが (0, 0) にない場合は負値を含む）。
     /// </remarks>
     public static EsRectInt? ResolveBounds(IEnumerable<EsRectInt>? screenBounds)
-    {
-        if (screenBounds is null)
-        {
-            return null;
-        }
-
-        EsRectInt? union = null;
-        foreach (var bounds in screenBounds)
-        {
-            union = union is { } current ? current.Union(bounds) : bounds;
-        }
-
-        return union;
-    }
+        => WinVirtualScreen.ResolveBounds(screenBounds);
 
     /// <summary>仮想スクリーンの取得をタイムアウト付きで待つ。</summary>
     /// <param name="captureTask">仮想スクリーン取得のタスク（バックグラウンドで実行されたもの）。</param>

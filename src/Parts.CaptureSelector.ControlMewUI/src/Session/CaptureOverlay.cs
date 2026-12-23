@@ -335,8 +335,8 @@ internal sealed class CaptureOverlay
 
             // 画面外（仮想スクリーン座標の外）へ退避する。 負の大きな座標は Windows で
             // 標準的に使われる「画面外配置」であり、ヒットテスト・検出の対象外になる。
-            // 値（画面外座標）はコアが単一所有する（Avalonia 版と同じ値を使う）
-            var offScreen = CaptureTiming.OwnerOffScreenCoord;
+            // 値（画面外座標）は EsUtil Platform Core が単一所有する（Avalonia 版と同じ値を使う）
+            var offScreen = WinVirtualScreen.OffScreenCoord;
             window.MoveTo(offScreen, offScreen);
         }
 
@@ -430,7 +430,7 @@ internal sealed class CaptureOverlay
         // 倍率が未確定のモニターの除外はコア（MonitorScalingMath）が単一所有する
         if (CaptureTypeTraits.IsHighlighted(_type))
         {
-            _monitorScales = MonitorScalingMath.Collect(services.Finder.ListScreens().Select(screen =>
+            _monitorScales = MonitorScalingMath.Collect(services.Finder.GetScreens().Select(screen =>
                 (screen.Bounds,
                  // DPI 照会は MewUI の座標を要求するため、境界変換は Interop へ委譲する
                  DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(screen.Bounds.TopLeft.ToMewUIPoint())))));
@@ -489,7 +489,7 @@ internal sealed class CaptureOverlay
 
         // 画面外（仮想スクリーンの外）に置いて表示する（画面内に出すのは画像を描き終えてから）
         var offScreen = EsWindowPlacementMath.ToDipPoint(
-            new EsPointInt(CaptureTiming.OwnerOffScreenCoord, CaptureTiming.OwnerOffScreenCoord),
+            WinVirtualScreen.OffScreenPoint,
             creationScale);
         window.StartManualPosition(offScreen.X, offScreen.Y);
 

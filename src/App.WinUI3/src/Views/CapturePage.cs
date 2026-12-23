@@ -234,15 +234,15 @@ internal static class CapturePage
             switch (args.Key)
             {
                 case VirtualKey.C:
-                    annotation.CopyTextSelection();
+                    _ = annotation.TryCopyAsync();
                     args.Handled = true;
                     return;
                 case VirtualKey.X:
-                    annotation.CutTextSelection();
+                    _ = annotation.TryCutAsync();
                     args.Handled = true;
                     return;
                 case VirtualKey.V:
-                    annotation.PasteText();
+                    _ = annotation.PasteAsync();
                     args.Handled = true;
                     return;
             }

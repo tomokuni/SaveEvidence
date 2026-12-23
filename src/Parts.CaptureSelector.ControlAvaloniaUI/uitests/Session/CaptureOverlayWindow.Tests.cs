@@ -57,7 +57,7 @@ public class CaptureOverlayWindowTests
         public void HideFromTaskSwitcher(EsPlatformHandle handle) { }
         public bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude) => true;
         public void SetBounds(EsPlatformHandle handle, EsRectInt bounds) { }
-        public void EvacuateWindow(EsPlatformHandle handle) { }
+        public void CloseWindowForRecovery(EsPlatformHandle handle) { }
 
         public bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)
         {
@@ -87,8 +87,8 @@ public class CaptureOverlayWindowTests
 
         public ElementFinderResults FindWindowUnderCursor(EsPointInt screenPoint) => WindowResult;
         public ElementFinderResults FindScreenUnderCursor(EsPointInt screenPoint) => ScreenResult;
-        public IReadOnlyList<ElementFinderResults> ListScreens() => Screens;
-        public IReadOnlyList<ElementFinderResults> ListWindows() => [];
+        public IReadOnlyList<ElementFinderResults> GetScreens() => Screens;
+        public IReadOnlyList<ElementFinderResults> GetWindows() => [];
     }
 
     /// <summary>テスト用の CaptureOverlayWindow を生成する。</summary>

@@ -5,6 +5,7 @@ using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
@@ -132,7 +133,7 @@ internal sealed class CaptureOverlaySession(
         var window = _window;
         var targetPosition = window.Position;
         window.Position = new PixelPoint(
-            CaptureTiming.OwnerOffScreenCoord, CaptureTiming.OwnerOffScreenCoord);
+            WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord);
 
         // 背景キャプチャの完了をウィンドウへ反映する継続を登録する。
         // ウィンドウはローカル変数で渡す（背景スレッドがフィールドを読むと、キャプチャが即完了した場合に
@@ -232,7 +233,7 @@ internal sealed class CaptureOverlaySession(
             // 透明化してから画面外（仮想スクリーンの外）へ退避する
             window.Opacity = 0;
             window.Position = new PixelPoint(
-                CaptureTiming.OwnerOffScreenCoord, CaptureTiming.OwnerOffScreenCoord);
+                WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord);
         }
 
         /// <inheritdoc/>

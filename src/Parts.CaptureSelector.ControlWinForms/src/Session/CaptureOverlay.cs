@@ -330,8 +330,8 @@ internal sealed class CaptureOverlay
 
             // 画面外（仮想スクリーン座標の外）へ退避する。 負の大きな座標は Windows で
             // 標準的に使われる「画面外配置」であり、ヒットテスト・検出の対象外になる。
-            // 値（画面外座標）はコアが単一所有する
-            var offScreen = CaptureTiming.OwnerOffScreenCoord;
+            // 値（画面外座標）は EsUtil Platform Core が単一所有する
+            var offScreen = WinVirtualScreen.OffScreenCoord;
             window.Location = new Point(offScreen, offScreen);
         }
 
@@ -372,7 +372,7 @@ internal sealed class CaptureOverlay
         // 倍率が未確定のモニターの除外はコア（MonitorScalingMath）が単一所有する
         if (CaptureTypeTraits.IsHighlighted(_type))
         {
-            _monitorScales = MonitorScalingMath.Collect(services.Finder.ListScreens().Select(
+            _monitorScales = MonitorScalingMath.Collect(services.Finder.GetScreens().Select(
                 screen => (screen.Bounds, MonitorDpi.GetScaleForPoint(screen.Bounds.TopLeft))));
         }
 
