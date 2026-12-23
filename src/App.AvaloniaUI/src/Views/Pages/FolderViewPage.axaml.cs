@@ -12,6 +12,7 @@ using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Thumbnail;
 using Microsoft.Extensions.DependencyInjection;
@@ -298,7 +299,8 @@ public sealed partial class FolderViewPage : ViewModePageBase
         if (index < 0 || index >= _filePaths.Count) return;
 
         var filePath = _filePaths[index];
-        if (TopLevel.GetTopLevel(this)?.TryGetPlatformHandle()?.Handle is not { } handle || handle == IntPtr.Zero) return;
+        var handle = TopLevel.GetTopLevel(this)?.TryGetPlatformHandle().ToEsPlatformHandle().Handle ?? 0;
+        if (handle == IntPtr.Zero) return;
 
         if (!WinClipboardImage.TryWriteFile(filePath, handle))
         {

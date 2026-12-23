@@ -482,7 +482,7 @@ internal sealed class CaptureOverlay
         // 位置とサイズの DIP は生成時のスケール（プライマリモニターの DPI）で解釈される（実測）。
         // 生成直後のちらつきを抑えるため、仮想スクリーン全体のサイズを先に与える。
         // 最大化は使わない（OS が 1 モニターへ寄せてしまうため、全モニターを覆えない）。
-        var creationScale = DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(new Point(0, 0)));
+        var creationScale = DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(EsPointInt.Zero.ToMewUIPoint()));
         window.WindowSize = WindowSize.Resizable(
             EsWindowPlacementMath.ToDipLength(Screen.Width, creationScale),
             EsWindowPlacementMath.ToDipLength(Screen.Height, creationScale));

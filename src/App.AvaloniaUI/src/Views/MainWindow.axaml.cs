@@ -361,9 +361,9 @@ public sealed partial class MainWindow : Window
     private PixelPoint ToScreenPoint(Point position)
     {
         var scale = RenderScaling > 0 ? RenderScaling : 1;
-        return new PixelPoint(
+        return new EsPointInt(
             Position.X + (int)Math.Round(position.X * scale),
-            Position.Y + (int)Math.Round(position.Y * scale));
+            Position.Y + (int)Math.Round(position.Y * scale)).ToAvaloniaPixelPoint();
     }
 
     /// <summary>押下の発生元が操作可能な要素（ボタン・入力欄など）かどうかを返す。</summary>
@@ -562,8 +562,9 @@ public sealed partial class MainWindow : Window
             // **共通基盤の CF_DIB 書き込みを使う**: Avalonia のクリップボードは DIB を上から下の向きで
             // 書くため、Paint など一部のアプリが画像として読めない（貼り付けできない。 実測 2026-11-12）。
             // 共通基盤（MewUI 版と同じ実装）は下から上の DIB を書くため、Windows の標準的な読み取りで扱える。
-            if (TryGetPlatformHandle()?.Handle is { } handle && handle != IntPtr.Zero
-                && WinClipboardImage.TryWrite(image, handle))
+            var platformHandle = TryGetPlatformHandle().ToEsPlatformHandle();
+            if (platformHandle.Handle != IntPtr.Zero
+                && WinClipboardImage.TryWrite(image, platformHandle.Handle))
             {
                 return true;
             }
@@ -686,7 +687,7 @@ public sealed partial class MainWindow : Window
             if (EsWindowPlacementMath.CanRestore(saved, visibleArea))
             {
                 var bounds = EsWindowPlacementMath.ClampToVisibleArea(saved, visibleArea);
-                Position = new PixelPoint(bounds.X, bounds.Y);
+                Position = bounds.TopLeft.ToAvaloniaPixelPoint();
                 _restoredWindowBounds = bounds;
                 _restoredWindowScaling = ResolveScaling(bounds.X, bounds.Y);
             }
@@ -735,7 +736,7 @@ public sealed partial class MainWindow : Window
     /// <summary>指定位置のモニターの DPI スケール係数を取得する。</summary>
     private double ResolveScaling(int x, int y)
     {
-        var scaling = Screens.ScreenFromPoint(new PixelPoint(x, y))?.Scaling
+        var scaling = Screens.ScreenFromPoint(new EsPointInt(x, y).ToAvaloniaPixelPoint())?.Scaling
             ?? Screens.Primary?.Scaling
             ?? 1.0;
         return DpiScaler.NormalizeScaling(scaling);

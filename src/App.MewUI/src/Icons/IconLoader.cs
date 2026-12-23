@@ -3,6 +3,8 @@ using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Svg;
 using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.Ui.MewUI.Interop;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Icons;
 
@@ -35,7 +37,8 @@ internal static class IconLoader
     /// <param name="argb">色（0xAARRGGBB）。</param>
     /// <returns>MewUI の色。</returns>
     private static Color ToColor(uint argb)
-        => Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+        => DrawingColor.FromArgb(
+            (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb).ToMewUIColor();
 
     /// <summary>現在のテーマが暗色かどうかを取得する。</summary>
     /// <returns>暗色テーマの場合は true。</returns>

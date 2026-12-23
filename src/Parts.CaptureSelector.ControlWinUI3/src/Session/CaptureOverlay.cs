@@ -334,8 +334,7 @@ internal sealed class CaptureOverlay
             // 画面外（仮想スクリーン座標の外）へ退避する。 負の大きな座標は Windows で
             // 標準的に使われる「画面外配置」であり、ヒットテスト・検出の対象外になる。
             // 値（画面外座標）は EsUtil Platform Core が単一所有する。
-            var offScreen = WinVirtualScreen.OffScreenCoord;
-            appWindow.Move(new PointInt32(offScreen, offScreen));
+            appWindow.Move(WinVirtualScreen.OffScreenPoint.ToPointInt32());
         }
 
         /// <inheritdoc/>
@@ -905,9 +904,9 @@ internal sealed class CaptureOverlay
         }
 
         // 枠は左右・上下に均等に付くため、半分ずつ外側へずらす
-        appWindow.Move(new PointInt32(
+        appWindow.Move(new EsPointInt(
             target.X - (frameWidth / 2),
-            target.Y - (frameHeight / 2)));
+            target.Y - (frameHeight / 2)).ToPointInt32());
     }
 
     /// <summary>ルート要素のキー入力を処理する（Enter = 確定 / Escape = キャンセル）。</summary>

@@ -132,8 +132,7 @@ internal sealed class CaptureOverlaySession(
         // その瞬間にウィンドウの下地が 1 フレーム見えるためである（WinUI 3 版と同じ方式）。
         var window = _window;
         var targetPosition = window.Position;
-        window.Position = new PixelPoint(
-            WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord);
+        window.Position = WinVirtualScreen.OffScreenPoint.ToAvaloniaPixelPoint();
 
         // 背景キャプチャの完了をウィンドウへ反映する継続を登録する。
         // ウィンドウはローカル変数で渡す（背景スレッドがフィールドを読むと、キャプチャが即完了した場合に
@@ -232,8 +231,7 @@ internal sealed class CaptureOverlaySession(
 
             // 透明化してから画面外（仮想スクリーンの外）へ退避する
             window.Opacity = 0;
-            window.Position = new PixelPoint(
-                WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord);
+            window.Position = WinVirtualScreen.OffScreenPoint.ToAvaloniaPixelPoint();
         }
 
         /// <inheritdoc/>

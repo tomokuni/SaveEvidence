@@ -22,7 +22,9 @@ using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Feature.ZoomView;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Session;
+using EsUtil.Ui.MewUI.Interop;
 using Microsoft.Extensions.Logging;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
@@ -1086,18 +1088,18 @@ internal static class CapturePage
     /// <summary>通知メッセージの色を取得する（Avalonia 版と同じ色調）。</summary>
     /// <returns>文字色。</returns>
     private static MewUIColor AnnounceColor()
-        => MewUIColor.FromArgb(255, 0, 122, 204);
+        => DrawingColor.FromArgb(255, 0, 122, 204).ToMewUIColor();
 
     /// <summary>無効なアイコンの色を取得する（Avalonia 版・WinUI 3 版と同じ色調）。</summary>
     /// <returns>アイコンの色。</returns>
     private static MewUIColor DisabledIconColor()
     {
         var argb = AppPalette.DisabledForeground(IconLoader.IsDarkTheme());
-        return MewUIColor.FromArgb(
+        return DrawingColor.FromArgb(
             (byte)(argb >> 24),
             (byte)(argb >> 16),
             (byte)(argb >> 8),
-            (byte)argb);
+            (byte)argb).ToMewUIColor();
     }
 
     /// <summary>プレビュー（クロップビュー）と切り出しのオーバーレイを重ねた領域を生成する。</summary>

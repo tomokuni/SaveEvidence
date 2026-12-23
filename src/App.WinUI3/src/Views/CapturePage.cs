@@ -23,6 +23,7 @@ using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
+using DrawingColor = System.Drawing.Color;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -70,7 +71,7 @@ internal static class CapturePage
     private const double TemplateHorizontalPadding = 24;
 
     /// <summary>ステータスの通知メッセージの色。</summary>
-    private static readonly Color s_announceColor = Color.FromArgb(255, 0, 122, 204);
+    private static readonly Color s_announceColor = DrawingColor.FromArgb(255, 0, 122, 204).ToWinUIColor();
 
     /// <summary>ページの内容を生成する。</summary>
     /// <param name="services">アプリ全体で共有するコア オブジェクト。</param>

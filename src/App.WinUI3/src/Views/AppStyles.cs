@@ -1,8 +1,10 @@
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 
@@ -212,7 +214,8 @@ internal static class AppStyles
     /// <param name="argb">色（0xAARRGGBB）。</param>
     /// <returns>WinUI の色。</returns>
     public static Windows.UI.Color ToColor(uint argb)
-        => Windows.UI.Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+        => DrawingColor.FromArgb(
+            (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb).ToWinUIColor();
 
     /// <summary>テーマを適用する。</summary>
     /// <param name="root">テーマを設定するルート要素（ウィンドウの内容）。 null の場合は色の判定だけを行う。</param>

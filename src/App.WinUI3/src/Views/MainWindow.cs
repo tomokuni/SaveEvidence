@@ -525,7 +525,7 @@ internal sealed class MainWindow : Window
         var scaling = RasterizationScale;
         var dx = (int)Math.Round((cursor.X - _dragStartCursor.X) * scaling);
         var dy = (int)Math.Round((cursor.Y - _dragStartCursor.Y) * scaling);
-        AppWindow.Move(new PointInt32(_dragStartWindowPosition.X + dx, _dragStartWindowPosition.Y + dy));
+        AppWindow.Move(new EsPointInt(_dragStartWindowPosition.X + dx, _dragStartWindowPosition.Y + dy).ToPointInt32());
         e.Handled = true;
     }
 
