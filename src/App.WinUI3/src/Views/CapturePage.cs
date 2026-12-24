@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
 using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
@@ -1330,7 +1331,7 @@ internal static class CapturePage
         try
         {
             var document = annotation.Layer.LoadDocument(filePath);
-            var imagePath = AnnotationJson.ResolveImagePath(filePath, document);
+            var imagePath = AnnotationCore.ResolveImagePath(filePath, document);
             if (imagePath is null)
             {
                 viewModel.StatusMessage = "注釈に対応する元画像が見つかりません。";
@@ -1366,7 +1367,7 @@ internal static class CapturePage
         annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
-            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed?.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }

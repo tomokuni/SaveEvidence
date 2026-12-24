@@ -41,9 +41,9 @@ internal static class UndoPage
         var settingsService = services.Settings;
 
         var selectedIndex = ViewModeDisplay.ClampIndex(settingsService.Current.UndoViewModeIndex);
-        var scheduler = new ThumbnailScheduler(
+        var scheduler = ThumbnailCore.CreateScheduler(
             ex => s_logger.LogThumbnailGenerateError(ex), idleInterval: TimeSpan.FromMilliseconds(100));
-        var requests = new List<(int Index, ThumbnailScheduler.ThumbnailRequest Request)>();
+        var requests = new List<(int Index, IThumbnailGenerationScheduler.ThumbnailRequest Request)>();
 
         // 項目と元画像の対応（2 回押しで元の寸法の画像を書き出すために使う）。
         var itemSources = new List<EsReadOnlyBitmap>();
@@ -304,7 +304,7 @@ internal static class UndoPage
                 var bounds = list.GetSlotBounds(index);
                 var priority = ThumbnailPriority.FromRange(
                     bounds.Y, bounds.Bottom, 0, list.ClientSize.Height, i);
-                _ = scheduler.Reprioritize(request, priority);
+                _ = scheduler.TryReprioritize(request, priority);
             }
         }
 

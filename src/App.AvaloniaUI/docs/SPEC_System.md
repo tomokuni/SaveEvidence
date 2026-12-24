@@ -84,7 +84,7 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 - キャプチャセッションの例外は Parts.CaptureSelector.ControlAvaloniaUI がオーバーレイを閉じて通常状態に復帰する（app は結果を Task で受ける）。
 - クリップボードからの画像取得に失敗した場合は無視し、既存のプレビューを維持する。
 - サムネイル読み込み（FolderViewPage）の失敗は null を返し、アイテム一覧に影響させない（代替画像のまま表示する）。
-- 背景のサムネイル生成で想定外の例外が発生した場合は Warning で記録して次の生成へ進む（1 件の失敗で一覧の生成を止めない。 `ThumbnailScheduler` の `onError`）。
+- 背景のサムネイル生成で想定外の例外が発生した場合は Warning で記録して次の生成へ進む（1 件の失敗で一覧の生成を止めない。 `IThumbnailGenerationScheduler` の `onError`）。
 - 起動後の先読み（`MainWindow.WarmUpThumbnails`）の失敗も Warning で記録して続行する（ページを開いたときに改めて構築される）。
 
 ## 5. コンポーネント図
@@ -147,17 +147,17 @@ flowchart TB
   - 表示モード・ソート順の設定保存（`Settings.FolderViewModeIndex` / `Settings.FolderViewSortAscending`）とページ表示時復元
   - ダブルクリックで既定アプリによりファイルを開く
 - **保持する画像**: **表示用のサムネイル（`Bitmap`）だけ**を保持する。 原寸の画像は保持せず、原寸が必要な操作（ダブルクリックで開く）は `FilePath` からファイルを読み込む
-- **サムネイルの生成**: 背景で行う（`ThumbnailScheduler`）。 一覧の構築では生成せず、**生成済み（キャッシュ済み）の分だけをその場で表示**し、未生成の行は代替画像（`ThumbnailPlaceholder`）を表示して生成が終わった 1 件から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**（`ViewModePageBase.OnPageVisibilityChanged` が `IsActive` を切り替える）。 一覧の差し 替え時は `Clear()` で未実行の要求を捨て、古い結果を反映しない
+- **サムネイルの生成**: 背景で行う（`IThumbnailGenerationScheduler`）。 一覧の構築では生成せず、**生成済み（キャッシュ済み）の分だけをその場で表示**し、未生成の行は代替画像（`ThumbnailCore.GetPlaceholder`）を表示して生成が終わった 1 件から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**（`ViewModePageBase.OnPageVisibilityChanged` が `IsActive` を切り替える）。 一覧の差し 替え時は `Clear()` で未実行の要求を捨て、古い結果を反映しない
 - **生成の順序**: **見えている行を先に、その中では上方の行を先**に生成する（`ThumbnailPriority`）。 一覧のスクロール位置と高さから可視領域を求め、行の配置（コンテナの Bounds）が重なるかを判定して未実行の要求の優先度を付け直す（`LayoutUpdated` と `ScrollChanged`）。 見え方が変わっていなければ何もしない。 スクロールが未解決の間は全件を見えている扱いにし、上方から順に生成する
 - **キャッシュ**: キーはパス・要求サイズ・更新日時（内容が変われば再生成）。 上限は**表示件数以上**を渡す（上限超過時に保持中の値が破棄され、描画が破棄済みバッファへ触れるのを防ぐ）
 - **特徴**: 一覧は EsUtil の `ThumbnailControl` を使い、配置と見た目は EsUtil の `ThumbnailLayout` / `ThumbnailPresenter` が単一所有する
 - **テーマ対応**: リスト背景・ファイル名ラベル・サムネイル枠線/影はテーマ（ライト/ダーク）に応じて切り替わる。 背景・枠線・文字色は Fluent テーマの標準リソース（`DynamicResource`）を参照し、影のみ App リソース（`ThumbnailShadow`）で定義する
 - **復元タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に保存済み設定を復元し、ToggleButton の選択状態へ同期して一覧を再構築する（`ViewModePageBase` に共通化）
-- **起動への影響**: ページの生成時に用意するのはスケジューラ（`ThumbnailScheduler`）だけである。 一覧の構築と生成要求は
+- **起動への影響**: ページの生成時に用意するのはスケジューラ（`IThumbnailGenerationScheduler`）だけである。 一覧の構築と生成要求は
   **（1）起動直後**（`MainWindow` がウィンドウの `Opened` の後に `WarmUp` を呼ぶ）と **（2）ページを表示したとき**に行い、
   起動（ウィンドウ表示まで）はサムネイルの作業を待たない。 先読みの生成は表示されていないページの負荷（1 件ずつ）で進むため、
   表示中のキャプチャページの操作を妨げない。 先読みの件数と時刻はログ（`サムネイルの先読みを開始`）で確認できる
-- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailPlaceholder`
+- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `IThumbnailGenerationScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailCore.GetPlaceholder`
 
 ### 6.4 UndoPage
 
@@ -168,14 +168,14 @@ flowchart TB
   - 表示モード（特大 / 大 / 中）の切替と設定保存（`Settings.UndoViewModeIndex`）・ページ表示時復元
   - サムネイルのダブルクリックで一時ファイル（PNG）に保存し、OS の既定アプリ（外部ツール）で開く
 - **表示順**: Redo（新しい）→ 現在 → Undo（古い）の固定（時系列順で新しい → 古い）
-- **サムネイルの生成**: 縮小（表示用の射影）を背景で行う（`ThumbnailScheduler`）。 一覧の構築では全行を代替画像（`ThumbnailPlaceholder`）で表示し、生成が終わった 1 行から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**。 一覧の差し替え時は `Clear()` で未実行の要求を捨て、古い結果は作った射影を解放して捨てる
+- **サムネイルの生成**: 縮小（表示用の射影）を背景で行う（`IThumbnailGenerationScheduler`）。 一覧の構築では全行を代替画像（`ThumbnailCore.GetPlaceholder`）で表示し、生成が終わった 1 行から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**。 一覧の差し替え時は `Clear()` で未実行の要求を捨て、古い結果は作った射影を解放して捨てる
 - **生成の順序**: **見えている行を先に、その中では上方の行を先**に生成する（`ThumbnailPriority`）。 可視領域と行の配置から未実行の要求の優先度を付け直す（`LayoutUpdated` と `ScrollChanged`）。 見え方が変わっていなければ何もしない
 - **履歴の変化への追従**: プレビュー画像の変更（キャプチャ・貼り付け・戻す / やり直し）を購読し、**ページを表示していなくても**
   一覧を再構築する（低負荷で生成するため、キャプチャページの操作を妨げない）。 これにより、ページへ切り替えた時点で生成済みのサムネイルが並ぶ
 - **再構築の省略**: 履歴の状態（表示モードのサイズ・Redo 段数・Undo 段数・現在の画像の参照）が前回と同じ場合は再構築しない
   （先読みした縮小画像をそのまま使い、表示のたびに縮小し直さない）
 - **更新タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に自身で最新の履歴を読み込む（保存済み設定の復元と一覧の再構築。 `ViewModePageBase` に共通化）
-- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailPlaceholder`
+- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `IThumbnailGenerationScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailCore.GetPlaceholder`
 
 ### 6.5 SettingsPage
 
@@ -215,7 +215,7 @@ flowchart TB
 | コンポーネント | 分類 | 責務 |
 | --- | --- | --- |
 | `ViewModePageBase` | 公開基底ページ（`public abstract class : UserControl`） | 表示モードを持つ一覧ページ（FolderViewPage / UndoPage）の共通基盤。 設定復元・保存、ToggleButton 同期、ページ表示時の一覧再構築、表示状態の通知（サムネイル生成の負荷切替）を共通化 |
-| `ThumbnailPlaceholder`（EsUtil の `EsUtil.Feature.Thumbnail`） | 静的クラス（`public`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
+| `ThumbnailCore.GetPlaceholder`（EsUtil の `EsUtil.Feature.Thumbnail`） | 静的クラス（`public`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
 | `FileNameTemplate` | 公開ユーティリティ（`public sealed partial class`） | ファイル名テンプレートの解析・生成・検証。 日時プレースホルダ（`{date}` / `{time}` 等）とエスケープ（`{{` / `}}`）の解決、右端数値のオートインクリメント。 外部仕様は SPEC_ExtFunc.md（5. ファイル名テンプレート）を参照 |
 
 ### 6.10 App（テーマ適用）

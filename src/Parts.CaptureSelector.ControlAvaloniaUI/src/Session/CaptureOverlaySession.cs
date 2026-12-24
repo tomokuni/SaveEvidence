@@ -5,10 +5,10 @@ using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
@@ -68,7 +68,7 @@ internal sealed class CaptureOverlaySession(
     /// （先に隠すと撮影画像からタスク バーが消える）。 そのため撮影の完了を待つ継続<br/>
     /// （<see cref="ApplyBackgroundAsync"/>）で隠し、<see cref="RunAsync"/> の終了で戻す。
     /// </remarks>
-    private CaptureTaskbarScope? _taskbarScope;
+    private WinTaskbarScope? _taskbarScope;
 
     /// <summary>オーバーレイを表示するまでに待つ描画フレーム数。</summary>
     /// <remarks>
@@ -105,7 +105,7 @@ internal sealed class CaptureOverlaySession(
         var completion = new CaptureCompletion<CaptureResult?>();
         _log.LogCaptureStart(captureType, prefix: _logPrefix);
 
-        // オーナーの退避とキャプチャ除外の設定・解除は CaptureOwnerScope（コア）が単一所有する
+        // オーナーの退避とキャプチャ除外の設定・解除は EsUtil の CaptureOwnerScope が単一所有する
         // （手順: 除外の設定 → 画面外へ退避 → 撮影 → 配置の復帰 → 除外の解除）
         // ネイティブハンドルが無い場合（ヘッドレステスト等）は既定値（0）を渡す（除外は設定されない）
         var hideOwner = settings.HideOwnerWindow!.Value;
@@ -117,10 +117,10 @@ internal sealed class CaptureOverlaySession(
 
         // **タスク バーを写さない設定のときは、撮影より前に隠す**（撮影後に隠すと画像に写ったままになる）。
         // 写す設定のときは隠さず、オーバーレイの領域からタスク バーの矩形を除く（表示の直後に行う）。
-        // 手順は コアの CaptureTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
+        // 手順は EsUtil の WinTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
         if (settings.HideTaskbar == true)
         {
-            _taskbarScope = CaptureTaskbarScope.Hide();
+            _taskbarScope = WinTaskbarScope.Hide();
         }
 
         // 背景キャプチャをバックグラウンドで開始する（完了を待たずにオーバーレイを表示する = 選択可能までの高速化）。
@@ -270,7 +270,7 @@ internal sealed class CaptureOverlaySession(
     /// <param name="ownerScope">オーナーの退避と復帰のスコープ（退避の実行時期を本継続が決める）。</param>
     /// <param name="completion">セッションの完了通知（完了後は表示の操作をしない）。</param>
     /// <remarks>
-    /// <b>タイムアウトと未使用結果の破棄はコアの <see cref="CaptureVirtualScreen.AwaitAsync"/> が単一所有する</b><br/>
+    /// <b>タイムアウトと未使用結果の破棄は EsUtil の <see cref="EsCapture.AwaitVirtualScreenAsync"/> が単一所有する</b><br/>
     /// （間に合わない場合は設定せず、確定時の <c>CaptureArea</c> フォールバックに委ねる）。<br/>
     /// 完了時は UI スレッドで <see cref="CaptureOverlayWindow.SetVirtualScreen"/> を呼んで背景を設定する（Bitmap 操作は UI スレッド）。<br/>
     /// ウィンドウが既に閉じられた（キャンセル等）場合はウィンドウ側が Bitmap を破棄する。<br/>
@@ -298,7 +298,8 @@ internal sealed class CaptureOverlaySession(
             try
             {
                 // タイムアウト付きで待つ（間に合わなかった結果はコアが破棄する）
-                bitmap = await CaptureVirtualScreen.AwaitAsync(captureTask).ConfigureAwait(false);
+                bitmap = await EsCapture.AwaitVirtualScreenAsync(
+                    captureTask, CaptureTiming.ScreenCaptureTimeout).ConfigureAwait(false);
                 // タスク完了後に原点を評価する（out パラメータが有効になった値）
                 origin = originProvider();
             }
@@ -352,7 +353,7 @@ internal sealed class CaptureOverlaySession(
             // **撮影が済んだ後にタスク バーを隠す**（写さない設定では撮影の前に隠し済み）。
             // 隠さないと、半透明（アクリル）のタスク バーが暗転マスクを透かして暗く見え、
             // シェルが前面へ戻すと明るくなる（= 明滅）。 反映は 1〜2 フレーム後になるため、
-            // 画像を見せる前に消えるまで待つ（手順は コアの CaptureTaskbarScope が単一所有する）
+            // 画像を見せる前に消えるまで待つ（手順は EsUtil の WinTaskbarScope が単一所有する）
             // **画面内へ移す前にハイライトを確定する**: 全体をマスクした状態で 1 フレームでも見せると、
             // カーソル下のモニター・ウィンドウだけが後から明るくなる（= マスクが一度掛かってから解除される）
             // ように見え、ちらつきとして知覚される（実測 2026-11-13）

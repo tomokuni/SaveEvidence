@@ -7,6 +7,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Window;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.AvaloniaUI.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
@@ -171,13 +172,13 @@ internal sealed partial class CaptureOverlayWindow : Window
     /// <summary>ウィンドウを仮想スクリーン全体（全モニタの包含矩形）に合わせて配置・サイズ変更する。</summary>
     /// <remarks>
     /// 撮影対象の範囲（全モニタの包含矩形）と「モニタが無ければ撮影しない」という規則は<br/>
-    /// コアの <see cref="CaptureVirtualScreen.ResolveBounds"/> が単一所有する（UI は配置するだけ）。<br/>
+    /// EsUtil の <see cref="WinVirtualScreen.ResolveBounds"/> が単一所有する（UI は配置するだけ）。<br/>
     /// 配置に使った範囲は切り出し範囲の判定（画像未取得時のクランプ）にも使うため保持する。
     /// </remarks>
     private void SetWindowSizeToVirtualScreen()
     {
         // 包含矩形の計算と空の判定はコアが単一所有する（空の場合は撮影する領域が無い）
-        if (CaptureVirtualScreen.ResolveBounds(
+        if (WinVirtualScreen.ResolveBounds(
                 Screens.All.Select(screen => screen.Bounds.ToEsRectInt())) is not { } bounds)
         {
             return;

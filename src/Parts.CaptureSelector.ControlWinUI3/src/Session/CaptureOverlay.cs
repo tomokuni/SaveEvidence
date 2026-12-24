@@ -8,7 +8,6 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
@@ -168,7 +167,7 @@ internal sealed class CaptureOverlay
     /// オーバーレイが画面を覆い終えてから隠す（先に隠すと、覆うまでの数十ミリ秒だけタスク バーの跡が<br/>
     /// 背景として見える）。 戻すのは閉じる直前（同じ描画の間）にする（先に戻すと帯が一瞬見える）。
     /// </remarks>
-    private CaptureTaskbarScope? _taskbarScope;
+    private WinTaskbarScope? _taskbarScope;
 
     /// <summary>セッションを生成する（撮影は行わない）。</summary>
     /// <param name="type">キャプチャ種別。</param>
@@ -231,7 +230,7 @@ internal sealed class CaptureOverlay
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(services);
 
-        // オーナーの退避とキャプチャ除外の設定・解除は CaptureOwnerScope（コア）が単一所有する
+        // オーナーの退避とキャプチャ除外の設定・解除は EsUtil の CaptureOwnerScope が単一所有する
         // （手順: 除外の設定 → 画面外へ退避 → 撮影 → 配置の復帰 → 除外の解除）
         using var ownerScope = CaptureOwnerScope.Enter(
             services.Window, owner.ToEsPlatformHandle(), new OwnerWindowAdapter(owner),
@@ -242,11 +241,11 @@ internal sealed class CaptureOverlay
 
         // **タスク バーを写さない設定のときは、撮影より前に隠す**（撮影後に隠すと画像に写ったままになる）。
         // 写す設定のときは隠さず、オーバーレイの領域からタスク バーの矩形を除く（表示の直後に行う）。
-        // 手順は コアの CaptureTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
+        // 手順は EsUtil の WinTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
         if (_settings.HideTaskbar == true)
         {
-            _taskbarScope = CaptureTaskbarScope.Hide();
-            await Task.Delay(CaptureTaskbarScope.HideSettleDelay).ConfigureAwait(true);
+            _taskbarScope = WinTaskbarScope.Hide();
+            await Task.Delay(WinTaskbarScope.HideSettleDelay).ConfigureAwait(true);
         }
 
         // 全モニターを包含する 1 枚の画像として取得する。
@@ -272,7 +271,7 @@ internal sealed class CaptureOverlay
         // **撮影が済んだ後にタスク バーを隠す**（写さない設定では撮影の前に隠し済み）。
         // 隠さないと、半透明（アクリル）のタスク バーが暗転マスクを透かして暗く見え、
         // シェルが前面へ戻すと明るくなる（= 明滅）。 反映は 1〜2 フレーム後になるため、
-        // 画像を見せる前に消えるまで待つ（手順は コアの CaptureTaskbarScope が単一所有する）
+        // 画像を見せる前に消えるまで待つ（手順は EsUtil の WinTaskbarScope が単一所有する）
         try
         {
             // 確定・キャンセルまで待つ（入れ子ループを作らない非同期の待機）

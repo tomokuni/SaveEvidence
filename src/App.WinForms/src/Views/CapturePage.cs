@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Native.Win;
@@ -1079,7 +1080,7 @@ internal static class CapturePage
         try
         {
             var document = annotation.Layer.LoadDocument(dialog.FileName);
-            var imagePath = AnnotationJson.ResolveImagePath(dialog.FileName, document);
+            var imagePath = AnnotationCore.ResolveImagePath(dialog.FileName, document);
             if (imagePath is null)
             {
                 MessageBox.Show(
@@ -1127,7 +1128,7 @@ internal static class CapturePage
         annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
-            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed?.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }

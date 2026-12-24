@@ -39,7 +39,6 @@
 - **セッションの排他スロット**（`CaptureSessionSlot{TCapture, TCrop}`）: 撮影と切り出しで同時に 1 つだけ実行できる規則と、「未実行なら false」の既定値解決を単一所有する
 - **仮想スクリーンからの切り出し**（`CropClipMath`）: 選択矩形→切り出し矩形の解決（浮動小数版と整数版の 2 入口）と、画面物理座標 ⇔ 画像ローカル座標の**双方向変換**（原点の加減算）・切り出し・画像の共有値（`ImageSize` / `ImageBounds` / `ValidateImage`）を単一所有する。 **破棄済みの画像は切り出さず null**を返す（ウィンドウクローズとの競合で例外にしない）。 マルチモニタ（原点が負値）でも同じ式で扱える
 - **撮影画像の保持**（`CaptureImageHolder`）: 「差し替え時の旧値の破棄」「破棄後に届いた画像のその場での破棄」「未取得時の占有範囲のフォールバック」を単一所有する（背景撮影の完了がウィンドウの後片付けより遅れた場合の破棄漏れを防ぐ）
-- **仮想スクリーンの取得**（`CaptureVirtualScreen`）: 取得をタイムアウト付きで待ち、**間に合わなかった場合は遅れて完了した結果を破棄する**（UI は待ち方と破棄を持たない）。 **撮影対象の範囲（全モニタの包含矩形）と「モニタが無ければ撮影しない」前提条件**も `ResolveBounds` が単一所有する（UI がループを書かない）
 - **事前切り出しキャッシュ**（`CaptureClipCache`）: 撮影確定前の切り出し結果を保持し、**同じ矩形なら再切り出しをスキップ**、確定時は**所有権ごと**渡す、置き換え時は**旧値を破棄**するという規則を単一所有する
 - **撮影セッションの方針値**（`CaptureTiming`）: 画面キャプチャのタイムアウトと、オーナーウィンドウの画面外退避座標（両 UI で同じ値を使う）
 - **切り出しの操作内容**（`CropSessionActions`）: 1 つのボタン（キー）で「開始・確定・キャンセル」を切り替える判断を単一所有する（未実行→開始 / 選択あり→確定 / 選択なし→キャンセル）
@@ -108,19 +107,13 @@ if (zoom.CurrentState is { IsFit: false, CanZoomOut: true })
 src/
 │   ├── Parts.CapturePreview.Core.csproj  # ライブラリ（net11.0-windows10.0.17763.0）
 │   ├── Capture/                            # 撮影の判断と共有値
-│   │   ├── CaptureTypeTraits.cs            # キャプチャ種別の性質（ハイライト型・区間の流儀・検出対象）
-│   │   ├── CaptureElementTarget.cs         # カーソル下の検出対象（画面 / ウィンドウ）
 │   │   ├── CaptureHighlight.cs             # ハイライトの状態・判断・ログ（検出→ハイライト）
 │   │   ├── CaptureKeyAction.cs             # オーバーレイのキー操作（確定 / キャンセル）の解釈
 │   │   ├── CaptureClickSelection.cs        # クリック確定の固定（押下で固定・解放で取り出し）
 │   │   ├── CaptureLabelTexts.cs            # 撮影の操作・情報ラベル文言とモード写像
 │   │   ├── CaptureResult.cs                # キャプチャ結果（record）
 │   │   ├── TextNormalize.cs                  # 文字列の正規化（未取得の null を空文字へ）
-│   ├── Contract/                           # ホストが実装するポート
-│   │   └── ICaptureOwnerWindow.cs          # 撮影時に退避するオーナーウィンドウ
 │   ├── Crop/                               # 切り出し
-│   │   ├── CropBoundsMath.cs               # 選択矩形 → 切り出し範囲（区間・クランプ・丸め・最小サイズ）
-│   │   ├── CropClipMath.cs              # 切り出し範囲と画像ローカル座標の変換・画像からの抽出
 │   │   ├── CropLabelTexts.cs               # 切り出しのサイズラベル書式
 │   │   └── CropSessionAction.cs            # 切り出しの操作内容（開始 / 確定 / キャンセル）
 │   ├── Logging/                            # ログ定義
@@ -140,11 +133,9 @@ src/
 │   │   ├── CaptureSessionState.cs          # セッションの実行中・完了の排他
 │   │   ├── CaptureSessionSlot.cs           # 撮影・切り出しの排他スロット
 │   │   ├── CaptureCompletion.cs            # 結果の単一確定（TCS のラップ）
-│   │   ├── CaptureOwnerScope.cs            # オーナー退避とキャプチャ除外の手順
-│   │   ├── CaptureTiming.cs                # タイムアウト・画面外退避座標
+│   │   ├── CaptureTiming.cs                # アプリ固有のタイムアウト方針
 │   │   ├── CaptureImageHolder.cs           # 撮影画像の保持（所有権・差し替え・破棄後）
 │   │   ├── CaptureClipCache.cs             # 事前切り出しキャッシュ（同一判定・所有権・破棄）
-│   │   └── CaptureVirtualScreen.cs         # 仮想スクリーン取得の待ち方（タイムアウト・撮影対象の範囲）
 │   ├── Setting/                            # 設定
 │   │   ├── CaptureSettings.cs              # 外観・動作設定（record）
 │   │   └── CaptureSettingsMerge.cs         # 設定の部分更新マージ
@@ -157,10 +148,7 @@ src/
     │   ├── CaptureKeyActions.Tests.cs
     │   ├── CaptureLabelTexts.Tests.cs
     │   ├── CaptureResult.Tests.cs
-    │   ├── CaptureTypeTraits.Tests.cs
     ├── Crop/                              # 切り出しの検証
-    │   ├── CropBoundsMath.Tests.cs
-    │   ├── CropClipMath.Tests.cs
     │   └── CropLabelTexts.Tests.cs
     ├── Logging/                           # ログ書式の検証
     │   └── CapturePreviewLogMessage.Tests.cs
@@ -175,12 +163,9 @@ src/
     │   ├── CaptureSessionState.Tests.cs
     │   ├── CaptureSessionSlot.Tests.cs
     │   ├── CaptureCompletion.Tests.cs
-    │   ├── CaptureOwnerScope.Tests.cs
     │   ├── CaptureTiming.Tests.cs
     │   ├── CaptureImageHolder.Tests.cs
     │   ├── CaptureClipCache.Tests.cs
-    │   ├── CaptureVirtualScreen.Tests.cs
-    │   └── CaptureVirtualScreenBounds.Tests.cs
     ├── Setting/                           # 設定の検証
     │   ├── CaptureSettings.Tests.cs
     │   └── CaptureSettingsMerge.Tests.cs

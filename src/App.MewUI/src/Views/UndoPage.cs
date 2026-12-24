@@ -69,7 +69,7 @@ internal static class UndoPage
         var scheduler = ThumbnailBackground.CreateScheduler();
 
         // 生成中の要求と、その行の要素（一覧の位置は上方が小さい）
-        var requested = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var requested = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 最後に優先度を付けた可視領域（変わっていなければ付け直さない）
         var lastViewportTop = double.NaN;
@@ -128,7 +128,7 @@ internal static class UndoPage
 
         // 一覧を組み立て直す（表示モード変更時・現在の画像の変更時・ページ表示時に呼ぶ）
         // 表示用の縮小は背景で行う: 一覧の構築では縮小せず、全行を代替画像で表示してから
-        // ThumbnailScheduler へ依頼し、生成が終わった 1 行から差し替える
+        // IThumbnailGenerationScheduler へ依頼し、生成が終わった 1 行から差し替える
         // （一覧の表示を縮小の時間で待たせない。 生成中でも生成済みのサムネイルは表示される）。
         // 履歴が変わっていなければ何もしない（先読みした縮小画像をそのまま表示するため）。
         void Rebuild()
@@ -164,7 +164,7 @@ internal static class UndoPage
             list.ImageWidth = iconSize;
             sources.Clear();
 
-            var placeholder = ThumbnailPlaceholder.Get(iconSize);
+            var placeholder = ThumbnailCore.GetPlaceholder(iconSize);
             void AddItem(EsReadOnlyBitmap image, string label, bool isCurrent)
             {
                 // 強調は選択（提示層は「現在項目」を持たない）で表す
@@ -282,7 +282,7 @@ internal static class UndoPage
                 var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty) continue;
 
-                scheduler.Reprioritize(
+                scheduler.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
             }
         }
@@ -377,7 +377,7 @@ internal static class UndoPage
     /// <returns>生成処理。</returns>
     /// <remarks>
     /// 縮小は背景スレッドで行い、<c>Source</c> への設定だけを UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は、
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は、
     /// 作った縮小画像を解放して捨てる（表示されない画像を保持しない）。
     /// </remarks>
     private static Func<CancellationToken, ValueTask> MakeThumbnailWork(

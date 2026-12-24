@@ -18,7 +18,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 
 /// <summary>保存フォルダ ページ（WinUI 3 版）。</summary>
 /// <remarks>
-/// 保存先フォルダの画像をサムネイルで一覧表示する。 サムネイルの生成は背景で行い（<see cref="ThumbnailScheduler"/>）、<br/>
+/// 保存先フォルダの画像をサムネイルで一覧表示する。 サムネイルの生成は背景で行い（<see cref="IThumbnailGenerationScheduler"/>）、<br/>
 /// 一覧の表示を生成時間で待たせない。 表示モード（特大 / 大 / 中）とソート順は設定へ保存し、<br/>
 /// ページを表示するたびに復元する。<br/>
 /// <b>配置</b>: WinUI 3 の標準パネルに折り返しパネルが無いため、列数を 共通コントロール で<br/>
@@ -65,7 +65,7 @@ internal static class FolderViewPage
         AppStyles.ThemeChanged += (_, _) => ApplyListBackground();
 
         // 生成中の要求と、その項目の一覧内の位置（見え方の変化で優先度を付け直す）
-        var pending = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var pending = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 直前に並べた内容（同じ内容を並べ直さないための記録）
         var builtFiles = new List<string>();
@@ -263,7 +263,7 @@ internal static class FolderViewPage
                     continue;
                 }
 
-                thumbnails.Reprioritize(
+                thumbnails.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, index));
             }
         }
@@ -330,7 +330,7 @@ internal static class FolderViewPage
 
                 // 高さは一覧が元画像の縦横比から決める（生成後に大きさを変えない）
                 list.Add(
-                    ThumbnailPlaceholder.Get(iconSize),
+                    ThumbnailCore.GetPlaceholder(iconSize),
                     Path.GetFileName(file),
                     toolTip: file,
                     tag: file);
@@ -522,7 +522,7 @@ internal static class FolderViewPage
         ThumbnailControl list, int index, string filePath, int iconSize, int capacity)
         => _ =>
         {
-            var thumbnail = ThumbnailImageLoader.Load(filePath, iconSize, capacity);
+            var thumbnail = ThumbnailCore.Load(filePath, iconSize, capacity);
             if (thumbnail is not null)
             {
                 ThumbnailBackground.Post(() => list.SetImage(index, thumbnail));

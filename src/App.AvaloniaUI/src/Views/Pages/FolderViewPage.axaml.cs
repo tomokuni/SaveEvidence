@@ -13,7 +13,6 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.Ui.AvaloniaUI.Interop;
-using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Thumbnail;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -26,7 +25,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 /// 表示モード（特大/大/中）、ソート切替、更新機能を提供する。<br/>
 /// 表示モードの復元・保存、ToggleButton 同期、ページ表示時の再構築は <see cref="ViewModePageBase"/> に共通化する。<br/>
 /// <b>保持する画像はサムネイルだけ</b>である（原寸は保持せず、必要な操作はファイルから読み込む）。<br/>
-/// <b>サムネイルは背景で生成する</b>（<see cref="ThumbnailScheduler"/>。 ページが表示されている間は並列、
+/// <b>サムネイルは背景で生成する</b>（<see cref="IThumbnailGenerationScheduler"/>。 ページが表示されている間は並列、
 /// 隠れている間は 1 件ずつ）。 生成が終わるまでの行は代替画像を表示する。<br/>
 /// <b>見えている行を先に生成する</b>（その中では上方の行が先。 <see cref="ThumbnailPriority"/>）。
 /// スクロールで見え方が変わったら未実行の要求の優先度を付け直す。<br/>
@@ -46,13 +45,13 @@ public sealed partial class FolderViewPage : ViewModePageBase
 
     /// <summary>背景のサムネイル生成（非表示では 1 件ずつ、表示中は並列）。</summary>
     /// <remarks>ページはアプリの生存期間で 1 つ生成されるため、明示的に破棄しない（終了時にプロセスごと解放される）。</remarks>
-    private readonly ThumbnailScheduler _thumbnailScheduler = null!;
+    private readonly IThumbnailGenerationScheduler _thumbnailScheduler = null!;
 
     /// <summary>保存フォルダーの画像一覧変更を監視する。</summary>
     private readonly FolderImageListWatcher _folderWatcher = new();
 
     /// <summary>生成中の要求（一覧の位置と対応する。 生成済みの位置は null）。</summary>
-    private readonly List<ThumbnailScheduler.ThumbnailRequest?> _thumbnailRequests = [];
+    private readonly List<IThumbnailGenerationScheduler.ThumbnailRequest?> _thumbnailRequests = [];
 
     /// <summary>最後に優先度を付けた可視領域の上端（変わっていなければ付け直さない）。</summary>
     private double _lastViewportTop = double.NaN;
@@ -80,7 +79,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         _viewModel = Program.ServiceProvider.GetRequiredService<FolderViewViewModel>();
         DataContext = _viewModel;
 
-        _thumbnailScheduler = new ThumbnailScheduler(OnThumbnailGenerateError);
+        _thumbnailScheduler = ThumbnailCore.CreateScheduler(OnThumbnailGenerateError);
 
         // 見え方が変わったら（スクロール・サイズ変更・行数の変化）優先度を付け直す
         FileListBox.LayoutUpdated += (_, _) => UpdateThumbnailPriorities();
@@ -430,7 +429,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <summary>ファイル一覧を読み込む（本体）。</summary>
     /// <remarks>
     /// <b>サムネイルは背景で生成する</b>: 一覧の構築では生成せず、生成済み（キャッシュ済 み）の分だけをその場で表示する。<br/>
-    /// 生成が必要な分は代替画像を表示して <see cref="ThumbnailScheduler"/> へ依頼し、生成が終わった 1 件から差し替える<br/>
+    /// 生成が必要な分は代替画像を表示して <see cref="IThumbnailGenerationScheduler"/> へ依頼し、生成が終わった 1 件から差し替える<br/>
     /// （一覧の表示を生成時間で待たせない。 生成中でも生成済みのサムネイルは表示される）。
     /// </remarks>
     private void LoadFilesCore()
@@ -458,7 +457,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         _folderWatcher.UpdateSnapshot(files);
 
         var iconSize = GetIconSize();
-        var placeholder = ThumbnailPlaceholder.Get(iconSize);
+        var placeholder = ThumbnailCore.GetPlaceholder(iconSize);
 
         // 保持数は表示する件数以上にする（生成の途中で表示中のサムネイルが破棄されないようにする）
         var capacity = Math.Max(ThumbnailCacheCapacity, files.Count);
@@ -483,7 +482,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
             }
             else
             {
-                FileListBox.Add(placeholder.ToEsReadOnlyBitmap(), Path.GetFileName(file), toolTip: file, tag: file);
+                FileListBox.Add(placeholder, Path.GetFileName(file), toolTip: file, tag: file);
 
                 // 位置は一覧の並び（上方が小さい）。 見えている帯は可視領域が確定した後に付け直す
                 _thumbnailRequests.Add(_thumbnailScheduler.Enqueue(
@@ -521,7 +520,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
             var bounds = FileListBox.GetSlotBounds(i);
             if (bounds.IsEmpty) continue;
 
-            _thumbnailScheduler.Reprioritize(
+            _thumbnailScheduler.TryReprioritize(
                 request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
         }
     }
@@ -536,7 +535,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
     {
         try
         {
-            return ThumbnailImageLoader.TryGetCached(filePath, size, capacity, out var cached, s_logger)
+            return ThumbnailCore.TryGetCached(filePath, size, capacity, out var cached, s_logger)
                 ? cached
                 : null;
         }
@@ -555,7 +554,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
     /// <returns>生成処理。</returns>
     /// <remarks>
     /// 復号は背景スレッドで行い、一覧への設定だけを UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は反映しない
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は反映しない
     /// （消えた行へ画像を入れない）。
     /// </remarks>
     private Func<CancellationToken, ValueTask> MakeThumbnailWork(
@@ -566,13 +565,13 @@ public sealed partial class FolderViewPage : ViewModePageBase
 
             // 復号できない画像は null で返る（記録は LoadThumbnail が行う）
             var thumbnail = LoadThumbnail(filePath, iconSize, capacity);
-            var fallback = ThumbnailPlaceholder.Get(iconSize);
+            var fallback = ThumbnailCore.GetPlaceholder(iconSize);
 
             Dispatcher.UIThread.Post(() =>
             {
                 if (token.IsCancellationRequested) return;
 
-                FileListBox.SetImage(index, thumbnail ?? fallback.ToEsReadOnlyBitmap());
+                FileListBox.SetImage(index, thumbnail ?? fallback);
             });
 
             return ValueTask.CompletedTask;
@@ -596,7 +595,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
     {
         try
         {
-            return ThumbnailImageLoader.Load(filePath, size, capacity, s_logger);
+            return ThumbnailCore.Load(filePath, size, capacity, s_logger);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {

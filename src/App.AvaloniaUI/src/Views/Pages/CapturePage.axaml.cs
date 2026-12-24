@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
 using EsUtil.Feature.ZoomView;
 using Avalonia;
 using Avalonia.Controls;
@@ -910,7 +911,7 @@ public sealed partial class CapturePage : UserControl
     /// 古い注釈ファイルが残ると、画像と食い違う）。 判断はコアが単一所有する
     /// （<see cref="AnnotationCore.SaveOrRemoveCompanionFiles"/>）。<br/>
     /// <b>合成画像は元画像ピクセルの 1:1</b>で描く（表示倍率に依存しない）。 形式は元画像の拡張子に合わせる
-    /// （<see cref="AnnotationJson.GetComposedPath"/> が拡張子を保つ）。
+    /// （<see cref="AnnotationCore.GetComposedPath"/> が拡張子を保つ）。
     /// </remarks>
     private Task SaveAnnotationFilesAsync(string imagePath)
     {
@@ -923,7 +924,7 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.Layer.SaveOrRemoveCompanionFiles(imagePath, document, () =>
         {
             using var composed = AnnotationEditor.Layer.RenderComposedImage();
-            composed.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }
@@ -1336,7 +1337,7 @@ public sealed partial class CapturePage : UserControl
         }
 
         var document = AnnotationEditor.Layer.LoadDocument(documentPath);
-        var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
+        var imagePath = AnnotationCore.ResolveImagePath(documentPath, document);
         if (imagePath is null)
         {
             await ConfirmDialog.ShowAsync(

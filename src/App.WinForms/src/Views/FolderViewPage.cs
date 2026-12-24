@@ -38,9 +38,9 @@ internal static class FolderViewPage
         var settingsService = services.Settings;
 
         var selectedIndex = ViewModeDisplay.ClampIndex(settingsService.Current.FolderViewModeIndex);
-        var scheduler = new ThumbnailScheduler(
+        var scheduler = ThumbnailCore.CreateScheduler(
             ex => s_logger.LogThumbnailGenerateError(ex), idleInterval: TimeSpan.FromMilliseconds(100));
-        var requests = new List<(int Index, ThumbnailScheduler.ThumbnailRequest Request)>();
+        var requests = new List<(int Index, IThumbnailGenerationScheduler.ThumbnailRequest Request)>();
         var folderWatcher = new FolderImageListWatcher();
 
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
@@ -398,7 +398,7 @@ internal static class FolderViewPage
                     token => ThumbnailGeneration.GenerateAsync(
                         list,
                         index,
-                        () => ThumbnailImageLoader.Load(path, iconSize, capacity),
+                        () => ThumbnailCore.Load(path, iconSize, capacity),
                         token));
                 requests.Add((index, request));
             }
@@ -415,7 +415,7 @@ internal static class FolderViewPage
                 var bounds = list.GetSlotBounds(index);
                 var priority = ThumbnailPriority.FromRange(
                     bounds.Y, bounds.Bottom, 0, list.ClientSize.Height, i);
-                _ = scheduler.Reprioritize(request, priority);
+                _ = scheduler.TryReprioritize(request, priority);
             }
         }
 

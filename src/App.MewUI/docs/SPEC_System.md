@@ -152,8 +152,8 @@ uitests/
 | `ClickableToolTip` | クリックできるボタンへツールチップとクリック処理をまとめて登録する。 MewUI の不具合でツールチップ表示中の押下が取り消されるため、`Click` が発生しなかった押下を `MouseUp` で補完する |
 | `AppStyles` | ナビ・ツールバー・ウィンドウ操作ボタン・サムネイル枠・面（ナビパネル / ステータスバー / プルダウン / 設定カード）の共通スタイル（`StyleName` で適用する `StyleSheet`）とレイアウト値（Avalonia 版と同一）を単一所有する。 状態で変化するプロパティとテーマに追従する面の色はローカル値で設定せず本スタイルで与える。 テーマの適用（`ApplyTheme`）と、スタイルで表せない値の更新通知（`ThemeChanged`）も本クラスが担う |
 | `ThumbnailItem` | 一覧アイテム 1 件（枠 + 影 + ラベル）を組み立てる。 影（`ShadowDecorator`）の配下では `StateTrigger`（ホバー）が効かないため、ホバー時の枠色と影の有無を `MouseEnter` / `MouseLeave` で直接切り替える（現在表示中の枠は影なし） |
-| `FolderViewPage` | フォルダ一覧のツールバー・サムネイル一覧・ステータスバー（保存先フォルダを右端へ寄せる）。 **保持する画像はサムネイルだけ**（原寸が必要な操作はファイルパスから読み込む）。 **生成は背景で行う**（`ThumbnailScheduler`。 表示中は並列・非表示では 1 件ずつ）。 未生成の行は代替画像を表示し、生成が終わった 1 件から差し替える（キャッシュの上限は表示件数以上を渡す）。 **初回描画の後に一度だけ先読みする**（`OnWarmUp`） |
-| `UndoPage` | Undo / Redo 履歴のサムネイル一覧、表示モードの保存・復元、ダブルクリックでの外部表示（現在の画像は青の太枠 + 影なし）。 **サムネイルはコアの面積平均で DIP サイズへ縮小してから描画する**（描画時のサンプリングは最近傍のため、同じ寸法でも画質が変わる）。 **縮小は背景で行う**（`ThumbnailScheduler`。 表示中は並列・非表示では 1 件ずつ）ため、本ページが所有する縮小画像は生成の完了時に登録し、一覧の再構築のたびに破棄する。 **履歴が変わったら隠れていても再構築し**（低負荷）、**履歴の状態が同じなら再構築しない**（先読みした縮小画像をそのまま使う） |
+| `FolderViewPage` | フォルダ一覧のツールバー・サムネイル一覧・ステータスバー（保存先フォルダを右端へ寄せる）。 **保持する画像はサムネイルだけ**（原寸が必要な操作はファイルパスから読み込む）。 **生成は背景で行う**（`IThumbnailGenerationScheduler`。 表示中は並列・非表示では 1 件ずつ）。 未生成の行は代替画像を表示し、生成が終わった 1 件から差し替える（キャッシュの上限は表示件数以上を渡す）。 **初回描画の後に一度だけ先読みする**（`OnWarmUp`） |
+| `UndoPage` | Undo / Redo 履歴のサムネイル一覧、表示モードの保存・復元、ダブルクリックでの外部表示（現在の画像は青の太枠 + 影なし）。 **サムネイルはコアの面積平均で DIP サイズへ縮小してから描画する**（描画時のサンプリングは最近傍のため、同じ寸法でも画質が変わる）。 **縮小は背景で行う**（`IThumbnailGenerationScheduler`。 表示中は並列・非表示では 1 件ずつ）ため、本ページが所有する縮小画像は生成の完了時に登録し、一覧の再構築のたびに破棄する。 **履歴が変わったら隠れていても再構築し**（低負荷）、**履歴の状態が同じなら再構築しない**（先読みした縮小画像をそのまま使う） |
 | `ThumbnailBackground` | 一覧のサムネイルを背景で生成するための共通処理（スケジューラの生成・代替画像の提供・UI スレッドへの反映）。 代替画像は寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ）。 ディスパッチャは `Initialize()`（`Application.Run` の起動コールバック）が取得し、**それ以前に届いた反映は保留して起動時に流す**（背景スレッドのまま UI を触ると例外になる） |
 | `SettingsPage` | 全設定の編集 UI（Avalonia 版と同じ 10 セクション + 外観設定の 8 カテゴリ。 項目の多いセクションは初期表示を閉じたアコーディオン）。 変更の即時保存・テーマの即時適用・ホットキー入力・出力ログレベルの選択・ログ ファイルとログ フォルダの表示を担う |
 | `ThumbnailView` | 画像を縦横比を保って収める表示ビュー（描画は `EsUtil.Ui.MewUI.Interop` の `ImageView` が単一所有し、計測と Uniform 指定だけを与える） |
@@ -374,7 +374,7 @@ sequenceDiagram
     OW->>OW: CaptureSessionSlot.TryBeginCapture（排他の受付。切り出し中は null を返す）
 
     OW->>OS: キャプチャ除外 + 画面外へ退避（設定時）
-    OW->>CS: CaptureVirtualScreen(全モニター)
+    OW->>CS: ICaptureService.CaptureVirtualScreen(全モニター)
     CS-->>OW: EsBitmap / 失敗時 null
     OW->>OW: ボーダーレス・最前面のウィンドウを仮想スクリーン全面へ表示（透明 → 画像合成後に解除）
     Note over OW: 範囲選択はドラッグ、スクリーンはカーソル下のモニター、ウィンドウはカーソル下のウィンドウをハイライト
@@ -417,7 +417,7 @@ sequenceDiagram
     participant MW as MewUI（NavigationView）
     participant FW as FolderViewPage
     participant ST as 設定（ISettingsService）
-    participant TS as ThumbnailScheduler（EsUtil）
+    participant TS as IThumbnailGenerationScheduler（EsUtil）
 
     MW->>FW: Build(services)（初回のみ・要素は保持）
     FW->>ST: FolderViewModeIndex / FolderViewSortAscending
@@ -509,7 +509,7 @@ sequenceDiagram
     participant UP as UndoPage
     participant US as UndoHistory
     participant VM as MainViewModel
-    participant TS as ThumbnailScheduler（EsUtil）
+    participant TS as IThumbnailGenerationScheduler（EsUtil）
     participant TV as ThumbnailView
 
     MW->>UP: Build(vm, settings, undoStack)（初回のみ・要素は保持）
@@ -671,7 +671,7 @@ sequenceDiagram
    アセンブリに置く必要がある（同一コンパイル内では MVVM のソース生成結果を JSON のソース生成が見られないため）。
    書式はソース生成の有無にかかわらず共通とし、設定ファイルの互換性を保つ（実測でバイト単位の一致を確認）。
 22. **サムネイルの生成は背景で行い、負荷をページの表示状態で切り替える**。 生成（縮小デコード・縮小）を
-   UI スレッドで行うと、写真の多いフォルダを開いた瞬間に数秒間 UI が止まる。 生成を `ThumbnailScheduler`
+   UI スレッドで行うと、写真の多いフォルダを開いた瞬間に数秒間 UI が止まる。 生成を `IThumbnailGenerationScheduler`
    （`App.Core`。 UI 非依存）へ渡し、**表示中は並列（全力）・非表示では 1 件ずつ**にする（普段使わない
    非表示のページが CPU とストレージを占有しない）。 一覧の構築は生成を待たず、**生成済みの分をその場で
    表示し、未生成の行は代替画像を表示して生成が終わった 1 件から差し替える**（要件: 生成中でも生成済みの
@@ -715,7 +715,7 @@ sequenceDiagram
 | `ImageDrawMath` | 純粋関数のためヘッドレスで検証する。 Uniform / Fill・余白の中央寄せ・空の入力（`EsUtil.Ui.MewUI.Interop.Tests` が担う） |
 | `ColorSelectorControl` | 色文字列の規則はコアのテストが検証する（EsUtil 側）。 設定画面は値の受け渡しだけを行う |
 | `SettingsService` | ソース生成と反射の書式の一致（既存の設定ファイルとの互換性）を `App.Core.Tests` で検証する |
-| `ThumbnailScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`。 テストは EsUtil 側） | 表示状態による負荷の切替（非表示では 1 件ずつ・表示中は上限まで並列）、優先度（見えている帯が先・同帯は位置順）、`Clear()` での未実行要求の破棄と実行中への中断伝搬、失敗の通知と継続を検証する（時間の経過ではなく「開始した件数」とトークンの状態で判定する）。 ページ側はスケジューラへの要求と表示状態の反映だけを担う |
+| `IThumbnailGenerationScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`。 テストは EsUtil 側） | 表示状態による負荷の切替（非表示では 1 件ずつ・表示中は上限まで並列）、優先度（見えている帯が先・同帯は位置順）、`Clear()` での未実行要求の破棄と実行中への中断伝搬、失敗の通知と継続を検証する（時間の経過ではなく「開始した件数」とトークンの状態で判定する）。 ページ側はスケジューラへの要求と表示状態の反映だけを担う |
 | `ThumbnailPriority`（EsUtil の `EsUtil.Feature.Thumbnail`。 テストは EsUtil 側） | 表示範囲と可視領域の重なりによる可視判定の境界（内側・外側・端が一致する場合）と、帯・位置の順序を検証する |
 | `FolderViewPage` | 先読み（`OnWarmUp`）がウィンドウ無しで一覧を構築すること、その後の表示（`OnActivated`）と離脱（`OnDeactivated`）で件数が変わらないこと、保存先が無い場合でも失敗しないことを検証する |
 | `AppLog` | LoggerMessage の生成コードを `RecordingLogger` と `NullLogger` の両方で実行し、書式と IsEnabled 分岐を検証する |

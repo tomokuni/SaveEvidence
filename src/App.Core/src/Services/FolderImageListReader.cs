@@ -22,7 +22,7 @@ public static class FolderImageListReader
         {
             var files = Directory
                 .EnumerateFiles(folderPath)
-                .Where(path => EsImageFileExtensions.IsImageFile(path) && !AnnotationJson.IsCompanionFile(path))
+                .Where(path => EsImageFileExtensions.IsImageFile(path) && !AnnotationCore.IsCompanionFile(path))
                 .ToList();
 
             files.Sort(StringComparer.OrdinalIgnoreCase);

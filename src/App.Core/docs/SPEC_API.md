@@ -204,10 +204,10 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 ## 11. サムネイル生成のスケジューラ（EsUtil.Feature.Thumbnail へ移設）
 
-背景の処理（サムネイルの生成）を優先度付きで実行するスケジューラは **`EsUtil.Feature.Thumbnail.ThumbnailScheduler` が単一所有**します（2026-12-20 に本プロジェクトの `Models.ThumbnailScheduler` から移設）。
+背景の処理（サムネイルの生成）を優先度付きで実行するスケジューラは **`EsUtil.Feature.Thumbnail.IThumbnailGenerationScheduler` が単一所有**します（`ThumbnailCore.CreateScheduler` で生成する）。
 
 - 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.13）を参照してください。 非表示では 1 件ずつ・表示中は並列、優先度順、`Clear()` での中断、`onError` への失敗の通知を持ちます。
-- 本リポジトリの UI 版は `EsUtil.Feature.Thumbnail` を参照して `ThumbnailScheduler` をそのまま使います（`InternalsVisibleTo` は不要になりました）。
+- 本リポジトリの UI 版は `EsUtil.Feature.Thumbnail` を参照して `IThumbnailGenerationScheduler` をそのまま使います（`ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder` で生成・代替画像を取得します）。
 
 ## 12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）
 

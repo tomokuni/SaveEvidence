@@ -20,19 +20,17 @@
   - [7.4 ImageColorMath](#74-imagecolormath)
   - [7.5 CaptureSettingsMerge](#75-capturesettingsmerge)
   - [7.6 CaptureSessionState / CaptureSessionSlot](#76-capturesessionstate--capturesessionslot)
-  - [7.7 CaptureOwnerScope](#77-captureownerscope)
-  - [7.8 CapturePreviewLogMessage](#78-capturepreviewlogmessage)
-  - [7.9 CropClipMath](#79-cropclipmath)
-  - [7.10 CaptureImageHolder](#710-captureimageholder)
-  - [7.11 CaptureVirtualScreen](#711-capturevirtualscreen)
-  - [7.12 CaptureClipCache](#712-captureclipcache)
-  - [7.13 CaptureHighlight / CaptureHighlightSession](#713-capturehighlight--capturehighlightsession)
-  - [7.14 CaptureKeyActions / CaptureClickSelection](#714-capturekeyactions--captureclickselection)
-  - [7.15 CropSessionActions](#715-cropsessionactions)
-  - [7.16 CaptureTiming](#716-capturetiming)
-  - [7.17 CropBoundsMath.RoundToPixel](#717-cropboundsmathroundtopixel)
-  - [7.18 AreaSelectorOptionsMapper](#718-areaselectoroptionsmapper)
-  - [7.19 TextNormalize](#719-textnormalize)
+  - [7.7 CapturePreviewLogMessage](#77-capturepreviewlogmessage)
+  - [7.8 CropClipMath](#78-cropclipmath)
+  - [7.9 CaptureImageHolder](#79-captureimageholder)
+  - [7.10 CaptureClipCache](#710-captureclipcache)
+  - [7.11 CaptureHighlight / CaptureHighlightSession](#711-capturehighlight--capturehighlightsession)
+  - [7.12 CaptureKeyActions / CaptureClickSelection](#712-capturekeyactions--captureclickselection)
+  - [7.13 CropSessionActions](#713-cropsessionactions)
+  - [7.14 CaptureTiming](#714-capturetiming)
+  - [7.15 CropBoundsMath.RoundToPixel](#715-cropboundsmathroundtopixel)
+  - [7.16 AreaSelectorOptionsMapper](#716-areaselectoroptionsmapper)
+  - [7.17 TextNormalize](#717-textnormalize)
 - [8. 矩形オーバーレイ（`OverlayRect` 系）](#8-矩形オーバーレイoverlayrect-系)
   - [8.1 `OverlayRect`（record struct）](#81-overlayrectrecord-struct)
   - [8.2 `OverlayRectLayout`（描画入力の解決）](#82-overlayrectlayout描画入力の解決)
@@ -66,7 +64,6 @@
 | `CropBoundsMath` | 静的クラス | 切り出し矩形の計算（純粋関数） |
 | `CropClipMath` | 静的クラス | 選択矩形→切り出し矩形の解決（座標空間は画面物理）と、画像ローカル座標との相互変換 |
 | `CaptureImageHolder` | クラス | 撮影した画像の保持と所有権（差し替え・破棄後の破棄・未取得時の範囲） |
-| `CaptureVirtualScreen` | 静的クラス | 仮想スクリーンの撮影対象の範囲（全モニタの包含矩形）と、取得の待ち方（タイムアウトで打ち切り、未使用結果を破棄する） |
 | `CaptureHighlight` | record struct | 検出結果を選択オーバーレイへ反映するための状態（ハイライト・矩形・表示名・変化） |
 | `CaptureHighlightSession` | クラス | ハイライトの状態・判断・ログの単一所有（対象変換・未検出の正規化・表示名の変化） |
 | `CaptureKeyAction` | 列挙型 | オーバーレイのキー操作で実行する内容（何もしない / 確定 / キャンセル） |
@@ -85,14 +82,12 @@
 | `CaptureSessionState` | クラス | セッションの実行中・完了の排他（再入禁止・単一完了） |
 | `CaptureSessionSlot{TCapture, TCrop}` | クラス | 撮影・切り出しで同時に 1 つだけ実行できる排他スロット |
 | `CaptureCompletion{TResult}` | クラス | 結果の単一確定（`TaskCompletionSource` のラップ） |
-| `CaptureOwnerScope` | クラス | 撮影中のオーナー退避とキャプチャ除外の手順（`IDisposable` で復帰） |
 | `CaptureSettings` | record | 外観・動作設定（全メンバー nullable） |
 | `CaptureSettingsMerge` | 静的クラス | 設定の部分更新マージと同値スキップ |
 | `CapturePreviewLogMessage` | 静的クラス | ログ定義（撮影・切り出し・設定・ズーム）。 接頭辞・整形・レベルの単一所有 |
 | `TextNormalize` | 静的クラス | ログ以外でも使う文字列の正規化（未取得の null を空文字へ） |
 | `CaptureResult` | record | キャプチャ結果（画像と領域） |
 | `CaptureCompletedEventArgs` | クラス | キャプチャ完了イベント（`CaptureSessionControl.CaptureCompleted`）の引数。 `CaptureResult` を運ぶ（両 UI で同じ型を使う） |
-| `ICaptureOwnerWindow` | インターフェイス | 撮影時に退避するオーナーウィンドウ（各 UI が実装するポート） |
 | `ImageColorMath` | 静的クラス | 画像の平均色（標本間引き）。 描画の背景色の決定に使う |
 | `OverlayRect` | record struct | 外部提供矩形の描画情報（矩形・枠線スタイル・前景色・背景色・太さ） |
 | `OverlayLineStyle` | 列挙型 | 枠線スタイル（実線 / 破線 / 点線） |
@@ -129,8 +124,8 @@
 | 区分 | 内容 |
 | --- | --- |
 | 状態 | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`） |
-| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、退避と除外の順序（`CaptureOwnerScope`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、取得の打ち切り（`CaptureVirtualScreen`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`） |
-| 契約 | `ICaptureOwnerWindow`（退避対象）、`CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数） |
+| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`） |
+| 契約 | `CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数） |
 | ログ定義 | `CapturePreviewLogMessage`（接頭辞・書式・レベル・値の整形・完了時の出力の組・設定適用を含む。 呼び出しは UI） |
 | ログ以外の正規化 | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義の外に置く） |
 | 提示の写像 | 設定 → 外観の写像（`CapturePaintMapper`）、子コントロールへ適用する値の解決（`AreaSelectorChildValues`）、付加情報ラベルの配置指示（`AreaSelectorLabelRenderer` / `MarqueeHostLabelRenderer`）。 製品の設定型と提示層の外観型を橋渡しする（UI は同じ写像を共有する） |
@@ -286,18 +281,7 @@
 
 `CaptureSessionState` は 1 セッション内の進行状態、`CaptureSessionSlot` は「どのセッションが実行中か」を持ちます（責務が重なりません）。
 
-### 7.7 CaptureOwnerScope
-
-| メンバー | シグネチャ | 内容 |
-| --- | --- | --- |
-| `Enter` | `CaptureOwnerScope Enter(IWindowService windowService, EsPlatformHandle handle, ICaptureOwnerWindow owner, bool hideOwner)` | 撮影中のオーナー退避とキャプチャ除外を開始する。 **キャプチャ除外を先に、退避を後に**行う順序を単一所有する |
-| `IsExcluded` | `bool IsExcluded { get; }` | キャプチャ除外を設定できたかどうか。 **false の場合は自ウィンドウが画像へ写るため、撮影の前に退避を実行する**必要がある（退避を遅らせてよいかの判断に使う） |
-| `ApplyPendingHide` | `void ApplyPendingHide()` | 予約した退避を実行する。 **`IsExcluded` が false のときだけ呼ぶ**（除外が効いている場合はオーナーを退避しなくても撮影画像へ写らない。 退避するとウィンドウの再合成で一瞬明るい画面が見えるため、退避しない）。 2 回目以降は何もしない |
-| `Dispose` | `void Dispose()` | 配置を復帰し、キャプチャ除外を解除する。 `hideOwner` が false の場合も同じスコープを返す |
-
-撮影が例外で終わっても復帰するため、必ず `using` で使います。
-
-### 7.8 CapturePreviewLogMessage
+### 7.7 CapturePreviewLogMessage
 
 ログの定義（接頭辞・イベント ID・本文書式・整形・完了時の出力の組）を単一所有します。 カテゴリは各 UI が与えます。 接頭辞はホストが `SetPrefix` で設定します（読み取りは `Prefix`。 null または空白は `DefaultPrefix` へ戻す）。
 
@@ -328,7 +312,7 @@
 | `RectOrEmpty(EsRectInt?)` | 未検出（null）を空文字へ正規化する |
 | `Percent(double)` | ズーム率（%）を四捨五入した整数へ丸める |
 
-### 7.9 CropClipMath
+### 7.8 CropClipMath
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
@@ -347,7 +331,7 @@
 
 結果の矩形も画面物理座標になるため、`CaptureResult.SourceBounds`（契約: 仮想画面座標）やそのままログの矩形として使えます。
 
-### 7.10 CaptureImageHolder
+### 7.9 CaptureImageHolder
 
 撮影した画像（仮想スクリーン）の保持と所有権を単一所有します。 背景撮影の完了を待たずに表示を始めるため、画像の寿命がウィンドウの寿命と一致しないことへの対処です。
 
@@ -358,14 +342,7 @@
 | `Bounds` | `EsRectInt` | 画像の占有範囲。 **未取得の場合はコンストラクタで指定したフォールバック範囲**（背景撮影完了前でも切り出し範囲をクランプできる） |
 | `Dispose` | `void Dispose()` | 保持している画像を破棄する（複数回呼んでも安全。 以降の `Set` は渡された画像をその場で破棄する） |
 
-### 7.11 CaptureVirtualScreen
-
-| メソッド | シグネチャ | 内容 |
-| --- | --- | --- |
-| `ResolveBounds` | `EsRectInt? ResolveBounds(IEnumerable<EsRectInt>? screenBounds)` | 撮影対象の範囲（全モニタの包含矩形）を求める。 **モニタが無い場合は null**（撮影する領域が無い） |
-| `AwaitAsync` | `Task<EsBitmap?> AwaitAsync(Task<EsBitmap?> captureTask, TimeSpan? timeout = null)` | 仮想スクリーンの取得をタイムアウト付きで待つ。 **間に合わない場合は null を返し、遅れて完了した結果を破棄する**（既定の待ち時間は `CaptureTiming.ScreenCaptureTimeout`） |
-
-### 7.12 CaptureClipCache
+### 7.10 CaptureClipCache
 
 「確定前に切り出しておき、確定時は同じ矩形なら再利用する」事前切り出しの状態と判断を単一所有します。
 
@@ -379,7 +356,7 @@
 
 `Store` は「新しい画像を入れてから旧値を破棄する」順序を守るため、同一インスタンスの取り違えが起きません。
 
-### 7.13 CaptureHighlight / CaptureHighlightSession
+### 7.11 CaptureHighlight / CaptureHighlightSession
 
 カーソル下の要素の検出結果から「ハイライトの有無・ハイライト矩形（対象座標）・表示名」を導出する手順を単一所有します（両 UI が同じ手順・同じログになることの根拠）。
 
@@ -396,7 +373,7 @@
 
 UI 層は戻り値を選択コントロールへ設定するだけにし、座標変換・空文字への正規化・変化の判定・診断ログを書きません（直前の状態はセッションのプロパティから読みます）。
 
-### 7.14 CaptureKeyActions / CaptureClickSelection
+### 7.12 CaptureKeyActions / CaptureClickSelection
 
 オーバーレイのキー操作と、クリック確定（押下で固定・解放で確定）の状態を単一所有します。
 
@@ -411,7 +388,7 @@ UI 層は戻り値を選択コントロールへ設定するだけにし、座�
 | `Fix` | `bool Fix(EsRectInt target)` | 押下時に確定対象を固定する。 退化した矩形（幅・高さが 0 以下）は固定せず、前回の固定も破棄する |
 | `Take` | `EsRectInt? Take()` | 解放時に固定した矩形を取り出す（1 回限り）。 固定が無い場合は null（確定しない） |
 
-### 7.15 CropSessionActions
+### 7.13 CropSessionActions
 
 1 つのボタン（キー）で「開始・確定・キャンセル」を切り替える判断を単一所有します。
 
@@ -421,7 +398,7 @@ UI 層は戻り値を選択コントロールへ設定するだけにし、座�
 
 `CropSessionAction` は `Start` / `Confirm` / `Cancel` の 3 値です。 UI 層は返された操作の効果を適用するだけにします。
 
-### 7.16 CaptureTiming
+### 7.14 CaptureTiming
 
 UI が発明してはいけない運用方針値を単一所有します。
 
@@ -430,7 +407,7 @@ UI が発明してはいけない運用方針値を単一所有します。
 | `ScreenCaptureTimeout` | `TimeSpan` | 仮想スクリーン全体の取得のタイムアウト（既定 5 秒）。 DWM 応答不能時に取得を待ち続けないための上限 |
 | `OwnerOffScreenCoord` | `int` | オーナーウィンドウを退避させる画面外の座標（`-32000`）。 ヒットテスト・要素検出の対象外になる |
 
-### 7.17 CropBoundsMath.RoundToPixel
+### 7.15 CropBoundsMath.RoundToPixel
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
@@ -438,13 +415,13 @@ UI が発明してはいけない運用方針値を単一所有します。
 
 既存の製品 API とテストの互換性を保つ互換ラッパーです。同じ丸めを UI が個別に実装しないよう、Platform.Core の整数座標変換へ委譲します。
 
-### 7.18 AreaSelectorOptionsMapper
+### 7.16 AreaSelectorOptionsMapper
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
 | `ToAreaSelectorOptions` | `AreaSelectorOptions ToAreaSelectorOptions(this CaptureSettings settings)` | 設定（全メンバー non-null）から複合コントロールの設定（**寸法・表示可否**）を組み立てる。 **色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる） |
 
-### 7.19 TextNormalize
+### 7.17 TextNormalize
 
 **ログに限らない**文字列の正規化を単一所有します。 ログ定義（`CapturePreviewLogMessage`）の中へ置くとログ以外の利用者を呼び込み、名前と責務が食い違うため独立した型にしています。
 

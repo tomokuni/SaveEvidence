@@ -130,7 +130,7 @@ public sealed class TextRecognitionTests
 
             await viewModel.RecognizeTextAsync();
 
-            var documentPath = TextRecognitionJson.GetDocumentPath(imagePath);
+            var documentPath = TextRecognitionCore.GetDocumentPath(imagePath);
             Assert.True(File.Exists(documentPath));
 
             // 開き直したときと同じ手順（画像を設定して保存済みとして記録する）で結果が戻る
@@ -368,7 +368,7 @@ public sealed class TextRecognitionTests
             await viewModel.RecognizeTextAsync();
             Assert.True(await viewModel.SaveImageAsync());
 
-            var documentPath = TextRecognitionJson.GetDocumentPath(Path.Combine(directory, "shot_001.png"));
+            var documentPath = TextRecognitionCore.GetDocumentPath(Path.Combine(directory, "shot_001.png"));
             Assert.True(File.Exists(documentPath));
         }
         finally

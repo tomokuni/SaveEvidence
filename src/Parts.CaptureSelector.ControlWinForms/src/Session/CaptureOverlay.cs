@@ -8,7 +8,6 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
@@ -136,7 +135,7 @@ internal sealed class CaptureOverlay
     /// オーバーレイが画面を覆い終えてから隠す（先に隠すと、覆うまでの数十ミリ秒だけタスク バーの跡が<br/>
     /// 背景として見える）。 戻すのは閉じる直前（同じ描画の間）にする（先に戻すと帯が一瞬見える）。
     /// </remarks>
-    private CaptureTaskbarScope? _taskbarScope;
+    private WinTaskbarScope? _taskbarScope;
 
     /// <summary>キャプチャ選択オーバーレイを初期化する。</summary>
     /// <param name="type">キャプチャ種別。</param>
@@ -200,7 +199,7 @@ internal sealed class CaptureOverlay
     {
         ArgumentNullException.ThrowIfNull(owner);
 
-        // オーナーの退避とキャプチャ除外の設定・解除は CaptureOwnerScope（コア）が単一所有する
+        // オーナーの退避とキャプチャ除外の設定・解除は EsUtil の CaptureOwnerScope が単一所有する
         // （手順: 除外の設定 → 退避 → 撮影 → 配置の復帰 → 除外の解除）。
         // 除外が効いている間は退避が予約され、オーバーレイが画面を覆ってから実行される
         // （撮影の間ずっとデスクトップが見える「白い一瞬」を防ぐ）
@@ -216,11 +215,11 @@ internal sealed class CaptureOverlay
         // 写さない設定では撮影の前に隠し、写す設定では撮影の後に隠す（撮影画像に写るかどうかが変わる）。
         // 隠した反映は 1〜2 フレーム後になるため、撮影・表示の前に消えるまで待つ
         // （待たないと、その数フレームだけタスク バーが覆われて明滅が残る。 実測 2026-11-13）
-        // 手順は コアの CaptureTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
+        // 手順は EsUtil の WinTaskbarScope が単一所有する（4 UI 版で同じ症状が出たため集約した）
         if (_settings.HideTaskbar == true)
         {
-            _taskbarScope = CaptureTaskbarScope.Hide();
-            await Task.Delay(CaptureTaskbarScope.HideSettleDelay).ConfigureAwait(true);
+            _taskbarScope = WinTaskbarScope.Hide();
+            await Task.Delay(WinTaskbarScope.HideSettleDelay).ConfigureAwait(true);
         }
 
         // 全モニターを包含する 1 枚の画像として取得する（オーナーは撮影から除外済み）

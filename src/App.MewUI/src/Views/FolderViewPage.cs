@@ -20,7 +20,7 @@ namespace EsUtil.SaveEvidence.App.MewUI.Views;
 /// <b>一覧</b>: 保存先フォルダの画像をサムネイル + ファイル名で並べる。 ウィンドウ幅に合わせて折り返す。<br/>
 /// <b>表示モード</b>: 特大 / 大 / 中。<c>Settings.FolderViewModeIndex</c> へ保存し、次回起動時に復元する。<br/>
 /// <b>ソート順</b>: 名前の昇順 / 降順。<c>Settings.FolderViewSortAscending</c> へ保存する。<br/>
-/// <b>サムネイル</b>: 文字列とした画像の縮小デコードとキャッシュは <see cref="ThumbnailImageLoader"/>（コア）が所有する。<br/>
+/// <b>サムネイル</b>: 文字列とした画像の縮小デコードとキャッシュは <see cref="ThumbnailCore"/>（コア）が所有する。<br/>
 /// <b>画像の抽出</b>: 一覧に含める拡張子の判定は <see cref="EsImageFileExtensions"/>（コア）が単一所有する。<br/>
 /// <b>ダブルクリック</b>: ファイルを OS の既定アプリで開く（Avalonia 版と同一の挙動）。
 /// </remarks>
@@ -60,7 +60,7 @@ internal static class FolderViewPage
         var folderWatcher = new FolderImageListWatcher();
 
         // 生成中の要求と、その項目の要素（一覧の位置は上方が小さい）
-        var requested = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var requested = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
         var currentFiles = new List<string>();
@@ -101,7 +101,7 @@ internal static class FolderViewPage
                 var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty) continue;
 
-                thumbnails.Reprioritize(
+                thumbnails.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
             }
         }
@@ -149,7 +149,7 @@ internal static class FolderViewPage
 
                 // 生成が終わるまでは代替画像を表示し、生成は背景へ依頼する
                 var index = list.Add(
-                    ThumbnailPlaceholder.Get(iconSize), Path.GetFileName(file), toolTip: file, tag: file);
+                    ThumbnailCore.GetPlaceholder(iconSize), Path.GetFileName(file), toolTip: file, tag: file);
 
                 // 位置は一覧の並び（上方が小さい）。 見えている帯は可視領域が確定した後に付け直す
                 requested.Add((thumbnails.Enqueue(
@@ -503,7 +503,7 @@ internal static class FolderViewPage
     /// <remarks>
     /// 縮小デコード（ファイル読み込み）は背景スレッドで行い、一覧への設定だけを
     /// UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は反映しない
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は反映しない
     /// （消えた行へ画像を入れない）。
     /// </remarks>
     private static Func<CancellationToken, ValueTask> MakeThumbnailWork(
@@ -513,8 +513,8 @@ internal static class FolderViewPage
             token.ThrowIfCancellationRequested();
 
             // 読み込めない画像は null で返る（その場合は代替画像のまま表示する）
-            var thumbnail = ThumbnailImageLoader.Load(filePath, iconSize, capacity);
-            var fallback = ThumbnailPlaceholder.Get(iconSize);
+            var thumbnail = ThumbnailCore.Load(filePath, iconSize, capacity);
+            var fallback = ThumbnailCore.GetPlaceholder(iconSize);
 
             ThumbnailBackground.Post(() =>
             {

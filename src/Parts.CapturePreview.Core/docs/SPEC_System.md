@@ -52,8 +52,8 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 | 区分 | 所有者 | 内容 |
 | --- | --- | --- |
 | 状態 | Core | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`）。 切り出しビューの画像ビューポート（`ZoomViewSession`）は EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する |
-| 判断 | Core | 切り出し範囲・ハイライトの反映・キー操作・クリック確定・種別の性質・モニタ倍率・設定のマージ・退避と除外の順序・画像配置・平均色・取得の打ち切り（`CaptureVirtualScreen`）・画像ビューポートの状態と判断（Fit の表現・実効ズーム率・可否・遷移の適用・パン・スクロールバー） |
-| 契約 | Core | `ICaptureOwnerWindow` / `CaptureSessionSlot` / `CaptureCompletion` / `CaptureCompletedEventArgs` / `ZoomFeedback` / `ZoomNotice` |
+| 判断 | Core | 切り出し範囲・ハイライトの反映・キー操作・クリック確定・種別の性質・モニタ倍率・設定のマージ・画像配置・平均色・画像ビューポートの状態と判断（Fit の表現・実効ズーム率・可否・遷移の適用・パン・スクロールバー） |
+| 契約 | Core | `CaptureSessionSlot` / `CaptureCompletion` / `CaptureCompletedEventArgs` / `ZoomFeedback` / `ZoomNotice` |
 | ログ定義 | Core | `CapturePreviewLogMessage`（撮影・切り出し・設定・ズーム・例外） |
 | ログ以外の正規化 | Core | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義とは別の型） |
 | 提示の写像 | Core | 設定 → 外観の写像（`CapturePaintMapper`）と強調の既定（`HighlightAppearanceDefaults`）。 製品の設定型と提示層の外観型を橋渡しする。 領域選択の複合コントロールの設定・状態・破線・ラベル配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する（本プロジェクトは所有しない） |
@@ -65,10 +65,9 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 
 ```text
 ┌──────────────────────────────────────────────────────┐
-│ 撮影画像の保持と取得の待ち方（クラス）                  │
+│ 撮影画像の保持（クラス）                              │
 │  CaptureImageHolder: Set（差し替え・破棄後の破棄）           │
 │                      Image / Origin / Bounds / Dispose │
-│  CaptureVirtualScreen: AwaitAsync（タイムアウト・未使用結果の破棄）│
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
 │ CropBoundsMath（静的クラス）                           │
@@ -118,9 +117,7 @@ EsUtil.Platform.Core（Es* 幾何型 / 画像型 / ICaptureService / IWindowServ
 │  CaptureCompletion{TResult}: Task / TrySetResult       │
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
-│ ホスト連携のポートと手順                               │
-│  ICaptureOwnerWindow: 撮影時の退避対象                 │
-│  CaptureOwnerScope: Enter（除外→退避） / Dispose（復帰）│
+│ ホスト連携の通知                                      │
 │  CaptureCompletedEventArgs: 完了通知の引数             │
 └──────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────┐
@@ -231,9 +228,6 @@ classDiagram
         +Set(EsBitmap, EsPointInt) bool
         +Dispose()
     }
-    class CaptureVirtualScreen {
-        +AwaitAsync(Task, TimeSpan) Task~EsBitmap?~
-    }
     class CropSessionActions {
         +Resolve(bool, bool) CropSessionAction
     }
@@ -265,18 +259,11 @@ classDiagram
         +TryBeginCrop(TCrop) bool
         +CancelAll(Action, Action)
     }
-    class CaptureOwnerScope {
-        +Enter(IWindowService, EsPlatformHandle, ICaptureOwnerWindow, bool) CaptureOwnerScope
-        +IsExcluded bool
-        +ApplyPendingHide()
-        +Dispose()
-    }
     CaptureHighlightSession ..> CaptureHighlight : 導出
     CaptureKeyActions ..> CaptureKeyAction : 返す
     CropClipMath ..> CropBoundsMath : 規則の合成
     CaptureSettingsMerge ..> CaptureSettings : マージ
     CaptureSessionState ..> CaptureSessionSlot : 状態を担う
-    CaptureOwnerScope ..> ICaptureOwnerWindow : 退避と復帰
     CropBoundsMath ..> EsRectInt : 生成
     CaptureResult ..> EsRectInt : 保持
 ```
@@ -444,7 +431,6 @@ sequenceDiagram
 | `CropLabelTexts` / `ImageColorMath` | ラベル書式（区間の流儀に応じた `WH`・倍率の丸め）・平均色（単色・標本間引き・null 検証） |
 | `CropClipMath` / `CaptureClipCache` | 画面物理⇔画像ローカル座標の双方向変換（往復一致）・座標空間の混在で切り出せなくなる機序・切り出しの未取得時 null・同一判定・所有権の移動・旧値の破棄 |
 | `CaptureTiming` / `CropSessionActions` | 方針値（タイムアウト・画面外座標）と、1 操作で実行する内容の決定（4 通りの入力） |
-| `CaptureVirtualScreen` | 撮影対象の範囲（単一・複数モニタ・負の原点・モニタが無い場合）と、タイムアウト待ち・未使用結果の破棄 |
 | `CaptureSessionState` / `CaptureSessionSlot` | 再入の禁止・単一完了・撮影と切り出しの相互排他・選択有無の委譲・一括キャンセル |
 | `CapturePreviewLogMessage` | 全定義の本文書式とイベント ID（記録ロガーで検証） |
 | `OverlayRectLayout` / `OverlayLineDash` / `EsUtil.Platform.Core.Geometry.EsPixelDashWalk` | 負サイズのクランプ・太さの下限・破線の判定とダッシュ長の引き継ぎ（ベクター経路とラスタ経路が同じ数値を使う）・1 辺の破線分割（両ラスタライザが同じ刻み・端のクランプ・丸めを使う） |

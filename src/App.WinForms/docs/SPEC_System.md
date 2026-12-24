@@ -95,7 +95,7 @@ flowchart TD
 
 - **状態と操作の判断はコアが持ちます**。 撮影種別ごとの選択モードの対応、切り出しの 1 操作の決定（開始 / 確定 / キャンセル）、矩形のヒット判定、ファイル名の生成、履歴の段数、設定の検証はいずれもコアの API を呼ぶだけです。
 - **UI 依存の操作はコールバックとして注入します**。 `MainViewModel` はクリップボード操作・上書き確認・編集前の退避を `Func` / `Action` として受け取ります。 本プロジェクトは EsUtil の `WinClipboardImage` と `MessageBox` を割り当てます（コアは WinForms を参照しません）。
-- **`internal` の補助は `App.Core` が単一所有します**。 設定の写像（`CaptureSettingsMapper`）・拡張子判定（`EsImageFileExtensions`）・表示モードの表示名（`ViewModeDisplay`）・件数上限付きキャッシュ（`CapacityLimitedCache`。 EsUtil.Platform.Core）。 サムネイル生成のスケジューラと優先度（`ThumbnailScheduler` / `ThumbnailPriority`）は EsUtil の `EsUtil.Feature.Thumbnail` が単一所有します（`App.Core` の `internal` 型ではありません）。`InternalsVisibleTo` を通じて本プロジェクトが**そのまま使います**（同じ表を二重に持たない）。
+- **`internal` の補助は `App.Core` が単一所有します**。 設定の写像（`CaptureSettingsMapper`）・拡張子判定（`EsImageFileExtensions`）・表示モードの表示名（`ViewModeDisplay`）・件数上限付きキャッシュ（`CapacityLimitedCache`。 EsUtil.Platform.Core）。 サムネイル生成のスケジューラと優先度（`IThumbnailGenerationScheduler` / `ThumbnailPriority`）は EsUtil の `EsUtil.Feature.Thumbnail` が単一所有します（`App.Core` の `internal` 型ではありません）。`InternalsVisibleTo` を通じて本プロジェクトが**そのまま使います**（同じ表を二重に持たない）。
 
 ### 3.3 境界の変換
 
@@ -136,7 +136,7 @@ flowchart LR
         CSM["CaptureSettingsMapper"]
         IFE["ImageFileExtensions"]
         VMD["ViewModeDisplay"]
-        TS["ThumbnailScheduler / ThumbnailPriority"]
+        TS["IThumbnailGenerationScheduler / ThumbnailPriority"]
         CLC["CapacityLimitedCache"]
     end
 
@@ -197,7 +197,7 @@ flowchart LR
 | `EsImageFileExtensions`（`App.Core`） | 一覧に含める画像の拡張子判定 |
 | `ViewModeDisplay`（`App.Core`） | 表示モード（特大 / 大 / 中）の表示名とアイテム数テキスト |
 | `CapacityLimitedCache`（EsUtil.Platform.Core） | 件数の上限を持つキャッシュ（上限を超える新規登録では全体を破棄する。 生成は並列、判定と登録は直列） |
-| `ThumbnailScheduler` / `ThumbnailPriority`（EsUtil の `EsUtil.Feature.Thumbnail`） | サムネイル生成のスケジューラ（優先度順の実行・表示中は並列 / 非表示は 1 件ずつ・一覧の再構築で未実行の要求を破棄）と優先度。 要求は `ThumbnailScheduler.ThumbnailRequest`（入れ子型）を保持する |
+| `IThumbnailGenerationScheduler` / `ThumbnailPriority`（EsUtil の `EsUtil.Feature.Thumbnail`） | サムネイル生成のスケジューラ（優先度順の実行・表示中は並列 / 非表示は 1 件ずつ・一覧の再構築で未実行の要求を破棄）と優先度。 要求は `IThumbnailGenerationScheduler.ThumbnailRequest`（入れ子型）を保持する |
 | `ImageThumbnailLoader` | 画像ファイルの縮小読み込み（GDI+ の高品質縮小）と結果の共有。 コアの画像を表示用のビットマップへ縮小する入口も持つ |
 | `ThumbnailGeneration` | 1 件分の縮小を背景で実行し、完成した画像を UI スレッドへ戻して項目へ反映する |
 | `ThumbnailListView` / `ThumbnailItem` | サムネイルを格子状に並べる一覧と 1 件分の項目（縦横比を保った表示・下揃えのファイル名・ホバーと選択の枠） |
@@ -236,13 +236,13 @@ classDiagram
     class ImageFileExtensions
     class ViewModeDisplay
     class CapacityLimitedCache
-    class ThumbnailScheduler
+    class IThumbnailGenerationScheduler
     class ThumbnailPriority
     note for CaptureSettingsMapper "App.Core（internal）"
     note for ImageFileExtensions "App.Core（internal）"
     note for ViewModeDisplay "App.Core（internal）"
     note for CapacityLimitedCache "EsUtil.Platform.Core（public）"
-    note for ThumbnailScheduler "EsUtil（public）"
+    note for IThumbnailGenerationScheduler "EsUtil（public）"
     note for ThumbnailPriority "EsUtil（public）"
     note for WinClipboardImage "EsUtil.Platform.Core（public）"
 
@@ -261,10 +261,10 @@ classDiagram
     FolderViewPage --> ImageThumbnailLoader : 縮小読み込み
     FolderViewPage --> ImageFileExtensions : 画像の判定
     FolderViewPage --> ViewModeDisplay : 表示名
-    FolderViewPage --> ThumbnailScheduler : 生成の依頼
+    FolderViewPage --> IThumbnailGenerationScheduler : 生成の依頼
     UndoPage --> ViewModeDisplay : 表示名
-    UndoPage --> ThumbnailScheduler : 生成の依頼
-    ThumbnailScheduler --> ThumbnailPriority : 優先度
+    UndoPage --> IThumbnailGenerationScheduler : 生成の依頼
+    IThumbnailGenerationScheduler --> ThumbnailPriority : 優先度
     ThumbnailGeneration --> ImageThumbnailLoader : 縮小
     ThumbnailGeneration --> ThumbnailItem : 反映
     ThumbnailListView --> ThumbnailItem : 並べる
@@ -369,7 +369,7 @@ sequenceDiagram
 sequenceDiagram
     participant Page as FolderViewPage / UndoPage
     participant List as ThumbnailListView
-    participant Scheduler as ThumbnailScheduler（EsUtil）
+    participant Scheduler as IThumbnailGenerationScheduler（EsUtil）
     participant Generation as ThumbnailGeneration
     participant Loader as ImageThumbnailLoader
     participant Item as ThumbnailItem
@@ -460,7 +460,7 @@ sequenceDiagram
 | `IconLoader` | 全アイコンの描画（サイズと不透明な画素）、色の反映、サイズの下限、ウィンドウ アイコンの生成 | 本プロジェクト |
 | `AppLog` | 生成コードの両パス（有効 / 無効）と出力書式・接頭辞 | 本プロジェクト |
 | `SettingsPage` | ホットキーの整形（未設定・修飾キー） | 本プロジェクト |
-| `ThumbnailScheduler`（EsUtil） | 優先度順の実行、上方優先、優先度の変更、中断（未実行の破棄・実行中への伝達）、表示中の並列実行、失敗時の継続、破棄後の受付拒否 | EsUtil のテスト |
+| `IThumbnailGenerationScheduler`（EsUtil） | 優先度順の実行、上方優先、優先度の変更、中断（未実行の破棄・実行中への伝達）、表示中の並列実行、失敗時の継続、破棄後の受付拒否 | EsUtil のテスト |
 | `ThumbnailPriority`（EsUtil） | 見えている判定（端が一致するだけでは見えているとしない）、優先度の比較 | EsUtil のテスト |
 | `EsImageFileExtensions`（`App.Core`） | 拡張子の判定（大文字小文字を区別しない）、拡張子の一覧 | `App.Core.Tests` |
 | `ViewModeDisplay`（`App.Core`） | 表示名、クランプ、アイテム数テキスト、`Count` との整合 | `App.Core.Tests` |

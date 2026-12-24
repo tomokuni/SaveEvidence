@@ -14,7 +14,7 @@
 - **キャプチャと切り出しの選択コントロールを 4 値モード（`Crop` / `AreaSelect` / `ScreenSelect` / `WindowSelect`）の `CaptureSelectorControl` に統合し、UI ごとの `Parts.CaptureSelector.Control<UI>` プロジェクト（コアは `Parts.CaptureSelector.Core`）へ分離しました**（4 つの UI 版）。 切り出しは EsUtil の `CropViewControl`、キャプチャ選択は EsUtil の `AreaSelectorControl` を使い分け、外部提供矩形・切り出しの強調・周囲描画の SaveEvidence 固有の付加物だけを本リポジトリに残します。 SaveEvidence の旧 CropViewControl 実装と、旧 `SelectionOverlay` 系の参照（`SelectionOverlayOptionsMapper` → `AreaSelectorOptionsMapper` など）は削除・改名しました。 設定（`CaptureSettings`）→ `AreaSelectorOptions` の写像と色の写像 `CapturePaintMapper` は `Parts.CapturePreview.Core` に残ります。
 - **領域選択の複合コントロールを EsUtil の `EsUtil.Feature.AreaSelector.Core` と 4 UI の `EsUtil.Ui.<UI>.AreaSelector` へ改名・追随しました**（旧 `SelectionOverlay`）。 本リポジトリの `Parts.CapturePreview.Core` から設定の型・状態・破線の幾何・ラベルの配置を削除し、各 UI のホストは EsUtil のコントロールとコア型を使うようになりました（動作は変わりません）。
 - **ズーム・パン可能な画像ビューポート（`ZoomView`）を EsUtil の `EsUtil.Feature.ZoomView.Core` と 4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）へ移しました**。 本リポジトリの `Parts.CapturePreview.Core` / `Parts.CaptureSelector.Control<UI>` にあった実装とテストは削除し、切り出しビュー（`CaptureSelectorControl`）は EsUtil のコントロールを内包するようになりました（動作は変わりません）。
-- **サムネイル生成のスケジューラと代替画像を EsUtil の `EsUtil.Feature.Thumbnail`（`ThumbnailScheduler` / `ThumbnailPriority` / `ThumbnailPlaceholder`）へ移しました**。 `App.Core` の `internal` 型とそのテストを削除し、4 つの UI 版は EsUtil の公開型を使います（動作は変わりません）。
+- **サムネイル生成のスケジューラと代替画像を EsUtil の `EsUtil.Feature.Thumbnail`（`IThumbnailGenerationScheduler` / `ThumbnailPriority` / `ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder`）へ移しました**。 `App.Core` の `internal` 型とそのテストを削除し、4 つの UI 版は EsUtil の公開契約とファサードを使います（動作は変わりません）。
 - **Windows シェル操作のネイティブ宣言（ごみ箱への移動・既知フォルダの取得・ファイルを開くダイアログ）を EsUtil の `EsUtil.Platform.Core.Native.Win`（`WinRecycleBin` / `WinKnownFolder` / `WinFileDialog`）へ移しました**。 本リポジトリの独自のネイティブ ラッパーは削除し、使わなくなった `AllowUnsafeBlocks` も外しました（動作は変わりません）。
 - **SVG アイコンの外接矩形を枠いっぱいへ広げる変換を EsUtil の `SvgPathFitMath.Resolve` へ移しました**。 本リポジトリの `IconFit` は削除し、AvaloniaUI 版・WinForms 版のアイコン描画は同じ規則を EsUtil から使います（見た目は変わりません）。
 - **画像の影の描画計画（`ShadowPlan` 一式）を削除し、EsUtil の `ThumbnailShadowPlan.Default` へ統一しました**。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルの影は同じ値（ぼかし 10 DIP・色 `#C0808080`）のまま、実装を 1 か所にしました。
@@ -301,7 +301,7 @@
 - **書式バーの項目の文字が欠ける不具合を修正しました**（WinUI 3 版）。 項目の最小の高さを明示しました。
 - **書式バーと外観フライアウトの余計な枠・余白を廃止し、幅を中身に合わせました**（MewUI 版・WinUI 3 版・WinForms 版）。 書式バーの幅を固定していたため項目が枠からはみ出していました。
 - **注釈のフローティング パネル（書式バー・右クリックの外観フライアウト）の規則をコアへ集約しました**（4 つの UI 版）。 出す位置・ドラッグでの移動・外側のクリックで閉じる規則・見た目（枠・余白・幅・下地）を `AnnotationPanelController` / `AnnotationPanelPlacement` / `AnnotationPanelAppearance` が単一所有し、UI はウィンドウの生成・移動・破棄だけを行います。 これにより、版ごとに「枠が二重になる」「書式バーの幅が足りない」「ポインタが外れると閉じる」といった差が出なくなります。
-- **撮影中に強制終了するとタスク バーが隠れたままになる不具合を修正しました**（4 つの UI 版）。 起動時にタスク バーを表示へ戻すようにしました（`CaptureTaskbarScope.EnsureVisible`。 終了処理でも戻します）。
+- **撮影中に強制終了するとタスク バーが隠れたままになる不具合を修正しました**（4 つの UI 版）。 起動時にタスク バーを表示へ戻すようにしました（EsUtil の `WinTaskbarScope.EnsureVisible`。 終了処理でも戻します）。
 - **注釈の本文を編集中の方向キー（キャレット移動・`Shift`+矢印の範囲選択）が効かない不具合を修正しました**（AvaloniaUI 版）。 Avalonia は方向キーをフォーカス移動（XY ナビゲーション）に使い、トンネル段階でイベントを処理済みにしていました。 方向キーは処理済みでも受け取るハンドラーを注釈レイヤーへ置き、本文の編集・nudge へ渡します。
 - **WinUI 3 版で、外観フライアウトからポインタが外れると勝手に閉じる不具合を修正しました**。 ポインタの移動（ホバー）でも外側の押下と同じ扱いで閉じていたためです。 閉じるのは外側のクリック（ウィンドウが非アクティブになったとき）だけにしました。
 - **右クリックの外観フライアウトを AvaloniaUI 版と同じ仕様に揃えました**（4 つの UI 版）。 **注釈（枠線・吹き出し）の上を右クリックしたときだけ**出し、**右クリックした位置**に表示し、**ドラッグで移動**でき、**外側をクリックすると閉じます**（閉じるボタンは廃止）。
