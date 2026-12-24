@@ -1,6 +1,4 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
-
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
 /// <summary>外部提供矩形をルーペ画像へ描画する幾何を単一所有する。</summary>
@@ -19,7 +17,6 @@ public static class OverlayRectLoupeLayout
     public static IReadOnlyList<OverlayRectLoupeSegment> EnumerateVisibleSegments(
         OverlayRect rect, EsPoint captureTopLeft, double zoomLevel, int pixelSize)
     {
-        var segments = new List<OverlayRectLoupeSegment>();
         if (rect.Bounds.Width <= 0
             || rect.Bounds.Height <= 0
             || pixelSize <= 0
@@ -27,79 +24,35 @@ public static class OverlayRectLoupeLayout
             || double.IsNaN(zoomLevel)
             || double.IsInfinity(zoomLevel))
         {
-            return segments;
+            return [];
         }
 
-        var x = (rect.Bounds.X - captureTopLeft.X) * zoomLevel;
-        var y = (rect.Bounds.Y - captureTopLeft.Y) * zoomLevel;
-        var width = (rect.Bounds.Width + 1) * zoomLevel;
-        var height = (rect.Bounds.Height + 1) * zoomLevel;
-        if (x + width < 0
-            || y + height < 0
-            || x > pixelSize
-            || y > pixelSize)
-        {
-            return segments;
-        }
-
-        var thickness = CropBoundsMath.RoundToPixel(OverlayRectLayout.EffectiveThickness(rect.Thickness));
-        var half = Math.Max(0, thickness / 2.0);
+        var thickness = OverlayRectLayout.EffectiveThickness(rect.Thickness);
         var dashed = OverlayLineDash.IsDashed(rect.Style);
         var (dashLengthValue, gapLengthValue) = OverlayLineDash.Get(rect.Style);
-        var dashLength = CropBoundsMath.RoundToPixel(dashLengthValue);
-        var gapLength = CropBoundsMath.RoundToPixel(gapLengthValue);
+        var loupeSegments = EsLoupeOverlayRasterizer.EnumerateVisibleSegments(
+            new EsRect(
+                rect.Bounds.X,
+                rect.Bounds.Y,
+                rect.Bounds.Width,
+                rect.Bounds.Height,
+                EsRectInterval.Closed),
+            captureTopLeft,
+            zoomLevel,
+            pixelSize,
+            thickness,
+            dashed,
+            (int)dashLengthValue,
+            (int)gapLengthValue);
 
-        void AddSpan(EsPixelDashSpan span)
+        var result = new List<OverlayRectLoupeSegment>(loupeSegments.Count);
+        foreach (var segment in loupeSegments)
         {
-            var fixedPixel = CropBoundsMath.RoundToPixel(span.FixedCoord);
-            EsRect bounds = span.Horizontal
-                ? new EsRect(span.From, fixedPixel - half, (span.To - span.From) + 1, (half * 2) + 1)
-                : new EsRect(fixedPixel - half, span.From, (half * 2) + 1, (span.To - span.From) + 1);
-
-            var left = Math.Clamp(bounds.X, 0, pixelSize);
-            var top = Math.Clamp(bounds.Y, 0, pixelSize);
-            var right = Math.Clamp(bounds.Right, 0, pixelSize);
-            var bottom = Math.Clamp(bounds.Bottom, 0, pixelSize);
-            if (right <= left || bottom <= top)
-            {
-                return;
-            }
-
-            var color = dashed && span.Index % 2 == 1 ? rect.Background : rect.Foreground;
-            segments.Add(new OverlayRectLoupeSegment(
-                new EsRect(left, top, right - left, bottom - top),
-                color));
+            result.Add(new OverlayRectLoupeSegment(
+                segment.Bounds,
+                segment.IsForeground ? rect.Foreground : rect.Background));
         }
 
-        EsPixelDashWalk.ForEach(
-            new EsPoint(x, y),
-            new EsPoint(x + width, y),
-            dashed,
-            dashLength,
-            gapLength,
-            AddSpan);
-        EsPixelDashWalk.ForEach(
-            new EsPoint(x, y + height),
-            new EsPoint(x + width, y + height),
-            dashed,
-            dashLength,
-            gapLength,
-            AddSpan);
-        EsPixelDashWalk.ForEach(
-            new EsPoint(x, y),
-            new EsPoint(x, y + height),
-            dashed,
-            dashLength,
-            gapLength,
-            AddSpan);
-        EsPixelDashWalk.ForEach(
-            new EsPoint(x + width, y),
-            new EsPoint(x + width, y + height),
-            dashed,
-            dashLength,
-            gapLength,
-            AddSpan);
-
-        return segments;
+        return result;
     }
 }

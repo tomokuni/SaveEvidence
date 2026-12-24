@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Window;
 using EsUtil.Platform.Core.Native;

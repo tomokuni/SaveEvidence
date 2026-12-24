@@ -12,7 +12,6 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;

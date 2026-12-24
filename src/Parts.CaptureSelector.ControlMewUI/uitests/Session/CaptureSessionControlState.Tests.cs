@@ -14,7 +14,7 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Tests.Session;
 /// いずれもロガーの保持のみで P/Invoke を実行しない）を生成するため、ウィンドウ生成なしで実行できる。<br/>
 /// ウィンドウ・要素を生成するテスト（切り出しセッションの実行）は <c>[Collection("MewUI")]</c> の対象とする。<br/>
 /// 切り出し範囲の計算（閉区間化・クランプ・丸め・最小サイズ）は UI 非依存の純粋関数
-/// <see cref="CropBoundsMath"/> としてコアへ集約したため、<c>Parts.CapturePreview.Core.Tests</c> が検証する。
+/// <see cref="EsUtil.Platform.Core.Capture.CropBoundsMath"/> としてコアへ集約したため、<c>EsUtil</c> 側のテストが検証する。
 /// </remarks>
 [Collection("MewUI")]
 public class CaptureSessionControlStateTests

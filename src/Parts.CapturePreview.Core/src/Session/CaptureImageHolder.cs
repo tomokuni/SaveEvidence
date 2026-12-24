@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+using EsUtil.Platform.Core.Capture;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 

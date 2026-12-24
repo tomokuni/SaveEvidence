@@ -5,8 +5,8 @@ using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
-using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
@@ -33,6 +33,15 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 ///    （逆順だと、オーバーレイが消えた後にデスクトップや旧画像が一瞬見える）。<br/>
 /// 他の UI 版（MewUI / WinForms / WinUI3）も同じ順序である。
 /// </remarks>
+/// <param name="windowService">オーバーレイウィンドウを操作するサービス。</param>
+/// <param name="captureService">画面キャプチャサービス。</param>
+/// <param name="elementFinder">ウィンドウ／スクリーン検出サービス。</param>
+/// <param name="captureType">キャプチャ種別。</param>
+/// <param name="settings">キャプチャ設定。</param>
+/// <param name="scaling">DPI スケーリング係数。</param>
+/// <param name="onCaptured">キャプチャ完了通知先。</param>
+/// <param name="logger">内部ロガー。 null の場合は出力しない。</param>
+/// <param name="logPrefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
 internal sealed class CaptureOverlaySession(
     IWindowService windowService,
     ICaptureService captureService,
@@ -41,10 +50,14 @@ internal sealed class CaptureOverlaySession(
     CaptureSettings settings,
     double scaling,
     Action<CaptureResult?>? onCaptured = null,
-    ILogger? logger = null)
+    ILogger? logger = null,
+    string? logPrefix = null)
 {
     /// <summary>内部ロガー（null の場合は出力なしに正規化）。</summary>
     private readonly ILogger _log = logger ?? NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（インスタンス単位）。</summary>
+    private readonly string? _logPrefix = logPrefix;
 
     /// <summary>表示中の選択オーバーレイウィンドウ（キャンセル用）。</summary>
     private CaptureOverlayWindow? _window;
@@ -90,7 +103,7 @@ internal sealed class CaptureOverlaySession(
     {
         // 結果の単一確定（最初の 1 件だけを採用する）はコアの完了通知が単一所有する
         var completion = new CaptureCompletion<CaptureResult?>();
-        _log.LogCaptureStart(captureType);
+        _log.LogCaptureStart(captureType, prefix: _logPrefix);
 
         // オーナーの退避とキャプチャ除外の設定・解除は CaptureOwnerScope（コア）が単一所有する
         // （手順: 除外の設定 → 画面外へ退避 → 撮影 → 配置の復帰 → 除外の解除）
@@ -124,7 +137,8 @@ internal sealed class CaptureOverlaySession(
             captureType, settings, scaling,
             // キャンセル（null）は 0x0 の空結果として扱う（規則はコアの CaptureResult が定める）
             (bitmap, bounds) => completion.TrySetResult(CaptureResult.From(bitmap, bounds)),
-            _log);
+            _log,
+            logPrefix: _logPrefix);
 
         // **画面外に置いた状態で表示し、撮影画像を合成してから画面内へ移す**
         // （画面内で表示すると、画像が合成されるまでの 1〜2 フレームに下地やデスクトップが見える）。
@@ -132,7 +146,7 @@ internal sealed class CaptureOverlaySession(
         // その瞬間にウィンドウの下地が 1 フレーム見えるためである（WinUI 3 版と同じ方式）。
         var window = _window;
         var targetPosition = window.Position;
-        window.Position = WinVirtualScreen.OffScreenPoint.ToAvaloniaPixelPoint();
+        window.Position = EsWindowPlacementMath.OffScreenPoint.ToAvaloniaPixelPoint();
 
         // 背景キャプチャの完了をウィンドウへ反映する継続を登録する。
         // ウィンドウはローカル変数で渡す（背景スレッドがフィールドを読むと、キャプチャが即完了した場合に
@@ -150,7 +164,7 @@ internal sealed class CaptureOverlaySession(
         {
             var result = await completion.Task;
             // 完了の記録（確定は 2 件・キャンセルは 1 件）はコアが単一所有する
-            _log.LogCaptureFinished(result);
+            _log.LogCaptureFinished(result, prefix: _logPrefix);
             // キャプチャ完了イベントを発行する（同期実行）。
             // フロー: APP 非表示 → キャプチャ → 画像変更（イベント受信） → APP 表示（再表示）
             onCaptured?.Invoke(result);
@@ -231,7 +245,7 @@ internal sealed class CaptureOverlaySession(
 
             // 透明化してから画面外（仮想スクリーンの外）へ退避する
             window.Opacity = 0;
-            window.Position = WinVirtualScreen.OffScreenPoint.ToAvaloniaPixelPoint();
+            window.Position = EsWindowPlacementMath.OffScreenPoint.ToAvaloniaPixelPoint();
         }
 
         /// <inheritdoc/>
@@ -291,7 +305,7 @@ internal sealed class CaptureOverlaySession(
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
                 // 取得の失敗でオーバーレイを画面外のまま放置しない（表示だけは必ず行う）
-                _log.LogOperationError(ex, nameof(SetupVirtualScreenContinuation));
+                _log.LogOperationError(ex, nameof(SetupVirtualScreenContinuation), prefix: _logPrefix);
             }
 
             // UI スレッドで背景を設定し、合成されたフレームでウィンドウを画面内へ移す。
@@ -375,7 +389,7 @@ internal sealed class CaptureOverlaySession(
         {
             // 表示の継続が例外で止まるとセッションが終われないため、境界で記録して続行する
             // （オーバーレイは画面外のまま残らないよう、位置だけは移す）
-            _log.LogOperationError(ex, nameof(ApplyBackgroundAsync));
+            _log.LogOperationError(ex, nameof(ApplyBackgroundAsync), prefix: _logPrefix);
             window.Position = targetPosition;
             window.Opacity = 1;
         }

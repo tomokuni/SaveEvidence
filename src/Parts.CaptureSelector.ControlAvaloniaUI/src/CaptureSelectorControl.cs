@@ -11,7 +11,6 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Crop;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
@@ -353,7 +352,6 @@ public sealed class CaptureSelectorControl : Panel
         set
         {
             _logPrefix = value;
-            CapturePreviewLogMessage.SetPrefix(value);
             _cropView.LogPrefix = value;
             if (_selectorLazy.IsValueCreated)
             {

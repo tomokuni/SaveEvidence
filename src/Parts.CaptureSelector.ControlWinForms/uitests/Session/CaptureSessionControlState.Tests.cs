@@ -13,7 +13,7 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Tests.Session;
 /// コンストラクタは撮影サービス（<c>WinCaptureService</c> / <c>WinElementFinder</c> / <c>WinWindowService</c>）を生成するが、<br/>
 /// いずれもロガーの保持のみで P/Invoke を実行しないため、ウィンドウ生成なしで実行できる。<br/>
 /// 切り出し範囲の計算（閉区間化・クランプ・丸め・最小サイズ）は UI 非依存の純粋関数<br/>
-/// <see cref="CropBoundsMath"/> としてコアへ集約したため、<c>Parts.CapturePreview.Core.Tests</c> が検証する。
+/// <see cref="EsUtil.Platform.Core.Capture.CropBoundsMath"/> としてコアへ集約したため、<c>EsUtil</c> 側のテストが検証する。
 /// </remarks>
 public sealed class CaptureSessionControlStateTests
 {

@@ -9,7 +9,6 @@ using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Contract;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
@@ -56,6 +55,9 @@ internal sealed class CaptureOverlay
 {
     /// <summary>ロガー（ホストが注入する。 null の場合は出力しない）。</summary>
     private readonly ILogger _log;
+
+    /// <summary>ログの接頭辞（インスタンス単位）。</summary>
+    private readonly string? _logPrefix;
 
     /// <summary>選択確定の結果（キャンセル時は null）。</summary>
     /// <remarks>
@@ -142,22 +144,26 @@ internal sealed class CaptureOverlay
     /// <param name="finder">要素検出サービス（ハイライト型のみ使用する）。</param>
     /// <param name="log">ロガー（null の場合は出力しない）。</param>
     /// <param name="onCaptured">キャプチャ完了の通知先（オーナーの再表示より前に呼ばれる）。</param>
+    /// <param name="logPrefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
     /// <remarks>
     /// 画像は <see cref="RunAsync"/> の冒頭で取得して設定する。
     /// </remarks>
     internal CaptureOverlay(
         CaptureType type, CaptureSettings settings, IElementFinder finder, ILogger? log,
-        Action<CaptureResult?>? onCaptured = null)
+        Action<CaptureResult?>? onCaptured = null,
+        string? logPrefix = null)
     {
         _onCaptured = onCaptured;
         _type = type;
         _settings = settings;
         _log = log ?? NullLogger.Instance;
+        _logPrefix = logPrefix;
 
         _selector = new CaptureSelectorControl
         {
             Mode = CaptureSelectorModes.FromCaptureType(type),
             Logger = _log,
+            LogPrefix = logPrefix,
             // 設定はコアのマッパーで 1 値に変換して一括適用する（変換はコアが単一所有する）。
             // 色は描画にだけ必要な設定のため、描画の設定として与える
             // （ルーペの下地色は透明にし、背後の撮影画像を透かす）
@@ -165,7 +171,7 @@ internal sealed class CaptureOverlay
             MarqueeAppearance = CapturePaintMapper.ToMarqueeAppearance(settings),
             LoupeAppearance = CapturePaintMapper.ToLoupeAppearance(settings),
         };
-        _highlight = new CaptureHighlightSession(_log);
+        _highlight = new CaptureHighlightSession(_log, logPrefix);
         // 検出サービスはハイライト型のみ使う（それ以外はドラッグで選択矩形を作るため検出が不要）。
         // 「どちらの種別か」の判定は利用時にコア（CaptureTypeTraits）へ問い合わせる（導出値を null 性で保持しない）
         _finder = finder;
@@ -253,7 +259,7 @@ internal sealed class CaptureOverlay
     /// </remarks>
     private void Finish(CaptureResult? result)
     {
-        _log.LogCaptureFinished(result);
+        _log.LogCaptureFinished(result, prefix: _logPrefix);
         try
         {
             _onCaptured?.Invoke(result);
@@ -285,9 +291,9 @@ internal sealed class CaptureOverlay
         screen.Dispose();
         // 画像の占有範囲（画面物理座標）= 撮影時の原点 + 画像サイズ（原点は負値になりうる）
         _screenBounds = CropClipMath.ImageBounds(Screen, origin);
-        _log.LogCaptureStart(_type);
+        _log.LogCaptureStart(_type, prefix: _logPrefix);
         // 撮影範囲の原点とサイズを記録する（書式はコアが単一所有する）
-        _log.LogVirtualScreen(origin, Screen);
+        _log.LogVirtualScreen(origin, Screen, prefix: _logPrefix);
         return true;
     }
 
@@ -303,7 +309,7 @@ internal sealed class CaptureOverlay
             return;
         }
 
-        _log.LogCancelRequested();
+        _log.LogCancelRequested(prefix: _logPrefix);
         // キャンセルの通知（ホスト）とオーナーの復帰をフォームのクローズ前に行う
         CompleteWith(null);
     }
@@ -331,7 +337,7 @@ internal sealed class CaptureOverlay
             // 画面外（仮想スクリーン座標の外）へ退避する。 負の大きな座標は Windows で
             // 標準的に使われる「画面外配置」であり、ヒットテスト・検出の対象外になる。
             // 値（画面外座標）は EsUtil Platform Core が単一所有する
-            var offScreen = WinVirtualScreen.OffScreenCoord;
+            var offScreen = EsWindowPlacementMath.OffScreenCoord;
             window.Location = new Point(offScreen, offScreen);
         }
 
@@ -507,7 +513,7 @@ internal sealed class CaptureOverlay
             {
                 // 配置できないと全モニターの選択ができないが、表示の完了を例外で中断すると
                 // セッションが終了できなくなるため、境界で記録して続行する
-                _log.LogOperationError(ex, nameof(RunAsync));
+                _log.LogOperationError(ex, nameof(RunAsync), prefix: _logPrefix);
             }
 
             // 画像ピクセル ↔ DIP の倍率は表示に使うウィンドウの DPI で決める
@@ -585,7 +591,7 @@ internal sealed class CaptureOverlay
     /// </remarks>
     private void ConfirmScreen(EsRect screenRect)
     {
-        _log.LogConfirmRequested(screenRect);
+        _log.LogConfirmRequested(screenRect, prefix: _logPrefix);
         CompleteCapture(CropClipMath.ResolveCaptureRect(_type, screenRect, _screenBounds));
     }
 
@@ -594,7 +600,7 @@ internal sealed class CaptureOverlay
     /// <remarks>浮動小数版と同じ規則を適用する（コアに整数版の入口があり、UI は型を広げない）。</remarks>
     private void ConfirmScreen(EsRectInt screenRect)
     {
-        _log.LogConfirmRequested(screenRect);
+        _log.LogConfirmRequested(screenRect, prefix: _logPrefix);
         CompleteCapture(CropClipMath.ResolveCaptureRect(_type, screenRect, _screenBounds));
     }
 

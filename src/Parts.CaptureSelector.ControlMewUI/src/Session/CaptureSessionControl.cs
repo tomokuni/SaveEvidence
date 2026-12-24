@@ -78,7 +78,6 @@ public sealed class CaptureSessionControl : IDisposable
         set
         {
             _logPrefix = value;
-            CapturePreviewLogMessage.SetPrefix(value);
         }
     }
 
@@ -134,7 +133,7 @@ public sealed class CaptureSessionControl : IDisposable
             ThrowIfDisposed();
 
             // 部分更新のマージ・検証・同値スキップ・適用ログはコアが単一所有する
-            if (!CaptureSettingsMerge.Apply(value, ref _settings, _log)) return;
+            if (!CaptureSettingsMerge.Apply(value, ref _settings, _log, prefix: _logPrefix)) return;
 
             // 実行中の切り出しセッションへ最新設定を再適用する（切り出し中の設定変更の即時反映）
             _slot.Crop?.ApplySettings(_settings);
@@ -161,7 +160,7 @@ public sealed class CaptureSessionControl : IDisposable
         try
         {
             var session = new CaptureOverlay(
-                type, _settings, _finder, _log,
+                type, _settings, _finder, _log, logPrefix: _logPrefix,
                 // キャプチャ完了イベントを公開イベントへ中継する（同期実行 → ホストの画像変更後に再表示）
                 onCaptured: result => CaptureCompleted?.Invoke(this, new CaptureCompletedEventArgs(result)));
 
@@ -184,7 +183,7 @@ public sealed class CaptureSessionControl : IDisposable
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            _log.LogOperationError(ex, nameof(StartCaptureAsync));
+            _log.LogOperationError(ex, nameof(StartCaptureAsync), prefix: _logPrefix);
             throw;
         }
     }
@@ -222,7 +221,7 @@ public sealed class CaptureSessionControl : IDisposable
             // 「サイズが 0 の画像は切り出せない」という前提条件はコアが単一所有する
             CropClipMath.ValidateImage(sourceImage, nameof(cropView));
 
-            var session = new CropSession(cropView, hostWindow, _settings, _log);
+            var session = new CropSession(cropView, hostWindow, _settings, _log, logPrefix: _logPrefix);
             if (!_slot.TryBeginCrop(session))
             {
                 // 再入禁止（他のセッションが実行中）: 何も起きなかったことを null の結果で表す
@@ -234,7 +233,7 @@ public sealed class CaptureSessionControl : IDisposable
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            _log.LogOperationError(ex, nameof(StartCropAsync));
+            _log.LogOperationError(ex, nameof(StartCropAsync), prefix: _logPrefix);
             throw;
         }
     }
@@ -271,7 +270,7 @@ public sealed class CaptureSessionControl : IDisposable
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(ResolveCropAction));
+            _log.LogOperationError(ex, nameof(ResolveCropAction), prefix: _logPrefix);
             throw;
         }
     }
@@ -292,7 +291,7 @@ public sealed class CaptureSessionControl : IDisposable
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Cancel));
+            _log.LogOperationError(ex, nameof(Cancel), prefix: _logPrefix);
             throw;
         }
     }
@@ -312,7 +311,7 @@ public sealed class CaptureSessionControl : IDisposable
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Confirm));
+            _log.LogOperationError(ex, nameof(Confirm), prefix: _logPrefix);
             throw;
         }
     }
@@ -332,7 +331,7 @@ public sealed class CaptureSessionControl : IDisposable
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(NotifyViewportChanged));
+            _log.LogOperationError(ex, nameof(NotifyViewportChanged), prefix: _logPrefix);
             throw;
         }
     }

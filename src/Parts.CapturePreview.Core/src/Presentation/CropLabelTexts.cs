@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Capture;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 
@@ -19,7 +20,7 @@ public static class CropLabelTexts
     /// <remarks>
     /// 1. 座標は整数へ切り捨てる（表示のみに使うため丸めの一貫性より読みやすさを優先する）。<br/>
     /// 2. 幅・高さは<b>含まれるピクセル数</b>で表示する。 終点のピクセルを含めるかの判断は矩形の
-    ///    <see cref="EsRect.Interval"/> が持ち（閉区間なら <c>+1</c>）、切り出し範囲（<c>CropBoundsMath.ComputeCropBounds</c>）と同じ値を使う。<br/>
+    ///    <see cref="EsRect.Interval"/> が持ち（閉区間なら <c>+1</c>）、切り出し範囲（<see cref="CropBoundsMath.ComputeCropBounds"/>）と同じ値を使う。<br/>
     /// 3. ズーム率は四捨五入した整数で表示する。<br/>
     /// <br/>
     /// 書式の区切りは半角スペース 2 個とする（既存の表示と一致させる）。

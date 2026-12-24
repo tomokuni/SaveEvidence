@@ -1,10 +1,9 @@
 using Avalonia;
 using Avalonia.Threading;
+using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.AvaloniaUI.Interop;
@@ -35,7 +34,7 @@ internal sealed partial class CaptureOverlayWindow
             {
                 // 除外できなくても選択操作は成立する（Alt+Tab の一覧に残るだけ）。
                 // ウィンドウ イベントのハンドラーを例外で抜けないよう、境界で記録して続行する
-                _log.LogOperationError(ex, nameof(OnWindowOpened));
+                _log.LogOperationError(ex, nameof(OnWindowOpened), prefix: _logPrefix);
             }
         }
         // ルーペの表示はマウス移動（Marquee の LoupePositionMoved）が行う。
@@ -54,7 +53,7 @@ internal sealed partial class CaptureOverlayWindow
     /// </remarks>
     internal void CompleteSelection(EsRect screenRect)
     {
-        _log.LogConfirmRequested(screenRect);
+        _log.LogConfirmRequested(screenRect, prefix: _logPrefix);
         CompleteSelectionCore(CropClipMath.ResolveCaptureRect(_captureType, screenRect, CaptureImageBounds));
     }
 
@@ -63,7 +62,7 @@ internal sealed partial class CaptureOverlayWindow
     /// <remarks>浮動小数版と同じ規則を適用する（コアに整数版の入口があり、 UI は型を広げない）。</remarks>
     private void CompleteSelection(EsRectInt screenRect)
     {
-        _log.LogConfirmRequested(screenRect);
+        _log.LogConfirmRequested(screenRect, prefix: _logPrefix);
         CompleteSelectionCore(CropClipMath.ResolveCaptureRect(_captureType, screenRect, CaptureImageBounds));
     }
 
@@ -158,7 +157,7 @@ internal sealed partial class CaptureOverlayWindow
     {
         // 完了は 1 回だけ受け付ける（規則はコアが単一所有する）
         if (!_state.TryComplete()) return;
-        _log.LogCancelRequested();
+        _log.LogCancelRequested(prefix: _logPrefix);
         _onComplete(null, null);
     }
 
@@ -213,7 +212,7 @@ internal sealed partial class CaptureOverlayWindow
 
         // 保持している読み取りの面を取得する（表示と切り出しが同じ面を共有する）
         var readOnly = _captureImage.Image;
-        _log.LogVirtualScreen(origin.ToEsPointInt(), readOnly);
+        _log.LogVirtualScreen(origin.ToEsPointInt(), readOnly, prefix: _logPrefix);
         // 新しいアダプタを先に Source へ設定し、旧アダプタは後から破棄する。
         // Image.Source が旧アダプタを参照し続ける間に破棄すると、描画が破棄済みの射影へ触れて例外・チラつきになる
         // （順序の規則は EsBitmapAdapter が単一所有する。 IImage は非所有のため、保持するホストが Dispose する）。

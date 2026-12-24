@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.AreaSelector;
@@ -18,7 +17,6 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Tests.Crop;
 /// （座標変換の検証はビューポートを確定させる必要があり、ハンドル（ウィンドウ）を必要とする）。<br/>
 /// 描画の検証は描画層（<c>ZoomGraphicsRenderer</c> / <c>RectOverlayGraphicsRenderer</c>）のテストが担う。
 /// </remarks>
-[Collection(LogPrefixCollectionDefinition.Name)]
 public sealed class CaptureSelectorControlTests
 {
     /// <summary>内包するコントロールが生成され、既定のモードが切り出しであることを検証する。</summary>
@@ -280,23 +278,17 @@ public sealed class CaptureSelectorControlTests
         Assert.True(cropView.ZoomPercent > 0);
     }
 
-    /// <summary>ログの接頭辞が本アセンブリの定義へ反映されることを検証する。</summary>
+    /// <summary>ログの接頭辞がインスタンス間で分離されることを検証する。</summary>
     [Fact]
-    internal void LogPrefix_定義へ反映する()
+    internal void LogPrefix_インスタンス間で分離する()
     {
-        using var cropView = new CaptureSelectorControl();
-        var original = CapturePreviewLogMessage.Prefix;
+        using var first = new CaptureSelectorControl();
+        using var second = new CaptureSelectorControl();
 
-        try
-        {
-            cropView.LogPrefix = "[Test]";
+        first.LogPrefix = "[First]";
+        second.LogPrefix = "[Second]";
 
-            Assert.Equal("[Test]", CapturePreviewLogMessage.Prefix);
-        }
-        finally
-        {
-            cropView.LogPrefix = null;
-            Assert.Equal(original, CapturePreviewLogMessage.Prefix);
-        }
+        Assert.Equal("[First]", first.LogPrefix);
+        Assert.Equal("[Second]", second.LogPrefix);
     }
 }

@@ -6,7 +6,6 @@ using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
-using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
@@ -145,7 +144,7 @@ public class CaptureSessionControlTests
         await WaitUntilAsync(() => owner.Opacity == 0.0);
         Assert.Equal(0.0, owner.Opacity); // 透明化されている
         Assert.Equal(
-            new PixelPoint(WinVirtualScreen.OffScreenCoord, WinVirtualScreen.OffScreenCoord),
+            new PixelPoint(EsWindowPlacementMath.OffScreenCoord, EsWindowPlacementMath.OffScreenCoord),
             owner.Position); // 画面外へ退避
 
         // Cancel() でキャンセル → 0x0 の空結果で完了

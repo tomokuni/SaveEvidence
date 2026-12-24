@@ -7,8 +7,6 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
@@ -28,14 +26,23 @@ namespace EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 /// 対象 = 元画像ピクセル（論理座標）。 座標変換は EsUtil の切り出しビューが内包するズーム・パン・Fit のビューポートから<br/>
 /// 自動で組み立てる（ホストの座標変換ポート設定は不要）。
 /// </remarks>
+/// <param name="cropView">切り出しビュー。</param>
+/// <param name="hostWindow">オーナーウィンドウ。</param>
+/// <param name="settings">キャプチャ設定。</param>
+/// <param name="logger">内部ロガー。 null の場合は出力しない。</param>
+/// <param name="logPrefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
 internal sealed class CropSession(
     CaptureSelectorControl cropView,
     Window hostWindow,
     CaptureSettings settings,
-    ILogger? logger = null)
+    ILogger? logger = null,
+    string? logPrefix = null)
 {
     /// <summary>内部ロガー（null の場合は出力なしに正規化）。</summary>
     private readonly ILogger _log = logger ?? NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（インスタンス単位）。</summary>
+    private readonly string? _logPrefix = logPrefix;
 
     /// <summary>カーソル上書き抑止（Crop 中の十字カーソル維持）。</summary>
     /// <remarks>WndProc の差し替えに失敗した場合（OS 操作の失敗）は共通のロガーへ記録される（null の場合は出力なし）。</remarks>
@@ -73,7 +80,7 @@ internal sealed class CropSession(
         // 領域選択オーバーレイを可視化する（プレビュー表示時は非表示。 Crop セッション中のみ表示して暗転を出す）。
         cropView.SetSelectionEnabled(true);
         // 開始ログのサイズは元画像からコアが取り出す（UI は整数へ丸めない）
-        _log.LogCropStart(sourceImage);
+        _log.LogCropStart(sourceImage, prefix: _logPrefix);
 
         void OnConfirm(EsRect logicalRect)
         {
@@ -93,7 +100,7 @@ internal sealed class CropSession(
             var bounds = CropBoundsMath.ComputeCropBounds(
                 selection, CropClipMath.ImageSize(currentImage), _settings.MinSelectionSize!.Value);
             // 退化した選択（切り出せない矩形）はキャンセルとして記録する（規則はコアが単一所有する）
-            _log.LogCropFinished(bounds);
+            _log.LogCropFinished(bounds, prefix: _logPrefix);
             Cleanup();
             // 退化した選択は空の矩形（0x0）のまま返す（キャンセルと同じ表現。 境界で UI 型へ変換する）
             _completion.TrySetResult(bounds);
@@ -102,7 +109,7 @@ internal sealed class CropSession(
         void OnCancel()
         {
             if (!_state.TryComplete()) return; // 二重完了を防ぐ
-            _log.LogCropCancelled();
+            _log.LogCropCancelled(prefix: _logPrefix);
             Cleanup();
             // キャンセルは 0x0 の空矩形で表す（公開契約。 null は「開始できなかった」の意味に限定する）
             _completion.TrySetResult(default(EsRectInt));

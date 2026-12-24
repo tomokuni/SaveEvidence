@@ -117,6 +117,19 @@ public class CaptureHighlightTests
     }
 
     [Fact]
+    internal void Update_インスタンスのログ接頭辞を使用する()
+    {
+        var logger = new RecordingLogger();
+        var session = new CaptureHighlightSession(logger, "[Test]");
+
+        session.Update(CaptureType.WindowSelect, Detected(new EsRectInt(2020, 100, 800, 600)), new EsPointInt(1920, 0));
+
+        Assert.Equal(
+            "[Test] Highlight: type=WindowSelect detected=True rect=100,100,800,600 title=Sample class=Notepad",
+            Assert.Single(logger.Messages));
+    }
+
+    [Fact]
     internal void Update_未検出もログへ記録する()
     {
         // 未検出は矩形が空文字になる（書式はコアが単一所有する）

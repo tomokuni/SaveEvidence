@@ -10,7 +10,6 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Ui.AvaloniaUI.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CaptureSelector.Core;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.AreaSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
@@ -55,6 +54,9 @@ internal sealed partial class CaptureOverlayWindow : Window
 
     /// <summary>内部ロガー。</summary>
     private readonly ILogger _log;
+
+    /// <summary>ログの接頭辞（インスタンス単位）。</summary>
+    private readonly string? _logPrefix;
 
     /// <summary>セッションの状態（再入禁止・完了は 1 回だけ）。</summary>
     /// <remarks>
@@ -115,6 +117,7 @@ internal sealed partial class CaptureOverlayWindow : Window
     /// <param name="scaling">DPI スケーリング係数。</param>
     /// <param name="onComplete">キャプチャ完了コールバック（切り出し矩形は画面物理座標）。</param>
     /// <param name="logger">内部ロガー。 null の場合は出力なし。</param>
+    /// <param name="logPrefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
     /// <remarks>オーバーレイの生成が 1 回の撮影セッションの開始となる（コアの状態へ開始を記録する）。</remarks>
     public CaptureOverlayWindow(
         IWindowService windowService,
@@ -124,7 +127,8 @@ internal sealed partial class CaptureOverlayWindow : Window
         CaptureSettings settings,
         double scaling,
         Action<EsBitmap?, EsRectInt?> onComplete,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        string? logPrefix = null)
     {
         InitializeComponent();
         // オーバーレイの生成 = セッション開始（以降の完了は 1 回だけ受け付ける）
@@ -132,6 +136,7 @@ internal sealed partial class CaptureOverlayWindow : Window
         _captureType = captureType;
         _onComplete = onComplete;
         _log = logger ?? NullLogger.Instance;
+        _logPrefix = logPrefix;
         _windowService = windowService;
         _captureService = captureService;
         _detector = detector;
@@ -145,7 +150,7 @@ internal sealed partial class CaptureOverlayWindow : Window
         if (!CaptureTypeTraits.IsHighlighted(_captureType))
             Cursor = new Cursor(StandardCursorType.Cross);
 
-        _highlight = new CaptureHighlightSession(_log);
+        _highlight = new CaptureHighlightSession(_log, logPrefix);
         SetWindowSizeToVirtualScreen();
         _captureImage = new CaptureImageHolder(_screenBounds);
         ResolveMonitors();
