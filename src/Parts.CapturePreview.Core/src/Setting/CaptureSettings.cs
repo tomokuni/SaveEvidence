@@ -23,8 +23,8 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 /// <param name="LoupeFrameColor">ルーペの枠の色。</param>
 /// <param name="LoupeFrameThickness">ルーペの枠の太さ（ピクセル）。</param>
 /// <param name="LoupePasteboardColor">ルーペの画像外（ペーストボード）の色（無地。 不透明度は色のアルファに統合）。</param>
-/// <param name="LoupeSelectionRectColorA">ルーペ画像上の選択矩形破線の色 A（SelectionOverlayOptions.SelectionRectColorA・不透明度はアルファに統合）。</param>
-/// <param name="LoupeSelectionRectColorB">ルーペ画像上の選択矩形破線の色 B（SelectionOverlayOptions.SelectionRectColorB・不透明度はアルファに統合）。</param>
+/// <param name="LoupeSelectionRectColorA">ルーペ画像上の選択矩形破線の色 A（AreaSelectorOptions.SelectionRectColorA・不透明度はアルファに統合）。</param>
+/// <param name="LoupeSelectionRectColorB">ルーペ画像上の選択矩形破線の色 B（AreaSelectorOptions.SelectionRectColorB・不透明度はアルファに統合）。</param>
 /// <param name="LoupeShowCoordLabel">ルーペの上側に中心座標ラベル（"xy (x, y)"）を表示するか。</param>
 /// <param name="LoupeCoordLabelColor">ルーペ座標ラベルの文字色。</param>
 /// <param name="LoupeCoordLabelBackgroundColor">ルーペ座標ラベルの背景色（不透明度は色のアルファに統合）。</param>
@@ -46,7 +46,7 @@ namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Setting;
 /// <param name="SubLineFontSize">サブラインのフォントサイズ。</param>
 /// <param name="SubLineColor">サブラインの文字色。</param>
 /// <param name="SubLineBackgroundColor">サブライン（2 行目）の背景色（不透明度は色のアルファに統合）。</param>
-/// <param name="DisplayScaleScaling">サイズラベル表示用のスケーリング（SelectionOverlayControl.DisplayScaleScaling・0 以下は ClientToSourceScaling と同値）。</param>
+/// <param name="DisplayScaleScaling">サイズラベル表示用のスケーリング（CaptureSelectorControl.DisplayScaleScaling・0 以下は ClientToSourceScaling と同値）。</param>
 /// <remarks>
 /// 全メンバーは nullable とする。<br/>
 /// - 初期設定として使用する場合: null は本クラスの既定値（<see cref="ToNonNull"/> が埋める値）として扱う。<br/>
@@ -124,9 +124,9 @@ public sealed record CaptureSettings(
             HideOwnerWindow: HideOwnerWindow ?? true,
             HideTaskbar: HideTaskbar ?? false,
             MinSelectionSize: MinSelectionSize ?? 6,
-            BorderColor: BorderColor ?? Color.FromArgb(0xFF, 169, 169, 169),
+            BorderColor: BorderColor ?? Color.FromArgb(0xFF, 192, 192, 192),
             BorderThickness: BorderThickness ?? 2.0,
-            OverlayColor: OverlayColor ?? Color.FromArgb(128, 0, 0, 0),
+            OverlayColor: OverlayColor ?? Color.FromArgb(0x33, 0, 0, 0),
             HandleColor: HandleColor ?? Color.White,
             HandleSize: HandleSize ?? 10.0,
             HandleHitRadius: HandleHitRadius ?? 12.0,
@@ -141,12 +141,12 @@ public sealed record CaptureSettings(
             LoupeZoomLevel: LoupeZoomLevel ?? 4,
             LoupeOffset: LoupeOffset ?? 20.0,
             LoupeClientToPixelScaling: LoupeClientToPixelScaling ?? 1.0,
-            LoupeCrossColor: LoupeCrossColor ?? Color.FromArgb(102, 255, 0, 0),
-            LoupeFrameColor: LoupeFrameColor ?? Color.LightGray,
+            LoupeCrossColor: LoupeCrossColor ?? Color.FromArgb(0x66, 0xDC, 0x26, 0x26),
+            LoupeFrameColor: LoupeFrameColor ?? Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0),
             LoupeFrameThickness: LoupeFrameThickness ?? 2,
-            LoupePasteboardColor: LoupePasteboardColor ?? Color.FromArgb(0xFF, 0x53, 0x53, 0x53),
-            LoupeSelectionRectColorA: LoupeSelectionRectColorA ?? Color.White,
-            LoupeSelectionRectColorB: LoupeSelectionRectColorB ?? Color.Black,
+            LoupePasteboardColor: LoupePasteboardColor ?? Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0),
+            LoupeSelectionRectColorA: LoupeSelectionRectColorA ?? Color.FromArgb(0xFF, 0xF2, 0xF2, 0xF2),
+            LoupeSelectionRectColorB: LoupeSelectionRectColorB ?? Color.FromArgb(0xFF, 0x40, 0x40, 0x40),
             LoupeShowCoordLabel: LoupeShowCoordLabel ?? true,
             LoupeCoordLabelColor: LoupeCoordLabelColor ?? Color.White,
             LoupeCoordLabelBackgroundColor: LoupeCoordLabelBackgroundColor ?? Color.FromArgb(153, 0, 0, 0),
@@ -161,7 +161,7 @@ public sealed record CaptureSettings(
             InfoLabelFontSize: InfoLabelFontSize ?? 14.0,
             ShowSubLines: ShowSubLines ?? true,
             SubLineFontSize: SubLineFontSize ?? 12.0,
-            SubLineColor: SubLineColor ?? Color.FromArgb(255, 220, 220, 220),
+            SubLineColor: SubLineColor ?? Color.FromArgb(0xFF, 0xE0, 0xE0, 0xE0),
             SubLineBackgroundColor: SubLineBackgroundColor ?? Color.FromArgb(153, 0, 0, 0),
             DisplayScaleScaling: DisplayScaleScaling ?? 0.0);
 }

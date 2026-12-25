@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Input;
+using EsUtil.Platform.Core.Capture;
 
 namespace EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 

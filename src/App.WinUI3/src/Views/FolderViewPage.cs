@@ -1,7 +1,7 @@
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Feature.Thumbnail;
-using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinUI3.Logging;
@@ -18,7 +18,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 
 /// <summary>保存フォルダ ページ（WinUI 3 版）。</summary>
 /// <remarks>
-/// 保存先フォルダの画像をサムネイルで一覧表示する。 サムネイルの生成は背景で行い（<see cref="ThumbnailScheduler"/>）、<br/>
+/// 保存先フォルダの画像をサムネイルで一覧表示する。 サムネイルの生成は背景で行い（<see cref="IThumbnailGenerationScheduler"/>）、<br/>
 /// 一覧の表示を生成時間で待たせない。 表示モード（特大 / 大 / 中）とソート順は設定へ保存し、<br/>
 /// ページを表示するたびに復元する。<br/>
 /// <b>配置</b>: WinUI 3 の標準パネルに折り返しパネルが無いため、列数を 共通コントロール で<br/>
@@ -45,6 +45,7 @@ internal static class FolderViewPage
         var settingsService = services.Settings;
         var viewModel = services.FolderView;
         var thumbnails = ThumbnailBackground.CreateScheduler();
+        var folderWatcher = new FolderImageListWatcher();
 
         // 表示モードとソート順は設定から復元する
         viewModel.SelectedViewModeIndex = ViewModeDisplay.ClampIndex(settingsService.Current.FolderViewModeIndex);
@@ -64,7 +65,7 @@ internal static class FolderViewPage
         AppStyles.ThemeChanged += (_, _) => ApplyListBackground();
 
         // 生成中の要求と、その項目の一覧内の位置（見え方の変化で優先度を付け直す）
-        var pending = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var pending = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 直前に並べた内容（同じ内容を並べ直さないための記録）
         var builtFiles = new List<string>();
@@ -124,7 +125,7 @@ internal static class FolderViewPage
 
             viewModel.SelectedViewModeIndex = index;
             settingsService.Current.FolderViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SynchronizeChecks(modeButtons, index);
             Rebuild();
         }
@@ -166,7 +167,7 @@ internal static class FolderViewPage
 
             viewModel.IsSortAscending = ascending;
             settingsService.Current.FolderViewSortAscending = ascending;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SynchronizeChecks(sortButtons, ascending ? 0 : 1);
             Rebuild();
         }
@@ -262,7 +263,7 @@ internal static class FolderViewPage
                     continue;
                 }
 
-                thumbnails.Reprioritize(
+                thumbnails.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, index));
             }
         }
@@ -296,8 +297,10 @@ internal static class FolderViewPage
             var folderPath = main.SaveFolderPathResolved;
             viewModel.FolderPathText = folderPath;
             folderText.Text = folderPath;
+            folderWatcher.Start(folderPath, viewModel.IsSortAscending);
 
             var files = ReadFiles(folderPath, viewModel.IsSortAscending, s_logger);
+            folderWatcher.UpdateSnapshot(files);
 
             // 同じ内容なら並べ直さない: 並べ直すと項目の要素とサムネイルの生成（復号）を作り直すため、
             // ページを表示するたびに作り直すと切り替えが待たされる（実測 2026-10-25: 31 件で目視できる遅さ）。
@@ -327,7 +330,7 @@ internal static class FolderViewPage
 
                 // 高さは一覧が元画像の縦横比から決める（生成後に大きさを変えない）
                 list.Add(
-                    ThumbnailPlaceholder.Get(iconSize),
+                    ThumbnailCore.GetPlaceholder(iconSize),
                     Path.GetFileName(file),
                     toolTip: file,
                     tag: file);
@@ -352,6 +355,36 @@ internal static class FolderViewPage
             sortText.Text = viewModel.SortStatusText;
         }
 
+        var folderDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+
+        // ファイルシステム変更と保存フォルダー変更はUIキューへ戻して一覧へ反映する
+        folderWatcher.Changed += (_, _) =>
+        {
+            if (folderDispatcherQueue?.HasThreadAccess == true)
+            {
+                Rebuild();
+            }
+            else
+            {
+                folderDispatcherQueue?.TryEnqueue(Rebuild);
+            }
+        };
+        main.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainViewModel.SaveFolderPathResolved)
+                or nameof(MainViewModel.SaveFolderPath))
+            {
+                if (folderDispatcherQueue?.HasThreadAccess == true)
+                {
+                    Rebuild();
+                }
+                else
+                {
+                    folderDispatcherQueue?.TryEnqueue(Rebuild);
+                }
+            }
+        };
+
         return new PageContent(
             page,
             OnActivated: () =>
@@ -361,7 +394,11 @@ internal static class FolderViewPage
                 SynchronizeChecks(sortButtons, viewModel.IsSortAscending ? 0 : 1);
                 Rebuild();
             },
-            OnDeactivated: () => thumbnails.IsActive = false,
+            OnDeactivated: () =>
+            {
+                thumbnails.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: () =>
             {
                 // 表示前に一覧を構築し、低負荷で生成を始める（キャプチャ ページの操作は妨げない）
@@ -403,7 +440,7 @@ internal static class FolderViewPage
             try
             {
                 using var image = EsReadOnlyBitmap.Load(filePath);
-                _ = CaptureClipboard.Copy(image);
+                _ = WinClipboardImage.TryWrite(image, IntPtr.Zero);
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
@@ -485,7 +522,7 @@ internal static class FolderViewPage
         ThumbnailControl list, int index, string filePath, int iconSize, int capacity)
         => _ =>
         {
-            var thumbnail = ThumbnailImageLoader.Load(filePath, iconSize, capacity);
+            var thumbnail = ThumbnailCore.Load(filePath, iconSize, capacity);
             if (thumbnail is not null)
             {
                 ThumbnailBackground.Post(() => list.SetImage(index, thumbnail));

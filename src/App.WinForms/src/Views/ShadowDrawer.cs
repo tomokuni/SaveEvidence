@@ -1,15 +1,15 @@
 using System.Drawing.Drawing2D;
-using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.Feature.Thumbnail;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
 /// <summary>画像の 4 辺・4 隅へ影を描く描画層（WinForms / GDI+ 版）。</summary>
 /// <remarks>
 /// <b>適用パターン</b>: 描画層（描画手順をコントロールから分離する）。<br/>
-/// 幅・濃さの変化は <see cref="ShadowPlan"/>（App.Core）が単一所有するため、本クラスは<br/>
+/// 幅・濃さの変化は <see cref="ThumbnailShadowPlan.Default"/>（EsUtil）が単一所有するため、本クラスは<br/>
 /// 計画を GDI+ の塗りへ写すだけである（一覧のサムネイルとキャプチャページの画像が共用する）。<br/>
 /// <br/>
-/// <b>1 画素の帯を単色で塗るだけ</b>である（<see cref="ShadowPlan.BuildDeviceBands"/>）: GDI+ の<br/>
+/// <b>1 画素の帯を単色で塗るだけ</b>である（<see cref="ThumbnailShadowPlan.BuildDeviceBands"/>）: GDI+ の<br/>
 /// <c>LinearGradientBrush</c> は軸の外側を繰り返し、<b>最も濃い色の 1 画素を影の外側へ描く</b>（実測）。<br/>
 /// 画素単位の帯を塗れば、その現象も端の半透明も起こらない。<br/>
 /// <b>4 隅も帯で塗る</b>（隅の濃さは画像の隅の頂点からの斜めの距離で決まる）。
@@ -24,7 +24,7 @@ internal static class ShadowDrawer
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
-        var bands = ShadowPlan.BuildDeviceBands(frame.X, frame.Y, frame.Width, frame.Height, scaling);
+        var bands = ThumbnailShadowPlan.Default.BuildDeviceBands(frame.X, frame.Y, frame.Width, frame.Height, scaling);
         if (bands.Count == 0)
         {
             return;

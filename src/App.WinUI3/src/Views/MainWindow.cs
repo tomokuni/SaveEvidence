@@ -176,8 +176,12 @@ internal sealed class MainWindow : Window
             (Content as FrameworkElement)!.XamlRoot!, "上書きの確認", viewModel.HasPendingAnnotationSave
                 ? $"{fileName} は既に存在します。上書きしますか？\n注釈のファイル（*.annotations.json / *.annotated.*）も上書きします。"
                 : $"{fileName} は既に存在します。上書きしますか？");
-        viewModel.CopyToClipboardCallback = image => Task.FromResult(CaptureClipboard.Copy(image));
-        viewModel.PasteFromClipboardCallback = CaptureClipboard.PasteAsync;
+        viewModel.CopyToClipboardCallback = image => Task.FromResult(WinClipboardImage.TryWrite(image, IntPtr.Zero));
+        viewModel.PasteFromClipboardCallback = () =>
+        {
+            _ = WinClipboardImage.TryRead(out var pasted);
+            return Task.FromResult(pasted);
+        };
 
         SelectPage(_currentPage, force: true);
 
@@ -521,7 +525,7 @@ internal sealed class MainWindow : Window
         var scaling = RasterizationScale;
         var dx = (int)Math.Round((cursor.X - _dragStartCursor.X) * scaling);
         var dy = (int)Math.Round((cursor.Y - _dragStartCursor.Y) * scaling);
-        AppWindow.Move(new PointInt32(_dragStartWindowPosition.X + dx, _dragStartWindowPosition.Y + dy));
+        AppWindow.Move(new EsPointInt(_dragStartWindowPosition.X + dx, _dragStartWindowPosition.Y + dy).ToPointInt32());
         e.Handled = true;
     }
 
@@ -661,17 +665,17 @@ internal sealed class MainWindow : Window
     /// <returns>選択マーク（左端）とアイコン（中央）。</returns>
     private static (Border Mark, Image Icon) CreateNavMarkAndIcon(NavEntry entry)
     {
+        // 選択マークは非選択でも透明で置いたままにする（展開時の一覧は横並びのため、
+        // 非表示にするとマークの幅だけアイコンと文字が左へ寄る）
         var mark = new Border
         {
             Width = AppStyles.NavSelectionMarkWidth,
             Height = NavPanelMetrics.IconSize,
             CornerRadius = new CornerRadius(AppStyles.NavSelectionMarkWidth / 2),
             Margin = new Thickness(AppStyles.NavSelectionMarkLeft, 0, 0, 0),
-            Background = new SolidColorBrush(
-                AppStyles.ToColor(AppPalette.NavItemSelectionAccent(AppStyles.IsDarkTheme))),
+            Background = new SolidColorBrush(Colors.Transparent),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
-            Visibility = Visibility.Collapsed,
         };
 
         var icon = new Image
@@ -860,8 +864,7 @@ internal sealed class MainWindow : Window
         {
             var isCurrent = item.Page == _currentPage;
             item.Button.Background = isCurrent ? selectedBrush : transparent;
-            item.Mark.Background = accent;
-            item.Mark.Visibility = isCurrent ? Visibility.Visible : Visibility.Collapsed;
+            item.Mark.Background = isCurrent ? accent : transparent;
         }
     }
 

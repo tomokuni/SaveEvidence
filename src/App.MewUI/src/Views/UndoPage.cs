@@ -3,6 +3,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
@@ -68,7 +69,7 @@ internal static class UndoPage
         var scheduler = ThumbnailBackground.CreateScheduler();
 
         // 生成中の要求と、その行の要素（一覧の位置は上方が小さい）
-        var requested = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var requested = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 最後に優先度を付けた可視領域（変わっていなければ付け直さない）
         var lastViewportTop = double.NaN;
@@ -89,7 +90,7 @@ internal static class UndoPage
 
                 selectedIndex = index;
                 settingsService.Current.UndoViewModeIndex = index;
-                settingsService.Save();
+                settingsService.SaveDeferred();
                 SyncModeButtons();
                 Rebuild();
                 return;
@@ -127,7 +128,7 @@ internal static class UndoPage
 
         // 一覧を組み立て直す（表示モード変更時・現在の画像の変更時・ページ表示時に呼ぶ）
         // 表示用の縮小は背景で行う: 一覧の構築では縮小せず、全行を代替画像で表示してから
-        // ThumbnailScheduler へ依頼し、生成が終わった 1 行から差し替える
+        // IThumbnailGenerationScheduler へ依頼し、生成が終わった 1 行から差し替える
         // （一覧の表示を縮小の時間で待たせない。 生成中でも生成済みのサムネイルは表示される）。
         // 履歴が変わっていなければ何もしない（先読みした縮小画像をそのまま表示するため）。
         void Rebuild()
@@ -163,7 +164,7 @@ internal static class UndoPage
             list.ImageWidth = iconSize;
             sources.Clear();
 
-            var placeholder = ThumbnailPlaceholder.Get(iconSize);
+            var placeholder = ThumbnailCore.GetPlaceholder(iconSize);
             void AddItem(EsReadOnlyBitmap image, string label, bool isCurrent)
             {
                 // 強調は選択（提示層は「現在項目」を持たない）で表す
@@ -281,7 +282,7 @@ internal static class UndoPage
                 var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty) continue;
 
-                scheduler.Reprioritize(
+                scheduler.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
             }
         }
@@ -346,7 +347,7 @@ internal static class UndoPage
     /// <param name="sources">一覧に並べた元画像（一覧の位置と対応する）。</param>
     /// <remarks>
     /// 一覧は表示用に縮小した画像を持つため、コピーには元画像を使う（等倍で貼り付けられる）。<br/>
-    /// 書き込みは 4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）が担う。
+    /// 書き込みは 4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）が担う。
     /// </remarks>
     private static void CopySelected(ThumbnailControl list, IReadOnlyList<EsReadOnlyBitmap> sources)
     {
@@ -354,7 +355,7 @@ internal static class UndoPage
         if (index < 0 || index >= sources.Count) return;
         if (list.FindVisualRoot() is not Window owner) return;
 
-        if (!ClipboardImage.TryCopy(sources[index], owner.Handle))
+        if (!WinClipboardImage.TryWrite(sources[index], owner.Handle))
         {
             s_logger.LogHistoryImageCopyError();
         }
@@ -376,7 +377,7 @@ internal static class UndoPage
     /// <returns>生成処理。</returns>
     /// <remarks>
     /// 縮小は背景スレッドで行い、<c>Source</c> への設定だけを UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は、
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は、
     /// 作った縮小画像を解放して捨てる（表示されない画像を保持しない）。
     /// </remarks>
     private static Func<CancellationToken, ValueTask> MakeThumbnailWork(

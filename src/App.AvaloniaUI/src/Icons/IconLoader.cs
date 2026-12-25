@@ -4,8 +4,8 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Svg;
 using EsUtil.SaveEvidence.App.Core.Icons;
-using EsUtil.SaveEvidence.App.Core.Services;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Icons;
 
@@ -87,9 +87,9 @@ internal static partial class IconLoader
                 var geometry = StreamGeometry.Parse(data);
                 var bounds = geometry.Bounds;
 
-                // 図形の実寸（余白を除いた外接矩形）を枠いっぱいへ広げる式はコアが単一所有する
+                // 図形の実寸（余白を除いた外接矩形）を枠いっぱいへ広げる式は EsUtil の SvgPathFitMath が単一所有する
                 // （4 つの UI 版で同じ大きさに見えるようにする）
-                if (IconFit.Resolve(new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height), pixels) is not { } fit)
+                if (SvgPathFitMath.Resolve(new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height), pixels) is not { } fit)
                 {
                     continue;
                 }

@@ -130,7 +130,7 @@ public sealed class TextRecognitionTests
 
             await viewModel.RecognizeTextAsync();
 
-            var documentPath = TextRecognitionJson.GetDocumentPath(imagePath);
+            var documentPath = TextRecognitionCore.GetDocumentPath(imagePath);
             Assert.True(File.Exists(documentPath));
 
             // 開き直したときと同じ手順（画像を設定して保存済みとして記録する）で結果が戻る
@@ -239,6 +239,116 @@ public sealed class TextRecognitionTests
         Assert.False(viewModel.HasTextSelection);
         Assert.Null(viewModel.TextRecognitionSelection);
     }
+
+    /// <summary>矩形選択方式で選んだ矩形と重なる文字だけがコピーされることを確認する。</summary>
+    [Fact]
+    internal async Task Copy_writes_only_characters_inside_rectangle_selection()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 1)), clipboard);
+        // 2 行の結果を直接設定する（画像の前処理による座標の丸めを避け、文字の位置を固定する）
+        var firstLine = new TextRecognitionDocumentLine(
+            "文字",
+            new EsRectInt(0, 0, 10, 10),
+            ImmutableArray.Create(new TextRecognitionWord("文字", new EsRectInt(0, 0, 10, 10))),
+            "文字");
+        var secondLine = new TextRecognitionDocumentLine(
+            "漢字",
+            new EsRectInt(0, 20, 10, 10),
+            ImmutableArray.Create(new TextRecognitionWord("漢字", new EsRectInt(0, 20, 10, 10))),
+            "漢字");
+        viewModel.TextRecognitionDocument = new TextRecognitionDocument(10, 40, "ja", "test", [firstLine, secondLine]);
+        viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        // 1 行目だけを覆う矩形（2 行目は選ばれない）
+        viewModel.TextRecognitionRectangleSelection = new EsRectInt(0, 0, 10, 10);
+        Assert.True(viewModel.HasTextSelection);
+        await viewModel.CopyRecognizedTextAsync();
+        Assert.Equal("文字", clipboard.Text);
+
+        // 先頭の文字（0〜5）だけに重なる矩形（文字単位で選ぶ）
+        viewModel.TextRecognitionRectangleSelection = new EsRectInt(0, 0, 5, 10);
+        await viewModel.CopyRecognizedTextAsync();
+        Assert.Equal("文", clipboard.Text);
+    }
+
+    /// <summary>実測と表示矩形を設定した状態（実際の UI の同期と同じ状態）でも、矩形選択の文字列が取得できることを確認する。</summary>
+    [Fact]
+    internal async Task Copy_writes_rectangle_selection_with_measurer_and_display_rect()
+    {
+        var clipboard = new FakeClipboard();
+        var viewModel = CreateViewModel(new FakeRecognizer(CreateResult(lineCount: 1)), clipboard);
+        viewModel.TextRecognitionMeasurer = new FixedMeasurer();
+        var firstLine = new TextRecognitionDocumentLine(
+            "文字",
+            new EsRectInt(0, 0, 10, 10),
+            ImmutableArray.Create(new TextRecognitionWord("文字", new EsRectInt(0, 0, 10, 10))),
+            "文字");
+        viewModel.TextRecognitionDocument = new TextRecognitionDocument(10, 10, "ja", "test", [firstLine]);
+        viewModel.IsTextRecognitionVisible = true;
+        viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle;
+        // 右クリックの判定で表示矩形が設定される（実際の操作でも起こる）
+        Assert.True(viewModel.TryHitTestRecognizedText(new EsPoint(5, 5), new EsRect(0, 0, 10, 10), out _));
+
+        // 先頭の文字（表示で 0〜5）だけに重なる矩形
+        viewModel.TextRecognitionRectangleSelection = new EsRectInt(0, 0, 5, 10);
+        Assert.True(viewModel.HasTextSelection);
+        await viewModel.CopyRecognizedTextAsync();
+
+        Assert.Equal("文", clipboard.Text);
+    }
+
+    /// <summary>文字の幅をすべて同じにして測るテスト用の実測。</summary>
+    private sealed class FixedMeasurer : ITextRecognitionTextMeasurer
+    {
+        /// <inheritdoc />
+        public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        {
+            var offsets = ImmutableArray.CreateBuilder<double>(text.Length + 1);
+            for (var i = 0; i <= text.Length; i++)
+            {
+                offsets.Add(5.0 * i);
+            }
+
+            return new TextRecognitionTextMetrics(new EsSize(5.0 * text.Length, fontSize), offsets.ToImmutable());
+        }
+    }
+
+    /// <summary>選択方式を変えると設定へ保存され、選択が解除されることを確認する。</summary>
+    [Fact]
+    internal async Task SelectionMode_change_is_saved_and_clears_selection()
+    {
+        var settings = new MockSettingsService();
+        var viewModel = new MainViewModel(settings, new MockImageWriter(), new FakeRecognizer(CreateResult(lineCount: 1)), textClipboard: new FakeClipboard());
+        viewModel.SetPreviewImage(CreateImage());
+        await viewModel.RecognizeTextAsync();
+        viewModel.SelectAllRecognizedText();
+        Assert.True(viewModel.HasTextSelection);
+        var raised = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.Equal(TextRecognitionSelectionMode.Rectangle, settings.Current.TextRecognitionSelectionMode);
+        Assert.Equal(TextRecognitionSelectionMode.Rectangle, viewModel.TextRecognitionSelectionMode);
+        Assert.False(viewModel.HasTextSelection);
+        Assert.Null(viewModel.TextRecognitionSelection);
+        Assert.Null(viewModel.TextRecognitionRectangleSelection);
+        Assert.Contains(nameof(MainViewModel.TextRecognitionSelectionMode), raised);
+    }
+
+    /// <summary>保存された選択方式が起動時に ViewModel へ復元されることを確認する。</summary>
+    [Fact]
+    internal void SelectionMode_is_restored_from_settings()
+    {
+        var settings = new MockSettingsService();
+        settings.Current.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        var viewModel = new MainViewModel(settings, new MockImageWriter(), textClipboard: new FakeClipboard());
+
+        Assert.Equal(TextRecognitionSelectionMode.Rectangle, viewModel.TextRecognitionSelectionMode);
+    }
+
     /// <summary>未保存の画像を認識してから初めて保存したときも、結果を JSON へ書くことを確認する。</summary>
     /// <remarks>
     /// 保存の途中では「保存済み」の印が付く前に結果を書こうとするため、<b>初回の保存だけ結果が残らなかった</b>。
@@ -258,7 +368,7 @@ public sealed class TextRecognitionTests
             await viewModel.RecognizeTextAsync();
             Assert.True(await viewModel.SaveImageAsync());
 
-            var documentPath = TextRecognitionJson.GetDocumentPath(Path.Combine(directory, "shot_001.png"));
+            var documentPath = TextRecognitionCore.GetDocumentPath(Path.Combine(directory, "shot_001.png"));
             Assert.True(File.Exists(documentPath));
         }
         finally
@@ -363,7 +473,7 @@ public sealed class TextRecognitionTests
         public TextRecognitionAvailability GetAvailability()
             => available
                 ? new TextRecognitionAvailability(true, [new TextRecognitionLanguage("ja", "日本語")], MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+                : TextRecognitionAvailability.CreateUnavailable(MaxImageDimension);
 
         /// <inheritdoc />
         public TextRecognitionAvailability RefreshAvailability()

@@ -84,7 +84,7 @@ public class AppJsonContextTests
             "LoupeShowCoordLabel", "LoupeCoordLabelColor", "LoupeCoordLabelBackgroundColor", "LoupeCoordLabelFontSize",
             "SizeLabelVisible", "SizeLabelBackgroundColor", "SizeLabelFontSize", "InfoLabelVisible", "InfoLabelColor",
             "InfoLabelBackgroundColor", "InfoLabelFontSize", "ShowSubLines", "SubLineFontSize", "SubLineColor",
-            "SubLineBackgroundColor", "HideMainWindowOnCapture", "TextRecognitionEngine", "FolderAliases",
+            "SubLineBackgroundColor", "HideMainWindowOnCapture", "TextRecognitionEngine", "TextRecognitionSelectionMode", "FolderAliases",
         })
         {
             Assert.Contains($"\"{name}\"", json, StringComparison.Ordinal);

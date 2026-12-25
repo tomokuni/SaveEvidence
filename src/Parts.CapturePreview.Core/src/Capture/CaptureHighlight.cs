@@ -1,7 +1,6 @@
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -34,10 +33,14 @@ public readonly record struct CaptureHighlight(EsRect? SourceRect, bool TitleCha
 /// <b>状態</b>は「直前の表示名」とハイライト矩形を持ち、矩形の複製を選択コントロールへ渡す。
 /// </remarks>
 /// <param name="logger">内部ログの転送先。 null の場合はログを出力しない。</param>
-public sealed class CaptureHighlightSession(ILogger? logger = null)
+/// <param name="logPrefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
+public sealed class CaptureHighlightSession(ILogger? logger = null, string? logPrefix = null)
 {
     /// <summary>内部ロガー（null の場合は出力なしに正規化）。</summary>
     private readonly ILogger _log = logger ?? NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（インスタンス単位）。</summary>
+    private readonly string? _logPrefix = logPrefix;
 
     /// <summary>直前に検出した要素の表示名（未検出・未取得の場合は空文字）を取得する。</summary>
     /// <value>情報ラベル（ウィンドウタイトル）に表示する文言。 未検出の場合は空文字。</value>
@@ -78,7 +81,8 @@ public sealed class CaptureHighlightSession(ILogger? logger = null)
             detection.IsDetected,
             detection.IsDetected ? local : null,
             title,
-            detection.ClassName);
+            detection.ClassName,
+            prefix: _logPrefix);
 
         return new CaptureHighlight(SourceRect, titleChanged);
     }

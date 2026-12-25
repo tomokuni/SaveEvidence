@@ -1,5 +1,7 @@
 using MewUIColor = Aprillz.MewUI.Color;
 using Aprillz.MewUI;
+using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Coord;
@@ -9,6 +11,7 @@ using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.MewUI.Icons;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using EsUtil.SaveEvidence.App.MewUI.Services;
@@ -17,12 +20,12 @@ using EsUtil.Ui.MewUI.ColorSelector;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.MewUI.TextRecognition;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.MewUI.ZoomView;
+using EsUtil.Feature.ZoomView;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.Session;
+using EsUtil.Ui.MewUI.Interop;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Contract;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
@@ -744,7 +747,10 @@ internal static class CapturePage
                 {
                     if (e.Key == Key.C)
                     {
-                        _ = viewModel.CopyToClipboardAsync();
+                        // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                        _ = viewModel.HasTextRecognition
+                            ? viewModel.CopyRecognizedTextAsync()
+                            : viewModel.CopyToClipboardAsync();
                         e.Handled = true;
                         return;
                     }
@@ -886,7 +892,7 @@ internal static class CapturePage
         Add("File - 注釈を開く", () => _ = OpenAnnotationsAsync(annotation, viewModel, viewModel.SaveFolderPathResolved));
         Add("Annotation - 選択中の削除", () =>
         {
-            if (annotation.Layer.DeleteSelected())
+            if (annotation.Layer.TryDeleteSelected())
             {
                 viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
             }
@@ -1032,10 +1038,10 @@ internal static class CapturePage
     /// <remarks>
     /// Avalonia 版のフライアウトと同じ選択肢（自動 + 12 段階）を同じ順序で並べる。<br/>
     /// 項目を選んだらメニューを閉じる（フライアウトと同じ振る舞い）。<br/>
-    /// 「自動」は Fit（ウィンドウに合わせる）へ戻すため <see cref="CropViewControl.ZoomFit"/> を使う<br/>
+    /// 「自動」は Fit（ウィンドウに合わせる）へ戻すため <see cref="CaptureSelectorControl.ZoomFit"/> を使う<br/>
     /// （<c>ZoomPercent = 0</c> は 0 以下のため無視され、Fit へは戻らない）。
     /// </remarks>
-    private static Border BuildZoomMenu(CropViewControl crop)
+    private static Border BuildZoomMenu(CaptureSelectorControl crop)
     {
         var panel = new StackPanel().Vertical().Spacing(0).Padding(new Thickness(4));
         Border? menu = null;
@@ -1083,18 +1089,18 @@ internal static class CapturePage
     /// <summary>通知メッセージの色を取得する（Avalonia 版と同じ色調）。</summary>
     /// <returns>文字色。</returns>
     private static MewUIColor AnnounceColor()
-        => MewUIColor.FromArgb(255, 0, 122, 204);
+        => DrawingColor.FromArgb(255, 0, 122, 204).ToMewUIColor();
 
     /// <summary>無効なアイコンの色を取得する（Avalonia 版・WinUI 3 版と同じ色調）。</summary>
     /// <returns>アイコンの色。</returns>
     private static MewUIColor DisabledIconColor()
     {
         var argb = AppPalette.DisabledForeground(IconLoader.IsDarkTheme());
-        return MewUIColor.FromArgb(
+        return DrawingColor.FromArgb(
             (byte)(argb >> 24),
             (byte)(argb >> 16),
             (byte)(argb >> 8),
-            (byte)argb);
+            (byte)argb).ToMewUIColor();
     }
 
     /// <summary>プレビュー（クロップビュー）と切り出しのオーバーレイを重ねた領域を生成する。</summary>
@@ -1106,7 +1112,7 @@ internal static class CapturePage
     /// <param name="annotation">生成した注釈エディター（保存・追加メニューから操作する）。</param>
     /// <returns>プレビューと切り出しを重ねた要素。</returns>
     /// <remarks>
-    /// プレビューは MewUI 版の <see cref="CropViewControl"/> を使う（内部でズームビューを内包する）。<br/>
+    /// プレビューは MewUI 版の <see cref="CaptureSelectorControl"/> を使う（内部でズームビューを内包する）。<br/>
     /// ルーペは切り出しセッションが所有し、<b>切り出し中のみ</b>カーソルへ追従する（Avalonia 版と同じ）。<br/>
     /// 切り出しのオーバーレイはセッションの開始時に最上層へ加え、終了時に取り外す（Facade が担う）。
     /// </remarks>
@@ -1114,11 +1120,11 @@ internal static class CapturePage
         AppServices services,
         MainViewModel viewModel,
         Settings settings,
-        out CropViewControl crop,
+        out CaptureSelectorControl crop,
         out CaptureSessionControl captureSession,
         out AnnotationEditorPanel annotation)
     {
-        crop = new CropViewControl();
+        crop = new CaptureSelectorControl();
 
         // out パラメーターはラムダ内で参照できないため、ローカル変数へコピーして使う
         var cropView = crop;
@@ -1144,7 +1150,10 @@ internal static class CapturePage
             ? null
             : ct => textRecognition.RecognizeAsync(ct);
         textRecognition.Changed += (_, _) =>
+        {
             viewModel.TextRecognitionSelection = textRecognition.Selection;
+            viewModel.TextRecognitionRectangleSelection = textRecognition.RectangleSelection;
+        };
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
@@ -1153,21 +1162,23 @@ internal static class CapturePage
         {
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
-                textRecognition.Presentation.Clear();
+                textRecognition.Document = null;
                 return;
             }
 
-            var rect = cropView.ImageRectViewport();
+            var rect = cropView.ResolveImageRectViewport();
             var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textRecognition.Document, document))
             {
-                textRecognition.Presentation.SetDocument(document);
+                textRecognition.Document = document;
             }
 
-            textRecognition.Presentation.ImageDisplayRect = imageDisplayRect;
-            textRecognition.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textRecognition.ImageDisplayRect = imageDisplayRect;
+            textRecognition.SelectionMode = viewModel.TextRecognitionSelectionMode;
+            textRecognition.Selection = viewModel.TextRecognitionSelection;
+            textRecognition.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
         }
 
         // 文字の選択を開始する（文字の上を押したとき）
@@ -1210,6 +1221,8 @@ internal static class CapturePage
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.IsTextRecognitionVisible):
                 case nameof(MainViewModel.TextRecognitionSelection):
+                case nameof(MainViewModel.TextRecognitionRectangleSelection):
+                case nameof(MainViewModel.TextRecognitionSelectionMode):
                     UpdateTextRecognition();
                     break;
             }
@@ -1273,9 +1286,58 @@ internal static class CapturePage
                 items.Add(button);
             }
 
-            AddItem("切り出し", StartCropFromPreview);
-            AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
-            AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+            void AddCheckItem(string text, bool isChecked, Action action)
+            {
+                var check = new TextBlock().Text(isChecked ? "✔" : "").FontSize(12);
+                check.Width(16);
+                var content = new StackPanel().Horizontal().Spacing(4)
+                    .Children(check, new TextBlock().Text(text).FontSize(12));
+                var button = new Button
+                {
+                    Content = content,
+                    Padding = new Thickness(10, 6, 10, 6),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    CornerRadius = 0,
+                    StyleName = AppStyles.FlatButton,
+                };
+
+                button.OnClick(() =>
+                {
+                    CloseAnnotationMenu();
+                    action();
+                });
+                items.Add(button);
+            }
+
+            // 文字認識の結果を表示している間は画像のメニュー（切り出し・注釈の追加）を出さない。
+            // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
+            if (viewModel.IsTextRecognitionVisible)
+            {
+                var imageRect = cropView.ResolveImageRectViewport();
+                if (!viewModel.TryHitTestRecognizedText(
+                        new EsPoint(position.X, position.Y),
+                        new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
+                        out _))
+                {
+                    return;
+                }
+
+                AddCheckItem(
+                    TextRecognitionSelectionModeDisplay.LineMenuText,
+                    viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Line,
+                    () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Line);
+                AddCheckItem(
+                    TextRecognitionSelectionModeDisplay.RectangleMenuText,
+                    viewModel.TextRecognitionSelectionMode == TextRecognitionSelectionMode.Rectangle,
+                    () => viewModel.TextRecognitionSelectionMode = TextRecognitionSelectionMode.Rectangle);
+            }
+            else
+            {
+                AddItem("切り出し", StartCropFromPreview);
+                AddItem("枠線を追加", () => annotationEditor.Layer.AddFrameAt(new EsPoint(position.X, position.Y)));
+                AddItem("吹き出しを追加", () => annotationEditor.Layer.AddBubbleAt(new EsPoint(position.X, position.Y)));
+            }
+
             menu = new Border
             {
                 Child = items,
@@ -1327,7 +1389,7 @@ internal static class CapturePage
             // 取り直さないと前の画像の矩形のまま注釈がずれる（実測 2026-11-20）。
             // 座標はズーム ビューから注釈レイヤーへ写す（内部の余白・枠の分のずれを吸収する）
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropView.ImageRectViewport(), cropView.ZoomView, annotationEditor.Layer);
+                cropView.ResolveImageRectViewport(), cropView, annotationEditor.Layer);
 
             var layer = annotationEditor.Layer;
             if (viewModel.PreviewImage is { } image)
@@ -1335,7 +1397,7 @@ internal static class CapturePage
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
                 layer.SourcePixelHeight = image.Size.Height;
-                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                layer.Document = layer.CreateDocument(image.Size.Width, image.Size.Height);
             }
             else
             {
@@ -1365,7 +1427,7 @@ internal static class CapturePage
             // 内部の余白・枠の分だけ原点がずれることがある。 写さないと注釈が画像の左上へ
             // ずれてはみ出す（実測 2026-11-21）。
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
-                cropForAnnotation.ImageRectViewport(), cropForAnnotation.ZoomView, annotationEditor.Layer);
+                cropForAnnotation.ResolveImageRectViewport(), cropForAnnotation, annotationEditor.Layer);
         }
 
         SyncAnnotationOverlay();
@@ -1392,18 +1454,16 @@ internal static class CapturePage
             }
         };
 
-        // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
+        // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
-        cropView.ZoomView.SurroundRenderer = ShadowRenderer.Render;
+        cropView.SurroundRenderer = ShadowRenderer.Render;
 
         // テーマが変わったら下地色（テーマの背景色）を描き直す
         AppStyles.ThemeChanged += (_, _) => ApplyPreviewBackground(cropView);
 
         // マウス移動はヒットテスト対象の要素（ズームビュー）だけが受け取るため、ズームビューへ購読する
-        // （祖先の CropViewControl へは移動イベントが届かない）。 ズームビューはプレビュー領域全体を占めるため、
-        // 座標系は CropViewControl と一致する。
-        var zoomView = cropView.ZoomView;
-
+        // （祖先の CaptureSelectorControl へは移動イベントが届かない）。 ズームビューはプレビュー領域全体を占めるため、
+        // 座標系は CaptureSelectorControl と一致する。
         // マウス操作はヒットテストされた要素から親へ伝わる（兄弟へは伝わらない）。 注釈レイヤーはヒットテストを
         // 透過するため、実際の宛先は注釈レイヤー・切り出しビューのいずれかになる。 どちらでも受け取れるよう、
         // 共通の親（プレビューと同じ座標系の host）で受ける。
@@ -1446,7 +1506,7 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when cropSession is { IsCropping: false }
                     && viewModel.HasPreviewImage
-                    && cropView.ImageRectViewport().Contains(point):
+                    && cropView.ResolveImageRectViewport().Contains(point):
                     StartCropFromPreview();
                     return;
             }
@@ -1454,17 +1514,25 @@ internal static class CapturePage
             switch (e.Gesture)
             {
                 case AnnotationPreviewGesture.DragStart:
-                    zoomView.BeginPan(point);
+                    cropView.BeginPan(point);
                     break;
                 case AnnotationPreviewGesture.DragMove:
-                    zoomView.PanTo(point);
+                    cropView.PanTo(point);
                     break;
                 case AnnotationPreviewGesture.DragEnd:
-                    zoomView.EndPan();
+                    cropView.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
-                    zoomView.ForwardWheel(
-                        new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, point);
+                    var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                    var zoomDirection = e.IsControlDown
+                        ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                        : (ZoomDirection?)null;
+                    if (e.IsShiftDown)
+                    {
+                        zoomDirection = null;
+                    }
+                    cropView.ForwardWheel(
+                        new Vector(0, e.WheelDelta), panAxis, zoomDirection, point);
                     break;
                 case AnnotationPreviewGesture.Hover:
                     HandleHover(point.X, point.Y);
@@ -1478,7 +1546,7 @@ internal static class CapturePage
         void HandleHover(double x, double y)
         {
             var point = new EsPoint(x, y);
-            UpdatePointerText(viewModel, zoomView, point);
+            UpdatePointerText(viewModel, cropView, point);
         }
         // 中央寄せを変えたときにプレビューへ即時反映する
         settings.PropertyChanged += (_, e) =>
@@ -1560,8 +1628,8 @@ internal static class CapturePage
 
         try
         {
-            var document = annotation.Layer.Core.Load(documentPath);
-            var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
+            var document = annotation.Layer.LoadDocument(documentPath);
+            var imagePath = AnnotationCore.ResolveImagePath(documentPath, document);
             if (imagePath is null)
             {
                 viewModel.StatusMessage = "注釈に対応する元画像が見つかりません。";
@@ -1596,10 +1664,10 @@ internal static class CapturePage
     /// </remarks>
     private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
     {
-        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
-            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed?.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }
@@ -1633,7 +1701,7 @@ internal static class CapturePage
     /// </remarks>
     private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services)
     {
-        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        if (annotation.Layer.CanUndo && annotation.Layer.TryUndo())
         {
             return;
         }
@@ -1646,7 +1714,7 @@ internal static class CapturePage
     /// <param name="services">アプリ全体で共有するコアオブジェクト（画像の履歴の所有者）。</param>
     private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services)
     {
-        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        if (annotation.Layer.CanRedo && annotation.Layer.TryRedo())
         {
             return;
         }
@@ -1691,7 +1759,7 @@ internal static class CapturePage
     /// （未開始なら開始 / 選択済みなら確定 / 未選択ならキャンセル）。 Avalonia 版の切り出しボタンと同じ規則を使う。
     /// </remarks>
     private static void ToggleCropSession(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation)
     {
         switch (captureSession.ResolveCropAction())
@@ -1722,12 +1790,12 @@ internal static class CapturePage
     /// <param name="annotation">注釈の編集コントロール（切り出し中は隠す）。</param>
     /// <returns>待機タスク。</returns>
     /// <remarks>
-    /// 切り出しの対象画像は表示中の画像（<see cref="CropViewControl.Source"/>）から解決されるため、画像を別引数で渡さない。<br/>
+    /// 切り出しの対象画像は表示中の画像（<see cref="CaptureSelectorControl.Source"/>）から解決されるため、画像を別引数で渡さない。<br/>
     /// 確定（Enter / ダブルクリック / 確定操作）で切り出し範囲（コア型）、キャンセルで 0x0 の空矩形が返る。<br/>
     /// 開始できなかった場合（他のセッションが実行中）は結果 null が即時返る（無駄な待機をしない）。
     /// </remarks>
     private static async Task StartCropSessionAsync(
-        CaptureSessionControl captureSession, CropViewControl cropView, MainViewModel viewModel, AppServices services,
+        CaptureSessionControl captureSession, CaptureSelectorControl cropView, MainViewModel viewModel, AppServices services,
         AnnotationEditorPanel annotation)
     {
         if (Application.Current?.MainWindow is not { } hostWindow)
@@ -1772,7 +1840,10 @@ internal static class CapturePage
     /// 2. カーソルが画像の表示矩形の外にある場合は "-" を表示する（画像外の余白を座標として扱わない）。<br/>
     /// 3. 表示座標を対象座標（元画像ピクセル）へ変換し、画像の範囲内へクランプして表示する。
     /// </remarks>
-    private static void UpdatePointerText(MainViewModel viewModel, ZoomViewControl view, EsPoint? cursorDip)
+    private static void UpdatePointerText(
+        MainViewModel viewModel,
+        EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.CaptureSelectorControl view,
+        EsPoint? cursorDip)
     {
         if (viewModel.PreviewImage is not { } image || cursorDip is not { } position)
         {
@@ -1781,7 +1852,7 @@ internal static class CapturePage
         }
 
         // 画像の表示矩形（ビューポート座標）で内外を判定する
-        var imageRect = view.ImageRectViewport();
+        var imageRect = view.ResolveImageRectViewport();
         var x = position.X - imageRect.X;
         var y = position.Y - imageRect.Y;
 
@@ -1791,7 +1862,7 @@ internal static class CapturePage
             return;
         }
 
-        var content = view.ClientToDisplayedSource(position);
+        var content = view.ClientToSource(position);
         viewModel.PointerDisplayText = StatusBarTexts.FormatPointer(
             (int)Math.Clamp(content.X, 0, image.Width - 1), (int)Math.Clamp(content.Y, 0, image.Height - 1));
     }
@@ -1826,7 +1897,10 @@ internal static class CapturePage
     /// <c>TranslatePoint</c> が例外になる（実測 2026-11-21）。 その場合も矩形そのものは正しいので
     /// そのまま使う（重なった後の再計算で直る）。
     /// </remarks>
-    private static EsRect ResolveOverlayRect(EsRect rect, ZoomViewControl view, AnnotationLayerControl target)
+    private static EsRect ResolveOverlayRect(
+        EsRect rect,
+        EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI.CaptureSelectorControl view,
+        AnnotationLayerControl target)
     {
         // **MewUI の Bounds はウィンドウの絶対座標**である（親からの相対ではない）。 したがって
         // 差を取るだけで写せる。 <c>TranslatePoint</c> は対象が同じ視覚ツリーに無い場合に変換せず
@@ -1856,7 +1930,7 @@ internal static class CapturePage
     /// 画像が無い部分（ペーストボード）はこの色の単色になる（市松模様は描かない）。<br/>
     /// 色は <see cref="AppStyles.CurrentImageAreaBackground"/>（実体は <see cref="AppPalette"/>（App.Core））が単一所有する。
     /// </remarks>
-    private static void ApplyPreviewBackground(CropViewControl cropView)
+    private static void ApplyPreviewBackground(CaptureSelectorControl cropView)
     {
         var background = AppStyles.CurrentImageAreaBackground;
 
@@ -1865,7 +1939,7 @@ internal static class CapturePage
         cropView.Appearance = ZoomViewAppearance.Default with
         {
             BackgroundColor = System.Drawing.Color.FromArgb(background.A, background.R, background.G, background.B),
-            FitInset = ShadowPlan.BlurRadius,
+            FitInset = ThumbnailShadowPlan.Default.BlurRadius,
         };
     }
 

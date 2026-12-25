@@ -323,7 +323,7 @@ internal sealed partial class MainWindow
             if (string.Equals(e.PropertyName, nameof(MainViewModel.IsNavigationExpanded), StringComparison.Ordinal))
             {
                 settingsService.Current.IsNavigationExpanded = viewModel.IsNavigationExpanded;
-                settingsService.Save();
+                settingsService.SaveDeferred();
                 ApplyNavigationLayout();
             }
         };
@@ -808,7 +808,7 @@ internal sealed partial class MainWindow
         }
 
         var bounds = settingsService.Current.MainWindowBounds!.Value;
-        var scale = DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(new Point(bounds.X, bounds.Y))));
+        var scale = DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(bounds.TopLeft.ToMewUIPoint())));
         var position = EsWindowPlacementMath.ToDipPoint(new EsPointInt(bounds.X, bounds.Y), scale);
         window.StartManualPosition(position.X, position.Y);
     }
@@ -850,7 +850,7 @@ internal sealed partial class MainWindow
         var scaling = DpiScaler.NormalizeScaling(DpiHelper.GetScaleFactor(hwnd));
         var bounds = settingsService.Current.MainWindowBounds;
         var savedScale = EsWindowPlacementMath.IsUsable(bounds)
-            ? DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(new Point(bounds!.Value.X, bounds.Value.Y))))
+            ? DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DpiHelper.GetDpiForPoint(bounds!.Value.TopLeft.ToMewUIPoint())))
             : scaling;
         var outerWidth = EsWindowPlacementMath.IsUsable(bounds)
             ? EsWindowPlacementMath.ToDipLength(bounds!.Value.Width, savedScale)

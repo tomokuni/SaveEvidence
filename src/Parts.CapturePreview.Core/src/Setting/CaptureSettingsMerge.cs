@@ -82,6 +82,7 @@ public static class CaptureSettingsMerge
     /// <param name="input">部分更新の入力（null の項目は現在値を維持する）。</param>
     /// <param name="current">現在の設定（参照が差し替わる）。</param>
     /// <param name="logger">変更ログの出力先（null の場合は出力しない）。</param>
+    /// <param name="prefix">ログの接頭辞（インスタンス単位）。 null または空白の場合は既定値を使う。</param>
     /// <returns>設定が変更された場合は true。 同一値の再設定（マージ結果が現在値と等しい）の場合は false。</returns>
     /// <remarks>
     /// 1. 部分更新の入力へ <see cref="CaptureSettings.Validate"/> を適用する（範囲外は例外）。<br/>
@@ -92,7 +93,11 @@ public static class CaptureSettingsMerge
     /// 差分検出と参照の差し替えを 1 箇所に閉じることで、UI 層は「設定を渡すだけ」になる。
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">設定値が許容範囲外の場合。</exception>
-    public static bool Apply(CaptureSettings input, ref CaptureSettings current, ILogger? logger = null)
+    public static bool Apply(
+        CaptureSettings input,
+        ref CaptureSettings current,
+        ILogger? logger = null,
+        string? prefix = null)
     {
         input.Validate();
         var merged = Merge(input, current);
@@ -104,7 +109,7 @@ public static class CaptureSettingsMerge
         }
 
         current = merged;
-        logger?.LogSettingApplied();
+        logger?.LogSettingApplied(prefix);
         return true;
     }
 }

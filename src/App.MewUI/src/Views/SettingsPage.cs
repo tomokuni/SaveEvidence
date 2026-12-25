@@ -1,8 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Ui.MewUI.ColorSelector;
@@ -21,7 +20,7 @@ namespace EsUtil.SaveEvidence.App.MewUI.Views;
 /// Avalonia 版 <c>SettingsPage.axaml</c> に相当する。 設定は <c>Settings</c>（コア）が単一所有し、<br/>
 /// 本ページは各項目の編集 UI を組み立ててプロパティへ接続するだけを担う。<br/>
 /// <br/>
-/// <b>保存</b>: 変更のたびに <see cref="ISettingsService.Save"/> を呼ぶ（Avalonia 版と同一のタイミング）。<br/>
+/// <b>保存</b>: 連続した変更を遅延保存へまとめる（<see cref="ISettingsService.SaveDeferred"/>）。<br/>
 /// <b>テーマ</b>: <c>ThemeMode</c> は <c>Application.SetThemeMode</c> へ即時反映する。<br/>
 /// <b>色</b>: 設定は <c>#AARRGGBB</c> の文字列で保持し、入力は <see cref="ColorSelectorControl"/> が担う（規則はコアの <c>Palette</c> が単一所有する）。<br/>
 /// <b>ホットキー</b>: テキストボックス上で修飾キー付きのキーを押すとその組み合わせを設定する（テキスト入力でも解釈する）。<br/>
@@ -101,7 +100,7 @@ internal static class SettingsPage
         var settingsService = services.Settings;
 
         // 変更を即時保存する（ページは 1 度しか生成されないため購読が重複しない）
-        settings.PropertyChanged += (_, _) => settingsService.Save();
+        settings.PropertyChanged += (_, _) => settingsService.SaveDeferred();
 
         // 余白は Avalonia 版と同じ値を使う（外周 10・カード間 5）
         var root = new StackPanel()
@@ -314,7 +313,7 @@ internal static class SettingsPage
 
         // 行の追加・削除で表を組み直し、内容の変更（セルの書き換えを含む）で保存する
         aliases.CollectionChanged += (_, _) => Rebuild();
-        aliases.Changed += (_, _) => settingsService.Save();
+        aliases.Changed += (_, _) => settingsService.SaveDeferred();
         Rebuild();
 
         return new Expander
@@ -367,9 +366,38 @@ internal static class SettingsPage
             .FontSize(SettingsMetrics.FontSize)
             .OnClick(() => viewModel.DownloadRapidOcrAssetsCommand.Execute(null));
 
+        // 選択方式（文字の上の右クリック メニューと同じ ViewModel のプロパティを編集して同期する）
+        var modes = MainViewModel.TextRecognitionSelectionModeOptions;
+        string[] modeTexts = [.. modes.Select(TextRecognitionSelectionModeDisplay.Get)];
+        var modeCombo = new ComboBox().Items(modeTexts);
+        modeCombo.FontSize(SettingsMetrics.FontSize);
+        modeCombo.SelectedIndex = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+        modeCombo.OnSelectionChanged(_ =>
+        {
+            if (modeCombo.SelectedIndex >= 0)
+            {
+                viewModel.TextRecognitionSelectionMode = modes[modeCombo.SelectedIndex];
+            }
+        });
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (!string.Equals(args.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var index = Math.Max(0, modes.ToList().IndexOf(viewModel.TextRecognitionSelectionMode));
+            if (modeCombo.SelectedIndex != index)
+            {
+                modeCombo.SelectedIndex = index;
+            }
+        };
+
         return Section(
             "文字認識設定",
             Row("エンジン", ChoiceRow(options, selected, index => viewModel.TextRecognitionEngine = engines[index])),
+            Row("選択方式", modeCombo),
+            Row("", new Label().Text(TextRecognitionSelectionModeDisplay.Hint).FontSize(SettingsMetrics.HintFontSize)),
             Row("RapidOCR", download),
             Row("", new Label().BindText(assetsText).FontSize(SettingsMetrics.HintFontSize)),
             Row("", new Label().Text(SettingsMetrics.TextRecognitionEngineHint).FontSize(SettingsMetrics.HintFontSize)));

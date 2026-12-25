@@ -1,8 +1,7 @@
 using EsUtil.Feature.TextRecognition;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.Annotation;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Input;
@@ -98,6 +97,15 @@ public sealed partial class Settings : ObservableObject
     [ObservableProperty]
     private TextRecognitionEngine _textRecognitionEngine = TextRecognitionEngine.Auto;
 
+    /// <summary>文字認識の結果を選択する方式を取得または設定する。</summary>
+    /// <remarks>
+    /// 既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。 マウスのドラッグで選ぶ範囲の決め方を切り替える
+    /// （ダブルクリックの語選択・全選択・コピーはどちらの方式でも同じ）。 設定ページの「文字認識設定」と、
+    /// 認識結果の文字の上の右クリック メニューで切り替えられる（どちらも同じ設定を編集する）。
+    /// </remarks>
+    [ObservableProperty]
+    private TextRecognitionSelectionMode _textRecognitionSelectionMode = TextRecognitionSelectionMode.Line;
+
     /// <summary>色選択コントロールの入力欄へ出す表記を取得または設定する。</summary>
     /// <remarks>
     /// 保存値は表記に依らず <c>#AARRGGBB</c> のままである（表記は画面に出す文字列だけを決める）。<br/>
@@ -125,12 +133,14 @@ public sealed partial class Settings : ObservableObject
     private double _annotationFrameCornerRadius = AnnotationDefaults.CornerRadiusDefault;
 
     /// <summary>注釈の吹き出しの枠線の色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    /// <remarks>新しく追加する吹き出しへ適用する（既存の注釈は変わらない）。 既定は赤（<c>#FFDC2626</c>）。</remarks>
     [ObservableProperty]
-    private string _annotationBubbleBorderColor = AnnotationDefaults.BubbleAppearance.Border.ToHexText();
+    private string _annotationBubbleBorderColor = "#FFDC2626";
 
     /// <summary>注釈の吹き出しの内側の色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
+    /// <remarks>新しく追加する吹き出しへ適用する（既存の注釈は変わらない）。 既定はクリーム色（<c>#FFFEFCE8</c>）。</remarks>
     [ObservableProperty]
-    private string _annotationBubbleFillColor = AnnotationDefaults.BubbleAppearance.Fill.ToHexText();
+    private string _annotationBubbleFillColor = "#FFFEFCE8";
 
     /// <summary>注釈の本文の文字色を取得または設定する（<c>#AARRGGBB</c>）。</summary>
     [ObservableProperty]
@@ -207,9 +217,9 @@ public sealed partial class Settings : ObservableObject
 
 
     /// <summary>キャプチャ時（SnipOverlayWindow）の選択枠境界線色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: DarkGray = <c>#FFA9A9A9</c>）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: Silver = <c>#FFC0C0C0</c>）。</remarks>
     [ObservableProperty]
-    private string _captureBorderColor = "#FFA9A9A9";
+    private string _captureBorderColor = "#FFC0C0C0";
 
     /// <summary>キャプチャ時（SnipOverlayWindow）のテキスト色を取得または設定する。</summary>
     /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 白 100% = <c>#FFFFFFFF</c>）。</remarks>
@@ -222,9 +232,9 @@ public sealed partial class Settings : ObservableObject
     private double _captureBorderThickness = 2.0;
 
     /// <summary>キャプチャ時の暗転オーバーレイの色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 黒 50%）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 黒 20% = <c>#33000000</c>）。</remarks>
     [ObservableProperty]
-    private string _captureOverlayColor = "#80000000";
+    private string _captureOverlayColor = "#33000000";
 
     /// <summary>選択矩形の最小サイズ（AreaSelect: 物理 px / Crop: 論理 px）を取得または設定する。</summary>
     /// <remarks>デフォルトは 6（設定画面の現在値）。</remarks>
@@ -277,14 +287,14 @@ public sealed partial class Settings : ObservableObject
     private double _coordLabelFontSize = 12.0;
 
     /// <summary>ルーペ十字線の色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 赤 40%）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 赤 40% = <c>#66DC2626</c>）。</remarks>
     [ObservableProperty]
-    private string _loupeCrossColor = "#66FF0000";
+    private string _loupeCrossColor = "#66DC2626";
 
     /// <summary>ルーペ外枠の色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: LightGray = <c>#FFD3D3D3</c>）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: Silver = <c>#FFC0C0C0</c>）。</remarks>
     [ObservableProperty]
-    private string _loupeFrameColor = "#FFD3D3D3";
+    private string _loupeFrameColor = "#FFC0C0C0";
 
     /// <summary>ルーペ外枠の太さ（ピクセル）を取得または設定する。</summary>
     [ObservableProperty]
@@ -303,19 +313,19 @@ public sealed partial class Settings : ObservableObject
     private double _loupeOffset = 20.0;
 
     /// <summary>ルーペの画像外（ペーストボード）の色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 中性グレー <c>#FF535353</c>。 透明にすると背後の要素が見える）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: Silver = <c>#FFC0C0C0</c>。 透明にすると背後の要素が見える）。</remarks>
     [ObservableProperty]
-    private string _loupePasteboardColor = "#FF535353";
+    private string _loupePasteboardColor = "#FFC0C0C0";
 
     /// <summary>ルーペ画像上の選択矩形破線の色 A（明色）を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 白 100%）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 明るい灰色 = <c>#FFF2F2F2</c>）。</remarks>
     [ObservableProperty]
-    private string _loupeSelectionRectColorA = "#FFFFFFFF";
+    private string _loupeSelectionRectColorA = "#FFF2F2F2";
 
     /// <summary>ルーペ画像上の選択矩形破線の色 B（暗色）を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 黒 100%）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 暗い灰色 = <c>#FF404040</c>）。</remarks>
     [ObservableProperty]
-    private string _loupeSelectionRectColorB = "#FF000000";
+    private string _loupeSelectionRectColorB = "#FF404040";
 
     /// <summary>ルーペの上側に中心座標ラベル（"xy (x, y)"）を表示するか。</summary>
     /// <remarks>デフォルトは true（設定画面の現在値）。</remarks>
@@ -377,9 +387,9 @@ public sealed partial class Settings : ObservableObject
     private double _subLineFontSize = 12.0;
 
     /// <summary>サブラインの文字色を取得または設定する。</summary>
-    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: Gainsboro = <c>#FFDCDCDC</c>）。</remarks>
+    /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 明るい灰色 = <c>#FFE0E0E0</c>）。</remarks>
     [ObservableProperty]
-    private string _subLineColor = "#FFDCDCDC";
+    private string _subLineColor = "#FFE0E0E0";
 
     /// <summary>サブライン（2 行目）の背景色を取得または設定する。</summary>
     /// <remarks>色と不透明度を統合した <c>#AARRGGBB</c> 形式（デフォルト: 黒 60% = <c>#99000000</c>）。</remarks>

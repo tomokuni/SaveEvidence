@@ -48,12 +48,12 @@ Windows デスクトップ上の画面をキャプチャし、プレビュー・
 
 - **キャプチャ**: 全画面（`ScreenSelect`）/ ウィンドウ選択（`WindowSelect`）/ 範囲選択（`AreaSelect`）の 3 モード
 - **切出し（Crop）**: プレビュー画像上の選択矩形で元画像から切り出し（ツールバー・`Ctrl+R`・`Crop - 切り出し` メニューのほか、非切り出しモードでプレビュー画像をダブルクリックするか、画像の右クリック メニューの「切り出し」からも開始）
-- **ズーム・パン**: Fit 表示・固定倍率（10〜500%）・パン・マウスホイールズーム（`CropViewControl` が内包する `ZoomViewControl` に委譲）
+- **ズーム・パン**: Fit 表示・固定倍率（10〜500%）・パン・マウスホイールズーム（`CaptureSelectorControl` が内包する `ZoomViewControl` に委譲）
 - **注釈**: 枠線・吹き出しの追加・移動・サイズ変更・本文のその場編集（文字単位の書式）・削除（メニューの「Annotation - 選択中の削除」または `Delete` キー）・元に戻す / やり直す。 保存時に元画像へ加えて `*.annotations.json` と `*.annotated.*` を書き出す
 - **保存**: ファイル名テンプレート（日時プレースホルダ・オートインクリメント）・上書き確認。 画像が変わっていない間・起動直後の初期画像・テンプレートが無効な間は保存できない（ボタンとメニューを無効表示）
 - **自動保存**: ツールバーの「自動保存」トグルが有効な間は、画像が変わるたびに自動で保存する
 - **タスクバーの非表示**: ツールバーの「タスクバーを隠す」チェックボックス（設定画面の「キャプチャ時にタスク バーを隠す」と連動）が有効な間は、撮影画像にタスク バーを写さない
-- **文字認識（OCR）**: ツールバーの文字認識ボタンで画像から日本語・英数字を取り出し、**認識した文字を画像の上の同じ位置へ重ねて表示**します（画像の位置以外は覆いません）。 **重ね表示中はボタンが選択中の見た目（アクセント色）になり、もう一度押すと隠れます**（結果は保持し、次に押すと認識し直さずに表示します）。 重ねた文字はドラッグで選択でき（ダブルクリックで語・`Ctrl+A` で全選択）、選んだ範囲だけをコピーできます。 メニューの「表としてコピー」「1 行にまとめてコピー」も使えます。 結果はツールバーのコピー ボタンでクリップボードへ取り出せ、保存時に `<画像名>.ocr.json` へ残します（開き直すと再現）。 エンジンは設定ページの「文字認識設定」で **自動（OneOCR → RapidOCR → Windows の OCR）** と 3 つの個別指定から選べます（変更は次の認識から反映）。 **RapidOCR は「RapidOCR のモデルと DLL を取得」で取得**してから使います。 OneOCR は Snipping Tool が入っていれば追加の配布物なしで使えます。 Windows の OCR を使う場合は OCR 言語（言語オプションの光学式文字認識）が必要です
+- **文字認識（OCR）**: ツールバーの文字認識ボタンで画像から日本語・英数字を取り出し、**認識した文字を画像の上の同じ位置へ重ねて表示**します（画像の位置以外は覆いません）。 **重ね表示中はボタンが選択中の見た目（アクセント色）になり、もう一度押すと隠れます**（結果は保持し、次に押すと認識し直さずに表示します）。 重ねた文字はドラッグで選択でき（ダブルクリックで語・`Ctrl+A` で全選択）、選んだ範囲だけをコピーできます。 選択方式は行選択方式（既定）と矩形選択方式があり、設定ページの「文字認識設定」の「選択方式」で切り替えられます（認識結果の文字の上で右クリックすると「行選択方式で選択」「矩形選択方式で選択」が表示され、選択中の方式の左にチェックが付きます）。 矩形選択方式は、ドラッグの始点と終点を対角とする矩形と重なる文字を文字単位で選びます。 結果の表示中は、画像の右クリック メニュー（切り出し・枠線を追加・吹き出しを追加）を表示しません（文字の上の右クリック メニューは選択方式の切り替えだけです）。 メニューの「表としてコピー」「1 行にまとめてコピー」も使えます。 結果はツールバーのコピー ボタンでクリップボードへ取り出せ、保存時に `<画像名>.ocr.json` へ残します（開き直すと再現）。 エンジンは設定ページの「文字認識設定」で **自動（OneOCR → RapidOCR → Windows の OCR）** と 3 つの個別指定から選べます（変更は次の認識から反映）。 **RapidOCR は「RapidOCR のモデルと DLL を取得」で取得**してから使います。 OneOCR は Snipping Tool が入っていれば追加の配布物なしで使えます。 Windows の OCR を使う場合は OCR 言語（言語オプションの光学式文字認識）が必要です
 - **クリップボード連携**: 画像のコピー / 貼り付け
 - **保存フォルダ**: 保存先フォルダの画像一覧（表示モード 特大/大/中・ソート・サムネイル）
 - **Undo / Redo 履歴**: 編集履歴の一覧表示・復元
@@ -174,7 +174,7 @@ buildScript\publish_AvaloniaUI.bat
 | ショートカット | 機能 |
 | --- | --- |
 | `Ctrl+S` | 画像を保存 |
-| `Ctrl+C` | 画像をクリップボードにコピー |
+| `Ctrl+C` | 画像をクリップボードにコピー（文字認識の結果があるときは選択した文字（未選択なら全体）をコピー） |
 | `Ctrl+V` | クリップボードから貼り付け |
 | `Ctrl+Z` | 元に戻す（注釈の追加・変更・削除・本文の書式を先に戻し、尽きたら画像の変更（撮影・切り出し・貼り付け）を戻す） |
 | `Ctrl+Y` | 元に戻すを取り消す（やり直し。 注釈の編集中は注釈の変更をやり直す） |
@@ -235,7 +235,7 @@ buildScript\publish_AvaloniaUI.bat
 | プロジェクト | 役割 |
 | --- | --- |
 | `App.Core` | UI 非依存のモデル・設定・ユーティリティ・表示用 ViewModel（設定モデル / 設定サービス / ファイル名テンプレート / Undo スタック / ホットキー解析 / 表示文字列） |
-| `Parts.CapturePreview.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CropViewControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
+| `Parts.CaptureSelector.ControlAvaloniaUI` | キャプチャ / 切出しセッション（Facade `CaptureSessionControl`）。 `CaptureSelectorControl` / `ZoomViewControl` は本プロジェクト経由の推移的依存 |
 | `EsUtil.Ui.AvaloniaUI.ColorSelector` | 色選択コントロール（設定画面の色入力。 EsUtil の公開パッケージ） |
 | `EsUtil.Ui.AvaloniaUI.Interop` | プラットフォーム抽象（キャプチャ・要素検出・ウィンドウ操作・ホットキー） |
 
@@ -254,7 +254,7 @@ src/App.AvaloniaUI/
 ├── src/               # アプリ本体（Avalonia 実装）
 │   ├── Views/         # ウィンドウ・ページ（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage）
 │   ├── Services/      # CaptureSettingsMapper 等（Avalonia 依存の実装。 画像の保存は App.Core の EsBitmapImageWriter を使う）
-│   ├── Controls/      # BottomAlignWrapPanel
+│   ├── Controls/      # ShadowFactory / ShadowRenderer
 │   ├── Converters/    # EnumToDisplayNameConverter 等
 │   ├── Icons/         # SVG アイコンの読み込み（IconLoader）
 │   └── Logging/       # ログ定義（AppLog）
@@ -263,7 +263,7 @@ src/App.AvaloniaUI/
 src/App.Core/
 ├── src/
 │   ├── Enum/          # AppPage / ThemeMode
-│   ├── Models/        # Settings / FileNameTemplate / UndoHistory / ThumbnailScheduler / ThumbnailPriority
+│   ├── Models/        # Settings / FileNameTemplate / UndoHistory
 │   ├── Services/      # ISettingsService / SettingsService / IImageWriter / EsBitmapImageWriter
 │   └── ViewModels/    # MainViewModel / FolderViewViewModel / UndoViewModel / ViewModeDisplay
 └── tests/             # UI 初期化不要の単体テスト（App.Core.Tests・並列実行）

@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:EsUtil.SaveEvidence.App.Core.ViewModels;assembly=App.Core"
-             xmlns:crop="clr-namespace:EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;assembly=Parts.CapturePreview.ControlAvaloniaUI"
+             xmlns:selector="clr-namespace:EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;assembly=Parts.CaptureSelector.ControlAvaloniaUI"
              xmlns:textrecognition="clr-namespace:EsUtil.Ui.AvaloniaUI.TextRecognition;assembly=EsUtil.Ui.AvaloniaUI.TextRecognition"
              xmlns:annotation="clr-namespace:EsUtil.Ui.AvaloniaUI.Annotation;assembly=EsUtil.Ui.AvaloniaUI.Annotation"
              x:Class="EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages.CapturePage"
@@ -192,13 +192,13 @@
         <!-- メイン画像エリア（背景色は他の UI 版と同じ。 テーマ別の値は AppPalette が単一所有する） -->
         <Grid Grid.Row="1" x:Name="ImageAreaGrid" ColumnDefinitions="*"
               Background="{DynamicResource ImageAreaBackgroundBrush}">
-            <!-- 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）は
-                 CropViewControl.SurroundRenderer が同じ描画面へ先に描く（重ねると画像の端の混色の
+            <!-- 画像の 4 辺・4 隅の影（幅・濃さは EsUtil.Feature.Thumbnail の ThumbnailShadowPlan.Default が単一所有する）は
+                 CaptureSelectorControl.SurroundRenderer が同じ描画面へ先に描く（重ねると画像の端の混色の
                  下地が背景になり、画像と影の間に白い線として見える）。 -->
 
             <!-- 高レベル複合コントロール（ズーム・パン・Fit + 領域選択 + ルーペを内包。ScrollViewer 不使用。
-                 ズーム率・座標変換・オーバーレイの配線を一本化した CropViewControl） -->
-<crop:CropViewControl x:Name="CropView"
+                 ズーム率・座標変換・オーバーレイの配線を一本化した CaptureSelectorControl） -->
+<selector:CaptureSelectorControl x:Name="CropView"
                            Grid.Column="0"
                            Background="Transparent"/>
 
@@ -206,7 +206,7 @@
                  入力は受け取らない（下のプレビューと注釈の操作を妨げない）。 -->
             <textrecognition:TextRecognitionControl x:Name="TextRecognitionOverlay" Grid.Column="0"/>
 
-            <!-- 注釈レイヤー（プレビュー画像の上へ重ねる。 画像・影・ズーム・パンは CropViewControl が描く）。
+            <!-- 注釈レイヤー（プレビュー画像の上へ重ねる。 画像・影・ズーム・パンは CaptureSelectorControl が描く）。
                  注釈の無い場所では入力を受け取らず、プレビューの操作（ズーム・パン）を妨げない。 -->
             <annotation:AnnotationEditorPanel x:Name="AnnotationEditor" Grid.Column="0"/>
 

@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core;
+using EsUtil.Feature.StyledText;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 
@@ -19,14 +20,6 @@ public static class SettingsColorSelectorMetrics
     /// <summary>色名の後ろに付く不透明度の最も長い形。</summary>
     public const string OpacitySuffix = "+100%";
 
-    /// <summary>色の四角・展開ボタン・入力欄の内部余白の見込み（DIP）。</summary>
-    /// <remarks>
-    /// <b>文字の実寸だけでは足りない</b>: 入力欄は左に現在色の四角（24 DIP）、右に展開ボタン（34 DIP）を持ち、
-    /// 文字の左右にも内部余白がある。 見込まないと末尾が切れる（内訳は EsUtil の色選択のレイアウト。
-    /// 書式バーが同じコントロールで同じ値を使っている）。
-    /// </remarks>
-    private const double AdornmentAllowance = 24 + 34 + 14;
-
     /// <summary>色名のうち最も長い語に不透明度を付けた基準の文字列を取得する。</summary>
     /// <value>例: <c>最薄ベージュ+100%</c>。</value>
     public static string NameReferenceText { get; } = ResolveNameReferenceText();
@@ -35,14 +28,17 @@ public static class SettingsColorSelectorMetrics
     /// <param name="measureAdvance">文字の送り幅（= 実際に描画される文字の幅。 内部余白を含めない）を測る関数（DIP）。</param>
     /// <returns>幅（DIP）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="measureAdvance"/> が null の場合。</exception>
-    /// <remarks>幅 = 基準の文字列（カラーコード / 最も長い色名 + 不透明度）の広いほう + 四角と展開ボタンの分。</remarks>
+    /// <remarks>
+    /// 幅は EsUtil の <see cref="EsUtil.Feature.StyledText.TextFormatBarLayout.ResolveColorFieldWidth"/>
+    /// が、基準の文字列と四角・展開ボタン・内部余白の実寸から決める。
+    /// </remarks>
     public static double ResolveWidth(Func<string, double> measureAdvance)
     {
         ArgumentNullException.ThrowIfNull(measureAdvance);
-
-        var hexWidth = measureAdvance(HexReferenceText);
-        var nameWidth = measureAdvance(NameReferenceText);
-        return Math.Ceiling(Math.Max(hexWidth, nameWidth) + AdornmentAllowance);
+        return TextFormatBarLayout.ResolveColorFieldWidth(
+            measureAdvance,
+            NameReferenceText,
+            HexReferenceText);
     }
 
     /// <summary>代表色のうち最も長い色名に不透明度を付けた文字列を作る。</summary>

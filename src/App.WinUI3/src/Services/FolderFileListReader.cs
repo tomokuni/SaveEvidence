@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.SaveEvidence.App.Core.Services;
 
 namespace EsUtil.SaveEvidence.App.WinUI3.Services;
 
@@ -17,23 +18,5 @@ internal static class FolderFileListReader
     /// <param name="isSortAscending">true の場合は名前の昇順、false の場合は降順。</param>
     /// <returns>画像ファイルの絶対パスの一覧。</returns>
     public static IReadOnlyList<string> Read(string? folderPath, bool isSortAscending)
-    {
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
-        {
-            return [];
-        }
-
-        var files = Directory
-            .EnumerateFiles(folderPath)
-            .Where(path => EsImageFileExtensions.IsImageFile(path) && !AnnotationJson.IsCompanionFile(path))
-            .ToList();
-
-        files.Sort(StringComparer.OrdinalIgnoreCase);
-        if (!isSortAscending)
-        {
-            files.Reverse();
-        }
-
-        return files;
-    }
+        => FolderImageListReader.Read(folderPath, isSortAscending);
 }

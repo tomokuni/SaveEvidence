@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Svg;
 using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.Ui.WinForms.Interop;
@@ -64,9 +65,9 @@ internal static class IconLoader
         // 図形の実寸（余白を除いた外接矩形）を一辺いっぱいへ広げる。
         // Avalonia 版の PathIcon はジオメトリの外接矩形を枠いっぱいへ引き伸ばすため、
         // SVG の viewBox（24x24）基準で描くとアイコンだけが小さく見える（実測）。
-        // 式はコア（IconFit）が単一所有する（4 つの UI 版で同じ大きさに見えるようにする）
+        // 式は EsUtil の SvgPathFitMath が単一所有する（4 つの UI 版で同じ大きさに見えるようにする）
         var bounds = path.GetBounds();
-        if (IconFit.Resolve(
+        if (SvgPathFitMath.Resolve(
                 new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height), pixels) is not { } fit)
         {
             return bitmap;

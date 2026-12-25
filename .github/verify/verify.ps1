@@ -224,7 +224,7 @@ if (-not $SkipBuild) {
     # これで素の `dotnet build` でも規約違反が終了コードに出る（スクリプトの引数に依存しない）。
     # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
     # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証規約.md §3）。
-    $buildArgs = @('build', $Solution, '-c', $Configuration, '-tl:off', '-v:q')
+    $buildArgs = @('build', $Solution, '-c', $Configuration, '-tl:off', '-v:q', '-m:1', '-p:BuildInParallel=false')
     if ($FullBuild) { $buildArgs += '--no-incremental' }
     $buildArgs += $restoreArgs
     $build = Invoke-DotNet $buildArgs

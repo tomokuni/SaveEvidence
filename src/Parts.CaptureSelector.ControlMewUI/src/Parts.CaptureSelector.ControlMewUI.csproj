@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.SaveEvidence.Parts.CaptureSelector.MewUI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aprillz.MewUI.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <PackageReference Include="EsUtil.Feature.CropView.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.MewUI.AreaSelector" />
+    <PackageReference Include="EsUtil.Ui.MewUI.CropView" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Loupe" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Marquee" />
+    <PackageReference Include="EsUtil.Ui.MewUI.ZoomView" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Interop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlMewUI.UiTests" />
+  </ItemGroup>
+
+</Project>

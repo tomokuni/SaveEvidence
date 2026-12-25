@@ -5,11 +5,6 @@
     <RootNamespace>EsUtil.SaveEvidence.Parts.CapturePreview.Core</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- ソース生成の P/Invoke（LibraryImport）を使うための指定。
-         対象は CaptureTaskbarScope（撮影中のタスク バーの退避）だけで、この 1 クラスが
-         ネイティブ呼び出しを単一所有する。 LibraryImport は生成コードが unsafe を要求する
-         （SYSLIB1062。 手書きの unsafe ブロックは無い）。 -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +13,10 @@
          0.4.0 で提示層が .Core へ統合されたため、1 つのパッケージが両方を公開する。 -->
     <PackageReference Include="EsUtil.Feature.Marquee.Core" />
     <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <!-- 領域選択の複合コントロールの設定・状態（設定の写像が使う） -->
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <!-- キャプチャ・切り出しの 4 値モードと、キャプチャ種別との対応（ラベル文言のモード型が使う） -->
+    <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,15 +25,15 @@
 
   <ItemGroup>
     <!-- 内部手順（切り出し矩形の解決・状態機械・幾何計算）は UI 実装とテストからのみ参照する -->
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlMewUI" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinForms" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlAvaloniaUI" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlMewUI" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinForms" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinUI3" />
     <InternalsVisibleTo Include="Parts.CapturePreview.Core.Tests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlAvaloniaUI.UiTests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlMewUI.UiTests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinForms.UiTests" />
-    <InternalsVisibleTo Include="Parts.CapturePreview.ControlWinUI3.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlAvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlMewUI.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinForms.UiTests" />
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinUI3.UiTests" />
   </ItemGroup>
 
 </Project>

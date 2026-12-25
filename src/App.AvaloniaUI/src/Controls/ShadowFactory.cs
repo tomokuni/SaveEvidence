@@ -1,9 +1,9 @@
 using Avalonia.Media;
-using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.Feature.Thumbnail;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Controls;
 
-/// <summary>影の計画（<see cref="ShadowPlan"/>）から Avalonia の <see cref="BoxShadows"/> を作る。</summary>
+/// <summary>影の計画（<see cref="ThumbnailShadowPlan.Default"/>）から Avalonia の <see cref="BoxShadows"/> を作る。</summary>
 /// <remarks>
 /// <b>AvaloniaUI は影を自前で描かない</b>: <c>BoxShadow</c>（ぼかし付きの矩形）が 4 辺・4 隅を<br/>
 /// そのまま正しく描くため、計画の値（幅・色）だけを写せば他の UI 版と同じ見た目になる。<br/>
@@ -19,8 +19,8 @@ internal static class ShadowFactory
         OffsetX = 0,
         // 上下左右へ同じだけ落とす（ずらすと上辺だけ薄くなり、画像との間に白っぽい隙間が見える）
         OffsetY = 0,
-        Blur = ShadowPlan.BlurRadius,
+        Blur = ThumbnailShadowPlan.Default.BlurRadius,
         Spread = 0,
-        Color = Color.FromUInt32(ShadowPlan.ColorArgb),
+        Color = Color.FromUInt32(ThumbnailShadowPlan.Default.ColorArgb),
     });
 }

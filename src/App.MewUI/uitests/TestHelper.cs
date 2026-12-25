@@ -1,3 +1,5 @@
+using Aprillz.MewUI;
+using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 
@@ -7,6 +9,28 @@ namespace EsUtil.SaveEvidence.App.MewUI.Tests;
 /// <summary>テストで共用するユーティリティ。</summary>
 internal static class TestHelper
 {
+    /// <summary>バックエンドを登録済みかどうか。</summary>
+    private static bool s_registered;
+
+    /// <summary>テストの実行前にGDIバックエンドを登録する。</summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Initialize() => _ = Factory;
+
+    /// <summary>グラフィックスファクトリを取得する（初回にGDIバックエンドを登録する）。</summary>
+    public static IGraphicsFactory Factory
+    {
+        get
+        {
+            if (!s_registered)
+            {
+                GdiBackend.Register();
+                s_registered = true;
+            }
+
+            return Application.DefaultGraphicsFactory;
+        }
+    }
+
     /// <summary>指定サイズの画像を生成する（内容は単色）。</summary>
     /// <param name="width">幅（1 以上）。</param>
     /// <param name="height">高さ（1 以上）。</param>

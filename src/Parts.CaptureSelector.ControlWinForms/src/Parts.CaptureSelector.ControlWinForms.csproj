@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <PackageReference Include="EsUtil.Feature.CropView.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.WinForms.AreaSelector" />
+    <PackageReference Include="EsUtil.Ui.WinForms.CropView" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Loupe" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Marquee" />
+    <PackageReference Include="EsUtil.Ui.WinForms.ZoomView" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Interop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlWinForms.UiTests" />
+  </ItemGroup>
+
+</Project>

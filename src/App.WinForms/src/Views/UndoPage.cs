@@ -1,10 +1,11 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
-using EsUtil.SaveEvidence.App.WinForms.Services;
 using EsUtil.Ui.WinForms.Thumbnail;
 using Microsoft.Extensions.Logging;
 
@@ -40,9 +41,9 @@ internal static class UndoPage
         var settingsService = services.Settings;
 
         var selectedIndex = ViewModeDisplay.ClampIndex(settingsService.Current.UndoViewModeIndex);
-        var scheduler = new ThumbnailScheduler(
+        var scheduler = ThumbnailCore.CreateScheduler(
             ex => s_logger.LogThumbnailGenerateError(ex), idleInterval: TimeSpan.FromMilliseconds(100));
-        var requests = new List<(int Index, ThumbnailScheduler.ThumbnailRequest Request)>();
+        var requests = new List<(int Index, IThumbnailGenerationScheduler.ThumbnailRequest Request)>();
 
         // 項目と元画像の対応（2 回押しで元の寸法の画像を書き出すために使う）。
         var itemSources = new List<EsReadOnlyBitmap>();
@@ -166,7 +167,7 @@ internal static class UndoPage
 
             // 一覧は表示用に縮小した画像を持つため、コピーには元画像を使う（等倍で貼り付けられる）。
             // キャプチャ ページのコピーと同じ実装（GDI+ のビットマップを OLE へ複製する）を使う
-            _ = ClipboardImageService.CopyAsync(itemSources[index]);
+            _ = WinClipboardImage.TryWrite(itemSources[index], IntPtr.Zero);
         }
 
         // ────────────────────────────────────────────────────────────────
@@ -200,7 +201,7 @@ internal static class UndoPage
 
             selectedIndex = index;
             settingsService.Current.UndoViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncModeButtons();
             list.ImageWidth = settingsService.Current.GetIconSize(index);
             Rebuild(force: true);
@@ -303,7 +304,7 @@ internal static class UndoPage
                 var bounds = list.GetSlotBounds(index);
                 var priority = ThumbnailPriority.FromRange(
                     bounds.Y, bounds.Bottom, 0, list.ClientSize.Height, i);
-                _ = scheduler.Reprioritize(request, priority);
+                _ = scheduler.TryReprioritize(request, priority);
             }
         }
 

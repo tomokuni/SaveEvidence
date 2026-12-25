@@ -35,7 +35,7 @@
 | 名前空間 | `EsUtil.SaveEvidence.App.AvaloniaUI.Views` / `.Services` / `.Controls` / `.Converters` / `.Logging` 等 |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0` |
 | UIフレームワーク | Avalonia 12.1 |
-| 主な用途 | 画面キャプチャアプリ本体。 ズーム・パン表示は `CropViewControl`（`ZoomViewControl` を内包）に委譲 |
+| 主な用途 | 画面キャプチャアプリ本体。 ズーム・パン表示は `CaptureSelectorControl`（`ZoomViewControl` を内包）に委譲 |
 
 - **タイトル バーの帯は作りません**（ページ領域はクライアント領域の先頭から始まります）。 左上には、タスク バーと同じアプリ アイコンだけを置きます（**ナビゲーションのアイコンと同じ大きさ**で、**縦位置はツールバーのアイコンと揃え**、**横位置はナビゲーションの開閉アイコンと同じ列**に置きます）。 **左クリックでナビの開閉**、**右クリックでウィンドウ メニュー**（「元のサイズに戻す / 移動 / サイズ変更 / 最小化 / 最大化 / 閉じる」。 項目と並びは `WindowMenu`（App.Core）が単一所有する）を出します。
 - **ナビゲーション パネル**はページ領域の上へ重なり（上端はページ領域の先頭、下端はステータス バーに被る）、一番上にアプリ アイコンを置きます。 **開閉はそのアプリ アイコンのクリックが担います**（専用の開閉ボタンは置きません。 ウィンドウ左上のアイコンで開閉できるようにしたため）。 **展開時は左上のアプリ アイコンの右にアプリ名（SaveEvidence）**を表示します（アイコンとの間隔は狭くします）。 展開しても**ページ領域は動きません**。
@@ -49,12 +49,12 @@
 画面キャプチャ・プレビュー・保存・フォルダ管理・Undo 履歴を提供するアプリケーションです。
 
 - キャプチャ（スクリーン / ウィンドウ / 範囲選択）の開始と結果の反映
-- プレビュー画像のズーム・パン・Fit 表示（`CropViewControl` が内包する `ZoomViewControl` へ委譲）
+- プレビュー画像のズーム・パン・Fit 表示（`CaptureSelectorControl` が内包する `ZoomViewControl` へ委譲）
 - 画像の保存（ファイル名テンプレート・オートインクリメント・上書き確認）
 - 保存フォルダ / 履歴 / 設定画面
 - テーマ（ライト / ダーク / システム）
 
-ズーム率の遷移・表示方式などの詳細仕様は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
+ズーム率の遷移・表示方式などの詳細仕様は `CaptureSelectorControl`（`ZoomViewControl` を内包）の [`../../Parts.CaptureSelector.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CaptureSelector.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
 ## 3. テーマ（外観テーマ設定）
 
@@ -90,12 +90,12 @@
 | フォルダリスト背景 | Fluent の `ListBox` 既定 | 薄いグレー（`#F2F2F2`） | 暗いグレー（`#2B2B2B`） |
 | ファイル名ラベル背景 | 透明（リストの背景が見える） | — | — |
 | ファイル名文字 | `SystemControlForegroundBaseHighBrush` | 黒 | 白 |
-| サムネイル影 | `ShadowPlan`（App.Core。 幅・濃さの変化の単一所有者） | 単一値（計画から `BoxShadow` を生成） | 単一値（同左） |
+| サムネイル影 | `ThumbnailShadowPlan`（EsUtil の `EsUtil.Feature.Thumbnail`。 幅・濃さの変化の単一所有者） | 単一値（計画から `BoxShadow` を生成） | 単一値（同左） |
 
 - 背景・文字色は **Fluent テーマの標準リソース（DynamicResource）** を参照し、テーマ切替に自動追従する（カスタム ThemeDictionaries は不使用）
 - **画像の周りは影だけ**にする（枠線・下地・角丸は描かない）
-- サムネイル影は `ShadowFactory` が `ShadowPlan`（App.Core）の値（`BlurRadius` / `ColorArgb`）から `BoxShadow` を生成する（キャプチャページの画像・履歴と同じ計画を使う。 位置はずらさない）
-- **キャプチャページの画像の影**は `CropViewControl.SurroundRenderer`（実体は画像より奥の子 `SurroundPainter`）が `ShadowRenderer` で同じ計画から描く（`BuildDeviceBands` の 1 画素の帯を単色で塗るだけ。 隅は画像の隅の頂点からの斜めの距離で濃さを決める。 `ClipToBounds` でプレビュー領域の外へ描かない。 画像より奥へ置くため、画像の端の混色の下地が影になり、白い線が出ない）
+- サムネイル影は `ShadowFactory` が `ThumbnailShadowPlan.Default`（EsUtil）の値（`BlurRadius` / `ColorArgb`）から `BoxShadow` を生成する（キャプチャページの画像・履歴と同じ計画を使う。 位置はずらさない）
+- **キャプチャページの画像の影**は `CaptureSelectorControl.SurroundRenderer`（実体は画像より奥の子 `SurroundPainter`）が `ShadowRenderer` で同じ計画から描く（`BuildDeviceBands` の 1 画素の帯を単色で塗るだけ。 隅は画像の隅の頂点からの斜めの距離で濃さを決める。 `ClipToBounds` でプレビュー領域の外へ描かない。 画像より奥へ置くため、画像の端の混色の下地が影になり、白い線が出ない）
 - ホバー時は影を非表示にし、一覧の項目（`ListBoxItem`）の帯（`#DADADA`）を表示する
 
 ## 4. 保存フォルダ
@@ -112,7 +112,7 @@
 - **Delete キー**: 一覧で選んだ画像を確認のうえ**ごみ箱へ移動**する（完全削除しない）。 移動できた場合だけ一覧を読み直す
 - **確認ダイアログ**: Fluent の `FAContentDialog`（タイトル・本文・右下の「はい」/「いいえ」。 既定のボタンは「いいえ」）をオーナーの中央へモーダル表示する（WinUI 3 版の `ContentDialog` と同じ系統）
 - **右クリック メニュー**: 一覧は「コピー」（選択中の画像を等倍でクリップボードへ。 押した位置の画像を選択してから出す）と「削除」（Delete キーと同じ処理）、ステータスバー右のパスは「エクスプローラで表示」
-- **`Ctrl+C`**: 一覧で選んだ画像をクリップボードへコピーする（4 UI 版で共通の `ClipboardImage`（`CF_DIB`）を使う）
+- **`Ctrl+C`**: 一覧で選んだ画像をクリップボードへコピーする（共通基盤（EsUtil）の `WinClipboardImage`（`CF_DIB`）を使う）
 - **保存先パス**: ステータスバー右のパスは**青字 + 下線**で表示し、クリックするとエクスプローラーを開く（ファイル名と通知の間は全角スペース 1 文字分）
 - **保存タイミング**: 表示モード・ソート切替操作のたびに保存（`SaveViewModeSettings`）
 - **復元タイミング**: ページ初期化 / `Loaded` / ナビゲーションで表示されるたび（`IsVisible` 変更時）
@@ -120,7 +120,7 @@
 
 ### 4.2 一覧表示
 
-**一覧は 2 つのページで共通のコントロール**: 保存フォルダと履歴は、同じ `ThumbnailList`（`ListBox` の派生。 テーマは `ListBox` のものを使用）を使います。 枠・影・名前の行・ホバーの表現・並べ方（`BottomAlignWrapPanel`）はこのコントロールが単一所有し、ページは並べる項目（`ThumbnailListItem`）を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
+**一覧は 2 つのページで共通のコントロール**: 保存フォルダと履歴は、EsUtil の `ThumbnailControl` を使います。 枠・影・名前の行・ホバーの表現・並べ方は EsUtil の `ThumbnailPresenter` が単一所有し、ページは `Add` / `SetImage` / `SetCaption` で項目を渡すだけです。 寸法は `ThumbnailTileMetrics`（App.Core）が単一所有します。
 
 - 項目の外側の余白は 12 DIP（`ListBoxItem` の既定）＋ 2 DIP（項目の `Margin`）で、隣り合う画像の間隔は 28 DIP（`ThumbnailTileMetrics.ItemGap`）です。
 - マウスを重ねると、項目全体（余白を含む）へ薄いグレーの帯（`#DADADA`）を出し、影を消します。
@@ -149,7 +149,7 @@
 - **現在の画像の強調**: 現在のキャプチャページに表示中の画像は青枠（`BorderBrush #0078D4`・`BorderThickness 3`）で強調表示する
 - **表示モード**: ツールバーの特大 / 大 / 中 ボタンで切替可能。 選択状態は `Settings.UndoViewModeIndex`（0=特大, 1=大, 2=中、既定 1=大）に保存・復元される。 アイコンサイズは保存フォルダと同じ値（`FolderExtraLargeIconSize` / `FolderLargeIconSize` / `FolderMediumIconSize`）を使用する
 - **外部ツール表示**: サムネイルのダブルクリックで一時フォルダへ PNG として保存し、OS の既定アプリ（外部ツール）で開く（Undo / Redo スタックの画像はファイルではなく Bitmap のため）
-- **コピー**: 選んだ画像をクリップボードへコピーする（`Ctrl+C` または右クリックのメニュー「コピー」。 一覧は縮小した画像を持つため、コピーには元画像を使う。 書き込みは 4 UI 版で共通の `ClipboardImage`（`CF_DIB`））
+- **コピー**: 選んだ画像をクリップボードへコピーする（`Ctrl+C` または右クリックのメニュー「コピー」。 一覧は縮小した画像を持つため、コピーには元画像を使う。 書き込みは共通基盤（EsUtil）の `WinClipboardImage`（`CF_DIB`））
 - **サムネイルの縮小**: コアの `EsReadOnlyBitmap.Resize`（`EsImageScalingMode.WicFant` = 面積平均と同じフィルタ）を使う（保存フォルダがコーデックの縮小デコードを使う理由との比較は §4.2 を参照）
 - **更新タイミング**: ナビゲーションで 履歴を表示するたびに最新の履歴を読み込む（`UndoPage` が `IsVisible` 変更を監視し、保存済み設定の復元と一覧の再構築を行う。 UndoHistory / MainViewModel は DI シングルトンから取得）
 - **表示モードの保存・復元**: 表示モード切替操作のたびに保存（`SaveViewModeSettings`）。 復元はページ表示時（範囲チェック付き・`ViewModeDisplay.ClampIndex`）
@@ -207,7 +207,7 @@
 - **エラーメッセージ**: `ValidationMessage`（例: 「ファイル名に使用できない文字 ('/') が含まれています。」）
 - **即時反映**: テキスト入力中も含め即時検証・反映され、エラー解消で自動的に通常表示へ戻る
 - **自動保存**: ツールバーの「自動保存」トグル（**保存ボタンの右**。 高さは 4 UI 版で共通の `ToolbarMetrics.AutoSaveHeight` = 22.4 DIP）が有効な間は、画像が変わるたびに自動で保存する（`Settings.AutoSave`。 4 UI 版で共有）。 同名のファイルがある場合は確認せずに中止する（`StatusMessages.AutoSaveSkipped`）
-- **クリップボードへのコピー**: Avalonia の `Clipboard.SetDataObject`（`SetBitmapAsync`）ではなく、**共通基盤の `ClipboardImage`（`CF_DIB`。 下から上の向き）**へ書き込む（Avalonia の実装は上から下の DIB を書き、Paint など一部のアプリが画像として貼り付けできない。 実測 2026-11-12）。 書き込めない場合だけ Avalonia のクリップボードへ委譲する
+- **クリップボードへのコピー**: Avalonia の `Clipboard.SetDataObject`（`SetBitmapAsync`）ではなく、**共通基盤（EsUtil）の `WinClipboardImage`（`CF_DIB`。 下から上の向き）**へ書き込む（Avalonia の実装は上から下の DIB を書き、Paint など一部のアプリが画像として貼り付けできない。 実測 2026-11-12）。 書き込めない場合だけ Avalonia のクリップボードへ委譲する
 - **撮影後のコピー**: スクリーン・ウィンドウ・領域の選択キャプチャと切り出しの完了後に、結果の画像をクリップボードへ置く（`MainViewModel.CopyResultToClipboardAsync`。 設定に依らず常にコピーする）
 - **オートインクリメント**: 保存成功後に、テンプレート文字列の**右端の数値**をインクリメントして次のファイル名を自動生成する（`FileNameTemplate.IncrementRightmostNumber`。 桁数は維持: `screenshot_001.png` → `screenshot_002.png`）。 数値がなければそのまま維持される
 - **入力欄の幅**: 入力した文字列の実測幅に合わせて広がる（最小 100 DIP・左右の余白 24 DIP）。 上限は**ツールバーが折り返さない幅**（ツールバーの幅から自分以外の要素と余白を除いた幅）で、超える分は入力欄の中でスクロールする（アイコン類が 2 段にならない）。 ウィンドウの幅が変わったときも上限を計算し直す
@@ -277,24 +277,24 @@
 
 ## 7. 画像プレビュー（ズーム連携）
 
-プレビュー画像のズーム・パン・Fit 表示は `CropViewControl`（`ZoomViewControl` を内包する複合コントロール）に委譲します。 CapturePage は `CropView`（`CropViewControl`）の `Source` を設定し、`ZoomChanged` / `ViewportChanged` を購読して操作を指示します。
+プレビュー画像のズーム・パン・Fit 表示は `CaptureSelectorControl`（`ZoomViewControl` を内包する複合コントロール）に委譲します。 CapturePage は `CropView`（`CaptureSelectorControl`）の `Source` を設定し、`ZoomChanged` / `ViewportChanged` を購読して操作を指示します。
 
 ### 7.1 拡大率表示と座標表示
 
 - **拡大率表示**: `CropView.ZoomChanged` イベントの `e.ZoomPercent` から `MainViewModel.ZoomDisplayText`（例: "120%"）を生成し、ステータスバーがバインディングで表示する。 Fit 中も実効倍率の % を表示する（「自動」表記なし）
 - **ズーム操作ボタンの下地**: ステータスバーの ⊖ / ⊕ / Fit / 拡大率のボタンは通常時の下地を塗らない（`Button.status`。 ホバー・押下は Fluent テーマの既定のまま）
-- **座標表示**: `CapturePage.OnImagePointerMoved` が `CropView.ImageRectViewport()` / `CropView.ClientToSource()`（`ClientToSource` ヘルパー経由）でポインタの対象座標（画像ピクセル）を算出し、ステータスバーへ表示する（画像外は `pt: -`）。 **接頭辞（`pt:` / `size:`）と書式は `StatusBarTexts`、幅の基準は `StatusBarMetrics`（App.Core）が単一所有**し、座標と画像サイズは左寄せの固定幅で表示する
+- **座標表示**: `CapturePage.OnImagePointerMoved` が `CropView.ResolveImageRectViewport()` / `CropView.ClientToSource()`（`ClientToSource` ヘルパー経由）でポインタの対象座標（画像ピクセル）を算出し、ステータスバーへ表示する（画像外は `pt: -`）。 **接頭辞（`pt:` / `size:`）と書式は `StatusBarTexts`、幅の基準は `StatusBarMetrics`（App.Core）が単一所有**し、座標と画像サイズは左寄せの固定幅で表示する
 - **通知メッセージ**: 撮影が確定したら `MainWindow.OnCaptureCompleted` が `MainViewModel.StatusMessage` へ「キャプチャしました（W x H）」を設定する。 `MainViewModel.SetPreviewImage` は `StatusMessage` を空にするため、**画像の差し替えより後**に設定する。 文言は `StatusMessages`（App.Core）が単一所有し、切り出し・貼り付け・保存失敗の通知はコアが設定する。 文字色は他の UI 版と同じ青 `#007ACC`
 - **フライアウト選択肢**: 拡大率ボタンのクリックで表示されるフライアウト（0=自動 + 固定倍率 10〜500% の 13 段階）から選択し、`CropView.ZoomPercent`（`MainViewModel.ZoomPercent`）を設定する（`CapturePage.OnZoomFlyoutItemClick`）
-- **切り出し中のズーム・パン**: 切り出し中は選択オーバーレイがプレビューを覆うため、ホイールは `CropViewControl` が内部でビューポートへ転送する（Ctrl+ホイール = カーソル位置を中心にズーム / 通常ホイール = パン / Shift+ホイール = 横パン）。 ステータスバーの ⊕⊖ ボタン・スライダ・`Ctrl +` / `Ctrl -` は切り出し中も使用できる（選択矩形は対象座標で不変のため維持される）。 スクロールバーはオーバーレイの下になり掴めないため、パンはホイールで行う
+- **切り出し中のズーム・パン**: 切り出し中は選択オーバーレイがプレビューを覆うため、ホイールは `CaptureSelectorControl` が内部でビューポートへ転送する（Ctrl+ホイール = カーソル位置を中心にズーム / 通常ホイール = パン / Shift+ホイール = 横パン）。 ステータスバーの ⊕⊖ ボタン・スライダ・`Ctrl +` / `Ctrl -` は切り出し中も使用できる（選択矩形は対象座標で不変のため維持される）。 スクロールバーはオーバーレイの下になり掴めないため、パンはホイールで行う
 
-詳細仕様（遷移ルール・表示方式・公開 API）は `CropViewControl`（`ZoomViewControl` を内包）の [`../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CapturePreview.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
+詳細仕様（遷移ルール・表示方式・公開 API）は `CaptureSelectorControl`（`ZoomViewControl` を内包）の [`../../Parts.CaptureSelector.ControlAvaloniaUI/docs/SPEC_API.md`](../../Parts.CaptureSelector.ControlAvaloniaUI/docs/SPEC_API.md)（5.5 / 5.7）を参照してください。
 
 ## 8. ログ
 
 本プロジェクト（app）のログ定義は `src/App.AvaloniaUI/src/Logging/AppLog.cs`（LoggerMessage ソース生成）に集約し、`ILogger` 経由で出力する。
 出力先は Serilog（`%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`、日次ローテーション・7日で自動アーカイブ・削除）で、`AppLog` のファイルシンク構成で制御する（ログは UI 版ごとに分かれる）。
-（ズーム操作のログはコア（`Parts.CapturePreview.Core` の `CapturePreviewLogMessage`）が定義し、`ZoomViewControl.Logger` へ注入されたロガーへ出力される）
+（ズーム操作のログは EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewLogMessage` が定義し、`ZoomViewControl.Logger` へ注入されたロガーへ出力される）
 
 ### 8.1 LogLevel 設定ポリシー
 

@@ -15,14 +15,6 @@ public class CaptureTimingTests
     }
 
     [Fact]
-    internal void OwnerOffScreenCoord_は画面外の負座標である()
-    {
-        // ヒットテスト・要素検出の対象外になる画面外配置
-        Assert.Equal(-32000, CaptureTiming.OwnerOffScreenCoord);
-        Assert.True(CaptureTiming.OwnerOffScreenCoord < 0);
-    }
-
-    [Fact]
     internal void Resolve_未実行なら開始する()
     {
         Assert.Equal(CropSessionAction.Start, CropSessionActions.Resolve(isRunning: false, hasSelection: false));

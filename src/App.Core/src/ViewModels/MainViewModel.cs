@@ -73,7 +73,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _hasInvalidSaveFolder;
 
     /// <summary>Fit 時の画像の中央寄せ / 左上寄せ。</summary>
-    /// <remarks>配置は UI 側のズームビューポート（Avalonia 版は <c>ZoomViewControl.CenterAlign</c>）へ反映される（画像がビューポートより小さい場合）。</remarks>
+    /// <remarks>配置は UI 側のズームビューポート（Avalonia 版は <c>ZoomViewControl.IsCenterAlign</c>）へ反映される（画像がビューポートより小さい場合）。</remarks>
     public bool CenterAlign => Settings.CenterAlign;
 
     /// <summary>プレビュー画像変更前の旧画像（新しい画像が Image.Source へ反映された後に破棄する）。</summary>
@@ -154,6 +154,8 @@ public sealed partial class MainViewModel : ObservableObject
         // エンジンの選択は EsUtil の TextRecognizerFactory が単一所有する（優先順・フォールバック・可用性）
         _textRecognizerFactory = textRecognizerFactory;
         _textRecognitionEngine = settingsService.Current.TextRecognitionEngine;
+        _textRecognitionSelectionMode = settingsService.Current.TextRecognitionSelectionMode;
+        _textRecognitionPresenter.SelectionMode = _textRecognitionSelectionMode;
 
         // 工場が無い場合は注入された認識器だけを使う（テストと、OCR を持たないホスト向け）
         if (_textRecognizerFactory is not null)
@@ -327,7 +329,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             Settings.AutoSave = value;
-            _settingsService.Save();
+            _settingsService.SaveDeferred();
             OnPropertyChanged();
         }
     }
@@ -351,7 +353,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             Settings.HideTaskbarOnCapture = value;
-            _settingsService.Save();
+            _settingsService.SaveDeferred();
             OnPropertyChanged();
         }
     }
@@ -378,6 +380,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>文字認識（OCR）のエンジンの選択肢を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は列挙の説明属性が単一所有する）。</remarks>
     public static IReadOnlyList<TextRecognitionEngine> TextRecognitionEngineOptions => s_textRecognitionEngines;
+
+    /// <summary>文字認識の結果を選択する方式の選択肢を取得する。</summary>
+    /// <remarks>設定画面の ComboBox の ItemsSource に使用する（表示名は <see cref="TextRecognitionSelectionModeDisplay"/> が単一所有する）。</remarks>
+    public static IReadOnlyList<TextRecognitionSelectionMode> TextRecognitionSelectionModeOptions => TextRecognitionSelectionModeDisplay.Options;
 
     /// <summary>テーマモードの選択肢（Light / Dark / System）を取得する。</summary>
     /// <remarks>設定画面の ComboBox の ItemsSource に使用する。</remarks>
@@ -510,7 +516,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnFileNameTemplateTextChanged(string value)
     {
         _settingsService.Current.FileNameTemplate = value;
-        _settingsService.Save();
+        _settingsService.SaveDeferred();
         UpdateValidation();
 
         // テンプレートが変わると保存できるようになる（未保存のまま・保存時の +1 のままは保存できない）
@@ -522,7 +528,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnSaveFolderPathChanged(string value)
     {
         _settingsService.Current.SaveFolderPath = value;
-        _settingsService.Save();
+        _settingsService.SaveDeferred();
         UpdateSaveFolderResolution();
     }
 

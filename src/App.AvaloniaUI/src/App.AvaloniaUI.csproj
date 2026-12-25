@@ -69,7 +69,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\App.Core\src\App.Core.csproj" />
-    <ProjectReference Include="..\..\Parts.CapturePreview.ControlAvaloniaUI\src\Parts.CapturePreview.ControlAvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\Parts.CaptureSelector.ControlAvaloniaUI\src\Parts.CaptureSelector.ControlAvaloniaUI.csproj" />
     <!-- 注釈レイヤー（Avalonia UI 版）。 保存・設定はホスト（本アプリ）が担う -->
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Annotation" />
     <PackageReference Include="EsUtil.Ui.AvaloniaUI.Interop" />

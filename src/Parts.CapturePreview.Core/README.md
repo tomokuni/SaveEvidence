@@ -15,7 +15,7 @@
 
 ## 1. 概要
 
-撮影（スクリーン / ウィンドウ / 範囲選択）・切り出し（Crop）・切り出しビューの画像ビューポート（ズーム・パン・Fit）の**共通規則**を提供する UI 非依存ライブラリです。 Avalonia 版（`Parts.CapturePreview.ControlAvaloniaUI`）と MewUI 版（`Parts.CapturePreview.ControlMewUI`）が同じ規則を使うため、規則の二重実装を防ぐ目的で独立しています。
+撮影（スクリーン / ウィンドウ / 範囲選択）・切り出し（Crop）・切り出しビューの画像ビューポート（ズーム・パン・Fit）の**共通規則**を提供する UI 非依存ライブラリです。 Avalonia 版（`Parts.CaptureSelector.ControlAvaloniaUI`）と MewUI 版（`Parts.CaptureSelector.ControlMewUI`）が同じ規則を使うため、規則の二重実装を防ぐ目的で独立しています。
 
 **層の責務の境界**: 本プロジェクトは「状態・判断・両 UI 共通の値と計算・コア⇔UI の契約・ログ定義」を担い、UI 層は「入力の受付・Window の生成と表示・DPI の取得・レイアウト・フレームワーク固有の描画」だけを担います。
 
@@ -25,7 +25,7 @@
 - **選択矩形→切り出し矩形の解決**（`CropClipMath.ResolveCaptureRect`）: 確定時の切り出し矩形を決める**唯一の入口**（選択矩形も占有範囲も**画面物理座標**で渡す）。 種別ごとの区間の流儀（`CaptureTypeTraits.ResolveInterval`）とクランプ・丸め（`CropBoundsMath`）を組み合わせ、画像の右端・下端で透明な余白が付かないようにする（両 UI が同じ 1 行を呼ぶ）。 UI の選択矩形が画像ローカル座標の場合は、境界で `ToScreenRect` により画面物理座標へ戻してから渡す（１つの座標空間に揃えることで取り違えの余地をなくす）
 - **外観・動作設定**（`CaptureSettings`）: 全メンバー nullable の record。 null は「デフォルト値」または「現在値維持（部分更新）」を表し、`Validate` / `ToNonNull` を提供する
 - **キャプチャ結果**（`CaptureResult`）: `EsBitmap?`（画像）と `EsRectInt?`（仮想スクリーン座標の領域）の組
-- **複合コントロールの設定変換**（`SelectionOverlayOptionsMapper`）: `CaptureSettings` → `SelectionOverlayOptions`（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線）の**寸法・表示可否**の対応を単一所有する（両 UI のホストが同じ変換を使う。 **色・枠線の太さ・表示可否は描画にだけ必要な設定のため写像せず**、提示層の `MarqueeAppearance` / `LoupeAppearance` が単一所有する）
+- **複合コントロールの設定変換**（`AreaSelectorOptionsMapper`）: `CaptureSettings` → `AreaSelectorOptions`（選択矩形 / 暗転マスク / ルーペ / 選択矩形破線）の**寸法・表示可否**の対応を単一所有する（両 UI のホストが同じ変換を使う。 **色・枠線の太さ・表示可否は描画にだけ必要な設定のため写像せず**、提示層の `MarqueeAppearance` / `LoupeAppearance` が単一所有する）
 - **ラベル文言の単一所有**（`CaptureLabelTexts`）: キャプチャ種別→動作モードの写像と、操作ラベル（確定・キャンセル方法）・情報ラベル（ウィンドウタイトル）の文言を単一所有する（汎用コントロールは文言を持たず、ホストがプロバイダで与える）
 - **キャプチャ完了の通知**（`CaptureCompletedEventArgs`）: 両 UI の Facade（`CaptureSessionControl`）が公開する `CaptureCompleted` イベントの引数（`CaptureResult` を運ぶ）。 **コア層に置く**ことで、UI ごとに別の引数型を公開しない（ホストが UI を跨いだ共通のハンドラを書ける）
   - **画像の平均色**（`ImageColorMath`）: 標本間引きで平均色を求める（描画の背景色の決定に使う）
@@ -39,22 +39,16 @@
 - **セッションの排他スロット**（`CaptureSessionSlot{TCapture, TCrop}`）: 撮影と切り出しで同時に 1 つだけ実行できる規則と、「未実行なら false」の既定値解決を単一所有する
 - **仮想スクリーンからの切り出し**（`CropClipMath`）: 選択矩形→切り出し矩形の解決（浮動小数版と整数版の 2 入口）と、画面物理座標 ⇔ 画像ローカル座標の**双方向変換**（原点の加減算）・切り出し・画像の共有値（`ImageSize` / `ImageBounds` / `ValidateImage`）を単一所有する。 **破棄済みの画像は切り出さず null**を返す（ウィンドウクローズとの競合で例外にしない）。 マルチモニタ（原点が負値）でも同じ式で扱える
 - **撮影画像の保持**（`CaptureImageHolder`）: 「差し替え時の旧値の破棄」「破棄後に届いた画像のその場での破棄」「未取得時の占有範囲のフォールバック」を単一所有する（背景撮影の完了がウィンドウの後片付けより遅れた場合の破棄漏れを防ぐ）
-- **仮想スクリーンの取得**（`CaptureVirtualScreen`）: 取得をタイムアウト付きで待ち、**間に合わなかった場合は遅れて完了した結果を破棄する**（UI は待ち方と破棄を持たない）。 **撮影対象の範囲（全モニタの包含矩形）と「モニタが無ければ撮影しない」前提条件**も `ResolveBounds` が単一所有する（UI がループを書かない）
 - **事前切り出しキャッシュ**（`CaptureClipCache`）: 撮影確定前の切り出し結果を保持し、**同じ矩形なら再切り出しをスキップ**、確定時は**所有権ごと**渡す、置き換え時は**旧値を破棄**するという規則を単一所有する
 - **撮影セッションの方針値**（`CaptureTiming`）: 画面キャプチャのタイムアウトと、オーナーウィンドウの画面外退避座標（両 UI で同じ値を使う）
 - **切り出しの操作内容**（`CropSessionActions`）: 1 つのボタン（キー）で「開始・確定・キャンセル」を切り替える判断を単一所有する（未実行→開始 / 選択あり→確定 / 選択なし→キャンセル）
 - **ログ定義**（`CapturePreviewLogMessage`）: 接頭辞・書式・レベル・イベント ID・**完了時の出力の組**（確定は `CaptureCompleted` → `Result` の 2 件、キャンセルは `CaptureCancelled` の 1 件 = `LogCaptureFinished`）を単一所有する（UI 層は呼ぶだけ。 未検出・未取得の空文字化・未取得のサ イズ 0 化も含む）
 - **文字列の正規化**（`TextNormalize`）: ログに限らず使う「未取得（null）は空文字」の規則を単一所有する（ログ定義の整形とは別の型。 ハイライトの表示名にも使う）
 - **矩形オーバーレイ**（`OverlayRect` / `OverlayRectLayout` 他）: 画像上へ実線・破線・点線の矩形を描く契約と、**「どう描くか」の判断**（負サイズのクランプ・太さの 1 ピクセル下限・破線の判定とダッシュ長・背景色を使うか）を単一所有する（切り出しビューと外部提供矩形が共有する）
-- **領域選択の複合コントロールのコア**（`SelectionOverlayMode` / `SelectionOverlayOptions` 他）: 動作モードの型・設定の単一値・モードから導出する表示可否・選択矩形の可否判定・ルーペ画像への破線描画を単一所有する（両 UI の複合コントロールが同じ型と判断を使う）
-- **切り出しビューの画像ビューポートの状態と判断**（`ZoomViewSession`）: 内部ズーム率（0 = Fit）・オフセット・設定・表示条件を保持し、Fit の表現（内部ズーム率 0 = 自動）・実効ズーム率の導出・ズーム可否・遷移の適用（ズーム中心の維持）・パン（grab 方式）・スクロールバーのドラッグ・画像変更時の Fit 復帰を単一所有する（UI は入力の変換・効果の適用・描画だけを担う）
-- **ズーム遷移の規則**（`ZoomTransition` / `ZoomOptions`）: ⊖⊕ の 23 段階遷移・Ctrl+ホイールの ×1.1 遷移・可否判定を単一所有する。 設定は `ZoomOptions`（`MinZoom` / `MaxZoom` / `WheelFactor` / `ButtonZoomLevels` の検証付き不変値）が持ち、既定は 10〜500%・ 23 段階・×1.1
-- **画像ビューポートの幾何**（`ZoomMath` / `ZoomScrollBarGeometry`）: Fit 実効倍率・ズーム中心を維持するオフセット・スクロール範囲のクランプ・ビューポート ⇔ コンテンツ座標の変換・% ⇔ 倍率の換算と、オーバーレイスクロールバーのトラック・サムの矩形と可動範囲・サム位置からのオフセット逆算を単一所有する
-- **ホイール入力の解釈**（`ZoomWheelIntent`）: 「Ctrl 併用 = ズーム（前方向 = 拡大）/ それ以外 = パン（Shift 併用 = 横方向）」を単一所有する（UI ごとに論理式を書かない）。 回転量 → 移動量の換算と適用は `ZoomViewSession.ZoomByWheel` / `PanByWheel` が担う
-- **画像ビューポートの外観**（`ZoomViewAppearance`）: 下地色・スクロールバーの外観を単一値で保持し、描画可否（トラックを描くか）も単一所有する（画像が無い部分は下地色の単色。 市松模様は描かない）
-- **画像ビューポートの通知と効果**（`ZoomState` / `ZoomFeedback` / `ZoomNotice`）: 通知する 4 値（実効ズーム率・Fit 状態・可否）・UI が適用する効果（再描画・ポインタキャプチャ。 適用順）・通知の種別を単一所有する
-- **画像ビューポートのズーム操作ログ**（`CapturePreviewLogMessage` の `LogZoomIn` / `LogZoomOut` / `LogZoomInWheel` / `LogZoomOutWheel`）: ズーム操作の実行前後（例: `[CapturePreview] ZoomIn: 50% -> 62%`）と、変更前の実効ズーム率の丸め（`Percent`）を単一所有する
-- **提示の写像**（`CapturePaintMapper` / `SelectionOverlayChildValues` / `SelectionOverlayLabelRenderer` / `MarqueeHostLabelRenderer`）: 製品の設定型（`CaptureSettings`）から提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）への写像、設定とモードから内包コントロールへ適用する値の解決、付加情報ラベル（操作・情報）の配置指示を単一所有する。 製品の設定型と提示層の外観型の両方を必要とするため、両者を参照できる唯一の層（本プロジェクト）に置く（UI ごとに書くと写像漏れが片方だけに生じ、ビルドが通るため無言で色が効かなくなる）
+- **領域選択の複合コントロールのコア**: 設定・状態・破線の幾何・付加情報ラベルの配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する（本プロジェクトは所有しない。 本プロジェクトは設定の写像 `AreaSelectorOptionsMapper` と色の写像 `CapturePaintMapper` だけを持つ）
+- **切り出しビューの画像ビューポート**: 状態・判断・外観・ログは EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する（本プロジェクトは所有しない）
+
+- **提示の写像**（`CapturePaintMapper` / `HighlightAppearanceDefaults`）: 製品の設定型（`CaptureSettings`）から提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）への色の写像を単一所有する。 製品の設定型と提示層の外観型の両方を必要とするため、両者を参照できる唯一の層（本プロジェクト）に置く（UI ごとに書くと写像漏れが片方だけに生じ、ビルドが通るため無言で色が効かなくなる）。 子コントロールへ配る値と付加情報ラベルの配置は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供する
 - **UI 非依存**: Avalonia / MewUI のどちらの型も参照しない（色は `System.Drawing.Color`、座標は `Es*` 型）
 
 ## 3. 依存関係
@@ -64,6 +58,7 @@ Parts.CapturePreview.Core
     ├── EsUtil.Platform.Core（Es* 幾何型 / 画像型）
     ├─ EsUtil.Feature.Marquee.Core（MarqueeAppearance / MarqueeLabelPlacement / MarqueeOptions。 コアと提示層が同一アセンブリ）
     ├─ EsUtil.Feature.Loupe.Core（LoupeAppearance / LoupeOptions。 同上）
+    ├─ EsUtil.Feature.AreaSelector.Core（AreaSelectorOptions / CaptureSelectorMode 他。 設定の写像の写像先）
     └── Microsoft.Extensions.Logging.Abstractions（ログ定義のソース生成）
 ```
 
@@ -87,7 +82,8 @@ if (!bounds.IsEmpty)
     // bounds で画像を切り出す
 }
 
-// 切り出しビューの画像ビューポート（ズーム・パン・Fit）は ZoomViewSession が単一所有する
+// 切り出しビューの画像ビューポート（ズーム・パン・Fit）は EsUtil の EsUtil.Feature.ZoomView.Core が提供する
+using EsUtil.Feature.ZoomView;
 var zoom = new ZoomViewSession();
 zoom.SetSource(hasSource: true, new EsSize(1920, 1080));   // 画像の設定（Fit 表示へリセット）
 zoom.SetViewport(new EsSize(800, 600));                     // ビューポートのサイズ
@@ -111,21 +107,13 @@ if (zoom.CurrentState is { IsFit: false, CanZoomOut: true })
 src/
 │   ├── Parts.CapturePreview.Core.csproj  # ライブラリ（net11.0-windows10.0.17763.0）
 │   ├── Capture/                            # 撮影の判断と共有値
-│   │   ├── CaptureTypeTraits.cs            # キャプチャ種別の性質（ハイライト型・区間の流儀・検出対象）
-│   │   ├── CaptureElementTarget.cs         # カーソル下の検出対象（画面 / ウィンドウ）
 │   │   ├── CaptureHighlight.cs             # ハイライトの状態・判断・ログ（検出→ハイライト）
 │   │   ├── CaptureKeyAction.cs             # オーバーレイのキー操作（確定 / キャンセル）の解釈
 │   │   ├── CaptureClickSelection.cs        # クリック確定の固定（押下で固定・解放で取り出し）
 │   │   ├── CaptureLabelTexts.cs            # 撮影の操作・情報ラベル文言とモード写像
 │   │   ├── CaptureResult.cs                # キャプチャ結果（record）
 │   │   ├── TextNormalize.cs                  # 文字列の正規化（未取得の null を空文字へ）
-│   │   ├── ImageColorMath.cs               # 画像の平均色（標本間引き）
-│   │   └── MonitorScalingMath.cs           # モニタの実表示倍率（矩形中心で判定・倍率未確定の除外）
-│   ├── Contract/                           # ホストが実装するポート
-│   │   └── ICaptureOwnerWindow.cs          # 撮影時に退避するオーナーウィンドウ
 │   ├── Crop/                               # 切り出し
-│   │   ├── CropBoundsMath.cs               # 選択矩形 → 切り出し範囲（区間・クランプ・丸め・最小サイズ）
-│   │   ├── CropClipMath.cs              # 切り出し範囲と画像ローカル座標の変換・画像からの抽出
 │   │   ├── CropLabelTexts.cs               # 切り出しのサイズラベル書式
 │   │   └── CropSessionAction.cs            # 切り出しの操作内容（開始 / 確定 / キャンセル）
 │   ├── Logging/                            # ログ定義
@@ -136,48 +124,21 @@ src/
 │   │   ├── OverlayRectLayout.cs            # 描画入力の解決（クランプ・太さの下限・破線の判定）
 │   │   ├── OverlayRectFrame.cs             # 矩形 1 個分の描画入力
 │   │   ├── OverlayLineDash.cs              # スタイルごとのダッシュ長の単一所有
-│   │   └── OverlayDashWalk.cs              # 矩形の 1 辺を破線の区間へ分割する（各 UI の描画が共用する）
-│   ├── Presentation/                       # 提示の写像（設定 → 外観・ラベル配置）
+│   ├── Presentation/                       # 提示の写像（設定 → 外観）
 │   │   ├── CapturePaintMapper.cs           # CaptureSettings → MarqueeAppearance / LoupeAppearance
-│   │   ├── SelectionOverlayChildValues.cs  # 設定とモード → 内包コントロールへ適用する値の解決
-│   │   ├── SelectionOverlayLabelRenderer.cs # 付加情報ラベル（操作・情報）の縦積みの配置指示
-│   │   ├── MarqueeHostLabelRenderer.cs     # ラベル 1 行の体裁（背景 = 実寸 + 内側余白 × 2）
 │   │   └── HighlightAppearanceDefaults.cs  # 強調（ハイライト）の既定の外観
-│   ├── SelectionOverlay/                   # 選択オーバーレイ（暗転マスク + 選択矩形 + ルーペ）のコア
-│   │   ├── SelectionOverlayMode.cs         # 動作モード（Crop / AreaSelect / ScreenSelect / WindowSelect）
-│   │   ├── SelectionOverlayState.cs        # モードから導出する状態（表示可否）
-│   │   ├── SelectionOverlayOptions.cs      # 設定の単一値（寸法・表示可否）
-│   │   ├── SelectionOverlayLabelOptions.cs # 付加情報ラベル（操作・情報）の外観
-│   │   ├── SelectionUsability.cs           # 選択矩形の可否判定（退化した矩形を選択として扱わない）
-│   │   ├── SelectionOutlineRasterizer.cs   # ルーペ画像への選択矩形破線の描画
-│   │   └── SelectionOverlayOptionsMapper.cs # 設定 → 選択オーバーレイの設定値への変換
+│   ├── AreaSelector/                   # 選択オーバーレイの設定の写像（EsUtil のコア型への変換）
+│   │   └── AreaSelectorOptionsMapper.cs # 設定 → 選択オーバーレイの設定値への変換
 │   ├── Session/                            # 撮影セッションの状態と手順
 │   │   ├── CaptureSessionState.cs          # セッションの実行中・完了の排他
 │   │   ├── CaptureSessionSlot.cs           # 撮影・切り出しの排他スロット
 │   │   ├── CaptureCompletion.cs            # 結果の単一確定（TCS のラップ）
-│   │   ├── CaptureOwnerScope.cs            # オーナー退避とキャプチャ除外の手順
-│   │   ├── CaptureTiming.cs                # タイムアウト・画面外退避座標
+│   │   ├── CaptureTiming.cs                # アプリ固有のタイムアウト方針
 │   │   ├── CaptureImageHolder.cs           # 撮影画像の保持（所有権・差し替え・破棄後）
 │   │   ├── CaptureClipCache.cs             # 事前切り出しキャッシュ（同一判定・所有権・破棄）
-│   │   └── CaptureVirtualScreen.cs         # 仮想スクリーン取得の待ち方（タイムアウト・撮影対象の範囲）
 │   ├── Setting/                            # 設定
 │   │   ├── CaptureSettings.cs              # 外観・動作設定（record）
 │   │   └── CaptureSettingsMerge.cs         # 設定の部分更新マージ
-│   └── ZoomView/                           # 切り出しビューの画像ビューポート
-│       ├── ZoomViewSession.cs              # 状態・読み取り・設定の反映（唯一の所有者）
-│       ├── ZoomViewSession.Zoom.cs         # ズーム遷移（⊖⊕・ホイール・Fit 復帰）
-│       ├── ZoomViewSession.Pan.cs          # パン（grab・ホイール換算）と座標変換
-│       ├── ZoomViewSession.ScrollBar.cs    # スクロールバー（配置・同期値・ドラッグ）
-│       ├── ZoomOptions.cs                  # ズーム遷移の設定（検証付き不変値）
-│       ├── ZoomState.cs                    # 通知する 4 値（実効ズーム率・Fit 状態・可否）
-│       ├── ZoomFeedback.cs                 # UI が適用する効果（再描画・ポインタキャプチャ）
-│       ├── ZoomNotice.cs                   # 通知の種別と通知時点の値
-│       ├── ZoomViewAppearance.cs           # 画像ビューポートの外観（下地色・スクロールバー）
-│       ├── ZoomScrollBarGeometry.cs        # スクロールバーの幾何（トラック・サム・逆算）
-│       ├── ZoomScrollBarMetrics.cs         # 標準スクロールバー部品へ写す同期値
-│       ├── ZoomTransition.cs               # 段階遷移・ホイール遷移・可否判定（純粋関数）
-│       ├── ZoomMath.cs                     # Fit 実効倍率・中心維持・クランプ・座標変換（純粋関数）
-│       └── ZoomAvailability.cs             # ズーム可否を単一に保持する値オブジェクト
 ├── tests/
 │   ├── Parts.CapturePreview.Core.Tests.csproj
     ├── RecordingLogger.cs                 # ログを収集するテスト用ロガー（共通）
@@ -187,50 +148,27 @@ src/
     │   ├── CaptureKeyActions.Tests.cs
     │   ├── CaptureLabelTexts.Tests.cs
     │   ├── CaptureResult.Tests.cs
-    │   ├── CaptureTypeTraits.Tests.cs
-    │   ├── ImageColorMath.Tests.cs
-    │   └── MonitorScalingMath.Tests.cs
     ├── Crop/                              # 切り出しの検証
-    │   ├── CropBoundsMath.Tests.cs
-    │   ├── CropClipMath.Tests.cs
     │   └── CropLabelTexts.Tests.cs
     ├── Logging/                           # ログ書式の検証
     │   └── CapturePreviewLogMessage.Tests.cs
     ├── Overlay/                           # 矩形オーバーレイの検証
     │   ├── OverlayLineDash.Tests.cs
-    │   ├── OverlayDashWalk.Tests.cs
     │   └── OverlayRectLayout.Tests.cs
     ├── Presentation/                      # 提示の写像の検証
-    │   ├── CapturePaintMapper.Tests.cs
-    │   ├── MarqueeHostLabelRenderer.Tests.cs
-    │   ├── SelectionOverlayChildValues.Tests.cs
-    │   └── SelectionOverlayLabelRenderer.Tests.cs
-    ├── SelectionOverlay/                  # 選択オーバーレイのコアの検証
-    │   ├── SelectionOverlayState.Tests.cs
-    │   ├── SelectionOverlayOptions.Tests.cs
-    │   ├── SelectionOverlayOptionsMapper.Tests.cs
-    │   ├── SelectionUsability.Tests.cs
-    │   └── SelectionOutlineRasterizer.Tests.cs
+    │   └── CapturePaintMapper.Tests.cs
+    ├── AreaSelector/                  # 選択オーバーレイの設定の写像の検証
+    │   └── AreaSelectorOptionsMapper.Tests.cs
     ├── Session/                           # セッションの状態と手順の検証
     │   ├── CaptureSessionState.Tests.cs
     │   ├── CaptureSessionSlot.Tests.cs
     │   ├── CaptureCompletion.Tests.cs
-    │   ├── CaptureOwnerScope.Tests.cs
     │   ├── CaptureTiming.Tests.cs
     │   ├── CaptureImageHolder.Tests.cs
     │   ├── CaptureClipCache.Tests.cs
-    │   ├── CaptureVirtualScreen.Tests.cs
-    │   └── CaptureVirtualScreenBounds.Tests.cs
     ├── Setting/                           # 設定の検証
     │   ├── CaptureSettings.Tests.cs
     │   └── CaptureSettingsMerge.Tests.cs
-    └── ZoomView/                          # 画像ビューポートの検証
-        ├── ZoomViewSession.Tests.cs
-        ├── ZoomOptions.Tests.cs
-        ├── ZoomTransition.Tests.cs
-        ├── ZoomMath.Tests.cs
-        ├── ZoomScrollBarGeometry.Tests.cs
-        └── ZoomViewAppearance.Tests.cs
 ```
 
 ## 7. テスト

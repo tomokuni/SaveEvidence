@@ -22,7 +22,7 @@ using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -47,10 +47,10 @@ public sealed partial class MainWindow : Window
     /// <summary>ホットキー押下の購読（クローズ時に解除する。 解除しないと本ウィンドウが通知先に残る）。</summary>
     private readonly IDisposable? _hotKeySubscription;
 
-    /// <summary>Parts.CapturePreview.ControlAvaloniaUI の公開 Facade（キャプチャセッションの窓口）。</summary>
+    /// <summary>Parts.CaptureSelector.ControlAvaloniaUI の公開 Facade（キャプチャセッションの窓口）。</summary>
     private readonly CaptureSessionControl _captureSessionControl = null!;
 
-    /// <summary>Parts.CapturePreview.ControlAvaloniaUI へ注入するロガー（Serilog 経由でファイル出力）。</summary>
+    /// <summary>Parts.CaptureSelector.ControlAvaloniaUI へ注入するロガー（Serilog 経由でファイル出力）。</summary>
     private readonly ILogger _captureSessionControlLogger = null!;
 
     /// <summary>押したままのタイトル バー相当の帯かどうか（まだ移動が始まっていない押下を含む）。</summary>
@@ -90,10 +90,10 @@ public sealed partial class MainWindow : Window
         _viewModel = viewModel;
         _settingsService = (SettingsService)settingsService;
 
-        // Parts.CapturePreview.ControlAvaloniaUI 公開 Facade を生成
+        // Parts.CaptureSelector.ControlAvaloniaUI 公開 Facade を生成
         // ロガーは Serilog（%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log、日次ローテーション・7日で自動削除）へ転送する。
         // AppLog.CreateLogger が Serilog のファイル出力を構成するため、コード内の設定は不要。
-        _captureSessionControlLogger = AppLog.CreateLogger("Parts.CapturePreview.ControlAvaloniaUI");
+        _captureSessionControlLogger = AppLog.CreateLogger("Parts.CaptureSelector.ControlAvaloniaUI");
         _captureSessionControl = new CaptureSessionControl(logger: _captureSessionControlLogger);
         // キャプチャ完了イベントを購読する（同期実行: 画像変更 → 完了後に APP が再表示される）
         _captureSessionControl.CaptureCompleted += OnCaptureCompleted;
@@ -155,7 +155,7 @@ public sealed partial class MainWindow : Window
             if (string.Equals(e.PropertyName, nameof(MainViewModel.IsNavigationExpanded), StringComparison.Ordinal))
             {
                 _settingsService.Current.IsNavigationExpanded = _viewModel.IsNavigationExpanded;
-                _settingsService.Save();
+                _settingsService.SaveDeferred();
 
                 // 開閉に応じてナビパネルの高さを調整する（閉じたらコンテンツ分に縮む）
                 UpdateNavPanelLayout();
@@ -361,9 +361,9 @@ public sealed partial class MainWindow : Window
     private PixelPoint ToScreenPoint(Point position)
     {
         var scale = RenderScaling > 0 ? RenderScaling : 1;
-        return new PixelPoint(
+        return new EsPointInt(
             Position.X + (int)Math.Round(position.X * scale),
-            Position.Y + (int)Math.Round(position.Y * scale));
+            Position.Y + (int)Math.Round(position.Y * scale)).ToAvaloniaPixelPoint();
     }
 
     /// <summary>押下の発生元が操作可能な要素（ボタン・入力欄など）かどうかを返す。</summary>
@@ -562,8 +562,9 @@ public sealed partial class MainWindow : Window
             // **共通基盤の CF_DIB 書き込みを使う**: Avalonia のクリップボードは DIB を上から下の向きで
             // 書くため、Paint など一部のアプリが画像として読めない（貼り付けできない。 実測 2026-11-12）。
             // 共通基盤（MewUI 版と同じ実装）は下から上の DIB を書くため、Windows の標準的な読み取りで扱える。
-            if (TryGetPlatformHandle()?.Handle is { } handle && handle != IntPtr.Zero
-                && ClipboardImage.TryCopy(image, handle))
+            var platformHandle = TryGetPlatformHandle().ToEsPlatformHandle();
+            if (platformHandle.Handle != IntPtr.Zero
+                && WinClipboardImage.TryWrite(image, platformHandle.Handle))
             {
                 return true;
             }
@@ -686,7 +687,7 @@ public sealed partial class MainWindow : Window
             if (EsWindowPlacementMath.CanRestore(saved, visibleArea))
             {
                 var bounds = EsWindowPlacementMath.ClampToVisibleArea(saved, visibleArea);
-                Position = new PixelPoint(bounds.X, bounds.Y);
+                Position = bounds.TopLeft.ToAvaloniaPixelPoint();
                 _restoredWindowBounds = bounds;
                 _restoredWindowScaling = ResolveScaling(bounds.X, bounds.Y);
             }
@@ -735,7 +736,7 @@ public sealed partial class MainWindow : Window
     /// <summary>指定位置のモニターの DPI スケール係数を取得する。</summary>
     private double ResolveScaling(int x, int y)
     {
-        var scaling = Screens.ScreenFromPoint(new PixelPoint(x, y))?.Scaling
+        var scaling = Screens.ScreenFromPoint(new EsPointInt(x, y).ToAvaloniaPixelPoint())?.Scaling
             ?? Screens.Primary?.Scaling
             ?? 1.0;
         return DpiScaler.NormalizeScaling(scaling);

@@ -660,7 +660,7 @@ internal sealed class MainForm : Form
     private void RestorePlacement()
     {
         var settings = _services.Settings.Current;
-        var visibleArea = SystemInformation.VirtualScreen.ToEsRectInt();
+        var visibleArea = WinVirtualScreen.Bounds;
         if (EsWindowPlacementMath.CanRestore(settings.MainWindowBounds, visibleArea))
         {
             var bounds = EsWindowPlacementMath.ClampToVisibleArea(settings.MainWindowBounds!.Value, visibleArea);

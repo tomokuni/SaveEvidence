@@ -1,24 +1,27 @@
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Coord;
+using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.Ui.WinForms.TextRecognition;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Feature.TextRecognition;
 using EsUtil.SaveEvidence.App.WinForms.Icons;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
 using EsUtil.SaveEvidence.App.WinForms.Services;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Capture;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
+using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Presentation;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.Core.ZoomView;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.WinForms.ZoomView;
+using EsUtil.Feature.ZoomView;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.WinForms.Session;
+using EsUtil.Ui.WinForms.ZoomView;
 using EsUtil.Ui.WinForms.Annotation;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.WinForms.Views;
 
@@ -63,7 +66,7 @@ internal static class CapturePage
             AppLog.CreateLogger(nameof(CaptureSessionControl)));
         ApplyCaptureSource(captureSession, settingsService.Current);
 
-        var crop = new CropViewControl
+        var crop = new CaptureSelectorControl
         {
             Dock = DockStyle.Fill,
             Logger = s_logger,
@@ -73,8 +76,12 @@ internal static class CapturePage
         viewModel.StartSelectionMode = type => CaptureFlow.Start(type, captureSession, owner);
 
         // UI 依存の操作はコールバックとして ViewModel へ渡す（UI 非依存のコアを保つ）
-        viewModel.CopyToClipboardCallback = ClipboardImageService.CopyAsync;
-        viewModel.PasteFromClipboardCallback = ClipboardImageService.PasteAsync;
+        viewModel.CopyToClipboardCallback = image => Task.FromResult(WinClipboardImage.TryWrite(image, IntPtr.Zero));
+        viewModel.PasteFromClipboardCallback = () =>
+        {
+            _ = WinClipboardImage.TryRead(out var pasted);
+            return Task.FromResult(pasted);
+        };
         viewModel.ConfirmOverwriteAsync = fileName => Task.FromResult(ConfirmOverwrite(owner, viewModel, fileName));
 
         // 撮影結果の反映はイベント（同期）で行う（オーナーの再表示より前に画像を差し替える）
@@ -120,7 +127,10 @@ internal static class CapturePage
             ? null
             : ct => textOverlay.RecognizeAsync(ct);
         textOverlay.Changed += (_, _) =>
+        {
             viewModel.TextRecognitionSelection = textOverlay.Selection;
+            viewModel.TextRecognitionRectangleSelection = textOverlay.RectangleSelection;
+        };
 
         // 文字の選択をドラッグで行っているかどうか
         var isSelectingText = false;
@@ -132,23 +142,25 @@ internal static class CapturePage
             if (!viewModel.IsTextRecognitionVisible || viewModel.TextRecognitionDocument is not { } document)
             {
                 textOverlay.Visible = false;
-                textOverlay.Presentation.Clear();
+                textOverlay.Document = null;
                 textOverlay.ImageDisplayRect = EsRect.Empty;
                 return;
             }
 
             textOverlay.Visible = true;
 
-            var rect = crop.ImageRectViewport();
+            var rect = crop.ResolveImageRectViewport();
             // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
             // 結果が差し替わったときだけ設定する
             if (!ReferenceEquals(textOverlay.Document, document))
             {
-                textOverlay.Presentation.SetDocument(document);
+                textOverlay.Document = document;
             }
 
-            textOverlay.Presentation.ImageDisplayRect = rect;
-            textOverlay.Presentation.Selection = viewModel.TextRecognitionSelection;
+            textOverlay.ImageDisplayRect = rect;
+            textOverlay.SelectionMode = viewModel.TextRecognitionSelectionMode;
+            textOverlay.Selection = viewModel.TextRecognitionSelection;
+            textOverlay.RectangleSelection = viewModel.TextRecognitionRectangleSelection;
             textOverlay.ImageDisplayRect = rect;
         }
 
@@ -190,7 +202,9 @@ internal static class CapturePage
 
             if (string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionDocument), StringComparison.Ordinal)
                 || string.Equals(e.PropertyName, nameof(MainViewModel.IsTextRecognitionVisible), StringComparison.Ordinal)
-                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal))
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionRectangleSelection), StringComparison.Ordinal)
+                || string.Equals(e.PropertyName, nameof(MainViewModel.TextRecognitionSelectionMode), StringComparison.Ordinal))
             {
                 UpdateTextRecognition();
             }
@@ -204,7 +218,7 @@ internal static class CapturePage
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
                 layer.SourcePixelHeight = image.Size.Height;
-                layer.Document = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                layer.Document = layer.CreateDocument(image.Size.Width, image.Size.Height);
             }
             else
             {
@@ -237,7 +251,7 @@ internal static class CapturePage
 
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
-        annotation.Layer.ImageRectProvider = () => crop.ImageRectViewport();
+        annotation.Layer.ImageRectProvider = () => crop.ResolveImageRectViewport();
         void SyncAnnotationOverlay() => annotation.Layer.InvalidateRender();
         SyncAnnotationOverlay();
         crop.ZoomChanged += (_, _) => SyncAnnotationOverlay();
@@ -246,9 +260,9 @@ internal static class CapturePage
         // 注釈の付随ファイル（*.annotations.json / *.annotated.*）の書き出しは UI が担う
         viewModel.SaveCompanionFilesAsync = path => SaveAnnotationFilesAsync(annotation, path);
 
-        // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
+        // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
-        crop.ZoomView.SurroundRenderer = ShadowDrawer.Draw;
+        crop.SurroundRenderer = ShadowDrawer.Draw;
 
         var zoomSlider = new TrackBar
         {
@@ -520,7 +534,7 @@ internal static class CapturePage
                     return;
                 case AnnotationPreviewGesture.DoubleClick when !captureSession.IsCropping
                     && viewModel.HasPreviewImage
-                    && crop.ImageRectViewport().Contains(esPoint):
+                    && crop.ResolveImageRectViewport().Contains(esPoint):
                     ToggleCrop();
                     return;
             }
@@ -535,17 +549,25 @@ internal static class CapturePage
 
                     break;
                 case AnnotationPreviewGesture.DragStart:
-                    crop.ZoomView.BeginDragPan(esPoint);
+                    crop.BeginPan(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragMove:
-                    crop.ZoomView.DragPan(esPoint);
+                    crop.PanTo(esPoint);
                     break;
                 case AnnotationPreviewGesture.DragEnd:
-                    crop.ZoomView.EndDragPan();
+                    crop.EndPan();
                     break;
                 case AnnotationPreviewGesture.Wheel:
-                    crop.ZoomView.ForwardWheel(
-                        new EsVector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, esPoint);
+                    var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                    var zoomDirection = e.IsControlDown
+                        ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                        : (ZoomDirection?)null;
+                    if (e.IsShiftDown)
+                    {
+                        zoomDirection = null;
+                    }
+                    crop.ForwardWheel(
+                        new EsVector(0, e.WheelDelta), panAxis, zoomDirection, esPoint);
                     break;
                 case AnnotationPreviewGesture.Hover:
                     OnPointerMoved(position);
@@ -564,6 +586,29 @@ internal static class CapturePage
             }
 
             var addMenu = new ContextMenuStrip();
+
+            // 文字認識の結果を表示している間は画像のメニュー（切り出し・注釈の追加）を出さない。
+            // 文字の上で右クリックしたときだけ、選択方式の切り替えを出す（文字の無い場所では何も出さない）
+            if (viewModel.IsTextRecognitionVisible)
+            {
+                if (!viewModel.TryHitTestRecognizedText(
+                        new EsPoint(location.X, location.Y), crop.ResolveImageRectViewport(), out _))
+                {
+                    return;
+                }
+
+                addMenu.ShowCheckMargin = true;
+                addMenu.ShowImageMargin = false;
+                addMenu.Items.Add(CreateTextRecognitionSelectionMenuItem(
+                    TextRecognitionSelectionModeDisplay.LineMenuText,
+                    TextRecognitionSelectionMode.Line));
+                addMenu.Items.Add(CreateTextRecognitionSelectionMenuItem(
+                    TextRecognitionSelectionModeDisplay.RectangleMenuText,
+                    TextRecognitionSelectionMode.Rectangle));
+                addMenu.Show(annotation, location);
+                return;
+            }
+
             var cropItem = new ToolStripMenuItem("切り出し");
             cropItem.Click += (_, _) =>
             {
@@ -581,21 +626,30 @@ internal static class CapturePage
             addMenu.Items.Add(bubble);
             addMenu.Show(annotation, location);
         }
+
+        ToolStripMenuItem CreateTextRecognitionSelectionMenuItem(string text, TextRecognitionSelectionMode mode)
+        {
+            var item = new ToolStripMenuItem(text) { Checked = viewModel.TextRecognitionSelectionMode == mode };
+            item.Click += (_, _) => viewModel.TextRecognitionSelectionMode = mode;
+            return item;
+        }
         // 入力はズームビューが受け取る（切り出しビュー自身は子へ入力を渡すだけのため）
-        crop.ZoomView.MouseMove += (_, e) => OnPointerMoved(e.Location);
+        crop.MouseMove += (_, e) => OnPointerMoved(e.Location);
         // 注釈レイヤーが入力を受ける間も、ポインタ位置の表示・ホイールのズーム・ドラッグのパンを
         // プレビューへ渡す（レイヤーは透過するが、編集コントロールが受け取るためここで転送する）。
         annotation.MouseMove += (_, e) => OnPointerMoved(e.Location);
-        annotation.MouseWheel += (_, e) => crop.ZoomView.ZoomByWheel(e.Delta > 0, new EsPoint(e.X, e.Y));
+        annotation.MouseWheel += (_, e) => crop.ZoomByWheel(
+            e.Delta > 0 ? ZoomDirection.In : ZoomDirection.Out,
+            new EsPoint(e.X, e.Y));
         annotation.MouseDown += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && !annotation.Layer.HitTestAt(new EsPoint(e.Location.X, e.Location.Y)))
+            if (e.Button == MouseButtons.Left && !annotation.Layer.HitTest(new EsPoint(e.Location.X, e.Location.Y)))
             {
-                crop.ZoomView.BeginDragPan(new EsPoint(e.X, e.Y));
+                crop.BeginPan(new EsPoint(e.X, e.Y));
             }
         };
-        annotation.MouseMove += (_, e) => crop.ZoomView.DragPan(new EsPoint(e.X, e.Y));
-        annotation.MouseUp += (_, _) => crop.ZoomView.EndDragPan();
+        annotation.MouseMove += (_, e) => crop.PanTo(new EsPoint(e.X, e.Y));
+        annotation.MouseUp += (_, _) => crop.EndPan();
 
         viewModel.PropertyChanged += (_, e) =>
         {
@@ -667,12 +721,12 @@ internal static class CapturePage
             {
                 BackgroundColor = AppStyles.ImageAreaBackground,
                 ShowScrollBars = true,
-                FitInset = ShadowPlan.BlurRadius,
+                FitInset = ThumbnailShadowPlan.Default.BlurRadius,
             };
             crop.CenterAlign = viewModel.CenterAlign;
 
             // 選択中のラベルの文言はコアが単一所有する（アプリ固有の文言をここで組み立てない）
-            crop.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(crop.SelectionMode);
+            crop.OperationTextProvider = () => CaptureLabelTexts.GetOperationText(crop.Mode);
             crop.SizeLabelOverrideProvider = () =>
                 CropLabelTexts.ResolveSizeLabel(crop.HasSelection, crop.SelectionSourceRect, crop.ZoomPercent);
 
@@ -821,8 +875,8 @@ internal static class CapturePage
         void OnPointerMoved(Point location)
         {
             // クライアント座標（物理ピクセル）→ ビューポート座標（DIP）→ 対象座標（元画像ピクセル）の順に変換する
-            // （座標変換の規則は CropViewControl が単一所有する）
-            var scaling = DpiScaler.ToScaling(crop.ZoomView.DeviceDpi);
+            // （座標変換の規則は CaptureSelectorControl が単一所有する）
+            var scaling = DpiScaler.ToScaling(crop.ResolveDeviceDpi());
             var viewport = new EsPoint(
                 DpiScaler.ToDip(location.X, scaling), DpiScaler.ToDip(location.Y, scaling));
             var source = crop.ClientToSource(viewport);
@@ -852,7 +906,7 @@ internal static class CapturePage
             AddMenuItem(menuStrip, "注釈を開く", "", () => _ = OpenAnnotationsAsync(annotation, viewModel, owner, viewModel.SaveFolderPathResolved));
             var deleteAnnotationMenuItem = AddMenuItem(menuStrip, "注釈を削除", "Delete", () =>
             {
-                if (annotation.Layer.DeleteSelected())
+                if (annotation.Layer.TryDeleteSelected())
                 {
                     viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
                 }
@@ -934,7 +988,10 @@ internal static class CapturePage
             switch (key)
             {
                 case Keys.C:
-                    _ = viewModel.CopyToClipboardAsync();
+                    // 文字認識の結果があるときは、選択した文字（未選択なら全体）をコピーする
+                    _ = viewModel.HasTextRecognition
+                        ? viewModel.CopyRecognizedTextAsync()
+                        : viewModel.CopyToClipboardAsync();
                     return true;
                 case Keys.V:
                     _ = PasteCoreAsync();
@@ -973,7 +1030,7 @@ internal static class CapturePage
     /// </remarks>
     private static void UndoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
     {
-        if (annotation.Layer.CanUndo && annotation.Layer.Undo())
+        if (annotation.Layer.CanUndo && annotation.Layer.TryUndo())
         {
             return;
         }
@@ -987,7 +1044,7 @@ internal static class CapturePage
     /// <param name="restore">画像を復元した後の後処理（外観の再適用。 省略可）。</param>
     private static void RedoEdit(AnnotationEditorPanel annotation, AppServices services, Action? restore = null)
     {
-        if (annotation.Layer.CanRedo && annotation.Layer.Redo())
+        if (annotation.Layer.CanRedo && annotation.Layer.TryRedo())
         {
             return;
         }
@@ -1022,8 +1079,8 @@ internal static class CapturePage
 
         try
         {
-            var document = annotation.Layer.Core.Load(dialog.FileName);
-            var imagePath = AnnotationJson.ResolveImagePath(dialog.FileName, document);
+            var document = annotation.Layer.LoadDocument(dialog.FileName);
+            var imagePath = AnnotationCore.ResolveImagePath(dialog.FileName, document);
             if (imagePath is null)
             {
                 MessageBox.Show(
@@ -1068,10 +1125,10 @@ internal static class CapturePage
     /// </remarks>
     private static Task SaveAnnotationFilesAsync(AnnotationEditorPanel annotation, string imagePath)
     {
-        annotation.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
+        annotation.Layer.SaveOrRemoveCompanionFiles(imagePath, annotation.Layer.Document, () =>
         {
             using var composed = annotation.Layer.RenderComposedImage();
-            composed?.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed?.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }

@@ -21,8 +21,7 @@
       <_SeRef Include="@(ProjectReference)">
         <Name>%(Filename)</Name>
       </_SeRef>
-      <!-- 本リポジトリの外を指す参照（`..\..\..\..\EsUtil\…` のような隣のリポジトリ）。
-           別リポジトリの層は**公開パッケージ**として参照する（ソースの一致は保証できないため）。
+      <!-- 本リポジトリの外を指す参照。 EsUtil は公開パッケージなので ProjectReference を持たない。
            **比較は大文字小文字を区別しない**: Windows のパスは区別しないため、同じ場所でも
            ドライブ文字の表記（`D:` / `d:`）が評価の経路で変わると誤検出する（実測 2026-12-14:
            `dotnet publish -r win-x64` で復元したあとの評価が `d:` になり、リポジトリ内の参照が
@@ -71,11 +70,11 @@
            Code="DEP0006"
            Text="依存関係違反: プラットフォーム層は上位（アプリ・Parts・Feature）を参照できません（違反: @(_SeBad6->'%(Name)', ', ')）。 規則は .github/依存関係.md §4。" />
 
-    <!-- R7: 本リポジトリの外のプロジェクトは ProjectReference で参照しない（公開パッケージを使う）。
+    <!-- R7: 本リポジトリ外のプロジェクトは ProjectReference で参照しない。 EsUtil は公開パッケージで参照する。
          規則は .github/依存関係.md §1。 -->
     <Error Condition="'@(_SeOutsideRef)' != ''"
            Code="DEP0007"
-           Text="依存関係違反: 本リポジトリの外のプロジェクトを ProjectReference で参照できません（参照: @(_SeOutsideRef->'%(Name)', ', ')）。 別リポジトリの層は PackageReference で参照します。 規則は .github/依存関係.md §1。" />
+           Text="依存関係違反: 本リポジトリ外のプロジェクトを ProjectReference で参照できません（参照: @(_SeOutsideRef->'%(Name)', ', ')）。 EsUtil は公開パッケージを参照してください。 規則は .github/依存関係.md §1。" />
 
   </Target>
 

@@ -5,9 +5,6 @@
     <RootNamespace>EsUtil.SaveEvidence.App.Core</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- クリップボードの DIB の解析（Native/WinClipboardDib）で画素のポインターを扱う
-         （4 UI 版のうち MewUI は画像クリップボードの API を持たないため、共通基盤が担う） -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,7 +32,7 @@
     <PackageReference Include="EsUtil.Feature.Annotation.Core" />
     <!-- 文字認識（OCR）の手順・結果の JSON・重ね表示の描画計画（Windows の OCR は Platform.Core が持つ） -->
     <PackageReference Include="EsUtil.Feature.TextRecognition.Core" />
-<PackageReference Include="EsUtil.Feature.TextRecognition.Engines" />
+    <PackageReference Include="EsUtil.Feature.TextRecognition.Engines" />
     <PackageReference Include="EsUtil.Feature.TextRecognition.OneOcr" />
     <!-- 文字認識の代替エンジン（RapidOCR / ONNX Runtime）。 モデルはアプリの models/rapidocr に置く -->
     <PackageReference Include="EsUtil.Feature.TextRecognition.RapidOcr" />

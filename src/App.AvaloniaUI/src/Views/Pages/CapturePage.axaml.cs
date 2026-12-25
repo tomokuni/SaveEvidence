@@ -1,5 +1,8 @@
 using System.ComponentModel;
 using System.Globalization;
+using EsUtil.Feature.Thumbnail;
+using AnnotationCore = EsUtil.Feature.Annotation.AnnotationCore;
+using EsUtil.Feature.ZoomView;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -20,23 +23,22 @@ using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.Feature.TextRecognition;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Crop;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.Session;
-using EsUtil.SaveEvidence.Parts.CapturePreview.AvaloniaUI.ZoomView;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI;
+using EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI.Session;
+using EsUtil.Ui.AvaloniaUI.ZoomView;
 using EsUtil.SaveEvidence.Parts.CapturePreview.Core.Crop;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Contract;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 
 /// <summary>画像プレビュー・切出し・ズーム・ルーペ機能を提供するキャプチャページ。</summary>
 /// <remarks>
 /// MainWindow から分離された画像キャプチャ関連の全機能を提供する。<br/>
-/// CaptureSessionControl による領域選択・切出し、CropViewControl（ズーム + 領域選択 + ルーペを内包）
+/// CaptureSessionControl による領域選択・切出し、CaptureSelectorControl（ズーム + 領域選択 + ルーペを内包）
 /// によるズーム制御、ルーペ表示を統一的に管理する。<br/>
 /// MainWindow とは <see cref="CapturePage.Initialize"/>（初期化）と
 /// <see cref="Views.MainWindow.StartSelectionModeAsync"/>（キャプチャ開始）で連携する。<br/>
@@ -53,7 +55,7 @@ public sealed partial class CapturePage : UserControl
 
     private ISettingsService _settingsService = null!;
 
-    /// <summary>Parts.CapturePreview.ControlAvaloniaUI の公開 Facade（Crop セッションの窓口）。</summary>
+    /// <summary>Parts.CaptureSelector.ControlAvaloniaUI の公開 Facade（Crop セッションの窓口）。</summary>
     private CaptureSessionControl _captureSessionControl = null!;
 
     /// <summary>進行中の Crop セッションの Task。</summary>
@@ -188,13 +190,13 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.ConfigureColorSelector = ConfigureAnnotationColorSelectorTabs;
         ApplyAnnotationSettings();
 
-        // CropViewControl（自己完結型複合コントロール）にロガーを注入する
+        // CaptureSelectorControl（自己完結型複合コントロール）にロガーを注入する
         CropView.Logger = s_logger;
 
         // Fit は影も含めて収める（画像の周囲に影を描くため、その分だけ内側へ収めた大きさで計算する）
-        CropView.Appearance = CropView.Appearance with { FitInset = ShadowPlan.BlurRadius };
+        CropView.Appearance = CropView.Appearance with { FitInset = ThumbnailShadowPlan.Default.BlurRadius };
 
-        // 画像の 4 辺・4 隅の影（幅・濃さは App.Core の ShadowPlan が単一所有する）。
+        // 画像の 4 辺・4 隅の影（幅・濃さは EsUtil の ThumbnailShadowPlan が単一所有する）。
         // 画像と同じ描画面へ先に描く（重ねると画像の端の混色の下地が背景になり、白い線として見える）
         CropView.SurroundRenderer = ShadowRenderer.Render;
 
@@ -217,7 +219,7 @@ public sealed partial class CapturePage : UserControl
         AnnotationEditor.Layer.AddMenuRequested += (_, e) => OnPreviewRightPressed(new Point(e.X, e.Y));
 
         // ズーム率の変化をスライダ・⊕⊖ ボタン・ViewModel へ反映する
-        // （CropViewControl は特定コントロールに依存しないため、ホスト側で同期する）
+        // （CaptureSelectorControl は特定コントロールに依存しないため、ホスト側で同期する）
         CropView.ZoomChanged += (_, e) =>
         {
             SyncZoomSlider(e.ZoomPercent);
@@ -253,6 +255,8 @@ public sealed partial class CapturePage : UserControl
                     break;
                 case nameof(MainViewModel.TextRecognitionDocument):
                 case nameof(MainViewModel.TextRecognitionSelection):
+                case nameof(MainViewModel.TextRecognitionRectangleSelection):
+                case nameof(MainViewModel.TextRecognitionSelectionMode):
                     UpdateTextRecognitionOverlay();
                     break;
                 case nameof(MainViewModel.IsTextRecognitionVisible):
@@ -266,7 +270,7 @@ public sealed partial class CapturePage : UserControl
         // 設定変更時（中央寄せ/原点寄せ）に画像配置を即時反映する
         SubscribeCenterAlignChange();
 
-        // 初期のズーム率をスライダに反映し、⊕⊖ ボタン・表示テキストの状態を CropViewControl で初期化する
+        // 初期のズーム率をスライダに反映し、⊕⊖ ボタン・表示テキストの状態を CaptureSelectorControl で初期化する
         SyncZoomSlider(_viewModel.ZoomPercent);
         UpdateZoomButtonState(CropView.CanZoomIn, CropView.CanZoomOut);
 
@@ -430,13 +434,13 @@ public sealed partial class CapturePage : UserControl
             switch (e.Key)
             {
                 case Key.C:
-                    AnnotationEditor.CopyTextSelection();
+                    _ = AnnotationEditor.TryCopyAsync();
                     break;
                 case Key.X:
-                    AnnotationEditor.CutTextSelection();
+                    _ = AnnotationEditor.TryCutAsync();
                     break;
                 case Key.V:
-                    AnnotationEditor.PasteText();
+                    _ = AnnotationEditor.PasteAsync();
                     break;
                 default:
                     break;
@@ -592,7 +596,10 @@ public sealed partial class CapturePage : UserControl
             ? null
             : ct => TextRecognitionOverlay.RecognizeAsync(ct);
         TextRecognitionOverlay.Changed += (_, _) =>
+        {
             _viewModel.TextRecognitionSelection = TextRecognitionOverlay.Selection;
+            _viewModel.TextRecognitionRectangleSelection = TextRecognitionOverlay.RectangleSelection;
+        };
 
         _viewModel.TextRecognitionFailed += (_, e) => s_logger.LogTextRecognitionError(e.Exception, e.Operation);
 
@@ -622,21 +629,23 @@ public sealed partial class CapturePage : UserControl
     {
         if (!_viewModel.IsTextRecognitionVisible || _viewModel.TextRecognitionDocument is not { } document)
         {
-            TextRecognitionOverlay.Presentation.Clear();
+            TextRecognitionOverlay.Document = null;
             return;
         }
 
-        var rect = CropView.ImageRectViewport();
+        var rect = CropView.ResolveImageRectViewport();
         var imageDisplayRect = new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
         // 結果は画像に属する。 毎回設定し直すと選択が消える（SetDocument は選択を捨てる）ため、
         // 結果が差し替わったときだけ設定する
         if (!ReferenceEquals(TextRecognitionOverlay.Document, document))
         {
-            TextRecognitionOverlay.Presentation.SetDocument(document);
+            TextRecognitionOverlay.Document = document;
         }
 
-        TextRecognitionOverlay.Presentation.ImageDisplayRect = imageDisplayRect;
-        TextRecognitionOverlay.Presentation.Selection = _viewModel.TextRecognitionSelection;
+        TextRecognitionOverlay.ImageDisplayRect = imageDisplayRect;
+        TextRecognitionOverlay.SelectionMode = _viewModel.TextRecognitionSelectionMode;
+        TextRecognitionOverlay.Selection = _viewModel.TextRecognitionSelection;
+        TextRecognitionOverlay.RectangleSelection = _viewModel.TextRecognitionRectangleSelection;
     }
 
     /// <summary>文字の選択を開始する（文字の上を押したとき）。</summary>
@@ -763,7 +772,7 @@ public sealed partial class CapturePage : UserControl
         {
             if (_viewModel.PreviewImage is { } image)
             {
-                _annotationDocument = layer.Core.CreateDocument(image.Size.Width, image.Size.Height);
+                _annotationDocument = layer.CreateDocument(image.Size.Width, image.Size.Height);
                 // 注釈レイヤーはコアの画像を受け取る（4 つの UI 版で同じ契約）。 表示境界の画像は CropView 用に別途包む
                 layer.Source = image;
                 layer.SourcePixelWidth = image.Size.Width;
@@ -792,7 +801,7 @@ public sealed partial class CapturePage : UserControl
         // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
         AnnotationEditor.Layer.ImageRectProvider = () =>
         {
-            var rect = CropView.ImageRectViewport();
+            var rect = CropView.ResolveImageRectViewport();
             return new EsRect(rect.X, rect.Y, rect.Width, rect.Height);
         };
         AnnotationEditor.Layer.InvalidateVisual();
@@ -822,6 +831,10 @@ public sealed partial class CapturePage : UserControl
 
     /// <summary>プレビューの右クリック位置を左上として画像のメニュー（切り出し・注釈の追加）を出す。</summary>
     /// <param name="viewportPosition">右クリックした位置（ズーム ビューの座標）。</param>
+    /// <remarks>
+    /// <b>文字認識の結果を表示している間は画像のメニューを出さない</b>: 文字の上で右クリックしたときは
+    /// 選択方式の切り替えだけを出し、文字の無い場所では何も出さない（切り出し・注釈の追加の項目は出さない）。
+    /// </remarks>
     private void ShowAnnotationAddMenu(Point viewportPosition)
     {
         if (_viewModel.PreviewImage is null)
@@ -829,10 +842,27 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
+        var menu = new ContextMenu();
+        if (_viewModel.IsTextRecognitionVisible)
+        {
+            var imageRect = CropView.ResolveImageRectViewport();
+            if (!_viewModel.TryHitTestRecognizedText(
+                    new EsPoint(viewportPosition.X, viewportPosition.Y),
+                    new EsRect(imageRect.X, imageRect.Y, imageRect.Width, imageRect.Height),
+                    out _))
+            {
+                return;
+            }
+
+            menu.Items.Add(CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode.Line));
+            menu.Items.Add(CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode.Rectangle));
+            menu.Open(CropView);
+            return;
+        }
+
         EnsureAnnotationDocument();
         ApplyAnnotationOverlayTransform();
 
-        var menu = new ContextMenu();
         var cropItem = new MenuItem { Header = "切り出し" };
         cropItem.Click += (_, _) => StartCropFromPreview();
         menu.Items.Add(cropItem);
@@ -843,6 +873,23 @@ public sealed partial class CapturePage : UserControl
         menu.Items.Add(frame);
         menu.Items.Add(bubble);
         menu.Open(CropView);
+    }
+
+    /// <summary>文字認識の選択方式を切り替えるメニュー項目を作る（選択中の方式へチェックを付ける）。</summary>
+    /// <param name="mode">この項目で選ぶ方式。</param>
+    /// <returns>メニュー項目。</returns>
+    private MenuItem CreateTextRecognitionSelectionMenuItem(TextRecognitionSelectionMode mode)
+    {
+        var item = new MenuItem
+        {
+            Header = mode == TextRecognitionSelectionMode.Line
+                ? TextRecognitionSelectionModeDisplay.LineMenuText
+                : TextRecognitionSelectionModeDisplay.RectangleMenuText,
+            ToggleType = MenuItemToggleType.CheckBox,
+            IsChecked = _viewModel.TextRecognitionSelectionMode == mode,
+        };
+        item.Click += (_, _) => _viewModel.TextRecognitionSelectionMode = mode;
+        return item;
     }
 
     /// <summary>注釈の文書を現在のプレビュー画像に合わせて用意する。</summary>
@@ -864,20 +911,20 @@ public sealed partial class CapturePage : UserControl
     /// 古い注釈ファイルが残ると、画像と食い違う）。 判断はコアが単一所有する
     /// （<see cref="AnnotationCore.SaveOrRemoveCompanionFiles"/>）。<br/>
     /// <b>合成画像は元画像ピクセルの 1:1</b>で描く（表示倍率に依存しない）。 形式は元画像の拡張子に合わせる
-    /// （<see cref="AnnotationJson.GetComposedPath"/> が拡張子を保つ）。
+    /// （<see cref="AnnotationCore.GetComposedPath"/> が拡張子を保つ）。
     /// </remarks>
     private Task SaveAnnotationFilesAsync(string imagePath)
     {
         if (_annotationDocument is not { } document)
         {
-            AnnotationEditor.Layer.Core.RemoveCompanionFiles(imagePath);
+            AnnotationEditor.Layer.TryRemoveCompanionFiles(imagePath);
             return Task.CompletedTask;
         }
 
-        AnnotationEditor.Layer.Core.SaveOrRemoveCompanionFiles(imagePath, document, () =>
+        AnnotationEditor.Layer.SaveOrRemoveCompanionFiles(imagePath, document, () =>
         {
             using var composed = AnnotationEditor.Layer.RenderComposedImage();
-            composed.Save(AnnotationJson.GetComposedPath(imagePath));
+            composed.Save(AnnotationCore.GetComposedPath(imagePath));
         });
         return Task.CompletedTask;
     }
@@ -885,7 +932,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>設定変更（中央寄せ/原点寄せ）を監視して画像配置へ即時反映する。</summary>
     /// <remarks>
     /// Settings.CenterAlign は設定画面の CheckBox から変更される。<br/>
-    /// 設定変更時はズームが変化しないため、ここで明示的に <see cref="CropViewControl.CenterAlign"/> へ反映する<br/>
+    /// 設定変更時はズームが変化しないため、ここで明示的に <see cref="CaptureSelectorControl.CenterAlign"/> へ反映する<br/>
     /// （スクロール不要時のみの配置切替）。
     /// </remarks>
     private void SubscribeCenterAlignChange()
@@ -912,7 +959,7 @@ public sealed partial class CapturePage : UserControl
     /// </remarks>
     public void UndoEdit()
     {
-        if (AnnotationEditor.Layer.CanUndo && AnnotationEditor.Layer.Undo())
+        if (AnnotationEditor.Layer.CanUndo && AnnotationEditor.Layer.TryUndo())
         {
             return;
         }
@@ -923,7 +970,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>やり直す（注釈の履歴を先に戻し、尽きたら画像の履歴を戻す）。</summary>
     public void RedoEdit()
     {
-        if (AnnotationEditor.Layer.CanRedo && AnnotationEditor.Layer.Redo())
+        if (AnnotationEditor.Layer.CanRedo && AnnotationEditor.Layer.TryRedo())
         {
             return;
         }
@@ -1119,7 +1166,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>画像の内側の場合は <see langword="true"/>。</returns>
     private bool IsPreviewImagePoint(Point position)
     {
-        var rect = CropView.ImageRectViewport();
+        var rect = CropView.ResolveImageRectViewport();
         return new EsRect(rect.X, rect.Y, rect.Width, rect.Height)
             .Contains(new EsPoint(position.X, position.Y));
     }
@@ -1133,8 +1180,8 @@ public sealed partial class CapturePage : UserControl
     private async Task StartCropSessionAsync()
     {
         // 設定は MainWindow の Settings.PropertyChanged 購読で常に最新のため、ここでは同期しない
-        // プレビュー状態（ScrollOffset / ZoomPercent）は Parts.CapturePreview.ControlAvaloniaUI が Marquee イベント / 表示状態から導出する
-        // 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は CropViewControl が内部で完結する
+        // プレビュー状態（ScrollOffset / ZoomPercent）は Parts.CaptureSelector.ControlAvaloniaUI が Marquee イベント / 表示状態から導出する
+        // 切出し中のホイール操作（Ctrl+ホイールのズーム・通常ホイールのパン）は CaptureSelectorControl が内部で完結する
         // 切り出しの対象画像は表示中の画像（CropView.Source）から解決されるため、画像を別引数で渡さない
         _cropTask = _captureSessionControl.StartCropAsync(CropView, _parentWindow!);
         UpdateCropButtonText();
@@ -1235,7 +1282,7 @@ public sealed partial class CapturePage : UserControl
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">イベント情報。</param>
     /// <remarks>
-    /// <b>削除はコアが単一所有する</b>（<c>AnnotationEditSession.DeleteSelected</c>。 履歴へ積まれるため
+    /// <b>削除はコアが単一所有する</b>（<c>AnnotationEditSession.TryDeleteSelected</c>。 履歴へ積まれるため
     /// <c>Ctrl+Z</c> で戻せる）。 キーボードの <c>Delete</c> も注釈レイヤーが同じ処理を呼ぶ。
     /// </remarks>
     private void OnDeleteAnnotationMenuClick(object? sender, RoutedEventArgs e)
@@ -1243,7 +1290,7 @@ public sealed partial class CapturePage : UserControl
         _ = sender;
         _ = e;
 
-        if (AnnotationEditor.Layer.DeleteSelected())
+        if (AnnotationEditor.Layer.TryDeleteSelected())
         {
             _viewModel.StatusMessage = StatusMessages.AnnotationDeleted();
         }
@@ -1289,8 +1336,8 @@ public sealed partial class CapturePage : UserControl
             return;
         }
 
-        var document = AnnotationEditor.Layer.Core.Load(documentPath);
-        var imagePath = AnnotationJson.ResolveImagePath(documentPath, document);
+        var document = AnnotationEditor.Layer.LoadDocument(documentPath);
+        var imagePath = AnnotationCore.ResolveImagePath(documentPath, document);
         if (imagePath is null)
         {
             await ConfirmDialog.ShowAsync(
@@ -1355,7 +1402,7 @@ public sealed partial class CapturePage : UserControl
     /// <summary>Fit 表示ボタンのクリック時に画像をウィンドウに合わせて表示する。</summary>
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">ルーティングイベント。</param>
-    /// <remarks>ズーム率を 0（自動 Fit）に設定する。 ズーム率は CropViewControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される。</remarks>
+    /// <remarks>ズーム率を 0（自動 Fit）に設定する。 ズーム率は CaptureSelectorControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される。</remarks>
     private void OnZoomFitButtonClick(object? sender, RoutedEventArgs e) => CropView.ZoomFit();
 
     /// <summary>ズームインする（Ctrl+キー等の外部からの要求用。 ⊖⊕ボタンと同じ遷移）。</summary>
@@ -1427,7 +1474,7 @@ public sealed partial class CapturePage : UserControl
     {
         if (sender is not MenuItem { Tag: { } tag }) return;
         if (!int.TryParse(tag.ToString(), CultureInfo.InvariantCulture, out var zoom)) return;
-        // ズーム率は CropViewControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される
+        // ズーム率は CaptureSelectorControl が適用し、ZoomChanged でスライダ・ViewModel へ同期される
         CropView.ZoomPercent = zoom;
     }
 
@@ -1446,7 +1493,7 @@ public sealed partial class CapturePage : UserControl
         }
 
         // 画像内かどうかを判定する（画像原点を起点とした表示サイズ内か。 矩形は 1 回の計算で取得）
-        var imageRect = CropView.ImageRectViewport();
+        var imageRect = CropView.ResolveImageRectViewport();
         var displayPoint = position - imageRect.Position;
         if (displayPoint.X < 0 || displayPoint.Y < 0 ||
             displayPoint.X >= imageRect.Width || displayPoint.Y >= imageRect.Height)
@@ -1505,7 +1552,15 @@ public sealed partial class CapturePage : UserControl
                 CropView.EndPan();
                 break;
             case AnnotationPreviewGesture.Wheel:
-                CropView.ForwardWheel(new Vector(0, e.WheelDelta), e.IsShiftDown, e.IsControlDown, position);
+                var panAxis = e.IsShiftDown ? EsAxis.X : EsAxis.Y;
+                var zoomDirection = e.IsControlDown
+                    ? (e.WheelDelta > 0 ? ZoomDirection.In : ZoomDirection.Out)
+                    : (ZoomDirection?)null;
+                if (e.IsShiftDown)
+                {
+                    zoomDirection = null;
+                }
+                CropView.ForwardWheel(new Vector(0, e.WheelDelta), panAxis, zoomDirection, position);
                 break;
             case AnnotationPreviewGesture.Hover:
                 UpdatePointerFromPosition(position);
@@ -1536,7 +1591,7 @@ public sealed partial class CapturePage : UserControl
     /// <returns>対象座標。</returns>
     /// <remarks>
     /// 画像表示矩形の原点を基準に変換する（Fit 中央寄せの原点補正を含む）。<br/>
-    /// 変換は <see cref="CropViewControl.ClientToSource"/> に委譲する（座標変換の単一所有）。
+    /// 変換は <see cref="CaptureSelectorControl.ClientToSource"/> に委譲する（座標変換の単一所有）。
     /// </remarks>
     private Point ClientToSource(Point viewportPos)
         => CropView.ClientToSource(viewportPos);

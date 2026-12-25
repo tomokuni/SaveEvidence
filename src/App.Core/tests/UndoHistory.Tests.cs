@@ -188,4 +188,29 @@ public class UndoHistoryTests
         Assert.Empty(stack.GetUndoHistory());
         Assert.Empty(stack.GetRedoHistory());
     }
+
+    /// <summary>画素メモリの上限を超える操作は古い画像から破棄する。</summary>
+    [Fact]
+    internal void Push_画素メモリ上限を超えると古い画像を破棄する()
+    {
+        var stack = new UndoHistory(maxRetainedMemoryBytes: 2000);
+        var images = new EsReadOnlyBitmap[4];
+        for (var i = 0; i < images.Length; i++)
+        {
+            images[i] = CreateBitmap(10 + i);
+            stack.Push(images[i]);
+        }
+
+        var history = stack.GetUndoHistory();
+
+        Assert.True(stack.RetainedMemoryBytes <= stack.MaxRetainedMemoryBytes);
+        Assert.NotEmpty(history);
+        Assert.Equal(13, history[^1].Size.Width);
+
+        foreach (var image in images)
+        {
+            image.Dispose();
+        }
+        stack.Clear();
+    }
 }

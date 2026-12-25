@@ -88,7 +88,7 @@ internal static class AppStyles
     public static Color NavItemHover => ToColor(AppPalette.NavItemHover(isDark: false));
 
     /// <summary>一覧の項目にカーソルが重なったときの背景色を取得する。</summary>
-    public static Color ItemHover => ToColor(ThumbnailTileMetrics.HoverBackground(isDark: false));
+    public static Color ItemHover => ToColor(AppPalette.ThumbnailItemHover(isDark: false));
 
     /// <summary>強調（選択・リンク）の色を取得する。</summary>
     /// <remarks>色は <see cref="AppPalette"/>（App.Core）が単一所有する（明色テーマの値）。</remarks>

@@ -1,13 +1,13 @@
 using Avalonia;
 using Avalonia.Media;
-using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.Feature.Thumbnail;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI.Controls;
 
 /// <summary>画像の 4 辺・4 隅へ影を描く描画層（Avalonia 版）。</summary>
 /// <remarks>
 /// <b>適用パターン</b>: 描画層（描画手順をコントロールから分離する）。<br/>
-/// 幅・濃さの変化は <see cref="ShadowPlan"/>（App.Core）が単一所有するため、本クラスは<br/>
+/// 幅・濃さの変化は <see cref="ThumbnailShadowPlan.Default"/>（EsUtil）が単一所有するため、本クラスは<br/>
 /// 「画素単位の帯を単色で塗る」手順だけを持つ（4 UI 版で同じ結果になる）。<br/>
 /// <b>4 隅も帯で塗る</b>（隅の濃さは画像の隅の頂点からの斜めの距離で決まる。 放射グラデーションは描画側の<br/>
 /// 半径の解釈が揺れ、隅だけ濃い点や薄い筋として見えた）。<br/>
@@ -30,7 +30,7 @@ internal static class ShadowRenderer
             return;
         }
 
-        foreach (var band in ShadowPlan.BuildDeviceBands(image.X, image.Y, image.Width, image.Height, scaling))
+        foreach (var band in ThumbnailShadowPlan.Default.BuildDeviceBands(image.X, image.Y, image.Width, image.Height, scaling))
         {
             context.DrawRectangle(
                 new SolidColorBrush(Color.FromUInt32(band.Argb)),

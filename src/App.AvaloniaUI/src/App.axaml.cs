@@ -4,11 +4,13 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Views;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.AvaloniaUI;
 
@@ -134,6 +136,6 @@ public sealed partial class App : Application
     /// <param name="argb">色（0xAARRGGBB）。</param>
     /// <returns>Avalonia の色。</returns>
     private static Color ToColor(uint argb)
-        => Color.FromArgb(
-            (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+        => DrawingColor.FromArgb(
+            (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb).ToAvaloniaColor();
 }

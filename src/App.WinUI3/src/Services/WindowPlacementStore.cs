@@ -9,7 +9,6 @@ using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Windows.Graphics;
 
 namespace EsUtil.SaveEvidence.App.WinUI3.Services;
 
@@ -50,7 +49,7 @@ internal static class WindowPlacementStore
         }
 
         var bounds = EsWindowPlacementMath.ClampToVisibleArea(settings.MainWindowBounds!.Value, visibleArea);
-        appWindow.MoveAndResize(new RectInt32(bounds.X, bounds.Y, bounds.Width, bounds.Height));
+        appWindow.MoveAndResize(bounds.ToRectInt32());
         return true;
     }
 

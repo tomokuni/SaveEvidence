@@ -7,8 +7,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using EsUtil.Platform.Core;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Platform.Core.Capture;
 using EsUtil.Platform.Core.Input;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
@@ -87,7 +86,7 @@ public sealed partial class SettingsPage : UserControl
 
         // フォルダの別名の表の編集（追加・削除・セルの書き換え）を保存する。
         // セルの書き換えは Settings のプロパティ変更にならないため、一覧の Changed を購読する
-        _settingsService.Current.FolderAliases.Changed += (_, _) => _settingsService.Save();
+        _settingsService.Current.FolderAliases.Changed += (_, _) => _settingsService.SaveDeferred();
 
         // ログ ファイルを表示するボタンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         LogFileHint.Text = SettingsMetrics.LogFileHint;
@@ -95,8 +94,11 @@ public sealed partial class SettingsPage : UserControl
         // 文字認識のエンジンの補足（文言は SettingsMetrics（App.Core）が単一所有する）
         TextRecognitionEngineHint.Text = SettingsMetrics.TextRecognitionEngineHint;
 
-        // 全設定変更を即時ファイル保存する
-        _settingsService.Current.PropertyChanged += (_, _) => _settingsService.Save();
+        // 文字認識の選択方式の補足（文言は TextRecognitionSelectionModeDisplay（App.Core）が単一所有する）
+        TextRecognitionSelectionModeHint.Text = TextRecognitionSelectionModeDisplay.Hint;
+
+        // 全設定変更は遅延保存へまとめる
+        _settingsService.Current.PropertyChanged += (_, _) => _settingsService.SaveDeferred();
 
         // 「撮影中の枠を消す」は画面の取得に Windows.Graphics.Capture を使うときだけ効くため、選択に追従させる
         _settingsService.Current.PropertyChanged += (_, e) =>

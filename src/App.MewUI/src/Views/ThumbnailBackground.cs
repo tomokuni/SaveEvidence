@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Aprillz.MewUI;
-using EsUtil.SaveEvidence.App.Core.Models;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -8,10 +8,10 @@ namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
 /// <summary>一覧のサムネイルを背景で生成するための共通処理（スケジューラと UI スレッドへの反映）。</summary>
 /// <remarks>
-/// <b>生成は背景で行う</b>: 縮小デコード（ファイル読み込み）と縮小は <see cref="ThumbnailScheduler"/> が持つ
+/// <b>生成は背景で行う</b>: 縮小デコード（ファイル読み込み）と縮小は <see cref="IThumbnailGenerationScheduler"/> が持つ
 /// 背景の実行で行い、要素への設定だけを UI スレッドで行う（一覧の表示を生成時間で待たせない）。<br/>
 /// <b>負荷は表示状態で変える</b>: ページが表示されている間は並列（全力）、隠れている間は 1 件ずつ。
-/// ページ側が <see cref="ThumbnailScheduler.IsActive"/> を切り替える。<br/>
+/// ページ側が <see cref="IThumbnailGenerationScheduler.IsActive"/> を切り替える。<br/>
 /// </remarks>
 internal static class ThumbnailBackground
 {
@@ -31,8 +31,8 @@ internal static class ThumbnailBackground
     /// <summary>背景の生成のスケジューラを生成する。</summary>
     /// <returns>ページが保持するスケジューラ。</returns>
     /// <remarks>ページはアプリの生存期間で 1 つ生成されるため、明示的に破棄しない（終了時にプロセスごと解放される）。</remarks>
-    public static ThumbnailScheduler CreateScheduler()
-        => new(static ex => s_logger.LogThumbnailGenerateError(ex));
+    public static IThumbnailGenerationScheduler CreateScheduler()
+        => ThumbnailCore.CreateScheduler(static ex => s_logger.LogThumbnailGenerateError(ex));
 
     /// <summary>UI スレッドのディスパッチャを取得し、保留していた反映を実行する（UI スレッドから呼ぶ）。</summary>
     /// <remarks>

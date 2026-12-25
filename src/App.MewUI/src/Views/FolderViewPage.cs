@@ -3,8 +3,8 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.MewUI.Logging;
@@ -20,7 +20,7 @@ namespace EsUtil.SaveEvidence.App.MewUI.Views;
 /// <b>一覧</b>: 保存先フォルダの画像をサムネイル + ファイル名で並べる。 ウィンドウ幅に合わせて折り返す。<br/>
 /// <b>表示モード</b>: 特大 / 大 / 中。<c>Settings.FolderViewModeIndex</c> へ保存し、次回起動時に復元する。<br/>
 /// <b>ソート順</b>: 名前の昇順 / 降順。<c>Settings.FolderViewSortAscending</c> へ保存する。<br/>
-/// <b>サムネイル</b>: 文字列とした画像の縮小デコードとキャッシュは <see cref="ThumbnailImageLoader"/>（コア）が所有する。<br/>
+/// <b>サムネイル</b>: 文字列とした画像の縮小デコードとキャッシュは <see cref="ThumbnailCore"/>（コア）が所有する。<br/>
 /// <b>画像の抽出</b>: 一覧に含める拡張子の判定は <see cref="EsImageFileExtensions"/>（コア）が単一所有する。<br/>
 /// <b>ダブルクリック</b>: ファイルを OS の既定アプリで開く（Avalonia 版と同一の挙動）。
 /// </remarks>
@@ -56,11 +56,20 @@ internal static class FolderViewPage
         // サムネイルの生成は背景で行う（表示中は並列・非表示では 1 件ずつ）
         var thumbnails = ThumbnailBackground.CreateScheduler();
 
+        // 保存フォルダーのファイル変更を監視し、実差分だけ一覧へ反映する
+        var folderWatcher = new FolderImageListWatcher();
+
         // 生成中の要求と、その項目の要素（一覧の位置は上方が小さい）
-        var requested = new List<(ThumbnailScheduler.ThumbnailRequest Request, int Index)>();
+        var requested = new List<(IThumbnailGenerationScheduler.ThumbnailRequest Request, int Index)>();
 
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
         var currentFiles = new List<string>();
+
+        // 同じフォルダー・並び・サイズなら再構築しないための直前の組み立て条件
+        var builtFiles = new List<string>();
+        var builtFolderPath = "";
+        var builtIconSize = -1;
+        var builtAscending = true;
 
         // 最後に優先度を付けた可視領域（変わっていなければ付け直さない）
         var lastViewportTop = double.NaN;
@@ -92,7 +101,7 @@ internal static class FolderViewPage
                 var bounds = list.GetSlotBounds(index);
                 if (bounds.IsEmpty) continue;
 
-                thumbnails.Reprioritize(
+                thumbnails.TryReprioritize(
                     request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
             }
         }
@@ -102,19 +111,34 @@ internal static class FolderViewPage
         {
             var folderPath = main.SaveFolderPathResolved;
             viewModel.FolderPathText = folderPath;
+            folderWatcher.Start(folderPath, viewModel.IsSortAscending);
+            var files = LoadFiles(folderPath, viewModel.IsSortAscending);
+            folderWatcher.UpdateSnapshot(files);
+            var iconSize = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
+
+            if (string.Equals(folderPath, builtFolderPath, StringComparison.Ordinal)
+                && iconSize == builtIconSize
+                && viewModel.IsSortAscending == builtAscending
+                && files.SequenceEqual(builtFiles, StringComparer.OrdinalIgnoreCase))
+            {
+                viewModel.ItemCount = files.Count;
+                return;
+            }
 
             // 前回の生成要求を破棄する（別のフォルダ・別の寸法向けの生成を残さない）
             thumbnails.Clear();
             requested.Clear();
 
             list.ClearItems();
-            list.ImageWidth = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
-
-            var files = LoadFiles(folderPath, viewModel.IsSortAscending);
-            var iconSize = settingsService.Current.GetIconSize(viewModel.SelectedViewModeIndex);
+            list.ImageWidth = iconSize;
 
             currentFiles.Clear();
             currentFiles.AddRange(files);
+            builtFolderPath = folderPath;
+            builtIconSize = iconSize;
+            builtAscending = viewModel.IsSortAscending;
+            builtFiles.Clear();
+            builtFiles.AddRange(files);
 
             // 保持数は表示する件数以上にする（生成の途中で表示中のサムネイルが破棄されないようにする）
             var capacity = Math.Max(CacheCapacity, files.Count);
@@ -125,7 +149,7 @@ internal static class FolderViewPage
 
                 // 生成が終わるまでは代替画像を表示し、生成は背景へ依頼する
                 var index = list.Add(
-                    ThumbnailPlaceholder.Get(iconSize), Path.GetFileName(file), toolTip: file, tag: file);
+                    ThumbnailCore.GetPlaceholder(iconSize), Path.GetFileName(file), toolTip: file, tag: file);
 
                 // 位置は一覧の並び（上方が小さい）。 見えている帯は可視領域が確定した後に付け直す
                 requested.Add((thumbnails.Enqueue(
@@ -134,6 +158,19 @@ internal static class FolderViewPage
 
             viewModel.ItemCount = files.Count;
         }
+
+        // ファイルシステム変更は監視スレッドから届くため、要素への反映だけUIディスパッチへ戻す
+        folderWatcher.Changed += (_, _) =>
+        {
+            if (Application.IsRunning && Application.Current is { } app && app.Dispatcher is { } dispatcher)
+            {
+                dispatcher.BeginInvoke(DispatcherPriority.Input, Rebuild);
+            }
+            else
+            {
+                Rebuild();
+            }
+        };
 
         // 表示モードの切り替え（解除は許さない。 常に 1 つを選択状態に保つ）
         var modeButtons = new ToggleButton[ViewModeDisplay.Count];
@@ -371,7 +408,11 @@ internal static class FolderViewPage
         Restore();
         return new PageContent(
             content, Activate,
-            OnDeactivated: () => thumbnails.IsActive = false,
+            OnDeactivated: () =>
+            {
+                thumbnails.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: WarmUp,
             // Delete キーで選択中の画像をごみ箱へ移動する（確認ダイアログあり）。 Ctrl+C はコピーする
             OnKeyDown: e =>
@@ -394,7 +435,7 @@ internal static class FolderViewPage
     /// <param name="list">選択状態を持つ一覧。</param>
     /// <param name="files">一覧に並べたファイルのパス（一覧の位置と対応する）。</param>
     /// <remarks>
-    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）へ書き込む。
+    /// 画像はファイルから等倍で読み込み、4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）へ書き込む。
     /// </remarks>
     private static void CopySelected(ThumbnailControl list, IReadOnlyList<string> files)
     {
@@ -403,7 +444,7 @@ internal static class FolderViewPage
         if (list.FindVisualRoot() is not Window owner) return;
 
         var filePath = files[index];
-        if (!ClipboardImage.TryCopyFile(filePath, owner.Handle))
+        if (!WinClipboardImage.TryWriteFile(filePath, owner.Handle))
         {
             s_logger.LogClipboardCopyError(filePath);
         }
@@ -462,7 +503,7 @@ internal static class FolderViewPage
     /// <remarks>
     /// 縮小デコード（ファイル読み込み）は背景スレッドで行い、一覧への設定だけを
     /// UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は反映しない
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は反映しない
     /// （消えた行へ画像を入れない）。
     /// </remarks>
     private static Func<CancellationToken, ValueTask> MakeThumbnailWork(
@@ -472,8 +513,8 @@ internal static class FolderViewPage
             token.ThrowIfCancellationRequested();
 
             // 読み込めない画像は null で返る（その場合は代替画像のまま表示する）
-            var thumbnail = ThumbnailImageLoader.Load(filePath, iconSize, capacity);
-            var fallback = ThumbnailPlaceholder.Get(iconSize);
+            var thumbnail = ThumbnailCore.Load(filePath, iconSize, capacity);
+            var fallback = ThumbnailCore.GetPlaceholder(iconSize);
 
             ThumbnailBackground.Post(() =>
             {
@@ -493,7 +534,7 @@ internal static class FolderViewPage
     {
         settingsService.Current.FolderViewModeIndex = viewModel.SelectedViewModeIndex;
         settingsService.Current.FolderViewSortAscending = viewModel.IsSortAscending;
-        settingsService.Save();
+        settingsService.SaveDeferred();
     }
 
     /// <summary>トグルボタンの選択状態を選択中のインデックスへ揃える。</summary>
@@ -516,32 +557,7 @@ internal static class FolderViewPage
     /// （アクセス拒否のフォルダを指定した場合にページごと落ちるのを防ぐ）。
     /// </remarks>
     private static List<string> LoadFiles(string folderPath, bool ascending)
-    {
-        if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
-        {
-            return [];
-        }
-
-        try
-        {
-            var files = Directory.GetFiles(folderPath, "*.*")
-                .Where(static f => EsImageFileExtensions.IsImageFile(f) && !AnnotationJson.IsCompanionFile(f))
-                .ToList();
-
-            IComparer<string> comparer = ascending
-                ? StringComparer.OrdinalIgnoreCase
-                : Comparer<string>.Create(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(b, a));
-            files.Sort(comparer);
-
-            return files;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // 一覧が空になる原因を追跡できるよう記録する（表示は空の一覧で継続する）
-            s_logger.LogFolderLoadError(ex, folderPath);
-            return [];
-        }
-    }
+        => [.. FolderImageListReader.Read(folderPath, ascending)];
 
     /// <summary>ファイルを OS の既定アプリで開く。</summary>
     /// <param name="filePath">対象のファイルパス。</param>

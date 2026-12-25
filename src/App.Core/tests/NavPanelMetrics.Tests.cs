@@ -1,4 +1,4 @@
-﻿using EsUtil.SaveEvidence.App.Core.Services;
+using EsUtil.SaveEvidence.App.Core.Services;
 using Xunit;
 
 namespace EsUtil.SaveEvidence.App.Core.Tests;

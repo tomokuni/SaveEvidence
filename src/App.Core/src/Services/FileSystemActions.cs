@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using EsUtil.SaveEvidence.App.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 
 namespace EsUtil.SaveEvidence.App.Core.Services;
 

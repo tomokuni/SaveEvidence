@@ -42,65 +42,65 @@
       },
       "EsUtil.Ui.AvaloniaUI.Annotation": {
         "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "SmCF/9OPxEbsztXe/TwZ0dojk1D8mPLKJ7fNIg2zubRgEoapYo6eDPUporiffeD7btXK3b8Tf9fZu7QbxRpBFA==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "0p4f7nJ+4PVzQwmUSjbOKfNmshF5Jz7f/luaS/aps30GIOlayTCVHzi/CV8xOUwBLIdku/Zn6ZrdSCqf6j/91Q==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Annotation.Core": "0.15.0",
-          "EsUtil.Feature.ColorSelector.Core": "0.15.0",
-          "EsUtil.Feature.Marquee.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.ColorSelector": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.StyledText": "0.15.0"
+          "EsUtil.Feature.Annotation.Core": "0.16.0",
+          "EsUtil.Feature.ColorSelector.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.ColorSelector": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.StyledText": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.ColorSelector": {
         "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "UMPzXbDTlaelqjHHKRGh3SJ3navARfYGCMRgnB2XBuwhaucFA896F4s2er+wkziJ2yeXLSBEDpUwp9M0ATfsSw==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "4ZXDMVwzgXVjpXm1ws3r7EscDI4LFipKMZ5nS0dKGkBLhGJtvad74PNtraxE7yXX6IC9gagJE6s445r3jJLIRA==",
         "dependencies": {
           "Avalonia": "12.1.6",
           "Avalonia.Controls.ColorPicker": "12.1.6",
-          "EsUtil.Feature.ColorSelector.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.ColorSelector.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Interop": {
         "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "zNysqg74RyUAGdPFDxH4xdaqtMCasVGd7TFjV+x08B0HD9yGdL3NtIaScB9A0Apa/HwTVwIBHYKBWJGUmJkSqw==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "bamqRgMNL+J41Vgc2HvDZ1zWTxhp9OZ4aCEYEdcyL3hsL5woxd75bQnF8fM1nRDGdYGA7bsIIy1OCkA0OUz1vQ==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.TextRecognition": {
         "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "8gWqQ1inQUIWX0PL7obY23DCyMjpUWvS1cd/XLiONQjI3uLRTUp+IEo5nITseiTPfY0YbWe+KiSD0ElqswzfYg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "d7fIth+ODjLmJkjR6itzI63YcZikhZF3mPR34uDI1k23xAAUseSME4ZsrgP9GRrRk90Zyv2klWU9JADMJgGK2A==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.TextRecognition.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.TextRecognition.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Thumbnail": {
         "type": "Direct",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "azBic7dUs2zNSbV0YvSY0rQXDLEfv9sAfOOvTfxJO2vY1BlGcvsXXcMgBimDn9IwZ0d24NkQLDm0wBEFGkcE/Q==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "VNSjhF7lc/lQuztamEXirLP6KUtyuKZqbW2Bj+qoRH21WPjYG3ml2X7CadsKmJ9FjOz9unLM64noLcly1a3Mnw==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Thumbnail.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.Thumbnail.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       },
       "FluentAvaloniaUI": {
@@ -264,30 +264,30 @@
       },
       "EsUtil.Feature.ColorSelector.Core": {
         "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "0zSEcDmDHWQl5ByHbQEre2qb9PxlaoLP/jkIZw0MkS6v/9rbvgEvYeBWSPWIsQNlefREVskoNXYzS3GdCs91Aw==",
+        "resolved": "0.16.0",
+        "contentHash": "1mSbffyrhEcGVz5L/H7Pme37vFifbuncKPrzA1OoS/cC3xb3XiAX2PaNOF8iWjMYbGLnS2g9VKQ5USLkEK6jaQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.StyledText.Core": {
         "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "+6gDrlkQOVWDL+aKlQJTWfkinCpKAm+WbS/ny49rX7kgctOmqv3mXwhJApseGo0PXK7RGCavlSlgOGA0wtDE0Q==",
+        "resolved": "0.16.0",
+        "contentHash": "JqEyQyvU81NjAtYRe2jqEkNEypiVaRFAygZHvuJXMAiqMZjTU+C2cV5Ixl42GceFwSsiOqdvblNTsivll4tFig==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.StyledText": {
         "type": "Transitive",
-        "resolved": "0.15.0",
-        "contentHash": "ICiCcT0vhrnVzrdYDNXO7szy7RAyTNMYrIw+DY/wvaMKtBSeXIA3kD/RQ7xHDNxD8DFqvSEW2fM9viEVr/SHgQ==",
+        "resolved": "0.16.0",
+        "contentHash": "dmOsYE2AEXV+yGfu5rl8HzcC5ubsHXtUC/bPOP0a371TqELAX0/f8S7oZRErehkVLjMvtVgQ4zPKrl8NFtxAeA==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.StyledText.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.ColorSelector": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.StyledText.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.ColorSelector": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       },
       "HarfBuzzSharp": {
@@ -388,35 +388,54 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.Annotation.Core": "[0.15.0, )",
-          "EsUtil.Feature.TextRecognition.Core": "[0.15.0, )",
-          "EsUtil.Feature.TextRecognition.Engines": "[0.15.0, )",
-          "EsUtil.Feature.TextRecognition.OneOcr": "[0.15.0, )",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.Annotation.Core": "[0.16.0, )",
+          "EsUtil.Feature.TextRecognition.Core": "[0.16.0, )",
+          "EsUtil.Feature.TextRecognition.Engines": "[0.16.0, )",
+          "EsUtil.Feature.TextRecognition.OneOcr": "[0.16.0, )",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CapturePreview.Core": "[0.12.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
       },
-      "parts.capturepreview.controlavaloniaui": {
-        "type": "Project",
-        "dependencies": {
-          "Avalonia.Desktop": "[12.2.1, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.15.0, )",
-          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.15.0, )",
-          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.15.0, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )"
-        }
-      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )"
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
+        }
+      },
+      "parts.captureselector.controlavaloniaui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia.Desktop": "[12.2.1, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
+          "EsUtil.Feature.CropView.Core": "[0.16.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.AreaSelector": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.CropView": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.Loupe": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.Marquee": "[0.16.0, )",
+          "EsUtil.Ui.AvaloniaUI.ZoomView": "[0.16.0, )",
+          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
+        }
+      },
+      "parts.captureselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )"
         }
       },
       "Avalonia": {
@@ -444,109 +463,188 @@
       },
       "EsUtil.Feature.Annotation.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "Xexc/uMDZB/au3dZYSuIy+Ewnr1lj1zzfQdqxDxc0TEds/lRhxNN+gokqvmJw62abfIkqX9XXyEG32ksV1CLlg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "hLr8XaQtDgq+vRKirMXCProLy9xwQwDsdaolgNRymkrVtaJAfOiQ8xi8wcIjTMrTmmbQEpVTKxZJyph/8PATVg==",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Feature.StyledText.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.AreaSelector.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "PaTjwYd0T0IHWJzt4jdOuQUp5EdJwuaEUldAhBrNiqeGrFCptqUYxsA+YvN5kElwccKRxM+3/KNmdBX5A9k6HA==",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.CropView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "DCYESuL0EXWxX9MUJY4WEqCLWpZd5H8/C6h+kSyuz3r3l15HjbaF1kzx+D5FNCLCqXGS0ekA+6NQzJ7jaTldag==",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.Loupe.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "B7tU1yp0lJoB/ufUtPoFaLdKWZrUePAugbHFlxxuv4I6udhiaItEYKGe6ygJy8/eezpzrGLapdUUGqCfcJQrtw==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "1EKp6p4FVwGuPARqWXQOFTNPjoDmtptFUYapXfbf7cGxBDA0UBKfcGJsYl3TB2ehONx+y0mZq92oCY3Y9QRvsA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.Marquee.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "s5V0GBYYyl2dVWnAJGaqS1YFi/gj67MBKBbcQ/7pADwFldWQiWftLeOce7sK43j0ZTNPBOlye+JkOFQUlMfnGg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "sXeRVJSIHGmIR5Uo5h7u6EetjPaGY+aZI41SCKAIJU1vYb2ELeWaX8hTFcA5MWfesyZc/9AHCa7hYs6+ZyJj4g==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.TextRecognition.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "qIXF0bEw+5EofHA+kn2atqHjGI0uOL9GdMg5m0RqOmoIpY/DYa2MDeE51cM3PgfHHbxbPcIMT5RFWELqSMKczg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "k/gu7o/lExj6s6VtxE+4+/oCCBqYY4vhqouhxKVYmvhw5/lVdFjOq3CuW+A4ZPFBmWGbVG97VgOFLol3tnqHZQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.TextRecognition.Engines": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "5d6E4CQb91/pqQ5ZtV6r/NpB1xXra37cwVKKnPr1S7MaxnuuPpjXBJbCKEPVxhWNqUeaCYCM9iF+Eezwr99DXA==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EewHzxMBhSv3wmhlZ3/Idi3/tIgv7dFpnBPCn8peEMOZKp2G/PqgOVOmR/vpcum8nGrUUkFv3jzatRZq0mefBA==",
         "dependencies": {
-          "EsUtil.Feature.TextRecognition.Core": "0.15.0",
-          "EsUtil.Feature.TextRecognition.OneOcr": "0.15.0",
-          "EsUtil.Feature.TextRecognition.RapidOcr": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Feature.TextRecognition.Core": "0.16.0",
+          "EsUtil.Feature.TextRecognition.OneOcr": "0.16.0",
+          "EsUtil.Feature.TextRecognition.RapidOcr": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.TextRecognition.OneOcr": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "cjOCAfSJ3MNtRaxwOcsCfN6g1Ijwg5vuSf+XB435XXy4gmEp5LlfrKf5TBdoW7AfaO0zLoh86L/0nN6b0jVokw==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "3uIxi0+mcvxyMQ8B2wf/4NYqeTSMkkg/G+fUn5Lmm/kPHQnvwAOLt/FJQoQBoTl+HtU4yEZm9SeHgf2fafUZ1A==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Feature.TextRecognition.RapidOcr": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "aLgUZU7SUSCCfHJF+eGu3idpHyV1ST/Z5sud9pwvdeWygb8mZJSzTgJJAVAJu1nPSnYRjC/FWTgLkmGhfn+TPg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "UDMTdAIf5NXQeUx2p9oBjX5F07NP/owZndTADg4uNsgIc+ye0LWuXswSHhE2DFyN3+sSS1kNuZyIO4Y2aGAwHQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0",
+          "EsUtil.Platform.Core": "0.16.0",
           "Microsoft.ML.OnnxRuntime": "1.32.0"
         }
       },
       "EsUtil.Feature.Thumbnail.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "5oSwPm1ZGLSG87Rj2T+vLXyZVhGZVR+tE85N5Nhi/S6vX8fNTXOD2Fs2q6VcLUAjWwTa94/EqUfCnO2Pt/VLmw==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "ybS29NisRflXtQq+xaMS7qJLaCvrAeBeLaoSRBJjnwUBpbYz2bU1Ld/NAVwIi6Qp7I7BOSlfjnzzkSYsZbPbeQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.15.0"
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.ZoomView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
         }
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "wUZzWd8yMdXNTDXy9q5ntWIBqNQPhMpEGBmoYcyjBNDUkKSldfw0hPHrix2/bs/J2zh8NIvGO2lciMj7KoWXmA=="
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
+      },
+      "EsUtil.Ui.AvaloniaUI.AreaSelector": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "tbJD15pH39pfNGxCeXcVq9f0P5L7lY5d5KlZlf/M5FS+j7FoDcizfKMWGAqvfTKwco7Z3Gm2d+ZjslhzWKVCPQ==",
+        "dependencies": {
+          "Avalonia": "12.1.6",
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Loupe": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Marquee": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.AvaloniaUI.CropView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "OtbI3/wU4Jqk0ItCaVpK+fG4ctrvUlZziR82mZExSiAJp5tcLIxxfVOZjB4FiQAP4jWy//HFy5a/wpKb35vAZQ==",
+        "dependencies": {
+          "Avalonia": "12.1.6",
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.CropView.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.AreaSelector": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.ZoomView": "0.16.0"
+        }
       },
       "EsUtil.Ui.AvaloniaUI.Loupe": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "mWTvCEFLbpX8+MxO8W9pgENyiEy7e8Kb8xEAp5RywMstO8Fq5Bol4kwpltiJN+xZVsnB7TZBMj6QRH9QdCl/3Q==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "rjXIWit1BpXHNT1TQ0ujqumrwSTaIJT7iHzCvLMWvpcb6G6mH1XblxV6bryMPBVFmDjhMKuxeTv72mL4Qx1pQw==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Loupe.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       },
       "EsUtil.Ui.AvaloniaUI.Marquee": {
         "type": "CentralTransitive",
-        "requested": "[0.15.0, )",
-        "resolved": "0.15.0",
-        "contentHash": "CBKavMGooEzOjz+U2ZxC/5EmfFBhfXhO8TMmKc8XVhGk5x5wJoZ0WLLC8mX+q5grPz7dTyMn723DuVPa8FHOVg==",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "q7xrTiPQycwiH2bwTORlBFN/DPOGj+mY/bLha1q+KfdsSEoIXR7io4tdPWOH4Cv/y6non5ZrkzQqxucsewN7Jg==",
         "dependencies": {
           "Avalonia": "12.1.6",
-          "EsUtil.Feature.Marquee.Core": "0.15.0",
-          "EsUtil.Platform.Core": "0.15.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.15.0"
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.AvaloniaUI.ZoomView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "a3SBNzAz32thIlCU7cRSyvAv/x1zGa7AAOvRMmtDWJi/YpsUBfyPT3UzYyTtJFfe/1xVdJdIcr8Zpqzwr/Jscw==",
+        "dependencies": {
+          "Avalonia": "12.1.6",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
       }
     }

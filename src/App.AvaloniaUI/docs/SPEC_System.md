@@ -17,7 +17,7 @@
   - [6.3 FolderViewPage](#63-folderviewpage)
   - [6.4 UndoPage](#64-undopage)
   - [6.5 SettingsPage](#65-settingspage)
-  - [6.6 CropViewControl（ズーム・パン表示と領域選択）](#66-cropviewcontrolズームパン表示と領域選択)
+  - [6.6 CaptureSelectorControl（ズーム・パン表示と領域選択）](#66-captureselectorcontrolズームパン表示と領域選択)
   - [6.7 ViewModel 群](#67-viewmodel-群)
   - [6.8 SettingsService](#68-settingsservice)
   - [6.9 その他のコントロール](#69-その他のコントロール)
@@ -32,7 +32,7 @@
 
 SaveEvidence は、Windows デスクトップ上の画面をキャプチャし、プレビュー・編集・保存するための Avalonia UI アプリケーションです（.NET 11.0 / C# 14 / MVVM）。
 
-本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・保存フォルダ・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CapturePreview.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
+本プロジェクト（app）は、このシステムの**実行可能アプリケーション本体**です。 UI（ウィンドウ・ページ・コントロール）・ViewModel・設定サービスを統括し、キャプチャ・切出し・保存・ズーム・保存フォルダ・設定画面をユーザーに提供します。 キャプチャ・切出しのセッションは Parts.CaptureSelector.ControlAvaloniaUI、色選択は EsUtil.Ui.AvaloniaUI.ColorSelector、プラットフォーム抽象は EsUtil.Ui.AvaloniaUI.Interop を利用します。
 
 ## 2. 技術スタック
 
@@ -49,7 +49,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 | **ログ** | Serilog 4.x + Serilog.Sinks.File（ファイル出力 `%LOCALAPPDATA%\SaveEvidence\logs\SaveEvidence.AvaloniaUI.<yyyyMMdd>.log`）+ Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **シリアル化** | System.Text.Json（設定ファイル） |
 | **テスト** | xUnit v3 の 4 系 / Microsoft Testing Platform / Avalonia.Headless |
-| **依存プロジェクト** | Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
+| **依存プロジェクト** | Parts.CaptureSelector.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop |
 
 ## 3. アーキテクチャ
 
@@ -59,7 +59,7 @@ SaveEvidence は、Windows デスクトップ上の画面をキャプチャし�
 View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage）
   → ViewModel Layer（MainViewModel / FolderViewViewModel / UndoViewModel）
     → Model / Service Layer（UndoHistory / SettingsService 等）
-      → 外部ライブラリ（Parts.CapturePreview.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop）
+      → 外部ライブラリ（Parts.CaptureSelector.ControlAvaloniaUI / EsUtil.Ui.AvaloniaUI.ColorSelector / EsUtil.Ui.AvaloniaUI.Interop）
 ```
 
 ### 3.2 依存方向
@@ -67,7 +67,7 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 - 依存は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - ViewModel は View の詳細（コントロール型）に依存せず、公開プロパティ・コールバックで連携する。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CropViewControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CropViewControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
 
 ## 4. 例外処理ポリシー
 
@@ -81,10 +81,10 @@ View Layer（MainWindow / CapturePage / FolderViewPage / UndoPage / SettingsPage
 
 ### 4.2 本プロジェクト固有の例外処理
 
-- キャプチャセッションの例外は Parts.CapturePreview.ControlAvaloniaUI がオーバーレイを閉じて通常状態に復帰する（app は結果を Task で受ける）。
+- キャプチャセッションの例外は Parts.CaptureSelector.ControlAvaloniaUI がオーバーレイを閉じて通常状態に復帰する（app は結果を Task で受ける）。
 - クリップボードからの画像取得に失敗した場合は無視し、既存のプレビューを維持する。
 - サムネイル読み込み（FolderViewPage）の失敗は null を返し、アイテム一覧に影響させない（代替画像のまま表示する）。
-- 背景のサムネイル生成で想定外の例外が発生した場合は Warning で記録して次の生成へ進む（1 件の失敗で一覧の生成を止めない。 `ThumbnailScheduler` の `onError`）。
+- 背景のサムネイル生成で想定外の例外が発生した場合は Warning で記録して次の生成へ進む（1 件の失敗で一覧の生成を止めない。 `IThumbnailGenerationScheduler` の `onError`）。
 - 起動後の先読み（`MainWindow.WarmUpThumbnails`）の失敗も Warning で記録して続行する（ページを開いたときに改めて構築される）。
 
 ## 5. コンポーネント図
@@ -94,7 +94,7 @@ flowchart TB
     subgraph APP["app プロジェクト (app)"]
         direction TB
         Main["MainWindow<br/>公開ウィンドウ（ナビゲーション統括）"]
-        CV["CropViewControl<br/>公開複合コントロール<br/>（ズーム + 領域選択 + ルーペ）"]
+        CV["CaptureSelectorControl<br/>公開複合コントロール<br/>（ズーム + 領域選択 + ルーペ）"]
     end
     subgraph Dep["外部依存プロジェクト（主要コンポーネント）"]
         SN["CaptureSessionControl<br/>公開 Facade（キャプチャ・切出し）"]
@@ -129,14 +129,14 @@ flowchart TB
 
 - **分類**: 公開ページ（`public sealed partial class : UserControl`）
 - **責務**:
-  - 画像プレビュー（`CropViewControl`（ズーム + 領域選択 + ルーペを内包））の統括
+  - 画像プレビュー（`CaptureSelectorControl`（ズーム + 領域選択 + ルーペを内包））の統括
   - 注釈（`AnnotationEditorPanel`。 枠線・吹き出しの編集・元に戻す / やり直す）の統括と、保存時の `*.annotations.json` / `*.annotated.*` の書き出し
   - 切出し（Crop）セッションの開始・確定・キャンセル（非切り出しモードではプレビュー画像のダブルクリックと画像の右クリック メニューの「切り出し」からも開始）
   - キャプチャメニュー（全画面 / ウィンドウ / 範囲選択）の受付
   - ステータスバーへのポインタ座標・画像サイズ表示
   - Ctrl ショートカット（保存 / コピー / 貼り付け / Undo / Redo / 切り出し / ズーム）の一括処理（`OnGlobalKeyDown`）
 - **公開メンバー**: `Initialize(...)` / `ExitCropMode()` / `CleanupCaptureResources()` 等
-- **依存**: MainViewModel / CropViewControl（Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
+- **依存**: MainViewModel / CaptureSelectorControl（Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）/ `AnnotationEditorPanel`（EsUtil.Ui.AvaloniaUI.Annotation）/ CaptureSessionControl / UndoHistory / AppLog
 
 ### 6.3 FolderViewPage
 
@@ -147,17 +147,17 @@ flowchart TB
   - 表示モード・ソート順の設定保存（`Settings.FolderViewModeIndex` / `Settings.FolderViewSortAscending`）とページ表示時復元
   - ダブルクリックで既定アプリによりファイルを開く
 - **保持する画像**: **表示用のサムネイル（`Bitmap`）だけ**を保持する。 原寸の画像は保持せず、原寸が必要な操作（ダブルクリックで開く）は `FilePath` からファイルを読み込む
-- **サムネイルの生成**: 背景で行う（`ThumbnailScheduler`）。 一覧の構築では生成せず、**生成済み（キャッシュ済み）の分だけをその場で表示**し、未生成の行は代替画像（`ThumbnailPlaceholder`）を表示して生成が終わった 1 件から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**（`ViewModePageBase.OnPageVisibilityChanged` が `IsActive` を切り替える）。 一覧の差し 替え時は `Clear()` で未実行の要求を捨て、古い結果を反映しない
+- **サムネイルの生成**: 背景で行う（`IThumbnailGenerationScheduler`）。 一覧の構築では生成せず、**生成済み（キャッシュ済み）の分だけをその場で表示**し、未生成の行は代替画像（`ThumbnailCore.GetPlaceholder`）を表示して生成が終わった 1 件から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**（`ViewModePageBase.OnPageVisibilityChanged` が `IsActive` を切り替える）。 一覧の差し 替え時は `Clear()` で未実行の要求を捨て、古い結果を反映しない
 - **生成の順序**: **見えている行を先に、その中では上方の行を先**に生成する（`ThumbnailPriority`）。 一覧のスクロール位置と高さから可視領域を求め、行の配置（コンテナの Bounds）が重なるかを判定して未実行の要求の優先度を付け直す（`LayoutUpdated` と `ScrollChanged`）。 見え方が変わっていなければ何もしない。 スクロールが未解決の間は全件を見えている扱いにし、上方から順に生成する
 - **キャッシュ**: キーはパス・要求サイズ・更新日時（内容が変われば再生成）。 上限は**表示件数以上**を渡す（上限超過時に保持中の値が破棄され、描画が破棄済みバッファへ触れるのを防ぐ）
-- **特徴**: 一覧の ItemsPanel は `BottomAlignWrapPanel`（行内下端揃え）。 行の高さは各行の最大アイテム高さに応じ、ファイル名 1 文字目の高さ位置が行内で揃う
+- **特徴**: 一覧は EsUtil の `ThumbnailControl` を使い、配置と見た目は EsUtil の `ThumbnailLayout` / `ThumbnailPresenter` が単一所有する
 - **テーマ対応**: リスト背景・ファイル名ラベル・サムネイル枠線/影はテーマ（ライト/ダーク）に応じて切り替わる。 背景・枠線・文字色は Fluent テーマの標準リソース（`DynamicResource`）を参照し、影のみ App リソース（`ThumbnailShadow`）で定義する
 - **復元タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に保存済み設定を復元し、ToggleButton の選択状態へ同期して一覧を再構築する（`ViewModePageBase` に共通化）
-- **起動への影響**: ページの生成時に用意するのはスケジューラ（`ThumbnailScheduler`）だけである。 一覧の構築と生成要求は
+- **起動への影響**: ページの生成時に用意するのはスケジューラ（`IThumbnailGenerationScheduler`）だけである。 一覧の構築と生成要求は
   **（1）起動直後**（`MainWindow` がウィンドウの `Opened` の後に `WarmUp` を呼ぶ）と **（2）ページを表示したとき**に行い、
   起動（ウィンドウ表示まで）はサムネイルの作業を待たない。 先読みの生成は表示されていないページの負荷（1 件ずつ）で進むため、
   表示中のキャプチャページの操作を妨げない。 先読みの件数と時刻はログ（`サムネイルの先読みを開始`）で確認できる
-- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `ThumbnailScheduler`（`App.Core`）/ `ThumbnailPlaceholder`
+- **依存**: FolderViewViewModel / MainViewModel / SettingsService / `IThumbnailGenerationScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailCore.GetPlaceholder`
 
 ### 6.4 UndoPage
 
@@ -168,14 +168,14 @@ flowchart TB
   - 表示モード（特大 / 大 / 中）の切替と設定保存（`Settings.UndoViewModeIndex`）・ページ表示時復元
   - サムネイルのダブルクリックで一時ファイル（PNG）に保存し、OS の既定アプリ（外部ツール）で開く
 - **表示順**: Redo（新しい）→ 現在 → Undo（古い）の固定（時系列順で新しい → 古い）
-- **サムネイルの生成**: 縮小（表示用の射影）を背景で行う（`ThumbnailScheduler`）。 一覧の構築では全行を代替画像（`ThumbnailPlaceholder`）で表示し、生成が終わった 1 行から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**。 一覧の差し替え時は `Clear()` で未実行の要求を捨て、古い結果は作った射影を解放して捨てる
+- **サムネイルの生成**: 縮小（表示用の射影）を背景で行う（`IThumbnailGenerationScheduler`）。 一覧の構築では全行を代替画像（`ThumbnailCore.GetPlaceholder`）で表示し、生成が終わった 1 行から差し替える。 生成はページの表示状態に従い、**表示中は並列（全力）・非表示では 1 件ずつ**。 一覧の差し替え時は `Clear()` で未実行の要求を捨て、古い結果は作った射影を解放して捨てる
 - **生成の順序**: **見えている行を先に、その中では上方の行を先**に生成する（`ThumbnailPriority`）。 可視領域と行の配置から未実行の要求の優先度を付け直す（`LayoutUpdated` と `ScrollChanged`）。 見え方が変わっていなければ何もしない
 - **履歴の変化への追従**: プレビュー画像の変更（キャプチャ・貼り付け・戻す / やり直し）を購読し、**ページを表示していなくても**
   一覧を再構築する（低負荷で生成するため、キャプチャページの操作を妨げない）。 これにより、ページへ切り替えた時点で生成済みのサムネイルが並ぶ
 - **再構築の省略**: 履歴の状態（表示モードのサイズ・Redo 段数・Undo 段数・現在の画像の参照）が前回と同じ場合は再構築しない
   （先読みした縮小画像をそのまま使い、表示のたびに縮小し直さない）
 - **更新タイミング**: `IsVisible` 変更時（ナビゲーション再表示）に自身で最新の履歴を読み込む（保存済み設定の復元と一覧の再構築。 `ViewModePageBase` に共通化）
-- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `ThumbnailScheduler`（`App.Core`）/ `ThumbnailPlaceholder`
+- **依存**: UndoViewModel / MainViewModel（PreviewImage・DI シングルトン）/ UndoHistory（DI シングルトン・CapturePage と共有）/ `IThumbnailGenerationScheduler`（EsUtil の `EsUtil.Feature.Thumbnail`）/ `ThumbnailCore.GetPlaceholder`
 
 ### 6.5 SettingsPage
 
@@ -191,9 +191,9 @@ flowchart TB
 - **色選択**: 色選択コントロール（EsUtil.Ui.AvaloniaUI.ColorSelector）のタブは標準の「代表」と「Picker」だけを出す（カスタム・色名・テーマのタブは出さない）
 - **依存**: SettingsService / EsUtil.Ui.AvaloniaUI.ColorSelector（色選択）
 
-### 6.6 CropViewControl（ズーム・パン表示と領域選択）
+### 6.6 CaptureSelectorControl（ズーム・パン表示と領域選択）
 
-ズーム・パン・Fit 表示は **`CropViewControl`**（内部に `ZoomViewControl` と `SelectionOverlayControl` を内包する複合コントロール。 `Parts.CapturePreview.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CropViewControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CropViewControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CropViewControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CropViewControl` の `SPEC_System.md` を参照。
+ズーム・パン・Fit 表示は **`CaptureSelectorControl`**（内部に `ZoomViewControl` と `CaptureSelectorControl` を内包する複合コントロール。 `Parts.CaptureSelector.ControlAvaloniaUI` 経由の推移的依存）が提供する。 CapturePage が `CaptureSelectorControl` の `Source` を設定し、`ZoomChanged`（ズーム率・可否）・`ViewportChanged`（パン・ズーム）を購読して操作を指示する。 `CaptureSessionControl.StartCropAsync` は `CaptureSelectorControl` を受け取り、切出しセッション（座標変換・確定・キャンセル）を管理する。 切り出しの対象画像は `CaptureSelectorControl.Source` から解決する（画像を別引数で渡さない）。 詳細は `CaptureSelectorControl` の `SPEC_System.md` を参照。
 
 ### 6.7 ViewModel 群
 
@@ -214,9 +214,8 @@ flowchart TB
 
 | コンポーネント | 分類 | 責務 |
 | --- | --- | --- |
-| `BottomAlignWrapPanel` | 公開パネル（`public sealed class : Panel`） | 横方向折り返し + 行内下端揃え。 各行の高さは最大アイテム高さで決定（FolderViewPage の一覧用） |
 | `ViewModePageBase` | 公開基底ページ（`public abstract class : UserControl`） | 表示モードを持つ一覧ページ（FolderViewPage / UndoPage）の共通基盤。 設定復元・保存、ToggleButton 同期、ページ表示時の一覧再構築、表示状態の通知（サムネイル生成の負荷切替）を共通化 |
-| `ThumbnailPlaceholder` | 内部ユーティリティ（`internal static class`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
+| `ThumbnailCore.GetPlaceholder`（EsUtil の `EsUtil.Feature.Thumbnail`） | 静的クラス（`public`） | サムネイルの生成が終わるまで一覧に表示する代替画像（透明な正方形）の提供。 寸法ごとに 1 枚を共有し、**破棄しない**（借用して表示するだけ） |
 | `FileNameTemplate` | 公開ユーティリティ（`public sealed partial class`） | ファイル名テンプレートの解析・生成・検証。 日時プレースホルダ（`{date}` / `{time}` 等）とエスケープ（`{{` / `}}`）の解決、右端数値のオートインクリメント。 外部仕様は SPEC_ExtFunc.md（5. ファイル名テンプレート）を参照 |
 
 ### 6.10 App（テーマ適用）
@@ -231,8 +230,8 @@ flowchart TB
 - 依存方向は**一方向の階層構造**（View → ViewModel → Service / Model → 外部ライブラリ）。
 - View は ViewModel に依存する（DataBindings とイベントハンドラ経由）。 ViewModel は View の詳細（コントロール型）に依存しない。
 - サービスはインターフェース（`ISettingsService`）を介して注入される（DIP）。
-- ズーム計算・表示は `CropViewControl`（`ZoomViewControl` を内包。 Parts.CapturePreview.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CropViewControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
-- キャプチャ・切出しの詳細は Parts.CapturePreview.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
+- ズーム計算・表示は `CaptureSelectorControl`（`ZoomViewControl` を内包。 Parts.CaptureSelector.ControlAvaloniaUI 経由の推移的依存）に委譲し、app は `CaptureSelectorControl` の `Source` 設定・`ZoomChanged` 購読で操作を指示する（一方向依存）。
+- キャプチャ・切出しの詳細は Parts.CaptureSelector.ControlAvaloniaUI に委譲し、app は公開 Facade（CaptureSessionControl）のみに依存する。
 - 注釈の描画・入力・変更履歴は `EsUtil.Ui.AvaloniaUI.Annotation`（`AnnotationEditorPanel` / `AnnotationLayerControl`）と `EsUtil.Feature.Annotation` に委譲し、app は保存（JSON と合成画像の書き出し）だけを担う。
 
 ## 8. ログ
@@ -265,7 +264,7 @@ sequenceDiagram
 
     MW->>SN: StartCaptureAsync（キャプチャ）
     SN-->>MW: CaptureResult（画像変更）
-    MW->>MW: CapturePage に画像反映（PreviewImage 変更 → CropViewControl.Source 設定）
+    MW->>MW: CapturePage に画像反映（PreviewImage 変更 → CaptureSelectorControl.Source 設定）
 
     MW->>SS: ウィンドウ位置・サイズ保存（Closing）
     MW->>MW: ホットキー解除・CaptureSessionControl.Dispose

@@ -5,11 +5,14 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
+using EsUtil.Feature.Thumbnail;
 using EsUtil.SaveEvidence.App.AvaloniaUI.Logging;
 using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Thumbnail;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +29,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Views.Pages;
 /// 現在のキャプチャページに表示中の画像は青枠（IsCurrent）で強調する。<br/>
 /// 表示モード（特大 / 大 / 中）は <see cref="Settings.UndoViewModeIndex"/> に保存・復元される。<br/>
 /// 表示モードの復元・保存、ToggleButton 同期、ページ表示時の再構築は <see cref="ViewModePageBase"/> に共通化する。<br/>
-/// <b>表示用の射影（アイコンサイズへの縮小）は背景で生成する</b>（<see cref="ThumbnailScheduler"/>。
+/// <b>表示用の射影（アイコンサイズへの縮小）は背景で生成する</b>（<see cref="IThumbnailGenerationScheduler"/>。
 /// ページが表示されている間は並列、隠れている間は 1 件ずつ）。 生成が終わるまでの行は代替画像を表示する。<br/>
 /// <b>履歴が変わったら隠れていても再構築する</b>（低負荷で生成し、ページへ切り替えるときに備える）。<br/>
 /// サムネイルのダブルクリックで一時ファイルに保存し、OS の既定アプリで開く。
@@ -43,10 +46,10 @@ public sealed partial class UndoPage : ViewModePageBase
 
     /// <summary>背景の表示用の射影の生成（非表示では 1 件ずつ、表示中は並列）。</summary>
     /// <remarks>ページはアプリの生存期間で 1 つ生成されるため、明示的に破棄しない（終了時にプロセスごと解放される）。</remarks>
-    private readonly ThumbnailScheduler _thumbnailScheduler = null!;
+    private readonly IThumbnailGenerationScheduler _thumbnailScheduler = null!;
 
     /// <summary>生成中の要求（一覧の位置と対応する）。</summary>
-    private readonly List<ThumbnailScheduler.ThumbnailRequest?> _thumbnailRequests = [];
+    private readonly List<IThumbnailGenerationScheduler.ThumbnailRequest?> _thumbnailRequests = [];
 
     /// <summary>一覧へ設定した表示用の射影（アイテムを差し替えたときに解放する）。</summary>
     private readonly List<EsBitmapAdapter> _adapters = [];
@@ -84,7 +87,7 @@ public sealed partial class UndoPage : ViewModePageBase
         _undoHistory = Program.ServiceProvider.GetRequiredService<UndoHistory>();
         DataContext = _viewModel;
 
-        _thumbnailScheduler = new ThumbnailScheduler(OnThumbnailGenerateError);
+        _thumbnailScheduler = ThumbnailCore.CreateScheduler(OnThumbnailGenerateError);
 
         // 見え方が変わったら（スクロール・サイズ変更・行数の変化）優先度を付け直す
         UndoListBox.LayoutUpdated += (_, _) => UpdateThumbnailPriorities();
@@ -181,7 +184,7 @@ public sealed partial class UndoPage : ViewModePageBase
     protected override void SaveViewModeSettings()
     {
         SettingsService.Current.UndoViewModeIndex = _viewModel.SelectedViewModeIndex;
-        SettingsService.Save();
+        SettingsService.SaveDeferred();
     }
 
     /// <summary>Undo / Redo 履歴と現在の画像を読み込んで一覧を再構築する。</summary>
@@ -190,7 +193,7 @@ public sealed partial class UndoPage : ViewModePageBase
     /// <summary>一覧を再構築する（表示モード変更時・ページ表示時・履歴変更時に呼び出し）。</summary>
     /// <remarks>
     /// <b>表示用の射影は背景で生成する</b>: 一覧の構築では縮小せず、全行を代替画像で表示してから
-    /// <see cref="ThumbnailScheduler"/> へ依頼し、生成が終わった 1 行から差し替える<br/>
+    /// <see cref="IThumbnailGenerationScheduler"/> へ依頼し、生成が終わった 1 行から差し替える<br/>
     /// （一覧の表示を縮小の時間で待たせない。 生成中でも生成済みのサムネイルは表示される）。<br/>
     /// <b>見えている行を先に生成する</b>（その中では上方の行が先。 <see cref="ThumbnailPriority"/>）。<br/>
     /// <b>履歴が変わっていなければ何もしない</b>（前回の構築で作った 1 行をそのまま使う。
@@ -227,7 +230,7 @@ public sealed partial class UndoPage : ViewModePageBase
         // 生成の負荷はページの表示状態に従う（表示中は並列・非表示では 1 件ずつ）
         _thumbnailScheduler.IsActive = IsVisible;
 
-        var placeholder = ThumbnailPlaceholder.Get(size);
+        var placeholder = ThumbnailCore.GetPlaceholder(size);
         var sources = _sources;
 
         // 新しい一覧を先に組み、旧一覧の射影は表示から外れた後に解放する
@@ -244,7 +247,7 @@ public sealed partial class UndoPage : ViewModePageBase
         void AddItem(EsReadOnlyBitmap source, string label, bool isCurrent)
         {
             // 強調は選択（提示層は「現在項目」を持たない）で表す
-            var index = UndoListBox.Add(placeholder.ToEsReadOnlyBitmap(), label, tag: source);
+            var index = UndoListBox.Add(placeholder, label, tag: source);
             if (isCurrent)
             {
                 UndoListBox.SelectedIndex = index;
@@ -311,7 +314,7 @@ public sealed partial class UndoPage : ViewModePageBase
             var bounds = UndoListBox.GetSlotBounds(i);
             if (bounds.IsEmpty) continue;
 
-            _thumbnailScheduler.Reprioritize(
+            _thumbnailScheduler.TryReprioritize(
                 request, ThumbnailPriority.FromRange(bounds.Y, bounds.Bottom, top, bottom, i));
         }
     }
@@ -323,7 +326,7 @@ public sealed partial class UndoPage : ViewModePageBase
     /// <returns>生成処理。</returns>
     /// <remarks>
     /// 縮小は背景スレッドで行い、一覧への設定だけを UI スレッドで行う。<br/>
-    /// 一覧が差し替わった後（<see cref="ThumbnailScheduler.Clear"/> の後）の結果は、作った射影を解放して捨てる。
+    /// 一覧が差し替わった後（<see cref="IThumbnailGenerationScheduler.Clear"/> の後）の結果は、作った射影を解放して捨てる。
     /// </remarks>
     private Func<CancellationToken, ValueTask> MakeThumbnailWork(int index, EsReadOnlyBitmap source, int size)
         => token =>
@@ -405,14 +408,15 @@ public sealed partial class UndoPage : ViewModePageBase
     /// <summary>選択中の画像をクリップボードへコピーする。</summary>
     /// <remarks>
     /// 一覧は表示用の射影（縮小済み）を保持するため、コピーにはタグの元画像を使う（等倍で貼り付けられる）。<br/>
-    /// 書き込みは 4 UI 版で共通の <see cref="ClipboardImage"/>（<c>CF_DIB</c>）が担う。
+    /// 書き込みは 4 UI 版で共通の <see cref="WinClipboardImage"/>（<c>CF_DIB</c>）が担う。
     /// </remarks>
     private void CopySelected()
     {
         if (SelectedSource() is not { } source) return;
-        if (TopLevel.GetTopLevel(this)?.TryGetPlatformHandle()?.Handle is not { } handle || handle == IntPtr.Zero) return;
+        var handle = TopLevel.GetTopLevel(this)?.TryGetPlatformHandle().ToEsPlatformHandle().Handle ?? 0;
+        if (handle == IntPtr.Zero) return;
 
-        if (!ClipboardImage.TryCopy(source, handle))
+        if (!WinClipboardImage.TryWrite(source, handle))
         {
             s_logger.LogClipboardCopyUnavailable();
         }

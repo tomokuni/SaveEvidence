@@ -349,7 +349,7 @@
                                        Grid.Row="5" Grid.RowSpan="4" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="選択枠の色:"  Margin="0,8,0,0" Grid.Row="5" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="CaptureBorderColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureBorderColor, Mode=TwoWay}"
                                                           Margin="0,8,0,0"
@@ -364,7 +364,7 @@
                                            Grid.Row="7" Grid.Column="2" MinWidth="120"/>
                             <Label Content="暗転オーバーレイの色:" Grid.Row="8" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="CaptureOverlayColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureOverlayColor, Mode=TwoWay}"
                                                          Grid.Row="8" Grid.Column="2"/>
@@ -380,7 +380,7 @@
                                        Grid.Row="9" Grid.RowSpan="5" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="ハンドルの色:" Margin="0,8,0,0" Grid.Row="9" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="HandleColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.HandleColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
@@ -395,7 +395,7 @@
                                            Grid.Row="11" Grid.Column="2" MinWidth="120"/>
                             <Label Content="マーカーの色:" Grid.Row="12" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="MarkerColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.MarkerColor, Mode=TwoWay}"
                                                          Grid.Row="12" Grid.Column="2"/>
@@ -416,7 +416,7 @@
                             <Label Content="枠色:" Margin="0,8,0,0" Grid.Row="14" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeFrameColorPicker"
                                                          Margin="0,8,0,0"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeFrameColor, Mode=TwoWay}"
                                                          Grid.Row="14" Grid.Column="2"/>
@@ -427,19 +427,19 @@
                                            Grid.Row="15" Grid.Column="2" MinWidth="120"/>
                             <Label Content="十字線色:" Grid.Row="16" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeCrossColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCrossColor, Mode=TwoWay}"
                                                          Grid.Row="16" Grid.Column="2"/>
                             <Label Content="選択矩形破線の色A:" Grid.Row="17" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeSelectionRectColorAPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeSelectionRectColorA, Mode=TwoWay}"
                                                          Grid.Row="17" Grid.Column="2"/>
                             <Label Content="選択矩形破線の色B:" Grid.Row="18" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeSelectionRectColorBPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeSelectionRectColorB, Mode=TwoWay}"
                                                          Grid.Row="18" Grid.Column="2"/>
@@ -457,7 +457,7 @@
                                            Grid.Row="21" Grid.Column="2" MinWidth="120"/>
                             <Label Content="画像外の色:" Grid.Row="22" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupePasteboardColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupePasteboardColor, Mode=TwoWay}"
                                                          Grid.Row="22" Grid.Column="2"/>
@@ -474,14 +474,14 @@
                                        Grid.Row="23" Grid.RowSpan="9" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="1 行目 テキスト色:" Margin="0,8,0,0" Grid.Row="23" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="SizeLabelColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CaptureTextColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
                                                          Grid.Row="23" Grid.Column="2"/>
                             <Label Content="1 行目 背景色:" Grid.Row="24" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="SizeLabelBackgroundColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SizeLabelBackgroundColor, Mode=TwoWay}"
                                                          Grid.Row="24" Grid.Column="2"/>
@@ -491,13 +491,13 @@
                                            Grid.Row="25" Grid.Column="2" MinWidth="120"/>
                             <Label Content="2 行目 テキスト色:" Grid.Row="26" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="SubLineColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SubLineColor, Mode=TwoWay}"
                                                          Grid.Row="26" Grid.Column="2"/>
                             <Label Content="2 行目 背景色:" Grid.Row="27" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="SubLineBackgroundColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.SubLineBackgroundColor, Mode=TwoWay}"
                                                          Grid.Row="27" Grid.Column="2"/>
@@ -507,13 +507,13 @@
                                            Grid.Row="28" Grid.Column="2" MinWidth="120"/>
                             <Label Content="3 行目 テキスト色:" Grid.Row="29" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="InfoLabelColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.InfoLabelColor, Mode=TwoWay}"
                                                          Grid.Row="29" Grid.Column="2"/>
                             <Label Content="3 行目 背景色:" Grid.Row="30" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="InfoLabelBackgroundColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.InfoLabelBackgroundColor, Mode=TwoWay}"
                                                          Grid.Row="30" Grid.Column="2"/>
@@ -533,14 +533,14 @@
                                        Grid.Row="32" Grid.RowSpan="3" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="テキスト色:" Margin="0,8,0,0" Grid.Row="32" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="CoordLabelColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CoordLabelColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
                                                          Grid.Row="32" Grid.Column="2"/>
                             <Label Content="背景色:" Grid.Row="33" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="CoordLabelBackgroundColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.CoordLabelBackgroundColor, Mode=TwoWay}"
                                                          Grid.Row="33" Grid.Column="2"/>
@@ -560,14 +560,14 @@
                                        Grid.Row="35" Grid.RowSpan="3" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="座標ラベルのテキスト色:" Margin="0,8,0,0" Grid.Row="35" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeCoordLabelColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCoordLabelColor, Mode=TwoWay}"
                                                          Margin="0,8,0,0"
                                                          Grid.Row="35" Grid.Column="2"/>
                             <Label Content="座標ラベルの背景色:" Grid.Row="36" Grid.Column="1"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="LoupeCoordLabelBackgroundColorPicker"
-                                                         HighlightBorderOnError="True"
+                                                         ShouldHighlightBorderOnError="True"
                                                          TextFormat="{Binding Settings.ColorTextFormat}"
                                                          SelectedColor="{Binding Settings.LoupeCoordLabelBackgroundColor, Mode=TwoWay}"
                                                          Grid.Row="36" Grid.Column="2"/>
@@ -641,7 +641,7 @@
                               ColumnSpacing="5" RowSpacing="5">
                             <Label Content="枠線の色:" Grid.Row="0" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationFrameBorderColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationFrameBorderColor, Mode=TwoWay}"
                                                            Grid.Row="0" Grid.Column="1"
@@ -652,7 +652,7 @@
                                            Grid.Row="1" Grid.Column="1" MinWidth="120"/>
                             <Label Content="枠線の内側の色:" Grid.Row="2" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationFrameFillColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationFrameFillColor, Mode=TwoWay}"
                                                            Grid.Row="2" Grid.Column="1"
@@ -663,14 +663,14 @@
                                            Grid.Row="3" Grid.Column="1" MinWidth="120"/>
                             <Label Content="吹き出しの枠線の色:" Grid.Row="4" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationBubbleBorderColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationBubbleBorderColor, Mode=TwoWay}"
                                                            Grid.Row="4" Grid.Column="1"
                                                            HorizontalAlignment="Left"/>
                             <Label Content="吹き出しの内側の色:" Grid.Row="5" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationBubbleFillColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationBubbleFillColor, Mode=TwoWay}"
                                                            Grid.Row="5" Grid.Column="1"
@@ -681,7 +681,7 @@
                                            Grid.Row="6" Grid.Column="1" MinWidth="120"/>
                             <Label Content="本文の文字色:" Grid.Row="7" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationTextColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationTextColor, Mode=TwoWay}"
                                                            Grid.Row="7" Grid.Column="1"
@@ -696,7 +696,7 @@
                                            Grid.Row="9" Grid.Column="1" MinWidth="120"/>
                             <Label Content="選択時の枠線:" Grid.Row="10" Grid.Column="0"/>
                             <controls:ColorSelectorControl TabSettingsGroup="{x:Static services:ColorSelectorTabSettingsGroup.Value}" x:Name="AnnotationSelectionBorderColorPicker"
-                                                           HighlightBorderOnError="True"
+                                                           ShouldHighlightBorderOnError="True"
                                                            TextFormat="{Binding Settings.ColorTextFormat}"
                                                            SelectedColor="{Binding Settings.AnnotationSelectionBorderColor, Mode=TwoWay}"
                                                            Grid.Row="10" Grid.Column="1"
@@ -711,11 +711,11 @@
                         BorderThickness="1" Grid.Row="2" Margin="0,0,0,5" Padding="5">
                     <StackPanel>
                         <TextBlock Text="文字認識設定" FontWeight="Bold" Margin="0,0,0,5"/>
-                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="5">
-                            <Label Content="エンジン:" Grid.Column="0"/>
+                        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="3">
+                            <Label Content="エンジン:" Grid.Column="0" Grid.Row="0"/>
                             <ComboBox ItemsSource="{Binding TextRecognitionEngineOptions}"
                                       SelectedItem="{Binding TextRecognitionEngine}"
-                                      Grid.Column="1"
+                                      Grid.Column="1" Grid.Row="0"
                                       MinWidth="180"
                                       HorizontalAlignment="Left">
                                 <ComboBox.ItemTemplate>
@@ -724,7 +724,24 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                            <Label Content="選択方式:" Grid.Column="0" Grid.Row="1"/>
+                            <ComboBox ItemsSource="{Binding TextRecognitionSelectionModeOptions}"
+                                      SelectedItem="{Binding TextRecognitionSelectionMode}"
+                                      Grid.Column="1" Grid.Row="1"
+                                      MinWidth="180"
+                                      HorizontalAlignment="Left">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="textrec:TextRecognitionSelectionMode">
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumToDisplayNameConverter}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </Grid>
+                        <TextBlock x:Name="TextRecognitionSelectionModeHint"
+                                   FontSize="11"
+                                   Margin="0,3,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
                         <Button Content="RapidOCR のモデルと DLL を取得"
                                 Command="{Binding DownloadRapidOcrAssetsCommand}"
                                 HorizontalAlignment="Left"

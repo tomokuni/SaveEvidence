@@ -1,11 +1,10 @@
 using EsUtil.Feature.Thumbnail;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
-using EsUtil.SaveEvidence.App.Core.Models;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.WinForms.Logging;
-using EsUtil.SaveEvidence.App.WinForms.Services;
 using EsUtil.Ui.WinForms.Thumbnail;
 using Microsoft.Extensions.Logging;
 
@@ -39,9 +38,10 @@ internal static class FolderViewPage
         var settingsService = services.Settings;
 
         var selectedIndex = ViewModeDisplay.ClampIndex(settingsService.Current.FolderViewModeIndex);
-        var scheduler = new ThumbnailScheduler(
+        var scheduler = ThumbnailCore.CreateScheduler(
             ex => s_logger.LogThumbnailGenerateError(ex), idleInterval: TimeSpan.FromMilliseconds(100));
-        var requests = new List<(int Index, ThumbnailScheduler.ThumbnailRequest Request)>();
+        var requests = new List<(int Index, IThumbnailGenerationScheduler.ThumbnailRequest Request)>();
+        var folderWatcher = new FolderImageListWatcher();
 
         // 一覧に並べたファイルのパス（一覧の位置と対応する。 選択項目の削除に使う）
         var currentFiles = new List<string>();
@@ -155,6 +155,8 @@ internal static class FolderViewPage
 
         ApplyAppearance();
         SyncSortButtons();
+        folderWatcher!.Changed += OnFolderWatcherChanged;
+        viewModel!.PropertyChanged += OnSaveFolderChanged;
 
         return new PageContent(
             root,
@@ -166,7 +168,11 @@ internal static class FolderViewPage
                 scheduler.IsActive = true;
                 Rebuild(force: false);
             },
-            OnDeactivated: () => scheduler.IsActive = false,
+            OnDeactivated: () =>
+            {
+                scheduler.IsActive = false;
+                folderWatcher.Stop();
+            },
             OnWarmUp: () =>
             {
                 // 起動後は低負荷で先に生成しておく（ページを開いたときに待たせない）
@@ -221,7 +227,7 @@ internal static class FolderViewPage
 
             selectedIndex = index;
             settingsService.Current.FolderViewModeIndex = index;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncModeButtons();
             list.ImageWidth = settingsService.Current.GetIconSize(index);
             list.Refresh();
@@ -249,7 +255,7 @@ internal static class FolderViewPage
             }
 
             settingsService.Current.FolderViewSortAscending = ascending;
-            settingsService.Save();
+            settingsService.SaveDeferred();
             SyncSortButtons();
             Rebuild(force: true);
         }
@@ -268,9 +274,12 @@ internal static class FolderViewPage
         // 同じ条件で組み直さない理由: 表示のたびに縮小し直すと、先読みした結果が無駄になる。
         void Rebuild(bool force)
         {
-            var folderPath = MainViewModel.ResolveSaveFolderPath(settingsService.Current.SaveFolderPath, settingsService.Current.FolderAliases);
-            folderLabel.Text = folderPath;
-            folderView.FolderPathText = folderPath;
+            var folderPath = MainViewModel.ResolveSaveFolderPath(
+                settingsService!.Current.SaveFolderPath,
+                settingsService.Current.FolderAliases);
+            folderLabel!.Text = folderPath;
+            folderView!.FolderPathText = folderPath;
+            folderWatcher!.Start(folderPath, settingsService.Current.FolderViewSortAscending);
 
             var iconSize = settingsService.Current.GetIconSize(selectedIndex);
             var ascending = settingsService.Current.FolderViewSortAscending;
@@ -281,6 +290,19 @@ internal static class FolderViewPage
             }
 
             _ = LoadImagesAsync(form, generation, folderPath, iconSize, ascending, force);
+        }
+
+        // ファイルシステム変更と保存フォルダー変更をUIスレッドへ戻して一覧へ反映する
+        void OnFolderWatcherChanged(object? sender, FolderImageListChangedEventArgs e)
+            => list!.BeginInvoke(new Action(() => Rebuild(force: false)));
+
+        void OnSaveFolderChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(MainViewModel.SaveFolderPathResolved)
+                or nameof(MainViewModel.SaveFolderPath))
+            {
+                list!.BeginInvoke(new Action(() => Rebuild(force: false)));
+            }
         }
 
         async Task LoadImagesAsync(
@@ -329,7 +351,8 @@ internal static class FolderViewPage
 
         void ApplyImages(List<string> files, string folderPath, int iconSize, bool ascending, bool force)
         {
-            var key = $"{folderPath}|{iconSize}|{ascending}|{files.Count}";
+            folderWatcher.UpdateSnapshot(files);
+            var key = $"{folderPath}|{iconSize}|{ascending}|{string.Join('\0', files)}";
             if (!force && string.Equals(key, builtKey, StringComparison.Ordinal))
             {
                 return;
@@ -343,24 +366,24 @@ internal static class FolderViewPage
 
             if (files.Count == 0)
             {
-                list.ClearItems();
-                currentFiles.Clear();
-                countLabel.Text = ViewModeDisplay.GetItemCountText(0);
-                folderView.ItemCount = 0;
+                list!.ClearItems();
+                currentFiles!.Clear();
+                countLabel!.Text = ViewModeDisplay.GetItemCountText(0);
+                folderView!.ItemCount = 0;
                 return;
             }
 
-            list.ClearItems();
-            list.ImageWidth = iconSize;
-            currentFiles.Clear();
-            currentFiles.AddRange(files);
+            list!.ClearItems();
+            list!.ImageWidth = iconSize;
+            currentFiles!.Clear();
+            currentFiles!.AddRange(files);
             foreach (var file in files)
             {
                 list.Add(null, Path.GetFileName(file), toolTip: file, tag: file);
             }
 
-            countLabel.Text = ViewModeDisplay.GetItemCountText(list.ItemCount);
-            folderView.ItemCount = list.ItemCount;
+            countLabel!.Text = ViewModeDisplay.GetItemCountText(list.ItemCount);
+            folderView!.ItemCount = list!.ItemCount;
 
             // 生成は背景へ依頼する（一覧は先に表示し、できた 1 件から差し替える）
             var capacity = Math.Max(list.ItemCount, list.ItemCount);
@@ -375,7 +398,7 @@ internal static class FolderViewPage
                     token => ThumbnailGeneration.GenerateAsync(
                         list,
                         index,
-                        () => ThumbnailImageLoader.Load(path, iconSize, capacity),
+                        () => ThumbnailCore.Load(path, iconSize, capacity),
                         token));
                 requests.Add((index, request));
             }
@@ -392,7 +415,7 @@ internal static class FolderViewPage
                 var bounds = list.GetSlotBounds(index);
                 var priority = ThumbnailPriority.FromRange(
                     bounds.Y, bounds.Bottom, 0, list.ClientSize.Height, i);
-                _ = scheduler.Reprioritize(request, priority);
+                _ = scheduler.TryReprioritize(request, priority);
             }
         }
 
@@ -412,7 +435,7 @@ internal static class FolderViewPage
             try
             {
                 using var image = EsReadOnlyBitmap.Load(filePath);
-                _ = ClipboardImageService.CopyAsync(image);
+                _ = WinClipboardImage.TryWrite(image, IntPtr.Zero);
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
@@ -463,27 +486,7 @@ internal static class FolderViewPage
 
         // フォルダ内の画像ファイルを列挙する。
         List<string> EnumerateImages(string folderPath)
-        {
-            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
-            {
-                return [];
-            }
-
-            try
-            {
-                var files = Directory.GetFiles(folderPath, "*.*")
-                    .Where(path => EsImageFileExtensions.IsImageFile(path) && !AnnotationJson.IsCompanionFile(path))
-                    .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-                return files;
-            }
-            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-            {
-                // アクセス拒否・パスの消失などで一覧が空になる原因を追跡できるようにする
-                s_logger.LogFolderLoadError(ex, folderPath);
-                return [];
-            }
-        }
+            => [.. FolderImageListReader.Read(folderPath, isSortAscending: true)];
     }
 
     /// <summary>ファイルを OS の既定アプリで開く。</summary>

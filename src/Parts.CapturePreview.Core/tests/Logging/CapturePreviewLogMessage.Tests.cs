@@ -228,46 +228,4 @@ public class CapturePreviewLogMessageTests
         Assert.Equal("", CapturePreviewLogMessage.RectOrEmpty(null));
         Assert.Equal("10,20,30,40", CapturePreviewLogMessage.RectOrEmpty(new EsRectInt(10, 20, 30, 40)));
     }
-
-    /// <summary>ズーム率のログ用の丸めが四捨五入であることを検証する。</summary>
-    /// <param name="value">丸める前の値。</param>
-    /// <param name="expected">期待する整数。</param>
-    [Theory]
-    [InlineData(50.0, 50)]
-    [InlineData(61.6, 62)]
-    [InlineData(61.4, 61)]
-    [InlineData(109.5, 110)]
-    [InlineData(0.4, 0)]
-    internal void Percent_四捨五入する(double value, int expected)
-        => Assert.Equal(expected, CapturePreviewLogMessage.Percent(value));
-
-    /// <summary>ズームイン・ズームアウトの書式が両 UI 共通の形式であることを検証する。</summary>
-    [Fact]
-    internal void ズーム操作の書式が期待どおりである()
-    {
-        var logger = new RecordingLogger();
-
-        logger.LogZoomIn(current: 50, target: 62);
-        logger.LogZoomOut(current: 62, target: 50);
-        logger.LogZoomInWheel(current: 100, target: 110);
-        logger.LogZoomOutWheel(current: 110, target: 100);
-
-        Assert.Equal("[CapturePreview] ZoomIn: 50% -> 62%", logger.Messages[0]);
-        Assert.Equal("[CapturePreview] ZoomOut: 62% -> 50%", logger.Messages[1]);
-        Assert.Equal("[CapturePreview] ZoomInWheel: 100% -> 110%", logger.Messages[2]);
-        Assert.Equal("[CapturePreview] ZoomOutWheel: 110% -> 100%", logger.Messages[3]);
-    }
-
-    /// <summary>無効ロガーでも全ログメソッドが安全に実行されることを検証する。</summary>
-    [Fact]
-    internal void 無効ロガーでも安全に実行される()
-    {
-        var logger = NullLogger.Instance;
-
-        logger.LogZoomIn(50, 62);
-        logger.LogZoomOut(62, 50);
-        logger.LogZoomInWheel(100, 110);
-        logger.LogZoomOutWheel(110, 100);
-    }
 }
-

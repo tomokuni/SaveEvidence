@@ -4,7 +4,7 @@ namespace EsUtil.SaveEvidence.App.Core.Models;
 
 /// <summary>画像の Undo / Redo スタックを管理する。</summary>
 /// <remarks>
-/// 最大 <see cref="MaxCount"/> 段階まで画像を保管し、超過時は古いものから破棄する。<br/>
+/// Undo と Redo を合わせた画素メモリの上限まで画像を保管し、超過時は古いものから破棄する。<br/>
 /// 履歴の画像は <see cref="EsReadOnlyBitmap.Copy"/>（独立した画素の複製）で保管し、元の画像に影響を与えない。<br/>
 /// <b>保持する型は読み取りの面（<see cref="EsReadOnlyBitmap"/>）である</b>: 履歴の画像は取り出すまで書き換えないため、<br/>
 /// 書き換えの入口を持たない型で保持する（表示・保存・縮小はすべて読み取りの面で行える）。<br/>
@@ -13,17 +13,33 @@ namespace EsUtil.SaveEvidence.App.Core.Models;
 /// </remarks>
 public sealed class UndoHistory
 {
-    /// <summary>Undo の最大保存段数。</summary>
-    public const int MaxCount = 5;
+    /// <summary>履歴へ保持する既定の画素メモリ上限（512 MiB）。</summary>
+    public const long DefaultMaxRetainedMemoryBytes = 512L * 1024 * 1024;
 
-    private readonly List<EsReadOnlyBitmap> _stack = new(MaxCount);
-    private readonly List<EsReadOnlyBitmap> _redoStack = new(MaxCount);
+    private readonly long _maxRetainedMemoryBytes;
+    private readonly List<EsReadOnlyBitmap> _stack = [];
+    private readonly List<EsReadOnlyBitmap> _redoStack = [];
+    private long _retainedMemoryBytes;
+
+    /// <summary>履歴へ保持する画素メモリの上限を指定して初期化する。</summary>
+    /// <param name="maxRetainedMemoryBytes">Undo と Redo を合わせた上限（バイト）。 1 未満は許可しない。</param>
+    public UndoHistory(long maxRetainedMemoryBytes = DefaultMaxRetainedMemoryBytes)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxRetainedMemoryBytes, 1);
+        _maxRetainedMemoryBytes = maxRetainedMemoryBytes;
+    }
 
     /// <summary>現在の Undo スタック深度。</summary>
     public int Count => _stack.Count;
 
     /// <summary>現在の Redo スタック深度。</summary>
     public int RedoCount => _redoStack.Count;
+
+    /// <summary>Undo と Redo が現在保持している画素メモリの合計（バイト）。</summary>
+    public long RetainedMemoryBytes => _retainedMemoryBytes;
+
+    /// <summary>Undo と Redo が保持する画素メモリの上限（バイト）。</summary>
+    public long MaxRetainedMemoryBytes => _maxRetainedMemoryBytes;
 
     /// <summary>Undo スタック内の画像を古い順に取得する（読み取り専用）。</summary>
     /// <returns>Undo スタック内の画像の一覧（_stack[0] が最古）。</returns>
@@ -71,6 +87,11 @@ public sealed class UndoHistory
             AddWithLimit(_redoStack, Copy(currentImage));
         }
 
+        if (_stack.Count == 0)
+        {
+            return null;
+        }
+
         IsRestoring = true;
         try
         {
@@ -100,26 +121,46 @@ public sealed class UndoHistory
     /// （同じ実体を保持すると、元を破棄した時点で履歴の画像も読めなくなる）。</remarks>
     private static EsReadOnlyBitmap Copy(EsReadOnlyBitmap source) => source.Copy();
 
-    /// <summary>スタックに画像を追加し、容量超過時は最古の画像を破棄する。</summary>
+    /// <summary>スタックに画像を追加し、画素メモリの上限超過時は最古の画像を破棄する。</summary>
     /// <param name="stack">追加対象のスタック。</param>
     /// <param name="copy">追加する画像（独立した画素の複製）。</param>
-    private static void AddWithLimit(List<EsReadOnlyBitmap> stack, EsReadOnlyBitmap copy)
+    private void AddWithLimit(List<EsReadOnlyBitmap> stack, EsReadOnlyBitmap copy)
     {
-        stack.Add(copy);
-        if (stack.Count > MaxCount)
+        var memoryBytes = EstimateMemoryBytes(copy);
+        if (memoryBytes > _maxRetainedMemoryBytes)
         {
-            stack[0].Dispose();
-            stack.RemoveAt(0);
+            copy.Dispose();
+            return;
+        }
+
+        stack.Add(copy);
+        _retainedMemoryBytes += memoryBytes;
+
+        while (_retainedMemoryBytes > _maxRetainedMemoryBytes)
+        {
+            if (_stack.Count > 0)
+            {
+                RemoveFirst(_stack);
+            }
+            else if (_redoStack.Count > 0)
+            {
+                RemoveFirst(_redoStack);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
     /// <summary>スタック末尾の画像を取り出して削除する。</summary>
     /// <param name="stack">対象のスタック（空でないこと）。</param>
     /// <returns>末尾の画像。 呼び出し元が所有権を持つ。</returns>
-    private static EsReadOnlyBitmap PopLast(List<EsReadOnlyBitmap> stack)
+    private EsReadOnlyBitmap PopLast(List<EsReadOnlyBitmap> stack)
     {
         var last = stack[^1];
         stack.RemoveAt(stack.Count - 1);
+        _retainedMemoryBytes -= EstimateMemoryBytes(last);
         return last;
     }
 
@@ -135,12 +176,26 @@ public sealed class UndoHistory
 
     /// <summary>スタック内の画像を全て破棄して空にする。</summary>
     /// <param name="stack">対象のスタック。</param>
-    private static void DisposeAll(List<EsReadOnlyBitmap> stack)
+    private void DisposeAll(List<EsReadOnlyBitmap> stack)
     {
         foreach (var bmp in stack)
         {
+            _retainedMemoryBytes -= EstimateMemoryBytes(bmp);
             bmp.Dispose();
         }
         stack.Clear();
     }
+
+    /// <summary>最古の画像を破棄して画素メモリの合計から減算する。</summary>
+    private void RemoveFirst(List<EsReadOnlyBitmap> stack)
+    {
+        var first = stack[0];
+        stack.RemoveAt(0);
+        _retainedMemoryBytes -= EstimateMemoryBytes(first);
+        first.Dispose();
+    }
+
+    /// <summary>画像が保持する画素メモリのバイト数を求める。</summary>
+    private static long EstimateMemoryBytes(EsReadOnlyBitmap image)
+        => (long)image.Stride * image.Height;
 }

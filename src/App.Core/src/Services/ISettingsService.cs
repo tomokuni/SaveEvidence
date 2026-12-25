@@ -17,4 +17,8 @@ public interface ISettingsService
 
     /// <summary>設定をファイルに保存する。</summary>
     void Save();
+
+    /// <summary>設定の保存を短い間隔でまとめる。</summary>
+    /// <remarks>既定実装は <see cref="Save"/> を呼ぶため、既存のテストモックと互換性を保つ。</remarks>
+    void SaveDeferred() => Save();
 }

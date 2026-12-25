@@ -18,9 +18,8 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `Services.IImageWriter` | `public` | 画像（`EsReadOnlyBitmap`）のファイル書き込みの抽象 |
 | `Services.EsBitmapImageWriter` | `public` | `IImageWriter` の**唯一の本番実装**（Windows 専用）。 コアの `EsReadOnlyBitmap.Save` へ委譲する。 4 つの UI 実装が同じ実装を使う（保存結果が UI で食い違わない） |
 | `Models.FileNameTemplate` | `public` | ファイル名テンプレートの解析・生成・検証（`GeneratedRegex` による最適化） |
-| `Models.UndoHistory` | `public` | 画像の Undo / Redo スタック（`EsReadOnlyBitmap` の複製（`Copy`）を保持。 最大 5 段） |
-| `Models.ThumbnailScheduler` | `internal` | 背景の処理（サムネイルの生成）をページの表示状態に応じた負荷で実行するスケジューラ（非表示では 1 件ずつ、表示中は並列。 優先度順に実行する） |
-| `Models.ThumbnailPriority` | `internal` | サムネイル生成の優先度（見えている項目を先に、その中では上方を先に。 可視判定は純粋関数） |
+| `Models.UndoHistory` | `public` | 画像の Undo / Redo スタック（`EsReadOnlyBitmap` の複製（`Copy`）を保持。 Undo と Redo を合わせた画素メモリ上限で保持） |
+| `Services.FolderImageListReader` / `FolderImageListDiff` / `FolderImageListWatcher` | `public` | 保存フォルダーの画像一覧の列挙・差分・ファイルシステム監視 |
 | `Icons.AppIcons` | `internal` | 本アプリのアイコンの読み込み元（`App.Core` に埋め込んだ SVG）。 解析はコアの `SvgIconSource` が担う |
 | `ViewModels.ViewModeDisplay` | `internal` | 表示モード（特大 / 大 / 中）の表示文字列変換 |
 | `ViewModels.FolderViewViewModel` | `public` | 保存フォルダの表示モード・ソート状態 |
@@ -31,9 +30,8 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `Services.StatusBarFieldWidths` | `public` | ステータス バーの固定幅の項目（マウスポインタ位置・画像サイズ）の寸法と右側の空き |
 | `Services.StatusBarTexts` | `public` | ステータス バーの「マウスポインタ位置」「画像サイズ」の文言（接頭辞 `pt:` / `size:` と書式の単一所有者） |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 色選択（`ColorSelector`）のタブ設定を共有するための `TabSettingsGroup` の値（`SaveEvidenceCommon`）。 設定ページとキャプチャ ページの注釈の色選択で同じタブ設定を使う |
+| `Services.TextRecognitionSelectionModeDisplay` | `public` | 文字認識の結果の選択方式（行選択方式 / 矩形選択方式）の表示名と、設定ページ・右クリック メニューの文言 |
 | `Services.CaptureLauncher` | `internal` | 撮影の開始を受け付け、実行中の多重起動を防ぐ（完了時に状態を戻す） |
-| `Services.ThumbnailPlaceholder` | `internal` | サムネイル生成が終わるまで表示する透明な正方形（寸法ごとに 1 枚を共有する） |
-| `Services.IconFit` / `Services.IconFitTransform` | `internal` | アイコンの図形（外接矩形）を枠いっぱいへ広げる変換（4 つの UI 版で同じ大きさにする） |
 | `Logging.AppLogging` | `internal` | ログの出力先・行の書式・3 文字のレベル表記（Serilog の構成）と**出力する下限レベルの切り替え**（`LoggingLevelSwitch` を経由するため再起動不要）。 **4 つの UI 版で 1 つ** |
 | `Logging.AppLogMessage` | `internal` | **4 つの UI 版で共通のログ文言**（`LoggerMessage` ソース生成）。 接頭辞は各 UI の `AppLog` が渡す |
 

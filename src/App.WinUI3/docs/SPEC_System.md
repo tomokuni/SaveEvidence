@@ -76,10 +76,10 @@ graph TD
     CapturePage --> CaptureSessionControl
     CapturePage --> CaptureFlow
     CapturePage --> EditHistory
-    CapturePage --> CaptureClipboard
+    CapturePage --> WinClipboardImage
     MainWindow --> GlobalHotKeyRegistration
     MainWindow --> WindowPlacementStore
-    FolderViewPage --> ThumbnailScheduler
+    FolderViewPage --> IThumbnailGenerationScheduler
     UndoPage --> ThumbnailView
     AppServices --> MainViewModel
     AppServices --> SettingsService
@@ -91,7 +91,7 @@ graph TD
 - **切り替えの時間はログで分けて測ります**（`ページ切り替え:` は可視性の切り替えと活性化、`ページ描画:` は最初の描画フレームまで）。 **体感の遅さは最初の描画**で決まり、2 回目以降の同じページは短時間で切り替わります（初回だけ要素ツリーの実体化を伴うため。 数値は計測結果文書が所有します）。
 - **変更通知で表示を更新**します（バインディング エンジンを使わず、必要な箇所だけを更新する）。
 - **UI スレッドを跨ぐ処理**（サムネイルの背景生成）は結果の反映だけを UI スレッドへ戻します。
-- 図の `ThumbnailScheduler` はコア（`App.Core`）が単一所有する型です（本プロジェクトは型を持たずに使います。 §4.2・§5.2）。
+- 図の `IThumbnailGenerationScheduler` は EsUtil の `EsUtil.Feature.Thumbnail` が単一所有する型です（本プロジェクトは型を持たずに使います。 §4.2・§5.2）。
 
 ## 4. コンポーネント構成
 
@@ -112,7 +112,6 @@ src/App.WinUI3/src/
 │   ├── CaptureFlow.cs                  撮影の開始（多重起動の防止）
 │   ├── EditHistory.cs                  編集履歴（戻す / やり直し）の実行
 │   ├── AppJsonContext.cs               設定の JSON ソース生成コンテキスト
-│   ├── CaptureClipboard.cs             クリップボードとの画像の受け渡し
 │   ├── GlobalHotKeyRegistration.cs     グローバル ホットキーの登録と配信
 │   ├── WindowPlacementStore.cs         ウィンドウ配置の保存と復元
 │   ├── ThumbnailBackground.cs          背景生成の共通処理（代替画像・UI スレッド反映）
@@ -149,7 +148,7 @@ src/App.WinUI3/src/
 | `EditHistory` | 編集履歴（戻す / やり直し）の実行 |
 | `ColorSelectorControl` | 設定画面の色選択（EsUtil.Ui.WinUI3.ColorSelector）。 色名・16 進の入力、一覧、ピッカー、検証を持つ |
 | `AppJsonContext` | 設定の JSON ソース生成コンテキスト |
-| `CaptureClipboard` | クリップボードとの画像の受け渡し（PNG として授受する） |
+| `WinClipboardImage`（`EsUtil.Platform.Core`） | クリップボードとの画像の受け渡し（`CF_DIB`。 EsUtil の `WinClipboardImage` を使う） |
 | `GlobalHotKeyRegistration` | グローバル ホットキーの登録・解除と押下の配信 |
 | `WindowPlacementStore` | ウィンドウの位置・サイズ・表示状態の保存と復元 |
 | `ThumbnailBackground` | 背景のサムネイル生成の共通処理（代替画像・UI スレッドへの反映）。 ディスパッチャ キューはウィンドウの生成より前に設定し、**それ以前に届いた反映は保留して設定時に流す**（背景スレッドのまま UI を触ると例外になる） |
@@ -164,7 +163,7 @@ src/App.WinUI3/src/
 
 | 型 | 内容 |
 | --- | --- |
-| `ThumbnailScheduler` / `ThumbnailPriority` | サムネイル生成の優先度付きスケジューラと優先度（優先順位・並列度・中断・失敗の分離） |
+| `IThumbnailGenerationScheduler` / `ThumbnailPriority` | サムネイル生成の優先度付きスケジューラと優先度（優先順位・並列度・中断・失敗の分離） |
 | `CapacityLimitedCache` | 容量制限付きキャッシュ（上限超過時の一括破棄） |
 | `EsImageFileExtensions` | 一覧へ出す画像の拡張子判定 |
 | `CaptureSettingsMapper` | 設定 → 撮影スタックの外観設定の変換（色と描画スケールの写像） |
@@ -205,7 +204,7 @@ classDiagram
 | --- | --- |
 | `App.Core` | 設定・ViewModel・画像のコンテナ・保存の実装 |
 | `Parts.CapturePreview.Core` | 切り出しの共通規則・外観設定の型・オーバーレイの型 |
-| `Parts.CapturePreview.ControlWinUI3` | 撮影セッション・切り出しビュー・ズーム ビュー |
+| `Parts.CaptureSelector.ControlWinUI3` | 撮影セッション・切り出しビュー・ズーム ビュー |
 | `EsUtil.Ui.WinUI3.Interop` | コア型と WinUI 3 型の相互変換・描画リストの要素への反映・Composition の画像表示・DIP の換算 |
 
 `EsUtil` リポジトリのプロジェクトは上記の推移参照で解決します。
@@ -221,7 +220,7 @@ classDiagram
   内部型を使う理由は「公開 API を増やさずに UI 実装間で規則を 1 つに保つ」ことです。
 - **`EsUtil` リポジトリの層**は公開パッケージ（`PackageReference`）の推移参照で解決します（本プロジェクトから
   直接参照するのは `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinUI3.Interop` / `EsUtil.Ui.WinUI3.Thumbnail` /
-  `EsUtil.Ui.WinUI3.TextRecognition` / `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CapturePreview.ControlWinUI3` です）。
+  `EsUtil.Ui.WinUI3.TextRecognition` / `EsUtil.Ui.WinUI3.ColorSelector` と `Parts.CaptureSelector.ControlWinUI3` です）。
 
 ## 6. 例外処理ポリシー
 
@@ -323,7 +322,7 @@ stateDiagram-v2
 | グローバル ホットキーの登録（`GlobalHotKeyRegistration`） | OS のホットキー登録とウィンドウ プロシージャの差し替えを要するため。 代替: 実機でホットキーの押下を確認する |
 | ウィンドウ配置の保存・復元（`WindowPlacementStore`） | `AppWindow` を要するため。 代替: 実機で位置・サイズを変えて再起動し、配置が復元されることを確認する |
 | 色の入力と表示（`SettingsPage` の色ピッカー） | XAML の型を生成できないため。 代替: 設定ファイルの値の往復をテストで確認する |
-| クリップボードの実操作（`CaptureClipboard`） | クリップボードは OS の共有資源であり、テストの並列実行と干渉するため。 代替: エンコード / デコードの経路は他のテストと同じ画像 API を使う |
+| クリップボードの実操作（`WinClipboardImage`） | クリップボードは OS の共有資源であり、テストの並列実行と干渉するため。 代替: エンコード / デコードの経路は他のテストと同じ画像 API を使う |
 | アイコンのラスタライズ（`IconLoader`） | `WriteableBitmap` を要するため。 代替: SVG のパス抽出と画像生成の規則（縮小・色）はコードで確認する |
 
 ### 10.1 テストの分担（コアが提供する型）
@@ -333,7 +332,7 @@ stateDiagram-v2
 
 | 対象 | 検証の所在 |
 | --- | --- |
-| `ThumbnailScheduler` / `ThumbnailPriority` | `App.Core.Tests`（優先順位・並列度・中断・失敗の分離） |
+| `IThumbnailGenerationScheduler` / `ThumbnailPriority` | EsUtil のテスト（優先順位・並列度・中断・失敗の分離） |
 | `EsImageFileExtensions` / `ViewModeDisplay` | `App.Core.Tests`（拡張子の判定・表示モードの文言と範囲補正） |
 | `CaptureSettingsMapper` | **本プロジェクト**（`App.Core.Tests` に検証が無く、本アプリの撮影設定の写像を保証する必要があるため） |
 

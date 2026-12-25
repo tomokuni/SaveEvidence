@@ -7,7 +7,7 @@
 
 ```mermaid
 flowchart TB
-    APP["アプリ層<br/>App.AvaloniaUI / App.MewUI / App.WinUI3 / App.WinForms（+ App.Core の ViewModel・Model）<br/>Parts.CapturePreview.*（撮影セッション + 切り出しビュー + 領域選択 + 切り出しプレビューのビューポート）"]
+    APP["アプリ層<br/>App.AvaloniaUI / App.MewUI / App.WinUI3 / App.WinForms（+ App.Core の ViewModel・Model）<br/>Parts.CapturePreview.*（撮影セッション + 写像）/ Parts.CaptureSelector.*（4 値モードの選択コントロール）"]
     CTRL["コントロール層<br/>XxxControl.Core（提示を含む）/ .AvaloniaUI / .MewUI / .WinUI3 / .WinForms"]
     PLAT["共通基盤とブリッジ（いずれも EsUtil リポジトリ）<br/>EsUtil.Platform.Core（値型・抽象。`Native/` 配下が Win32 実装を担う）<br/>EsUtil.Ui.AvaloniaUI.Interop / EsUtil.Ui.MewUI.Interop / EsUtil.Ui.WinUI3.Interop / EsUtil.Ui.WinForms.Interop"]
     APP --> CTRL
@@ -84,10 +84,11 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- | --- | --- |
 | `MarqueeControl` | あり | あり（提示 + 外観。 `EsUtil.Feature.Marquee.Core` に同梱） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `LoupeControl` | あり | あり（提示 + 外観。 `EsUtil.Feature.Loupe.Core` に同梱） | AvaloniaUI / MewUI / WinUI3 / WinForms |
-| `ZoomViewControl` | あり（`Parts.CapturePreview.Core`） | なし（UI 層が描く） | `CapturePreview.*` に収録 |
-| `CropViewControl` | あり（`Parts.CapturePreview.Core`） | なし | AvaloniaUI / MewUI / WinUI3 / WinForms |
-| `CaptureSessionControl` | あり | あり（設定 → 色の写像のみ。 描画手順は持たない） | AvaloniaUI / MewUI / WinUI3 / WinForms |
-| `SelectionOverlayControl` | あり | あり（値の解決 ＋ 付加情報ラベルの体裁。 内包する Marquee / Loupe の Presenter を再利用する） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `ZoomViewControl` | あり（EsUtil の `EsUtil.Feature.ZoomView.Core`） | なし（外観 `ZoomViewAppearance` はコアに置く） | `EsUtil.Ui.<UI>.ZoomView`（EsUtil のコントロール。 `CropViewControl` が内包する） |
+| `CaptureSelectorControl` | あり（`Parts.CaptureSelector.Core` の 4 値モードと写像） | なし | `Parts.CaptureSelector.Control<UI>`（AvaloniaUI / MewUI / WinUI3 / WinForms） |
+| `CropViewControl` | あり（EsUtil の `EsUtil.Feature.CropView.Core`） | なし | `EsUtil.Ui.<UI>.CropView`（EsUtil のコントロール。 `CaptureSelectorControl` が内包する） |
+| `CaptureSessionControl` | あり | あり（設定 → 色の写像のみ。 描画手順は持たない） | `Parts.CaptureSelector.Control<UI>`（AvaloniaUI / MewUI / WinUI3 / WinForms） |
+| `AreaSelectorControl` | あり（EsUtil の `EsUtil.Feature.AreaSelector.Core`） | あり（同じアセンブリ。 値の解決 ＋ 付加情報ラベルの体裁） | `EsUtil.Ui.<UI>.AreaSelector`（EsUtil のコントロール） |
 | `ThumbnailControl` | あり（`EsUtil.Feature.Thumbnail.Core`） | あり（`EsUtil.Feature.Thumbnail.Core` に同梱。 提示 + 外観 + 影） | AvaloniaUI / WinForms（EsUtil のコントロール） |
 | `AnnotationLayerControl` | あり（`Feature.Annotation.Core` の `Core/`） | あり（同じアセンブリの `Presenter/`。 描画計画・外観・書式バーの寸法・代表色・選択の解決） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ColorSelectorControl` | あり（`EsUtil.Feature.ColorSelector.Core`） | あり（同じアセンブリの `ColorSelectorPresenter`。 タブ構成・表示テキスト・適用計画・レイアウト計算） | AvaloniaUI / MewUI / WinUI3 |
@@ -99,7 +100,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 
 **注釈の座標は画像の外へ出しません（Core が強制します）**: 矩形としっぽの先端は `AnnotationGeometry`（`ClampRect` / `ClampTailTip`）が画像の内側へ収め、**変更の入口は `AnnotationDocument.SetBounds` / `SetTailTip` / `SetTail` と生成メソッド（`CreateFrame` / `CreateBubble`）だけ**です（`AnnotationItem.Bounds` / `BubbleAnnotation.Tail` の設定子は Core の内部に閉じてあるため、UI からは書き換えられません＝コンパイルで強制されます）。 画像の外へ出た注釈は表示されず掴めない（移動できない・しっぽを掴めない）ため、追加・移動・サイズ変更・しっぽの移動のすべてがこの規則を通ります。 しっぽの先端は画像の端から 10 px 内側へ収めます（ハンドルが切られて掴めなくなるため）。 描画の入口（`AnnotationPresenter`）でも同じ規則を適用するため、読み込んだファイルの値が外に出ていても画像の外には描かれません。 **画像の外の右クリックは追加メニューを出しません**（`AnnotationGeometry.Contains`。判定を UI ごとに書くと座標系を取り違えて「メニューが出ない」不具合になります）。
 
-**ポインタは隠しません（Core が強制します）**: nudge（カーソル キーによる移動）でポインタを隠すと、入力位置を見失い、ウィンドウを切り替えるまで戻らないことがあります（Win32 の `ShowCursor` はカウンタ式で、対応が崩れると復元できない）。 `Parts.CapturePreview.Core` の `NeverHideCursorService`（位置の取得・移動は委任し、**表示の切替だけ行わない**）を 4 つの UI 版のマーキーへ注入します。 **UI やコントロール側で `ShowCursor(false)` 相当を呼んではいけません**。
+**ポインタは隠しません（Core が強制します）**: nudge（カーソル キーによる移動）でポインタを隠すと、入力位置を見失い、ウィンドウを切り替えるまで戻らないことがあります（Win32 の `ShowCursor` はカウンタ式で、対応が崩れると復元できない）。 EsUtil Platform Core の `NeverHideCursorService`（位置の取得だけを委任し、**移動と表示の切替は行わない**）を 4 つの UI 版のマーキーへ注入します。 **UI やコントロール側で `ShowCursor(false)` 相当を呼んではいけません**。
 
 **マウスダウン・マウスアップではルーペ位置を更新しません（異なる座標のポインター移動で更新します）**: 始点選択時の nudge（未選択 + nudge 中）のマウスダウン、終点選択時の nudge（ドラッグ・選択後 + nudge 中）のマウスアップ、リサイズハンドルの押下時のスナップで、従来は `MarkerPositionMoved`（`LoupePositionMoved`）が通知されてルーペ中心が飛んだように見えていました。 `EsUtil.Feature.Marquee.Core` の `MarqueeSession` はマウスダウン・マウスアップでこの通知を行わず、マウスダウン・マウスアップの位置と同じ座標のポインター移動も無視します（OS・UI が押下・解放の直後や保持中に通知する同じ座標の移動で更新されないようにするため。 `MarqueeSnapshot.IsAwaitingPointerMove`）。 ポインターが実際に動いた（異なる座標の移動が届いた）ときにそのときの追従位置を通知します（矢印キーによる nudge 中の通知は従来どおりです）。 領域選択キャプチャと切り取りの 4 つの UI 版で同じ振る舞いになります。
 
@@ -139,12 +140,12 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 **入力欄の下地は「有効時の入力欄の色」で塗ります**: MewUI の `ComboBox` は既定の下地が灰色（実測 2026-11-22: `#E8E8E8`）で、白い数値の入力と並ぶと**無効に見えます**。 注釈の編集 UI は `ComboBox` を有効時の入力欄の色（`Palette.ControlBackground`）で塗り、数値の入力と同じ見た目に揃えます（色の選択は内部の `ComboBox` を公開していないため、含まれる `ComboBox` をまとめて塗ります）。
 
 **注釈のフローティング パネル（書式バー・右クリックの外観フライアウト）の規則はコアが単一所有します**: 出す位置・置ける領域への収め方・ドラッグでの移動・外側のクリックで閉じる規則・見た目（枠・余白・幅・下地）は `AnnotationPanelController` / `AnnotationPanelPlacement` / `AnnotationPanelAppearance` が持ちます。 **UI 層は `IAnnotationPanelHost`（アプリの画面への追加・移動・破棄と、置ける領域・パネルの実寸の報告）だけを実装します**。 UI ごとに「アプリの内側へ収める」「ポインタが外れたら閉じる」「独自の枠や余白を足す」と書くと、版ごとに見た目と動作が食い違います（実測 2026-11-20: 4 つの UI 版で枠が二重になったり、書式バーの幅が足りなくなったりした）。 **パネルは枠なしのウィンドウ（WinUI 3 はウィンドウの外へ出せるポップアップ）へ載せ、ウィンドウの外（画面の内側）まで出せるようにします**（アプリの画面へ重ねるとウィンドウの外で切れます）。 はみ出さないよう、位置は画面の作業領域で止めます。 **全面を覆う `Canvas` を挟んではいけません**（パネルの外側の押下を吸ってしまい、注釈も書式バーも操作できなくなります。 実測 2026-11-21）。 **隠したウィンドウは出し直します**: 非表示にしただけのウィンドウは、そのままでは再表示されません（実測 2026-11-23: 書式バーを消した後、注釈をダブルクリックしても出なかった）。 **位置は「注釈の矩形」を基準に決め、レイアウト後の実寸で置き直します**（本文の矩形を基準にすると枠線の上へ数ピクセル重なり、レイアウト前の測定は高さを正しく返さないことがあります。 実測 2026-11-22）。 **書式バーと注釈の間の余白はコア（`AnnotationPanelMetrics.FormatBarGap`）が、レイヤーの外側へ置ける余白は `AnnotationPanelMetrics.OutsideAllowance` が単一所有します**: UI ごとに実寸と描画サイズがずれるため、UI 側で余白を決めると重なります。
-`CropViewControl` と `SelectionOverlayControl` は `Parts.CapturePreview.ControlAvaloniaUI` / `Parts.CapturePreview.ControlMewUI` / `Parts.CapturePreview.ControlWinUI3` / `Parts.CapturePreview.ControlWinForms` が公開する複合コントロールです（独立したプロジェクトではありません。 撮影セッションの Facade と同じアセンブリに収録されます）。 `ZoomViewControl` も同じアセンブリに収録され、`CropViewControl` が内包する画像ビューポートです（ZoomView の UI 層も独立したプロジェクトではありません。 ズーム・パンの状態と判断は UI 非依存コアの `Parts.CapturePreview.Core` が単一所有します）。
+`CaptureSelectorControl` は `Parts.CaptureSelector.ControlAvaloniaUI` / `Parts.CaptureSelector.ControlMewUI` / `Parts.CaptureSelector.ControlWinUI3` / `Parts.CaptureSelector.ControlWinForms` が公開する 4 値モードの複合コントロールです。 切り出しモードでは EsUtil の `EsUtil.Ui.<UI>.CropView` の `CropViewControl` を内包し、キャプチャ選択モードでは EsUtil の `EsUtil.Ui.<UI>.AreaSelector` の `AreaSelectorControl` を使い分けます。 外部提供矩形・切り出しの強調・周囲描画の SaveEvidence 固有の付加物は `CaptureSelectorControl` が重ねます。 `ZoomViewControl` は `CropViewControl` が内包する画像ビューポートです（ズーム・パンの状態と判断は EsUtil の `EsUtil.Feature.ZoomView.Core` が単一所有します）。
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
 `LoupeControl` の中間ビットマップの再描画スケジューリング（`LoupeRenderCoordinator`。 Avalonia 版が所有する）を MewUI が使わないのは、**MewUI が中間ビットマップを持たず同期描画するため**です（再描画のスケジューリングが不要）。 同じ必要が生じた時点で実装できます。
 
-`Parts.CapturePreview.Core` は**撮影スタックの UI 非依存層**です。 撮影・切り出し・画像ビューポート・領域選択の規則に加え、製品の設定型（`CaptureSettings`）と提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）を橋渡しする写像（`Presentation/`。 `CapturePaintMapper` / `SelectionOverlayChildValues` / 付加情報ラベルの配置指示）を持ちます。 写像は**製品の設定型と提示層の外観型の両方を参照できる唯一の層**（両 UI から参照できる UI 非依存層）に置くことで、UI ごとに写像が分かれて**片方だけ漏れる事態**を防ぎます（詳細は [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)）。
+`Parts.CapturePreview.Core` は**撮影スタックの UI 非依存層**です。 撮影・切り出し・画像ビューポート・領域選択の規則に加え、製品の設定型（`CaptureSettings`）と提示層の外観（`MarqueeAppearance` / `LoupeAppearance`）を橋渡しする写像（`Presentation/`。 `CapturePaintMapper` / `HighlightAppearanceDefaults`）を持ちます。 写像は**製品の設定型と提示層の外観型の両方を参照できる唯一の層**（両 UI から参照できる UI 非依存層）に置くことで、UI ごとに写像が分かれて**片方だけ漏れる事態**を防ぎます（詳細は [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)）。
 
 ## 6. 各層のドキュメント
 
@@ -153,11 +154,12 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | Marquee | [`EsUtil.Feature.Marquee.Core`](../../EsUtil/EsUtil/Feature.Marquee.Core/README.md) |
 | Loupe | [`EsUtil.Feature.Loupe.Core`](../../EsUtil/EsUtil/Feature.Loupe.Core/README.md) |
 | CaptureOverlaySession | [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)（`Presentation/`） |
-| CropView | [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md) |
-| ZoomView | [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)（UI 層が描く。 `CropViewControl` が内包） |
-| SelectionOverlay | [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)（`Presentation/`） |
+| CaptureSelector | [`Parts.CaptureSelector.Core`](Parts.CaptureSelector.Core/README.md) / [`Parts.CapturePreview.Core`](Parts.CapturePreview.Core/README.md)（設定の写像と外部提供矩形） / `Parts.CaptureSelector.Control<UI>` |
+| CropView | EsUtil の [`EsUtil.Feature.CropView.Core`](../../EsUtil/EsUtil/Feature.CropView.Core/README.md)（UI は `EsUtil.Ui.<UI>.CropView`） |
+| ZoomView | [`EsUtil.Feature.ZoomView.Core`](../../EsUtil/EsUtil/Feature.ZoomView.Core/README.md)（UI は `EsUtil.Ui.<UI>.ZoomView`。 `CropViewControl` が内包する） |
+| AreaSelector | EsUtil の [`EsUtil.Feature.AreaSelector.Core`](../../EsUtil/EsUtil/Feature.AreaSelector.Core/README.md) / [`EsUtil.Ui.<UI>.AreaSelector`](../../EsUtil/EsUtil.Ui.AvaloniaUI/AreaSelector/README.md)（`Parts.CapturePreview.Core` は設定の写像 `AreaSelectorOptionsMapper` / `CapturePaintMapper` のみ） |
 
-SelectionOverlay は複合コントロールであり、内包する Marquee / Loupe の層も参照します（[`EsUtil.Feature.Marquee.Core`](../../EsUtil/EsUtil/Feature.Marquee.Core/README.md) / [`EsUtil.Feature.Loupe.Core`](../../EsUtil/EsUtil/Feature.Loupe.Core/README.md)）。
+AreaSelector は複合コントロールであり、内包する Marquee / Loupe の層も参照します（[`EsUtil.Feature.Marquee.Core`](../../EsUtil/EsUtil/Feature.Marquee.Core/README.md) / [`EsUtil.Feature.Loupe.Core`](../../EsUtil/EsUtil/Feature.Loupe.Core/README.md)）。
 
 UI 層は [`EsUtil.Ui.AvaloniaUI.Marquee`](../../EsUtil/EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../../EsUtil/EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../../EsUtil/EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../../EsUtil/EsUtil.Ui.WinForms/Marquee/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Loupe`](../../EsUtil/EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../../EsUtil/EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../../EsUtil/EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../../EsUtil/EsUtil.Ui.WinForms/Loupe/README.md)、

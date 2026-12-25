@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.SaveEvidence.Parts.CaptureSelector.AvaloniaUI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 単体テストから internal 型へアクセスできるようにする -->
+    <InternalsVisibleTo Include="Parts.CaptureSelector.ControlAvaloniaUI.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- キャプチャ・切り出しの 4 値モードと設定・外観の写像・画像の取り出し -->
+    <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
+    <!-- 共通基盤（座標変換・幾何・画像） -->
+    <PackageReference Include="EsUtil.Platform.Core" />
+    <!-- 複合コントロールを構成する EsUtil のコントロール -->
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <PackageReference Include="EsUtil.Feature.CropView.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.AreaSelector" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.CropView" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Loupe" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Marquee" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.ZoomView" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Interop" />
+  </ItemGroup>
+
+</Project>

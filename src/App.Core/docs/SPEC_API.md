@@ -15,8 +15,8 @@
   - [8.1 テンプレートの書式](#81-テンプレートの書式)
 - [9. `Models.UndoHistory`（クラス）](#9-modelsundohistoryクラス)
 - [10. ホットキー文字列の解釈（EsUtil.Platform.Core へ移設）](#10-ホットキー文字列の解釈esutilplatformcore-へ移設)
-- [11. `Models.ThumbnailScheduler`（内部・クラス）](#11-modelsthumbnailscheduler内部クラス)
-- [12. `Models.ThumbnailPriority`（内部・構造体）](#12-modelsthumbnailpriority内部構造体)
+- [11. サムネイル生成のスケジューラ（EsUtil.Feature.Thumbnail へ移設）](#11-サムネイル生成のスケジューラesutilfeaturethumbnail-へ移設)
+- [12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）](#12-サムネイル生成の優先度esutilfeaturethumbnail-へ移設)
 - [13. `ViewModels.ViewModeDisplay`（内部・静的クラス）](#13-viewmodelsviewmodedisplay内部静的クラス)
 - [14. `ViewModels.FolderViewViewModel`（クラス）](#14-viewmodelsfolderviewviewmodelクラス)
 - [15. `ViewModels.UndoViewModel`（クラス）](#15-viewmodelsundoviewmodelクラス)
@@ -46,13 +46,14 @@
 - [34. `Icons.CaptureIconFiles`（静的クラス）](#34-iconscaptureiconfiles静的クラス)
 - [35. `Services.LogLevelText`（内部・静的クラス）](#35-serviceslogleveltext内部静的クラス)
 - [36. `Services.FileSystemActions`（静的クラス）](#36-servicesfilesystemactions静的クラス)
-- [37. `Services.ClipboardImage`（静的クラス）](#37-servicesclipboardimage静的クラス)
+- [37. クリップボードの画像（EsUtil.Platform.Core へ移設）](#37-クリップボードの画像esutilplatformcore-へ移設)
 - [38. `Services.StatusBarTexts`（静的クラス）](#38-servicesstatusbartexts静的クラス)
 - [39. `Services.LogFileActions`（静的クラス）](#39-serviceslogfileactions静的クラス)
 - [40. `Enums.LogOutputLevel`（列挙型）](#40-enumslogoutputlevel列挙型)
 - [41. `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults`（クラス）](#41-modelsfolderalias--modelsfolderaliascollection--modelsfolderaliasdefaultsクラス)
 - [42. `Services.FolderAliasResolver`（静的クラス）](#42-servicesfolderaliasresolver静的クラス)
 - [43. `Services.ColorSelectorTabSettingsGroup`（静的クラス）](#43-servicescolorselectortabsettingsgroup静的クラス)
+- [44. `Services.TextRecognitionSelectionModeDisplay`（静的クラス）](#44-servicestextrecognitionselectionmodedisplay静的クラス)
 
 ## 1. 公開 API の可視性
 
@@ -62,21 +63,17 @@
 | `Models.Settings` / `Models.FileNameTemplate` / `Models.UndoHistory` | `public` | 任意 |
 | `Models.FolderAlias` / `Models.FolderAliasCollection` / `Models.FolderAliasDefaults` | `public` | 任意 |
 | `Services.FolderAliasResolver` | `public` | 任意 |
+| `Services.FolderImageListReader` / `Services.FolderImageListDiff` / `Services.FolderImageListChangedEventArgs` / `Services.FolderImageListWatcher` | `public` | 任意 |
 | `Services.ISettingsService` / `Services.SettingsService` | `public` | 任意 |
 | `Services.StatusMessages` / `Services.AppPalette` / `Services.NavPanelMetrics` / `Services.StartupPreviewImage` / `Services.EnumDisplayNames` / `Services.ColorTextFormatDisplay` / `Services.SettingsMetrics` / `Services.ToolbarMetrics` / `Services.ZoomMenuLevels` / `Icons.CaptureIconFiles` | `public` | 任意 |
 | `Services.IImageWriter` | `public` | 任意 |
 | `Services.FileSystemActions` | `public` | 任意 |
 | `Services.LogFileActions` | `public` | 任意 |
 | `Services.ColorSelectorTabSettingsGroup` | `public` | 任意 |
-| `Services.ClipboardImage` | `public` | 任意（MewUI 版が使う。 画像クリップボードの API を持たない UI のため） |
-| `Models.ThumbnailScheduler` | `internal` | 同上 |
-| `Models.ThumbnailPriority` | `internal` | 同上 |
+| `Services.TextRecognitionSelectionModeDisplay` | `public` | 任意 |
 | `Icons.AppIcons` | `internal` | 同上 |
 | `ViewModels.ViewModeDisplay` | `internal` | 同上 |
 | `Services.LogLevelText` | `internal` | 同上（4 つの UI 版の `AppLog` が使う） |
-| `Native.WinRecycleBin` | `internal` | 同上（`Services.FileSystemActions` だけが使う） |
-| `Native.WinClipboardDib` | `internal` | 同上（`Services.ClipboardImage` とテストが使う） |
-| `Native.WinKnownFolder` | `internal` | 同上（`Services.FolderAliasResolver` だけが使う。 既知フォルダのパスを `SHGetKnownFolderPath` で取得する） |
 | `ViewModels.FolderViewViewModel` / `ViewModels.UndoViewModel` / `ViewModels.MainViewModel` | `public` | 任意 |
 
 ## 2. `Enums.AppPage`（列挙型）
@@ -103,6 +100,8 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 | `ThemeMode` | `ThemeMode` | テーマモード |
 | `LogOutputLevel` | `LogOutputLevel` | ログの出力レベル（このレベル以上の記録だけをファイルへ書く。 `Trace` = すべて（既定）〜 `Critical` = 重大。 変更は再起動なしで反映） |
 | `ColorTextFormat` | `ColorTextFormat`（EsUtil.Platform.Core.Palette） | 色選択コントロールの入力欄へ出す表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）。 保存値は変わらない |
+| `TextRecognitionEngine` | `TextRecognitionEngine`（EsUtil.Feature.TextRecognition） | 文字認識（OCR）のエンジン（`Auto` = 利用できるものを優先順に試す（既定）/ `OneOcr` / `RapidOcr` / `WindowsOcr`） |
+| `TextRecognitionSelectionMode` | `TextRecognitionSelectionMode`（EsUtil.Feature.TextRecognition） | 文字認識の結果をドラッグで選択する方式（`Line` = 行選択方式（既定）/ `Rectangle` = 矩形選択方式）。 設定ページの「文字認識設定」と、認識結果の文字の上の右クリック メニューで切り替える |
 | `IsNavigationExpanded` | `bool` | ナビゲーションパネルの展開状態 |
 | `StartupPreview` | `StartupPreviewMode` | 起動直後のキャプチャ ページに置く画像（`Gradient` = グラデーション画像 / `Blank` = 空白。 既定は `Gradient`） |
 | `AutoSave` | `bool` | 自動保存（有効な間は画像が変わるたびに保存する。 4 UI 版で共有。 既定は無効） |
@@ -184,7 +183,8 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 | メンバー | 説明 |
 | --- | --- |
-| `MaxCount` | Undo の最大保存段数（5） |
+| `DefaultMaxRetainedMemoryBytes` | Undo と Redo が既定で保持する画素メモリ上限 |
+| `RetainedMemoryBytes` / `MaxRetainedMemoryBytes` | 現在の保持量と設定された上限（バイト） |
 | `Count` / `RedoCount` | 現在の Undo / Redo スタック深度 |
 | `IsRestoring` | Undo 復元中かどうか（復元中の `Push` を無視するために使用） |
 | `GetUndoHistory()` / `GetRedoHistory()` | スタック内の画像を古い順に取得する（読み取り専用。 変更・破棄してはならない） |
@@ -202,43 +202,18 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 - 形式・修飾キーの名前・失敗条件（修飾キー 1 つ以上）は移設先の仕様が単一所有します。
 - **数値文字列を受理しない**（`Enum.TryParse` は `"999"` を通すため、列挙に無い値を弾く判断は移設先の `EnumCanonical` が持つ）。
 
-## 11. `Models.ThumbnailScheduler`（内部・クラス）
+## 11. サムネイル生成のスケジューラ（EsUtil.Feature.Thumbnail へ移設）
 
-背景の処理（サムネイルの生成）を、ページの表示状態に応じた負荷で実行するスケジューラ。 UI フレームワークに依存しません。
+背景の処理（サムネイルの生成）を優先度付きで実行するスケジューラは **`EsUtil.Feature.Thumbnail.IThumbnailGenerationScheduler` が単一所有**します（`ThumbnailCore.CreateScheduler` で生成する）。
 
-| メンバー | 説明 |
-| --- | --- |
-| `ThumbnailScheduler(Action<Exception> onError, int maxParallelism = 0, TimeSpan? idleInterval = null)` | 生成する。 `maxParallelism` が 0 以下なら `Environment.ProcessorCount`、`idleInterval` を省略すると 100 ms |
-| `IsActive` | 表示中かどうか。 true = 同時実行の上限まで並列、false = 1 件ずつ + 待機（`idleInterval` 分を分割して待つ） |
-| `PendingCount` | 引き受け済みでまだ実行を開始していない要求の数（実行中は数えない） |
-| `Enqueue(Func<CancellationToken, ValueTask> work)` | 要求を追加する（見えていない項目として積む。 結果の反映（UI スレッドへの転送）は呼び出し側が行う） |
-| `Enqueue(ThumbnailPriority priority, Func<CancellationToken, ValueTask> work)` | 優先度を指定して要求を追加する |
-| `Reprioritize(ThumbnailRequest request, ThumbnailPriority priority)` | 未実行の要求の優先度を変える（実行が始まった要求・同じ優先度の場合は何もしない） |
-| `Clear()` | 未実行の要求を捨て、実行中の要求へ中断を伝える（世代番号を進める）。 古い世代の要求は実行しない |
-| `Dispose()` | 要求の受付を終了し、待機中のループを止める（冪等） |
+- 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.13）を参照してください。 非表示では 1 件ずつ・表示中は並列、優先度順、`Clear()` での中断、`onError` への失敗の通知を持ちます。
+- 本リポジトリの UI 版は `EsUtil.Feature.Thumbnail` を参照して `IThumbnailGenerationScheduler` をそのまま使います（`ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder` で生成・代替画像を取得します）。
 
-- **優先度の小さい順に実行します**（見えている項目が先、その中では上方の項目が先。 `ThumbnailPriority`）。
-- **非表示では 1 件ずつ、表示中は並列**に実行します。 非表示の待機は 100 ms を 10 ms ずつに分けて待つため、表示へ切り替わると待機の残りを待たずに次の要求を開始します。
-- **表示中は同時実行の空きを先に確保してから取り出します**（取り出してから空きを待つと、待っている間の要求は実行前にもかかわらず `Reprioritize` を受け付けない）。
-- **起動時は仕事をしません**: 生成は要求（`Enqueue`）が積まれて初めて動きます。 生成ループは要求が無い間は信号待ちであり、ページを表示するまで負荷をかけません（起動を遅くしない）。
-- **失敗は `onError` へ渡して次の要求へ進みます**（1 件の失敗でループを止めません）。
-- **`Clear()` は実行中の要求のトークンをキャンセルしますが、CTS を破棄しません**（実行側がトークンを参照しているため。 世代番号で古い結果を無効化する）。 `Dispose()` も同様です。
-- 用途は保存フォルダ / 履歴のサムネイル生成（両 UI で共用）です。 表示中の全力生成と、**起動後の先読み**（ウィンドウを表示した後に低負荷で生成しておき、ページの切り替えを待たせない）の両方に使います。 `Enqueue` が返す `ThumbnailRequest`（入れ子型）は `Reprioritize` の識別子として呼び出し側が保持します。
+## 12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）
 
-## 12. `Models.ThumbnailPriority`（内部・構造体）
+サムネイル生成の優先度（見えている帯を先に、同じ帯では上方を先に実行する）は **EsUtil の `EsUtil.Feature.Thumbnail.ThumbnailPriority` が単一所有**します（2026-12-20 に本プロジェクトへ置いていた実装から移設）。
 
-サムネイル生成の優先度（値が小さいほど先に実行する）。
-
-| メンバー | 説明 |
-| --- | --- |
-| `VisibleBand` / `BackgroundBand` | 見えている項目の帯（0）/ 見えていない項目の帯（1） |
-| `Visible(int index)` / `Background(int index)` | 優先度を生成する（`index` は一覧内の位置。 0 が最上部） |
-| `FromRange(itemTop, itemBottom, viewportTop, viewportBottom, index)` | 項目の表示範囲と可視領域から優先度を求める（一部でも重なれば見えている扱い） |
-| `Compare(left, right)` | 2 つの優先度を比べる（`PriorityQueue` へ渡す） |
-
-- **2 つの帯で並べます**: 見えている項目を先に、見えていない項目を後に実行し、**同じ帯では位置の小さい順（上方優先）**です。
-- **可視判定は純粋関数**（表示範囲の重なりだけ）のため、画面なしで境界まで検証できます。 端が一致するだけの場合は重なりとみなしません。
-- `IComparable<T>` は実装しません（比較演算子の実装を避け、`Compare` へ一本化する）。
+- 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.12）を参照してください。 可視判定の純粋関数 `FromRange` と比較の `Compare` を持ちます。
 
 ## 13. `ViewModels.ViewModeDisplay`（内部・静的クラス）
 
@@ -481,38 +456,13 @@ WinForms の Font はポイント単位のため、使う側で DIP × 72 ÷ 96 
 | `ItemGap` | 28 DIP | 隣り合う画像の間隔（`(ItemPadding + ItemMargin) × 2`） |
 | `HoverBackground(bool isDark)` | `#DADADA` / `#303030` | マウスを重ねたときの帯の色（AvaloniaUI 版の一覧の項目と同じ） |
 
-幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります（AvaloniaUI 版の `BottomAlignWrapPanel` と同じ並べ方）。
+幅を固定したときの表示高さ（縦横比を保つ）は EsUtil の `ThumbnailLayout.ResolveImageHeight` が単一所有します。 一覧のアイテムはこの高さを持ち、行の高さは「その行の最大アイテム高さ」、アイテムは行内で下端揃えになります。 一覧の配置と並べ方は EsUtil の `ThumbnailLayout` / `ThumbnailControl` が単一所有します。
 
-**影は `Services.ShadowPlan` が単一所有します**（下記「`Services.ShadowPlan`」）。 履歴も同じ寸法を使い、現在表示中の画像は**枠を変えずに名前を太字にする**ため、影・ホバーが保存フォルダと一致します。
+**影は EsUtil の `ThumbnailShadowPlan` が単一所有します**（`EsUtil.Feature.Thumbnail.ThumbnailShadowPlan.Default`。 2026-12-20 に本プロジェクトの `ShadowPlan` 一式から移設）。 キャプチャ ページの画像・保存フォルダ・履歴のサムネイルは、すべてこの既定の計画から影を描きます。
 
-**`Services.ShadowPlan`（静的クラス）と影の計画**
-
-画像の 4 辺と 4 隅へ落とす影の**唯一の定義**です（キャプチャページの画像・保存フォルダ・履歴のサムネイルが同じ影になる）。 値は AvaloniaUI 版の `BoxShadow`（ぼかし 10 DIP・黒 54%）を実測して写したものです。
-
-| メンバー | 値 | 意味 |
-| --- | --- | --- |
-| `BlurRadius` | 10 DIP | 影の広がり（画像の端からこの距離まで落とす） |
-| `ColorArgb` | `#8A000000` | 影の色（黒 54%） |
-| `Insets` | 4 辺とも 10 DIP | 画像の外側へ確保する影の余白 |
-| `Edges` / `Edge(ShadowSide)` | 4 辺 | 辺ごとの計画（幅・濃さの停止点・グラデーションの向き） |
-| `CornerStops` | 11 件 | 隅の放射グラデーションの停止点（中心が最も濃い。 隅を 1 つの要素で塗る WinUI 3 の一覧だけが使う） |
-| `AlphaAtDistance(double)` | 端 0.245 → 10 DIP で 0.005 | 画像の端から指定距離の不透明度（実測プロファイル） |
-| `ColorAtDistance(double)` | 黒 + 上記の透過度 | 指定距離の色（`0xAARRGGBB`） |
-| `BuildDeviceBands(x, y, w, h, scaling)` | 4 × 画素数 + 4 + 隅の行数 | 4 辺と 4 隅を**1 画素の帯**（`ShadowBand`）へ落とした計画。 各 UI 版は単色で塗るだけ（隅の濃さは画像の隅の頂点からの斜めの距離で決める） |
-
-**型（1 型 1 ファイル）**: `ShadowSide`（辺）・`ShadowStop`（停止点 = 位置と色）・`ShadowInsets`（余白）・`ShadowEdgePlan`（辺の計画）・`ShadowBand`（1 画素の帯）・`ShadowPlan`（上表）。
-
-**4 辺を同じ濃さにする理由**: 影を下方向へずらすと上辺だけが薄くなり、画像と影の間に白っぽい隙間が見えます。 4 辺とも画像の端で最も濃く、外側へ向けて同じ割合で薄くします。
-
-**描き方**は 1 通りです。 `BuildDeviceBands` の帯（1 画素）を**単色で塗るだけ**です（4 辺も 4 隅も同じ帯。 隅の帯は行ごとに同じ濃さの画素をまとめて 1 本にしてあります）。 各 UI 版は自分の描画 API へ写します（AvaloniaUI は `DrawRectangle` と `BoxShadow`（一覧のサムネイル）、WinUI 3 は `Border` / Skia の `DrawRect` と `RadialGradientBrush`（一覧の隅だけ）、WinForms と MewUI は GDI+ / Skia の `FillRectangle`）。
-
-**隅に放射グラデーションを使わない理由**: 放射グラデーションは描画 API ごとに半径・中心の解釈が揺れ、隅だけ濃い点や薄い筋として見えました（実測）。 隅の画素の濃さは**画像の隅の頂点からの距離**（斜めの距離 `√(dx²+dy²)`）で決めます。 辺と同じ濃さの変化が斜めにもそのまま続くため、四角い塊や濃い点になりません（辺の帯と隅の帯は重ねません。 重ねると隅だけ濃くなります）。
-
-**重ねない**: 辺の帯どうし・辺と隅の帯・画像の端を覆う帯は重なりません（重なるとその画素だけ濃くなります。 実測: 隅の 1 画素が濃い点になった）。
-
-**画像と影の間**には枠線・余白を置きません（辺と隅の矩形は画像の境界から外側へ連続します）。 画像の外側に影の余地が無い場合（画像が領域の端まで達している場合）は、その辺の影は見えません。
-
-**画素の格子へ揃える**（キャプチャページの画像）: 画像は端数のある位置へ描かれるため、影の矩形を端数のまま描くと端の画素が半透明になり、画像との間に「白い線」または「黒い線」として見えます。 `BuildDeviceBands` が**物理ピクセルの整数矩形**を返すため、各 UI 版は丸めを持ちません（DIP へ戻すときだけ倍率で割ります）。 アンチエイリアスは切って画像の端と隙間なく接させます。 さらに**画像の端の画素（切り捨てた行・列）も帯で覆い**ます: 画像の描画側は端の画素を切り捨てたり切り上げたりするため、`floor` の行・列が画像でも影でも塗られず**背景（白）が残る**ことがあります（実測: 拡大率によって画像の上辺に 1 画素の白い線）。 覆った分は画像が塗る場合は画像に隠れます。
+- 値は `BlurRadius`（10 DIP）・`ColorArgb`（`#C0808080`。 50% の灰色 75%）・`Insets`・`Edges` / `GetEdge`・`CornerStops`・`AlphaAtDistance`・`ColorAtDistance`・`BuildDeviceBands` です。 各 UI 版は `ThumbnailShadowPlan.Default` の帯（`ThumbnailShadowBand`）を単色で塗るだけです（AvaloniaUI 版は `BlurRadius` / `ColorArgb` から `BoxShadow` を作ります）。
+- 濃さのプロファイル（端 0.245 → 10 DIP で 0.005）・4 辺と 4 隅の規則（隅は画像の隅の頂点からの斜めの距離で決める）・帯を画像の端の画素まで覆う規則は EsUtil の `ThumbnailShadowPlan` が単一所有します（仕様は `EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md`）。
+- 影の余地（`BlurRadius`）はズーム ビューの `FitInset` へ渡し、サムネイルの寸法は `ThumbnailTileMetrics` が持ちます。
 
 ## 26. `Services.AppIdentity`（静的クラス）
 
@@ -660,22 +610,17 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 | `OpenInExplorer(string folderPath)` | フォルダをエクスプローラーで開く（`explorer.exe` を明示する。 パスは 1 つの引数として引用符で囲む） |
 | `DeleteToRecycleBin(string filePath)` | ファイルをごみ箱へ移動する（**完全削除しない**。 確認は UI のダイアログが行う）。 移動できなかった場合は `IOException` |
 
-- ごみ箱への移動は `SHFileOperationW`（`Native.WinRecycleBin`）が行います。 **シェル側の確認・進行・エラーのダイアログは出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認はアプリのダイアログが担う）。
+- ごみ箱への移動は EsUtil の `WinRecycleBin.TryDelete`（`EsUtil.Platform.Core.Native.Win`。 `SHFileOperationW`）が行います。 **シェル側の確認・進行・エラーのダイアログは出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認はアプリのダイアログが担う）。
 - エクスプローラーの起動は `InvalidOperationException`（プロセスを起動できなかった場合）を投げます。
 
-## 37. `Services.ClipboardImage`（静的クラス）
+## 37. クリップボードの画像（EsUtil.Platform.Core へ移設）
 
-クリップボードとの画像の受け渡しを単一所有します。 **画像クリップボードの API を持たない UI（MewUI 版）のために共通基盤が担います**（Windows の `CF_DIB` を使います）。 失敗は例外にせず戻り値で表します（他アプリがクリップボードを使用中の場合があるため）。 記録は呼び出し側（UI 版のロガー）が行います。
+クリップボードとの画像の受け渡し（Windows の `CF_DIB` の解析・組み立てと、書き込みが他アプリの使用中に失敗したときの再試行）は
+**`EsUtil.Platform.Core.Native.Win.WinClipboardImage` が単一所有**します（2026-12-20 に本プロジェクトから移設）。
 
-| メソッド | 説明 |
-| --- | --- |
-| `TryCopy(EsReadOnlyBitmap image, IntPtr ownerWindow)` | 画像をクリップボードへ書き込む（32bpp・**下から上**・圧縮なしの DIB。 書き込みは `WinClipboard.TryWriteDib`）。 `ownerWindow` はクリップボードの所有者にする自ウィンドウのハンドル（`0` の場合は所有者を指定しない） |
-| `TryCopyFile(string filePath, IntPtr ownerWindow)` | 画像ファイルを**等倍**で読み込んでクリップボードへ書き込む（一覧から選んだ画像のコピー用。 復号できない場合は false） |
-| `TryGet()` | クリップボードの画像を読み取る（書き換え可能な型で返す。 貼り付けでそのまま扱える）。 画像が無い・他アプリが使用中の場合は null |
-
-- 実装は `Native.WinClipboardDib` が単一所有します（解析・DIB の組み立ての手順を UI 側へ漏らさない）。 クリップボードの開閉・移動可能メモリ・所有権の移動は `EsUtil.Platform.Core` の `WinClipboard`（`TryReadDib` / `TryWriteDib`）が担います。
-- 読み取りの対象は 32 / 24 / 16 / 8 bpp（上下反転の有無を含む）です。 圧縮 DIB（JPEG / PNG）は対象外です。
-- **書き込みは下から上（`biHeight` が正値）にします**。 上から下（負値）は規格上は正しいものの、受け取る側が対応していないことがあるためです（実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、Avalonia の `TryGetBitmapAsync` も読めませんでした）。
+- 読み取りは `TryRead(out EsBitmap? image)`、書き込みは `TryWrite(image, ownerWindow)`、画像ファイルからの書き込みは `TryWriteFile(filePath, ownerWindow)` を使います（結果は `bool` で返します）。
+- 読み取りは 32 / 24 / 16 / 8 bpp（上下反転の有無を含む）を対象とし、画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ直します。 圧縮 DIB（JPEG / PNG）は対象外です。
+- 書き込みは 32bpp・圧縮なし・**下から上**（`biHeight` が正値）の DIB を組み立てます（上から下は一部の受け手が読めません。 実測 2026-11-12）。
 
 ## 38. `Services.StatusBarTexts`（静的クラス）
 
@@ -796,7 +741,7 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 - **パスの解決の順序**: 環境変数の展開 → 既知フォルダ名（`Downloads` / `OneDrive`）→ `Environment.SpecialFolder` の名前（`MyPictures` など）→ プロファイル直下の名前を実際の場所へ寄せる。 いずれも名前の後ろへサブフォルダを続けられる。
 - **`shell:` を使う理由**: プロファイル直下のフォルダは OneDrive などへ移動でき、`%USERPROFILE%\Pictures` の組み立てでは実際の場所にならない。 シェル フォルダの名前（Windows のシェル フォルダ名に一致。 `shell:Common Desktop` など）は移動を吸収し、エクスプローラーのアドレス欄でも同じ場所を開ける。
 - **プロファイル直下の名前を寄せる理由**: `%USERPROFILE%\Pictures` は OneDrive などへ移動すると実在しない（実際のピクチャは `%USERPROFILE%\OneDrive\Pictures` にある）。 名前（Desktop / Documents / Pictures / Music / Videos）を見て `Environment.GetFolderPath` から実際の場所を引き直す。
-- **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは `Native.WinKnownFolder`（`SHGetKnownFolderPath`）が取得します。
+- **既知フォルダを使う理由**: ダウンロードと OneDrive は**別のドライブへ移動できます**（`%USERPROFILE%\Downloads` の組み立てでは誤ったパスになる）。 パスは EsUtil の `WinKnownFolder.FindPath`（`EsUtil.Platform.Core.Native.Win`。 `SHGetKnownFolderPath`）が取得します。
 - **未定義の環境変数**: 展開できない変数が残る場合は未解決（空）にします（`%OneDrive%` が無い環境など）。 別名は展開されず、存在しない保存先として設定ページの枠が赤くなります。
 - **知らない名前・解決できない展開先**: 展開先が空の項目は飛ばし、知らない名前は `{名前}` のまま残します（誤りに気付ける）。
 - **設定に `/` を書いた場合**: 区切りは `\` へ揃えます（解決結果の表記を 1 つにする）。
@@ -808,3 +753,15 @@ SaveEvidence の色選択（`ColorSelector`）がタブ設定を共有するた�
 | メンバー | 値・説明 |
 | --- | --- |
 | `Value` | `SaveEvidenceCommon`（タブ設定を共有するための `TabSettingsGroup` の値） |
+
+## 44. `Services.TextRecognitionSelectionModeDisplay`（静的クラス）
+
+文字認識の結果を選択する方式の表示名と、設定ページ・右クリック メニューの文言を単一所有します（4 つの UI 版で共通）。 選択方式は EsUtil（UI 非依存のライブラリ）の列挙型であり表示名を持たないため、アプリ側の文言を本クラスが持ちます。
+
+| メンバー | 値・説明 |
+| --- | --- |
+| `LineName` / `RectangleName` | 選択方式の表示名（`行選択方式` / `矩形選択方式`） |
+| `LineMenuText` / `RectangleMenuText` | 認識結果の文字の上の右クリック メニューの項目（`行選択方式で選択` / `矩形選択方式で選択`） |
+| `Hint` | 設定ページの「選択方式」に添える説明 |
+| `Options` | 選択肢（`Line` / `Rectangle` の順。 先頭が既定） |
+| `Get(mode)` | 選択方式の表示名を取得する |

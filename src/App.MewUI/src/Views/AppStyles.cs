@@ -3,7 +3,9 @@ using Aprillz.MewUI.Controls;
 using EsUtil.SaveEvidence.App.Core.Enums;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.MewUI.Icons;
+using EsUtil.Ui.MewUI.Interop;
 using MewUIColor = Aprillz.MewUI.Color;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.SaveEvidence.App.MewUI.Views;
 
@@ -306,9 +308,9 @@ internal static class AppStyles
     private static readonly MewUIColor s_cardBorderDark = ToColor(AppPalette.CardBorder(isDark: true));
 
     /// <summary>一覧アイテムのホバー時の背景色を取得する（現在のテーマ）。</summary>
-    /// <returns>ホバー時の背景色。 値は <see cref="ThumbnailTileMetrics.HoverBackground"/>（App.Core）が単一所有する。</returns>
+    /// <returns>ホバー時の背景色。 値は <see cref="AppPalette.ThumbnailItemHover(bool)"/>（App.Core）が単一所有する。</returns>
     public static MewUIColor CurrentThumbnailHoverBackground
-        => ToColor(ThumbnailTileMetrics.HoverBackground(IconLoader.IsDarkTheme()));
+        => ToColor(AppPalette.ThumbnailItemHover(IconLoader.IsDarkTheme()));
 
     /// <summary>ツールバーの区切り線（縦の細線）を生成する。</summary>
     /// <returns>高さ 20 DIP の縦線。</returns>
@@ -465,7 +467,8 @@ internal static class AppStyles
     /// <param name="argb">色（0xAARRGGBB）。</param>
     /// <returns>MewUI の色。</returns>
     private static MewUIColor ToColor(uint argb)
-        => MewUIColor.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+        => DrawingColor.FromArgb(
+            (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb).ToMewUIColor();
 
     /// <summary>ページ（ウィンドウ）の背景色を取得する（現在のテーマ）。</summary>
     /// <value>明色テーマは白・暗色テーマは黒（不透明）。</value>

@@ -20,29 +20,27 @@
   - [7.4 ImageColorMath](#74-imagecolormath)
   - [7.5 CaptureSettingsMerge](#75-capturesettingsmerge)
   - [7.6 CaptureSessionState / CaptureSessionSlot](#76-capturesessionstate--capturesessionslot)
-  - [7.7 CaptureOwnerScope](#77-captureownerscope)
-  - [7.8 CapturePreviewLogMessage](#78-capturepreviewlogmessage)
-  - [7.9 CropClipMath](#79-cropclipmath)
-  - [7.10 CaptureImageHolder](#710-captureimageholder)
-  - [7.11 CaptureVirtualScreen](#711-capturevirtualscreen)
-  - [7.12 CaptureClipCache](#712-captureclipcache)
-  - [7.13 CaptureHighlight / CaptureHighlightSession](#713-capturehighlight--capturehighlightsession)
-  - [7.14 CaptureKeyActions / CaptureClickSelection](#714-capturekeyactions--captureclickselection)
-  - [7.15 CropSessionActions](#715-cropsessionactions)
-  - [7.16 CaptureTiming](#716-capturetiming)
-  - [7.17 CropBoundsMath.RoundToPixel](#717-cropboundsmathroundtopixel)
-  - [7.18 SelectionOverlayOptionsMapper](#718-selectionoverlayoptionsmapper)
-  - [7.19 TextNormalize](#719-textnormalize)
+  - [7.7 CapturePreviewLogMessage](#77-capturepreviewlogmessage)
+  - [7.8 CropClipMath](#78-cropclipmath)
+  - [7.9 CaptureImageHolder](#79-captureimageholder)
+  - [7.10 CaptureClipCache](#710-captureclipcache)
+  - [7.11 CaptureHighlight / CaptureHighlightSession](#711-capturehighlight--capturehighlightsession)
+  - [7.12 CaptureKeyActions / CaptureClickSelection](#712-capturekeyactions--captureclickselection)
+  - [7.13 CropSessionActions](#713-cropsessionactions)
+  - [7.14 CaptureTiming](#714-capturetiming)
+  - [7.15 CropBoundsMath.RoundToPixel](#715-cropboundsmathroundtopixel)
+  - [7.16 AreaSelectorOptionsMapper](#716-areaselectoroptionsmapper)
+  - [7.17 TextNormalize](#717-textnormalize)
 - [8. 矩形オーバーレイ（`OverlayRect` 系）](#8-矩形オーバーレイoverlayrect-系)
   - [8.1 `OverlayRect`（record struct）](#81-overlayrectrecord-struct)
   - [8.2 `OverlayRectLayout`（描画入力の解決）](#82-overlayrectlayout描画入力の解決)
   - [8.3 `OverlayRectFrame`（描画入力）](#83-overlayrectframe描画入力)
   - [8.4 `OverlayLineStyle`（列挙型）](#84-overlaylinestyle列挙型)
-  - [8.5 `OverlayDashWalk`（内部・破線の分割）](#85-overlaydashwalk内部破線の分割)
-- [9. 領域選択の複合コントロール（`SelectionOverlay` 系）](#9-領域選択の複合コントロールselectionoverlay-系)
-  - [9.1 `SelectionOverlayMode`（列挙型）](#91-selectionoverlaymode列挙型)
-  - [9.2 `SelectionOverlayOptions`（設定の単一値）](#92-selectionoverlayoptions設定の単一値)
-  - [9.3 `SelectionOverlayLabelOptions`（付加情報ラベルの外観）](#93-selectionoverlaylabeloptions付加情報ラベルの外観)
+  - [8.5 破線の分割](#85-破線の分割)
+- [9. 領域選択の複合コントロール（`AreaSelector` 系）](#9-領域選択の複合コントロールareaselector-系)
+  - [9.1 `CaptureSelectorMode`（列挙型）](#91-captureselectormode列挙型)
+  - [9.2 `AreaSelectorOptions`（設定の単一値）](#92-areaselectoroptions設定の単一値)
+  - [9.3 `AreaSelectorLabelOptions`（付加情報ラベルの外観）](#93-areaselectorlabeloptions付加情報ラベルの外観)
 - [10. 切り出しビューの画像ビューポート（`ZoomView` 系）](#10-切り出しビューの画像ビューポートzoomview-系)
   - [10.1 `ZoomViewSession`（状態と判断）](#101-zoomviewsession状態と判断)
   - [10.2 `ZoomOptions`（設定値）](#102-zoomoptions設定値)
@@ -50,13 +48,13 @@
   - [10.4 `ZoomMath`（内部・純粋関数）](#104-zoommath内部純粋関数)
   - [10.5 `ZoomViewAppearance`（外観）](#105-zoomviewappearance外観)
   - [10.6 `ZoomScrollBar` / `ZoomScrollBarMetrics` / `ZoomScrollBarGeometry` / `ZoomAvailability`](#106-zoomscrollbar--zoomscrollbarmetrics--zoomscrollbargeometry--zoomavailability)
-  - [10.7 `CapturePreviewLogMessage`（ズーム操作のログ）](#107-capturepreviewlogmessageズーム操作のログ)
+  - [10.7 `ZoomViewLogMessage`（ズーム操作のログ）](#107-zoomviewlogmessageズーム操作のログ)
   - [10.8 `ZoomState` / `ZoomFeedback` / `ZoomNotice`（契約）](#108-zoomstate--zoomfeedback--zoomnotice契約)
   - [10.9 `ZoomWheelIntent`（ホイールの解釈）](#109-zoomwheelintentホイールの解釈)
 - [11. 提示の写像（`Presentation` 系）](#11-提示の写像presentation-系)
   - [11.1 CapturePaintMapper（内部）](#111-capturepaintmapper内部)
-  - [11.2 SelectionOverlayChildValues](#112-selectionoverlaychildvalues)
-  - [11.3 SelectionOverlayLabelRenderer / MarqueeHostLabelRenderer](#113-selectionoverlaylabelrenderer--marqueehostlabelrenderer)
+  - [11.2 AreaSelectorChildValues](#112-areaselectorchildvalues)
+  - [11.3 AreaSelectorLabelRenderer / MarqueeHostLabelRenderer](#113-areaselectorlabelrenderer--marqueehostlabelrenderer)
   - [11.4 HighlightAppearanceDefaults](#114-highlightappearancedefaults)
 
 ## 1. 公開型の構成
@@ -66,7 +64,6 @@
 | `CropBoundsMath` | 静的クラス | 切り出し矩形の計算（純粋関数） |
 | `CropClipMath` | 静的クラス | 選択矩形→切り出し矩形の解決（座標空間は画面物理）と、画像ローカル座標との相互変換 |
 | `CaptureImageHolder` | クラス | 撮影した画像の保持と所有権（差し替え・破棄後の破棄・未取得時の範囲） |
-| `CaptureVirtualScreen` | 静的クラス | 仮想スクリーンの撮影対象の範囲（全モニタの包含矩形）と、取得の待ち方（タイムアウトで打ち切り、未使用結果を破棄する） |
 | `CaptureHighlight` | record struct | 検出結果を選択オーバーレイへ反映するための状態（ハイライト・矩形・表示名・変化） |
 | `CaptureHighlightSession` | クラス | ハイライトの状態・判断・ログの単一所有（対象変換・未検出の正規化・表示名の変化） |
 | `CaptureKeyAction` | 列挙型 | オーバーレイのキー操作で実行する内容（何もしない / 確定 / キャンセル） |
@@ -85,27 +82,25 @@
 | `CaptureSessionState` | クラス | セッションの実行中・完了の排他（再入禁止・単一完了） |
 | `CaptureSessionSlot{TCapture, TCrop}` | クラス | 撮影・切り出しで同時に 1 つだけ実行できる排他スロット |
 | `CaptureCompletion{TResult}` | クラス | 結果の単一確定（`TaskCompletionSource` のラップ） |
-| `CaptureOwnerScope` | クラス | 撮影中のオーナー退避とキャプチャ除外の手順（`IDisposable` で復帰） |
 | `CaptureSettings` | record | 外観・動作設定（全メンバー nullable） |
 | `CaptureSettingsMerge` | 静的クラス | 設定の部分更新マージと同値スキップ |
 | `CapturePreviewLogMessage` | 静的クラス | ログ定義（撮影・切り出し・設定・ズーム）。 接頭辞・整形・レベルの単一所有 |
 | `TextNormalize` | 静的クラス | ログ以外でも使う文字列の正規化（未取得の null を空文字へ） |
 | `CaptureResult` | record | キャプチャ結果（画像と領域） |
 | `CaptureCompletedEventArgs` | クラス | キャプチャ完了イベント（`CaptureSessionControl.CaptureCompleted`）の引数。 `CaptureResult` を運ぶ（両 UI で同じ型を使う） |
-| `ICaptureOwnerWindow` | インターフェイス | 撮影時に退避するオーナーウィンドウ（各 UI が実装するポート） |
 | `ImageColorMath` | 静的クラス | 画像の平均色（標本間引き）。 描画の背景色の決定に使う |
 | `OverlayRect` | record struct | 外部提供矩形の描画情報（矩形・枠線スタイル・前景色・背景色・太さ） |
 | `OverlayLineStyle` | 列挙型 | 枠線スタイル（実線 / 破線 / 点線） |
 | `OverlayRectLayout` | 静的クラス | 矩形情報 → 描画入力（`OverlayRectFrame`）の解決（負サイズのクランプ・太さの下限・破線の判定） |
 | `OverlayRectFrame` | record struct | 矩形 1 個分の描画入力（配置・太さ・半幅・破線の判定と長さ・色・描画可否） |
-| `SelectionOverlayMode` | 列挙型 | 領域選択の複合コントロールの動作モード（切り出し / 範囲選択 / スクリーン選択 / ウィンドウ選択） |
-| `SelectionOverlayOptions` | record | 複合コントロールの設定の単一値（`Marquee` / `Labels` / `Loupe` / 破線の色 2 / ルーペオフセット） |
-| `SelectionOverlayLabelOptions` | record | 付加情報ラベル（操作・情報）の外観（表示可否・寸法・色）。 文言の生成と描画はホストが行う |
+| `CaptureSelectorMode` | 列挙型 | 領域選択の複合コントロールの動作モード（切り出し / 範囲選択 / スクリーン選択 / ウィンドウ選択） |
+| `AreaSelectorOptions` | record | 複合コントロールの設定の単一値（`Marquee` / `Labels` / `Loupe` / 破線の色 2 / ルーペオフセット） |
+| `AreaSelectorLabelOptions` | record | 付加情報ラベル（操作・情報）の外観（表示可否・寸法・色）。 文言の生成と描画はホストが行う |
 | `CapturePaintMapper` | 静的クラス（内部） | 設定 → 外観の写像（`CaptureSettings` → `MarqueeAppearance` / `LoupeAppearance`）。 色と枠線の太さ・表示可否を写す |
-| `SelectionOverlayChildValues` | record struct | 設定とモードから内包コントロールへ適用する値（設定・外観・オフセット・入力の可否）の解決 |
-| `SelectionOverlayLabelRenderer` | 静的クラス | 付加情報ラベル（操作・情報）の縦積みの配置指示の解決（表示可否の判定を含む） |
+| `AreaSelectorChildValues` | record struct | 設定とモードから内包コントロールへ適用する値（設定・外観・オフセット・入力の可否）の解決 |
+| `AreaSelectorLabelRenderer` | 静的クラス | 付加情報ラベル（操作・情報）の縦積みの配置指示の解決（表示可否の判定を含む） |
 | `MarqueeHostLabelRenderer` | 静的クラス | ラベル 1 行の体裁（背景 = 文字の実寸 + 内側余白 × 2）の配置指示の解決 |
-| `ZoomViewSession` | クラス | 切り出しビューの画像ビューポートの状態（ズーム・オフセット・設定・表示条件）を保持し、入力の解釈と判断を単一所有する |
+| `ZoomViewSession`（EsUtil） | クラス | 切り出しビューの画像ビューポートの状態（EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する） |
 | `ZoomOptions` | クラス | ズーム遷移のパラメータ（`MinZoom` / `MaxZoom` / `WheelFactor` / `ButtonZoomLevels`）をまとめた検証付き不変値 |
 | `ZoomState` | record struct | 通知する 4 値（実効ズーム率・Fit 状態・ズーム可否） |
 | `ZoomFeedback` | record struct | セッションから UI へ返す効果（再描画・ポインタキャプチャ）。 適用順を単一所有する |
@@ -116,9 +111,9 @@
 | `ZoomTransition` | 静的クラス | ⊖⊕ の段階遷移・Ctrl+ホイールの遷移・ズーム可否の判定（純粋関数） |
 | `ZoomMath` | 静的クラス | Fit 実効倍率・ズーム中心維持・スクロール範囲クランプ・座標変換・% ⇔ 倍率の換算（純粋関数） |
 | `ZoomAvailability` | record struct | ズーム可否（ズームイン・ズームアウト）を単一に保持する値オブジェクト |
-| `CapturePreviewLogMessage`（ズーム） | 静的クラス | 画像ビューポートの操作ログの定義（両 UI 共通の書式・丸め） |
+| `ZoomViewLogMessage`（EsUtil） | 静的クラス | 画像ビューポートの操作ログの定義（EsUtil の `EsUtil.Feature.ZoomView.Core` が提供する） |
 
-`ZoomTransition` / `ZoomMath` / `ZoomAvailability` / `ZoomScrollBarGeometry` / `CapturePaintMapper` は `internal` です（UI 実装とテストへ `InternalsVisibleTo` で公開し、ホストは `ZoomViewSession` 経由で間接利用します）。
+`CapturePaintMapper` は本プロジェクトの `internal` です（UI 実装とテストへ `InternalsVisibleTo` で公開します）。 `ZoomView` 系の型は EsUtil の `EsUtil.Feature.ZoomView.Core` が提供します。
 
 名前空間は `Parts.CapturePreview.Core` です。
 
@@ -129,11 +124,11 @@
 | 区分 | 内容 |
 | --- | --- |
 | 状態 | セッションの実行中・完了（`CaptureSessionState`）、受付スロット（`CaptureSessionSlot`）、結果の確定（`CaptureCompletion`）、ハイライトとクリック確定（`CaptureHighlightSession` / `CaptureClickSelection`）、撮影画像（`CaptureImageHolder`） |
-| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、退避と除外の順序（`CaptureOwnerScope`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、取得の打ち切り（`CaptureVirtualScreen`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`）、切り出しビューの画像ビューポートの状態と判断（`ZoomViewSession`） |
-| 契約 | `ICaptureOwnerWindow`（退避対象）、`CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数）、`ZoomFeedback` / `ZoomNotice`（画像ビューポートのコア⇔UI の契約） |
-| ログ定義 | `CapturePreviewLogMessage`（接頭辞・書式・レベル・値の整形・完了時の出力の組・設定適用・ズーム操作を含む。 呼び出しは UI） |
+| 判断 | 切り出し範囲（`CropBoundsMath` / `CropClipMath`）、ハイライトの反映（`CaptureHighlightSession`）、キー操作（`CaptureKeyActions`）、クリック確定（`CaptureClickSelection`）、種別の性質（`CaptureTypeTraits`）、モニタ倍率（`MonitorScalingMath`）、設定のマージ（`CaptureSettingsMerge`）、平均色（`ImageColorMath`）、切り出しと事前キャッシュ（`CropClipMath` / `CaptureClipCache`）、切り出しの操作内容（`CropSessionActions`）、方針値（`CaptureTiming`） |
+| 契約 | `CaptureSessionSlot`（排他）、`CaptureCompletion`（単一確定）、`CaptureClipCache`（事前切り出しの受け渡し）、`CaptureImageHolder`（画像の保持）、`CaptureHighlight` / `CaptureHighlightSession`（ハイライト状態）、`CaptureResult.From`（結果の正規化）、`CaptureCompletedEventArgs`（完了通知の引数） |
+| ログ定義 | `CapturePreviewLogMessage`（接頭辞・書式・レベル・値の整形・完了時の出力の組・設定適用を含む。 呼び出しは UI） |
 | ログ以外の正規化 | `TextNormalize`（未取得の文字列を空文字へ。 ログ定義の外に置く） |
-| 提示の写像 | 設定 → 外観の写像（`CapturePaintMapper`）、子コントロールへ適用する値の解決（`SelectionOverlayChildValues`）、付加情報ラベルの配置指示（`SelectionOverlayLabelRenderer` / `MarqueeHostLabelRenderer`）。 製品の設定型と提示層の外観型を橋渡しする（UI は同じ写像を共有する） |
+| 提示の写像 | 設定 → 外観の写像（`CapturePaintMapper`）、子コントロールへ適用する値の解決（`AreaSelectorChildValues`）、付加情報ラベルの配置指示（`AreaSelectorLabelRenderer` / `MarqueeHostLabelRenderer`）。 製品の設定型と提示層の外観型を橋渡しする（UI は同じ写像を共有する） |
 | UI 層に残すもの | Window の生成と表示、`Screens` / DPI の取得、ポインタ・キーの購読、`Dispatcher`、カーソル、レイアウト、Bitmap のライフサイクル |
 
 ## 3. CaptureLabelTexts
@@ -142,9 +137,9 @@
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
-| `ToSelectionMode` | `SelectionOverlayMode ToSelectionMode(CaptureType captureType)` | キャプチャ種別（全画面 / ウィンドウ / 範囲）→ 動作モード。 未定義の種別は範囲選択として扱う（切出しは対象外） |
-| `GetOperationText` | `string GetOperationText(SelectionOverlayMode mode)` | 操作ラベル（確定・キャンセル方法）。 スクリーン選択・ウィンドウ選択は Enter 系、範囲選択・切出しはダブルクリック系（常に非空） |
-| `GetInfoText` | `string? GetInfoText(SelectionOverlayMode mode, string? windowTitle)` | 情報ラベルの文言。 ウィンドウ選択のみウィンドウタイトルを返し、他モードは null（描画しない） |
+| `CaptureSelectorModes.FromCaptureType`（Parts.CaptureSelector.Core） | `CaptureSelectorMode FromCaptureType(CaptureType captureType)` | キャプチャ種別（全画面 / ウィンドウ / 範囲）→ 動作モード。 未定義の種別は範囲選択として扱う（切出しは対象外） |
+| `GetOperationText` | `string GetOperationText(CaptureSelectorMode mode)` | 操作ラベル（確定・キャンセル方法）。 スクリーン選択・ウィンドウ選択は Enter 系、範囲選択・切出しはダブルクリック系（常に非空） |
+| `GetInfoText` | `string? GetInfoText(CaptureSelectorMode mode, string? windowTitle)` | 情報ラベルの文言。 ウィンドウ選択のみウィンドウタイトルを返し、他モードは null（描画しない） |
 
 ### 3.1 規則
 
@@ -159,7 +154,7 @@
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
 | `ComputeCropBounds` | `EsRectInt ComputeCropBounds(EsRect selection, EsSize imageSize, double minSelectionSize)` | 選択矩形から切り出し範囲を求める。 切り出せない場合は `IsEmpty` が true の矩形 |
-| `RoundToPixel` | `int RoundToPixel(double value)` | 座標を四捨五入して整数へ直す（0.5 は切り上げ。 詳細は 7.17） |
+| `RoundToPixel` | `int RoundToPixel(double value)` | Platform.Core の整数座標変換へ委譲して座標を四捨五入し、0.5 は切り上げる（詳細は 7.17） |
 | `ToPixelRect` | `EsRectInt ToPixelRect(EsRect selection, EsSize imageSize)` | 半開区間のまま画像内の整数矩形へ変換（クランプ・四捨五入） |
 | `ToClosedInterval` | `EsRectInt ToClosedInterval(EsRectInt rect)` | 終点の 1 ピクセルを加える（`+1` のみ。 クランプはしない） |
 | `ToClosedInterval` | `EsRectInt ToClosedInterval(EsRectInt rect, EsSize imageSize)` | 終点の 1 ピクセルを加える（画像の端でクランプ） |
@@ -286,18 +281,7 @@
 
 `CaptureSessionState` は 1 セッション内の進行状態、`CaptureSessionSlot` は「どのセッションが実行中か」を持ちます（責務が重なりません）。
 
-### 7.7 CaptureOwnerScope
-
-| メンバー | シグネチャ | 内容 |
-| --- | --- | --- |
-| `Enter` | `CaptureOwnerScope Enter(IWindowService windowService, EsPlatformHandle handle, ICaptureOwnerWindow owner, bool hideOwner)` | 撮影中のオーナー退避とキャプチャ除外を開始する。 **キャプチャ除外を先に、退避を後に**行う順序を単一所有する |
-| `IsExcluded` | `bool IsExcluded { get; }` | キャプチャ除外を設定できたかどうか。 **false の場合は自ウィンドウが画像へ写るため、撮影の前に退避を実行する**必要がある（退避を遅らせてよいかの判断に使う） |
-| `ApplyPendingHide` | `void ApplyPendingHide()` | 予約した退避を実行する。 **`IsExcluded` が false のときだけ呼ぶ**（除外が効いている場合はオーナーを退避しなくても撮影画像へ写らない。 退避するとウィンドウの再合成で一瞬明るい画面が見えるため、退避しない）。 2 回目以降は何もしない |
-| `Dispose` | `void Dispose()` | 配置を復帰し、キャプチャ除外を解除する。 `hideOwner` が false の場合も同じスコープを返す |
-
-撮影が例外で終わっても復帰するため、必ず `using` で使います。
-
-### 7.8 CapturePreviewLogMessage
+### 7.7 CapturePreviewLogMessage
 
 ログの定義（接頭辞・イベント ID・本文書式・整形・完了時の出力の組）を単一所有します。 カテゴリは各 UI が与えます。 接頭辞はホストが `SetPrefix` で設定します（読み取りは `Prefix`。 null または空白は `DefaultPrefix` へ戻す）。
 
@@ -328,7 +312,7 @@
 | `RectOrEmpty(EsRectInt?)` | 未検出（null）を空文字へ正規化する |
 | `Percent(double)` | ズーム率（%）を四捨五入した整数へ丸める |
 
-### 7.9 CropClipMath
+### 7.8 CropClipMath
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
@@ -347,7 +331,7 @@
 
 結果の矩形も画面物理座標になるため、`CaptureResult.SourceBounds`（契約: 仮想画面座標）やそのままログの矩形として使えます。
 
-### 7.10 CaptureImageHolder
+### 7.9 CaptureImageHolder
 
 撮影した画像（仮想スクリーン）の保持と所有権を単一所有します。 背景撮影の完了を待たずに表示を始めるため、画像の寿命がウィンドウの寿命と一致しないことへの対処です。
 
@@ -358,14 +342,7 @@
 | `Bounds` | `EsRectInt` | 画像の占有範囲。 **未取得の場合はコンストラクタで指定したフォールバック範囲**（背景撮影完了前でも切り出し範囲をクランプできる） |
 | `Dispose` | `void Dispose()` | 保持している画像を破棄する（複数回呼んでも安全。 以降の `Set` は渡された画像をその場で破棄する） |
 
-### 7.11 CaptureVirtualScreen
-
-| メソッド | シグネチャ | 内容 |
-| --- | --- | --- |
-| `ResolveBounds` | `EsRectInt? ResolveBounds(IEnumerable<EsRectInt>? screenBounds)` | 撮影対象の範囲（全モニタの包含矩形）を求める。 **モニタが無い場合は null**（撮影する領域が無い） |
-| `AwaitAsync` | `Task<EsBitmap?> AwaitAsync(Task<EsBitmap?> captureTask, TimeSpan? timeout = null)` | 仮想スクリーンの取得をタイムアウト付きで待つ。 **間に合わない場合は null を返し、遅れて完了した結果を破棄する**（既定の待ち時間は `CaptureTiming.ScreenCaptureTimeout`） |
-
-### 7.12 CaptureClipCache
+### 7.10 CaptureClipCache
 
 「確定前に切り出しておき、確定時は同じ矩形なら再利用する」事前切り出しの状態と判断を単一所有します。
 
@@ -379,7 +356,7 @@
 
 `Store` は「新しい画像を入れてから旧値を破棄する」順序を守るため、同一インスタンスの取り違えが起きません。
 
-### 7.13 CaptureHighlight / CaptureHighlightSession
+### 7.11 CaptureHighlight / CaptureHighlightSession
 
 カーソル下の要素の検出結果から「ハイライトの有無・ハイライト矩形（対象座標）・表示名」を導出する手順を単一所有します（両 UI が同じ手順・同じログになることの根拠）。
 
@@ -396,7 +373,7 @@
 
 UI 層は戻り値を選択コントロールへ設定するだけにし、座標変換・空文字への正規化・変化の判定・診断ログを書きません（直前の状態はセッションのプロパティから読みます）。
 
-### 7.14 CaptureKeyActions / CaptureClickSelection
+### 7.12 CaptureKeyActions / CaptureClickSelection
 
 オーバーレイのキー操作と、クリック確定（押下で固定・解放で確定）の状態を単一所有します。
 
@@ -411,7 +388,7 @@ UI 層は戻り値を選択コントロールへ設定するだけにし、座�
 | `Fix` | `bool Fix(EsRectInt target)` | 押下時に確定対象を固定する。 退化した矩形（幅・高さが 0 以下）は固定せず、前回の固定も破棄する |
 | `Take` | `EsRectInt? Take()` | 解放時に固定した矩形を取り出す（1 回限り）。 固定が無い場合は null（確定しない） |
 
-### 7.15 CropSessionActions
+### 7.13 CropSessionActions
 
 1 つのボタン（キー）で「開始・確定・キャンセル」を切り替える判断を単一所有します。
 
@@ -421,7 +398,7 @@ UI 層は戻り値を選択コントロールへ設定するだけにし、座�
 
 `CropSessionAction` は `Start` / `Confirm` / `Cancel` の 3 値です。 UI 層は返された操作の効果を適用するだけにします。
 
-### 7.16 CaptureTiming
+### 7.14 CaptureTiming
 
 UI が発明してはいけない運用方針値を単一所有します。
 
@@ -430,21 +407,21 @@ UI が発明してはいけない運用方針値を単一所有します。
 | `ScreenCaptureTimeout` | `TimeSpan` | 仮想スクリーン全体の取得のタイムアウト（既定 5 秒）。 DWM 応答不能時に取得を待ち続けないための上限 |
 | `OwnerOffScreenCoord` | `int` | オーナーウィンドウを退避させる画面外の座標（`-32000`）。 ヒットテスト・要素検出の対象外になる |
 
-### 7.17 CropBoundsMath.RoundToPixel
+### 7.15 CropBoundsMath.RoundToPixel
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
-| `RoundToPixel` | `int RoundToPixel(double value)` | 座標を四捨五入して整数へ直す（0.5 は切り上げ = `MidpointRounding.AwayFromZero`） |
+| `RoundToPixel` | `int RoundToPixel(double value)` | Platform.Core の `EsPointInt.FromEsPoint` に委譲して四捨五入する（0.5 は切り上げ） |
 
-同じ丸めを UI が `(int)` 切り捨てや既定の `Math.Round` で書くと、同じ座標が UI ごとに 1 ピクセルずれるため公開します。
+既存の製品 API とテストの互換性を保つ互換ラッパーです。同じ丸めを UI が個別に実装しないよう、Platform.Core の整数座標変換へ委譲します。
 
-### 7.18 SelectionOverlayOptionsMapper
+### 7.16 AreaSelectorOptionsMapper
 
 | メソッド | シグネチャ | 内容 |
 | --- | --- | --- |
-| `ToSelectionOverlayOptions` | `SelectionOverlayOptions ToSelectionOverlayOptions(this CaptureSettings settings)` | 設定（全メンバー non-null）から複合コントロールの設定（**寸法・表示可否**）を組み立てる。 **色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる） |
+| `ToAreaSelectorOptions` | `AreaSelectorOptions ToAreaSelectorOptions(this CaptureSettings settings)` | 設定（全メンバー non-null）から複合コントロールの設定（**寸法・表示可否**）を組み立てる。 **色・枠線の太さ・表示可否は写像しない**（描画にだけ必要な設定のため、UI 層のホストが提示層の `MarqueeAppearance` / `LoupeAppearance` を組み立てる） |
 
-### 7.19 TextNormalize
+### 7.17 TextNormalize
 
 **ログに限らない**文字列の正規化を単一所有します。 ログ定義（`CapturePreviewLogMessage`）の中へ置くとログ以外の利用者を呼び込み、名前と責務が食い違うため独立した型にしています。
 
@@ -502,21 +479,17 @@ public readonly record struct OverlayRect(
 | `Dashed` | 破線（長いダッシュ。 ダッシュ長 8 / 間隔 4） |
 | `Dotted` | 点線（短いダッシュ。 ダッシュ長 2 / 間隔 2） |
 
-### 8.5 `OverlayDashWalk`（内部・破線の分割）
+### 8.5 破線の分割
 
-矩形の 1 辺を破線の区間（画像ピクセル座標）へ分割する唯一の規則です（`internal`。 テストへ `InternalsVisibleTo` で公開）。
-**破線を描く 2 つの経路（外部提供矩形のラスタライズと選択矩形の破線オーバーレイ）が同じ幾何を使います**（経路ごとに刻みや端の扱いがずれると、同じスタイルでも破線の見た目が変わる）。
+矩形の 1 辺を破線の区間へ分割する処理は EsUtil の `EsUtil.Platform.Core.Geometry.EsPixelDashWalk` が単一所有します（外部提供矩形のラスタライズと選択矩形の破線オーバーレイが共有する）。 負方向へ向かう辺と退化した辺は通知しません。画素座標の丸めは EsUtil Platform Core が所有します。
 
-| 型 / メンバー | 内容 |
-| --- | --- |
-| `OverlayDashWalk.Span` | 1 ダッシュ分の区間（`Horizontal` / `From` / `To` / `FixedCoord` / `Index`） |
-| `ForEach(from, to, dashed, dashLength, gapLength, sink)` | 1 辺を区間へ分割して `sink` へ通知する。 軸の判定（差分の大きい方）・ダッシュの刻み・端のクランプ・丸め（`CropBoundsMath.RoundToPixel`。 0.5 は切り上げ）を単一所有する。 実線は 1 画素刻みで、退化した辺（終点が始点より小さい）は通知しない |
+## 9. 領域選択の複合コントロール（`AreaSelector` 系）
 
-## 9. 領域選択の複合コントロール（`SelectionOverlay` 系）
+> **移設済み**: 以下の型は EsUtil の `EsUtil.Feature.AreaSelector.Core`（名前空間 `EsUtil.Feature.AreaSelector`）が提供します。 本プロジェクトは所有しないため、利用側は EsUtil のパッケージを参照します。 以下は設定の写像との対応を確認するための一覧です。
 
 領域選択の複合コントロール（Avalonia 版 / MewUI 版）が共有する型と設定を提供します。 **動作モードの型・設定の単一値・モードから導出する表示可否・選択矩形の可否判定・ルーペ画像への破線描画**を単一所有します。
 
-### 9.1 `SelectionOverlayMode`（列挙型）
+### 9.1 `CaptureSelectorMode`（列挙型）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -527,35 +500,35 @@ public readonly record struct OverlayRect(
 
 `Crop` / `AreaSelect` は選択矩形を使うモード、`ScreenSelect` / `WindowSelect` は使わないモードです。 この区別は本プロジェクトのモード解釈が単一所有し、UI 実装は `switch` を持ちません。
 
-### 9.2 `SelectionOverlayOptions`（設定の単一値）
+### 9.2 `AreaSelectorOptions`（設定の単一値）
 
 | メンバー | 型 | 既定値 | 内容 |
 | --- | --- | --- | --- |
 | `Marquee` | `MarqueeOptions` | `MarqueeOptions.Default` | 選択矩形の設定（選択の判断に使う項目のみ。 色は含まない） |
-| `Labels` | `SelectionOverlayLabelOptions` | 既定値 | ホストが描く操作・情報ラベルの外観 |
+| `Labels` | `AreaSelectorLabelOptions` | 既定値 | ホストが描く操作・情報ラベルの外観 |
 | `Loupe` | `LoupeOptions` | `LoupeOptions.Default` | ルーペの設定（拡大率・表示サイズ・寸法） |
 | `SelectionRectColorA` | `System.Drawing.Color` | 白 | ルーペ画像上の選択矩形破線の色 A（描画開始色） |
 | `SelectionRectColorB` | `System.Drawing.Color` | 黒 | 同 色 B（色 A と交互に使用する） |
 | `LoupeOffset` | `double` | `20.0` | ルーペのカーソル中心からの右下オフセット（DIP） |
-| `Default`（static） | `SelectionOverlayOptions` | — | 部分変更の基点（`Default with { ... }`） |
+| `Default`（static） | `AreaSelectorOptions` | — | 部分変更の基点（`Default with { ... }`） |
 
 **色は描画にだけ必要な設定のため本値に含みません**（提示層の `MarqueeAppearance` / `LoupeAppearance` が単一所有する）。 例外はルーペ画像へ直接書き込む破線の色（`SelectionRectColorA` / `SelectionRectColorB`）で、これは描画 API ではなくピクセル書き込みに使うため本値が持ちます。
 
 **実行時状態**（選択矩形・ハイライト矩形・ルーペ中心・拡大元画像）と**環境値**（DPI スケーリング）は本値に含みません。
 
-### 9.3 `SelectionOverlayLabelOptions`（付加情報ラベルの外観）
+### 9.3 `AreaSelectorLabelOptions`（付加情報ラベルの外観）
 
 | メンバー | 型 | 既定値 | 内容 |
 | --- | --- | --- | --- |
 | `ShowOperationLabel` | `bool` | `true` | 操作ラベル（確定・キャンセルの操作方法）を表示するか |
 | `OperationFontSize` | `double` | `12.0` | 操作ラベルのフォントサイズ（DIP） |
-| `OperationColor` | `System.Drawing.Color` | `#FFDCDCDC` | 操作ラベルの文字色 |
+| `OperationColor` | `System.Drawing.Color` | `#FFE0E0E0` | 操作ラベルの文字色 |
 | `OperationBackgroundColor` | `System.Drawing.Color` | `#99000000` | 操作ラベルの背景色（黒 60%） |
 | `ShowInfoLabel` | `bool` | `true` | 情報ラベル（対象ウィンドウのタイトル等）を表示するか |
 | `InfoFontSize` | `double` | `14.0` | 情報ラベルのフォントサイズ（DIP） |
 | `InfoColor` | `System.Drawing.Color` | 白 | 情報ラベルの文字色 |
 | `InfoBackgroundColor` | `System.Drawing.Color` | `#99000000` | 情報ラベルの背景色（黒 60%） |
-| `Default`（static） | `SelectionOverlayLabelOptions` | — | 部分変更の基点 |
+| `Default`（static） | `AreaSelectorLabelOptions` | — | 部分変更の基点 |
 
 **表示可否は 2 つの条件がともに成立したときだけ真**です。 本値のスイッチに加え、ホストが返す文言が空でないことが必要です（対象外のモードでは文言が空になるため、スイッチだけでは判定できません）。
 
@@ -563,7 +536,7 @@ public readonly record struct OverlayRect(
 
 ## 10. 切り出しビューの画像ビューポート（`ZoomView` 系）
 
-切り出しビューが内包する画像ビューポート（拡大・パン・Fit 表示）の規則です。 **状態と判断は `ZoomViewSession` が単一所有**し、UI 層は入力の変換・効果の適用・描画だけを担います。
+切り出しビューが内包する画像ビューポート（拡大・パン・Fit 表示）の規則です。 **状態と判断は EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有**し、UI 層は入力の変換・効果の適用・描画だけを担います（本プロジェクトは所有しません）。
 
 ### 10.1 `ZoomViewSession`（状態と判断）
 
@@ -669,9 +642,9 @@ public readonly record struct OverlayRect(
 | `ZoomScrollBarGeometry`（internal） | `Compute`（トラック・サムの矩形）・`MovableThumbRange`（可動範囲）・`SourceOffsetFromThumbInRange`（サム位置からのオフセット逆算）。 最大スクロール量は `EsUtil.Platform.Core.Coord.ScrollMath.MaxOffset` を使う |
 | `ZoomAvailability`（internal） | ズーム可否（`CanZoomIn` / `CanZoomOut`）を単一に保持する値オブジェクト |
 
-### 10.7 `CapturePreviewLogMessage`（ズーム操作のログ）
+### 10.7 `ZoomViewLogMessage`（ズーム操作のログ）
 
-ズーム操作の実行前後を Information で記録します。 書式は両 UI で同一です（例: `[CapturePreview] ZoomIn: 50% -> 62%`）。 **変更前の値は実効ズーム率**（Fit 中は実効倍率）を記録し、丸め（四捨五入）は `CapturePreviewLogMessage.Percent` が単一所有します。 カテゴリは各 UI が与えます。
+ズーム操作の実行前後を Information で記録します。 定義は EsUtil の `EsUtil.Feature.ZoomView.Core` の `ZoomViewLogMessage` が提供します（接頭辞 `[ZoomView]`）。 **変更前の値は実効ズーム率**（Fit 中は実効倍率）を記録し、丸め（四捨五入）はログ定義が単一所有します。
 
 | メソッド | 内容 |
 | --- | --- |
@@ -680,7 +653,7 @@ public readonly record struct OverlayRect(
 | `LogZoomInWheel(double current, double target)` | ホイールによるズームイン |
 | `LogZoomOutWheel(double current, double target)` | ホイールによるズームアウト |
 
-引数は実効ズーム率（%）です。 **丸めは `Percent` が 1 箇所で行う**ため、呼び出し側は丸めを書かず、Information が無効な場合は `IsEnabled` で早期に戻します。
+引数は実効ズーム率（%）です。 **丸めはログ定義が 1 箇所で行う**ため、呼び出し側は丸めを書かず、Information が無効な場合は `IsEnabled` で早期に戻します。
 
 ### 10.8 `ZoomState` / `ZoomFeedback` / `ZoomNotice`（契約）
 
@@ -711,23 +684,27 @@ public readonly record struct OverlayRect(
 | `ToMarqueeAppearance(CaptureSettings settings)` | 選択矩形コントロールの外観（色 9 項目 + 枠線の太さ + 表示可否 4 項目）を組み立てる。 枠線の色はハンドルの枠線と暗転マスクの外枠の両方へ同じ値を割り当てる（同じ矩形に重なるため） |
 | `ToLoupeAppearance(CaptureSettings settings)` | ルーペの外観（色 5 項目 + 枠線の太さ + 座標ラベルの表示可否）を組み立てる |
 
-引数の `settings` は `ToNonNull` 済みを前提とします（null は `ArgumentNullException`）。 **寸法・対話パラメータは写像しません**（コアの設定値（`SelectionOverlayOptions`）が持ち、`SelectionOverlayOptionsMapper` が単一所有します）。 内側の塗り・内側の枠線は写像せず既定の透明を保ちます（描画の可否は外観の明示フラグが単一所有します）。
+引数の `settings` は `ToNonNull` 済みを前提とします（null は `ArgumentNullException`）。 **寸法・対話パラメータは写像しません**（コアの設定値（`AreaSelectorOptions`）が持ち、`AreaSelectorOptionsMapper` が単一所有します）。 内側の塗り・内側の枠線は写像せず既定の透明を保ちます（描画の可否は外観の明示フラグが単一所有します）。
 
-### 11.2 SelectionOverlayChildValues
+### 11.2 AreaSelectorChildValues
 
-設定（`SelectionOverlayOptions`）とモード（`SelectionOverlayMode`）から、内包コントロール（選択矩形・ルーペ）へ適用する値を解決します。 モードの解釈はコアの `SelectionOverlayState.Resolve` が単一所有し、本型は「設定の値を写し、モードから導出する項目（ハンドルの表示可否・全面暗転の可否・入力の可否）だけを上書きする」手順を単一所有します。 **ハイライト矩形は実行時状態**のため本値に含めません（子コントロールが現在値を持ち続けます）。
+> **移設済み**: 本型は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供します（本プロジェクトは所有しません）。
 
-### 11.3 SelectionOverlayLabelRenderer / MarqueeHostLabelRenderer
+設定（`AreaSelectorOptions`）とモード（`CaptureSelectorMode`）から、内包コントロール（選択矩形・ルーペ）へ適用する値を解決します。 モードの解釈はコアの `AreaSelectorState.Resolve` が単一所有し、本型は「設定の値を写し、モードから導出する項目（ハンドルの表示可否・全面暗転の可否・入力の可否）だけを上書きする」手順を単一所有します。 **ハイライト矩形は実行時状態**のため本値に含めません（子コントロールが現在値を持ち続けます）。
+
+### 11.3 AreaSelectorLabelRenderer / MarqueeHostLabelRenderer
+
+> **移設済み**: 本型は EsUtil の `EsUtil.Feature.AreaSelector.Core` が提供します（本プロジェクトは所有しません）。
 
 付加情報ラベル（操作・情報）の配置指示を解決します（**描画は行いません**。 実寸測定はデリゲートで受け取ります）。
 
 | 型 | 内容 |
 | --- | --- |
-| `SelectionOverlayLabelRenderer` | 注目矩形の基準点から、操作ラベル → 情報ラベルの順に**縦積み**の配置指示を返す。 サイズラベルが描かれている場合はその下から始める（行送り = 行の高さ + 内側余白 × 2）。 表示スイッチと文言（空文字を除く）の両方が成立した行だけを返す |
+| `AreaSelectorLabelRenderer` | 注目矩形の基準点から、操作ラベル → 情報ラベルの順に**縦積み**の配置指示を返す。 サイズラベルが描かれている場合はその下から始める（行送り = 行の高さ + 内側余白 × 2）。 表示スイッチと文言（空文字を除く）の両方が成立した行だけを返す |
 | `MarqueeHostLabelRenderer` | ラベル 1 行の体裁（背景 = 文字の実寸 + 内側余白 × 2）と、基準点を背景の左上とする配置指示を返す。 体裁の値（内側余白）は提示層の外観（`MarqueeAppearance`）が単一所有する |
 
 文言の生成はホストが担います（付加情報は複合コントロールの概念ではないため）。
 
 ### 11.4 HighlightAppearanceDefaults
 
-切り出しビューの「強調（ハイライト）」の既定の外観（`MarqueeAppearance`）を単一所有します。 内側の塗りと枠線だけを描き、ラベル・ハンドル・始点マーカー・暗転・外枠は描きません（色はホストが与えるため透明のまま）。 両 UI の `CropViewControl` とアプリが同じ既定を使います。
+切り出しビューの「強調（ハイライト）」の既定の外観（`MarqueeAppearance`）を単一所有します。 内側の塗りと枠線だけを描き、ラベル・ハンドル・始点マーカー・暗転・外枠は描きません（色はホストが与えるため透明のまま）。 両 UI の `CaptureSelectorControl` とアプリが同じ既定を使います。
