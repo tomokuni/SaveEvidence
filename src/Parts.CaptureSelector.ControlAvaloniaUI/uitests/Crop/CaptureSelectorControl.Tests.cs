@@ -71,6 +71,27 @@ public class CaptureSelectorControlTests
         Assert.Same(bitmap, view.Source);
     }
 
+    /// <summary>Fit と左上寄せでも影の余白だけ画像の左上へ残すことを検証する。</summary>
+    [Fact]
+    internal void FitInset_左上寄せでは画像矩形の左上へ余白を置く()
+    {
+        var view = new CaptureSelectorControl
+        {
+            Source = EsBitmapExtensions.CreateAvaloniaImage(400, 200, Colors.Blue),
+            CenterAlign = false,
+            Appearance = new EsUtil.Feature.ZoomView.ZoomViewAppearance { FitInset = 10 },
+        };
+        view.Measure(new Size(400, 200));
+        view.Arrange(new Rect(0, 0, 400, 200));
+
+        var rect = view.ResolveImageRectViewport();
+
+        Assert.Equal(10.0, rect.X, 6);
+        Assert.Equal(10.0, rect.Y, 6);
+        Assert.Equal(360.0, rect.Width, 6);
+        Assert.Equal(180.0, rect.Height, 6);
+    }
+
     /// <summary>表示する画像を設定すると、ルーペへコアの画像（拡大元）と表示用の射影が渡されることを検証する。</summary>
     /// <remarks>
     /// ルーペの拡大元はコアの画像（表示中のアダプタが内包する真実）であり、表示用の射影は表示中の画像そのものである<br/>
