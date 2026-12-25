@@ -251,7 +251,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CapturePreview.Core": "[0.12.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -264,7 +264,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.controlmewui": {
@@ -283,8 +283,8 @@
           "EsUtil.Ui.MewUI.Loupe": "[0.16.0, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.16.0, )",
           "EsUtil.Ui.MewUI.ZoomView": "[0.16.0, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.core": {

@@ -152,7 +152,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.core": {

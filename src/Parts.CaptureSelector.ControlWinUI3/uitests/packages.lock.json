@@ -294,7 +294,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.controlwinui3": {
@@ -314,8 +314,8 @@
           "EsUtil.Ui.WinUI3.ZoomView": "[0.16.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.core": {

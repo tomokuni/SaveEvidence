@@ -395,7 +395,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
+          "Parts.CapturePreview.Core": "[0.12.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -408,7 +408,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
           "EsUtil.Platform.Core": "[0.16.0, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.controlavaloniaui": {
@@ -427,8 +427,8 @@
           "EsUtil.Ui.AvaloniaUI.Loupe": "[0.16.0, )",
           "EsUtil.Ui.AvaloniaUI.Marquee": "[0.16.0, )",
           "EsUtil.Ui.AvaloniaUI.ZoomView": "[0.16.0, )",
-          "Parts.CapturePreview.Core": "[0.11.1, )",
-          "Parts.CaptureSelector.Core": "[0.11.1, )"
+          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CaptureSelector.Core": "[0.12.0, )"
         }
       },
       "parts.captureselector.core": {
@@ -441,7 +441,7 @@
       "SaveEvidence.AvaloniaUI": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.11.1, )",
+          "App.Core": "[0.12.0, )",
           "Avalonia.Desktop": "[12.2.1, )",
           "Avalonia.Themes.Fluent": "[12.2.1, )",
           "AvaloniaUI.DiagnosticsSupport": "[2.2.3, )",
@@ -456,7 +456,7 @@
           "FluentAvaloniaUI": "[3.1.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CaptureSelector.ControlAvaloniaUI": "[0.11.1, )",
+          "Parts.CaptureSelector.ControlAvaloniaUI": "[0.12.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
