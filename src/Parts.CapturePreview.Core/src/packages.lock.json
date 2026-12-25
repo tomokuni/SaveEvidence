@@ -2,6 +2,41 @@
   "version": 2,
   "dependencies": {
     "net11.0-windows10.0.17763": {
+      "EsUtil.Feature.AreaSelector.Core": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "PaTjwYd0T0IHWJzt4jdOuQUp5EdJwuaEUldAhBrNiqeGrFCptqUYxsA+YvN5kElwccKRxM+3/KNmdBX5A9k6HA==",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "1EKp6p4FVwGuPARqWXQOFTNPjoDmtptFUYapXfbf7cGxBDA0UBKfcGJsYl3TB2ehONx+y0mZq92oCY3Y9QRvsA==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "sXeRVJSIHGmIR5Uo5h7u6EetjPaGY+aZI41SCKAIJU1vYb2ELeWaX8hTFcA5MWfesyZc/9AHCa7hYs6+ZyJj4g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.357, )",
@@ -19,29 +54,6 @@
         "requested": "[18.13.4, )",
         "resolved": "18.13.4",
         "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
-      },
-      "esutil.feature.areaselector.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
       },
       "parts.captureselector.core": {
         "type": "Project",

@@ -29,11 +29,11 @@
     <!-- WinForms 版の撮影セッション（オーバーレイ・切り出しビュー・選択オーバーレイ） -->
     <ProjectReference Include="..\..\Parts.CaptureSelector.ControlWinForms\src\Parts.CaptureSelector.ControlWinForms.csproj" />
     <!-- 注釈（枠線・吹き出し）の編集レイヤー -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinForms\Annotation\src\EsUtil.Ui.WinForms.Annotation.csproj" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Annotation" />
     <!-- WinForms 版 Interop（コア型 ⇔ GDI+ 型）と GDI+ の表示ビュー -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinForms\Interop\src\EsUtil.Ui.WinForms.Interop.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinForms\Thumbnail\src\EsUtil.Ui.WinForms.Thumbnail.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinForms\TextRecognition\src\EsUtil.Ui.WinForms.TextRecognition.csproj" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Interop" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Thumbnail" />
+    <PackageReference Include="EsUtil.Ui.WinForms.TextRecognition" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,8 +47,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- ズームビュー（画像の表示・ズーム・パン） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.WinForms\ZoomView\src\EsUtil.Ui.WinForms.ZoomView.csproj" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.WinForms.ZoomView" />
   </ItemGroup>
 
 </Project>

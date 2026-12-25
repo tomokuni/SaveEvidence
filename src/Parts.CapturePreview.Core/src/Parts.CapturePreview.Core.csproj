@@ -8,13 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
     <!-- 外観型（MarqueeAppearance / LoupeAppearance）と、内包する選択矩形・ルーペのコア型（MarqueeOptions / LoupeOptions）。
          0.4.0 で提示層が .Core へ統合されたため、1 つのパッケージが両方を公開する。 -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
     <!-- 領域選択の複合コントロールの設定・状態（設定の写像が使う） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
     <!-- キャプチャ・切り出しの 4 値モードと、キャプチャ種別との対応（ラベル文言のモード型が使う） -->
     <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
   </ItemGroup>

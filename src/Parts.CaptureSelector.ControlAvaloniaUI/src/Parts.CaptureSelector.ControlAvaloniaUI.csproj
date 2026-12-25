@@ -22,19 +22,19 @@
     <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
     <!-- 共通基盤（座標変換・幾何・画像） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
     <!-- 複合コントロールを構成する EsUtil のコントロール -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.CropView.Core\src\EsUtil.Feature.CropView.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\AreaSelector\src\EsUtil.Ui.AvaloniaUI.AreaSelector.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\CropView\src\EsUtil.Ui.AvaloniaUI.CropView.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Loupe\src\EsUtil.Ui.AvaloniaUI.Loupe.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Marquee\src\EsUtil.Ui.AvaloniaUI.Marquee.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\ZoomView\src\EsUtil.Ui.AvaloniaUI.ZoomView.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <PackageReference Include="EsUtil.Feature.CropView.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.AreaSelector" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.CropView" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Loupe" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Marquee" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.ZoomView" />
+    <PackageReference Include="EsUtil.Ui.AvaloniaUI.Interop" />
   </ItemGroup>
 
 </Project>

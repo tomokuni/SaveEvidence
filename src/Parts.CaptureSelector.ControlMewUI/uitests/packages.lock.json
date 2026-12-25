@@ -215,107 +215,6 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
-      "esutil.feature.areaselector.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.cropview.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.loupe.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.marquee.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.zoomview.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
-      "esutil.ui.mewui.areaselector": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.16.0, )"
-        }
-      },
-      "esutil.ui.mewui.cropview": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
-          "EsUtil.Feature.CropView.Core": "[0.16.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.AreaSelector": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.ZoomView": "[0.16.0, )"
-        }
-      },
-      "esutil.ui.mewui.interop": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.ui.mewui.loupe": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )"
-        }
-      },
-      "esutil.ui.mewui.marquee": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )"
-        }
-      },
-      "esutil.ui.mewui.zoomview": {
-        "type": "Project",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )"
-        }
-      },
       "parts.capturepreview.core": {
         "type": "Project",
         "dependencies": {
@@ -380,6 +279,143 @@
           "Aprillz.MewUI.Backend.MewVG.Win32": "0.23.0",
           "Aprillz.MewUI.Core": "0.23.0",
           "Aprillz.MewUI.Platform.Win32": "0.23.0"
+        }
+      },
+      "EsUtil.Feature.AreaSelector.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "PaTjwYd0T0IHWJzt4jdOuQUp5EdJwuaEUldAhBrNiqeGrFCptqUYxsA+YvN5kElwccKRxM+3/KNmdBX5A9k6HA==",
+        "dependencies": {
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.CropView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "DCYESuL0EXWxX9MUJY4WEqCLWpZd5H8/C6h+kSyuz3r3l15HjbaF1kzx+D5FNCLCqXGS0ekA+6NQzJ7jaTldag==",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.Loupe.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "1EKp6p4FVwGuPARqWXQOFTNPjoDmtptFUYapXfbf7cGxBDA0UBKfcGJsYl3TB2ehONx+y0mZq92oCY3Y9QRvsA==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.Marquee.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "sXeRVJSIHGmIR5Uo5h7u6EetjPaGY+aZI41SCKAIJU1vYb2ELeWaX8hTFcA5MWfesyZc/9AHCa7hYs6+ZyJj4g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.ZoomView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
+      },
+      "EsUtil.Ui.MewUI.AreaSelector": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "4p9iql+LN3ukthml7d6Rnt0gZRNqP9Dy0e3W5JPv1cnX1NsMYqSvXFAMzsOM3A0j0uv7dSfC5bJI9Izi7wxjsg==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0",
+          "EsUtil.Ui.MewUI.Loupe": "0.16.0",
+          "EsUtil.Ui.MewUI.Marquee": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.CropView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "QKBFGVz3+wlcfqexQ8z62nr3ME89CzG1qH/sgSXvAkwuK2N7+SfRR7Rf9kfkjD8oR6n8kDNJmsU1AL+Vpig8mQ==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.AreaSelector.Core": "0.16.0",
+          "EsUtil.Feature.CropView.Core": "0.16.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.AreaSelector": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0",
+          "EsUtil.Ui.MewUI.ZoomView": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "rUucWt6dt6LRsDuD04k1o+5yTvrgR1CM/5kXqzKXAUgK95bg1cb+Wft5JZhM93EJ5ZFyzeodUNEwQikvq4ac0g==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.Loupe": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "N4zM2b+O1TGB4xyax4BbQBAMSJjJ4NdznOXN+EhSzbx2LXEr5X80XfO0L5WqbUP/9ozZY8gFfjv16jV77u0D/A==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Loupe.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.Marquee": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "JvMTdO1I2eDYPhsYXdiOobdELWN8Pmza8xmniPT/b/HHDanUIxyKJn66wUAZ1HASxqWiyUygqHHtmI2dFG5FVA==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.ZoomView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "qpJN4BFwg012jQZ7WljS81OuMM5AxbXL9/uCsDiqXUVKftx8mz7GKvtxDtu4SKFp4gO/TgWZUfM4xec4lTxs1g==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0"
         }
       }
     }

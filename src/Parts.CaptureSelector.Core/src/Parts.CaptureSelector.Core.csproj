@@ -9,8 +9,8 @@
 
   <ItemGroup>
     <!-- キャプチャ種別（CaptureType）と、領域選択コントロールの動作モード（AreaSelectorMode） -->
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
   </ItemGroup>
 
   <ItemGroup>

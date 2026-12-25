@@ -211,7 +211,7 @@ UI フレームワークの型ではなく、UI 非依存の型（`EsRectInt` / 
 
 ## 12. サムネイル生成の優先度（EsUtil.Feature.Thumbnail へ移設）
 
-サムネイル生成の優先度（見えている帯を先に、同じ帯では上方を先に実行する）は **`EsUtil.Feature.Thumbnail.ThumbnailPriority` が単一所有**します（2026-12-20 に本プロジェクトの `Models.ThumbnailPriority` から移設）。
+サムネイル生成の優先度（見えている帯を先に、同じ帯では上方を先に実行する）は **EsUtil の `EsUtil.Feature.Thumbnail.ThumbnailPriority` が単一所有**します（2026-12-20 に本プロジェクトへ置いていた実装から移設）。
 
 - 会員は EsUtil の仕様（`EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md` §2.12）を参照してください。 可視判定の純粋関数 `FromRange` と比較の `Compare` を持ちます。
 

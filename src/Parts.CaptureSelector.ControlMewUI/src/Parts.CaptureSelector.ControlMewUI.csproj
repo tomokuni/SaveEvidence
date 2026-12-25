@@ -14,18 +14,18 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Parts.CaptureSelector.Core\src\Parts.CaptureSelector.Core.csproj" />
     <ProjectReference Include="..\..\Parts.CapturePreview.Core\src\Parts.CapturePreview.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.CropView.Core\src\EsUtil.Feature.CropView.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\AreaSelector\src\EsUtil.Ui.MewUI.AreaSelector.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\CropView\src\EsUtil.Ui.MewUI.CropView.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Loupe\src\EsUtil.Ui.MewUI.Loupe.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Marquee\src\EsUtil.Ui.MewUI.Marquee.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\ZoomView\src\EsUtil.Ui.MewUI.ZoomView.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil\EsUtil.Ui.MewUI\Interop\src\EsUtil.Ui.MewUI.Interop.csproj" />
+    <PackageReference Include="EsUtil.Platform.Core" />
+    <PackageReference Include="EsUtil.Feature.AreaSelector.Core" />
+    <PackageReference Include="EsUtil.Feature.CropView.Core" />
+    <PackageReference Include="EsUtil.Feature.Loupe.Core" />
+    <PackageReference Include="EsUtil.Feature.Marquee.Core" />
+    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
+    <PackageReference Include="EsUtil.Ui.MewUI.AreaSelector" />
+    <PackageReference Include="EsUtil.Ui.MewUI.CropView" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Loupe" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Marquee" />
+    <PackageReference Include="EsUtil.Ui.MewUI.ZoomView" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Interop" />
   </ItemGroup>
 
   <ItemGroup>
