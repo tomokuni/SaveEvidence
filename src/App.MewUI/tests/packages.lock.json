@@ -323,13 +323,11 @@
         "dependencies": {
           "App.Core": "[0.12.0, )",
           "Aprillz.MewUI.Windows": "[0.23.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
           "EsUtil.Ui.MewUI.Annotation": "[0.16.0, )",
           "EsUtil.Ui.MewUI.ColorSelector": "[0.16.0, )",
           "EsUtil.Ui.MewUI.Interop": "[0.16.0, )",
           "EsUtil.Ui.MewUI.TextRecognition": "[0.16.0, )",
           "EsUtil.Ui.MewUI.Thumbnail": "[0.16.0, )",
-          "EsUtil.Ui.MewUI.ZoomView": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Parts.CapturePreview.Core": "[0.12.0, )",
           "Parts.CaptureSelector.ControlMewUI": "[0.12.0, )",

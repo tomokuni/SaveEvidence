@@ -40,15 +40,6 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
-      "EsUtil.Feature.ZoomView.Core": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.16.0"
-        }
-      },
       "EsUtil.Ui.AvaloniaUI.Annotation": {
         "type": "Direct",
         "requested": "[0.16.0, )",
@@ -108,18 +99,6 @@
         "dependencies": {
           "Avalonia": "12.1.6",
           "EsUtil.Feature.Thumbnail.Core": "0.16.0",
-          "EsUtil.Platform.Core": "0.16.0",
-          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
-        }
-      },
-      "EsUtil.Ui.AvaloniaUI.ZoomView": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "a3SBNzAz32thIlCU7cRSyvAv/x1zGa7AAOvRMmtDWJi/YpsUBfyPT3UzYyTtJFfe/1xVdJdIcr8Zpqzwr/Jscw==",
-        "dependencies": {
-          "Avalonia": "12.1.6",
-          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }
@@ -583,6 +562,15 @@
           "EsUtil.Platform.Core": "0.16.0"
         }
       },
+      "EsUtil.Feature.ZoomView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
         "requested": "[0.16.0, )",
@@ -643,6 +631,18 @@
         "dependencies": {
           "Avalonia": "12.1.6",
           "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.AvaloniaUI.ZoomView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "a3SBNzAz32thIlCU7cRSyvAv/x1zGa7AAOvRMmtDWJi/YpsUBfyPT3UzYyTtJFfe/1xVdJdIcr8Zpqzwr/Jscw==",
+        "dependencies": {
+          "Avalonia": "12.1.6",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.AvaloniaUI.Interop": "0.16.0"
         }

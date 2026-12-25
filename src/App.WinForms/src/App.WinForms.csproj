@@ -45,10 +45,4 @@
   <ItemGroup>
     <Using Include="EsUtil.Feature.Annotation" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- ズームビュー（画像の表示・ズーム・パン） -->
-    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
-    <PackageReference Include="EsUtil.Ui.WinForms.ZoomView" />
-  </ItemGroup>
-
 </Project>

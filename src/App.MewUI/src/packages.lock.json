@@ -15,15 +15,6 @@
           "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
-      "EsUtil.Feature.ZoomView.Core": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.16.0"
-        }
-      },
       "EsUtil.Ui.MewUI.Annotation": {
         "type": "Direct",
         "requested": "[0.16.0, )",
@@ -82,18 +73,6 @@
         "dependencies": {
           "Aprillz.MewUI.Core": "0.23.0",
           "EsUtil.Feature.Thumbnail.Core": "0.16.0",
-          "EsUtil.Platform.Core": "0.16.0",
-          "EsUtil.Ui.MewUI.Interop": "0.16.0"
-        }
-      },
-      "EsUtil.Ui.MewUI.ZoomView": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "qpJN4BFwg012jQZ7WljS81OuMM5AxbXL9/uCsDiqXUVKftx8mz7GKvtxDtu4SKFp4gO/TgWZUfM4xec4lTxs1g==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.MewUI.Interop": "0.16.0"
         }
@@ -417,6 +396,15 @@
           "EsUtil.Platform.Core": "0.16.0"
         }
       },
+      "EsUtil.Feature.ZoomView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
         "requested": "[0.16.0, )",
@@ -477,6 +465,18 @@
         "dependencies": {
           "Aprillz.MewUI.Core": "0.23.0",
           "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.MewUI.Interop": "0.16.0"
+        }
+      },
+      "EsUtil.Ui.MewUI.ZoomView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "qpJN4BFwg012jQZ7WljS81OuMM5AxbXL9/uCsDiqXUVKftx8mz7GKvtxDtu4SKFp4gO/TgWZUfM4xec4lTxs1g==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.MewUI.Interop": "0.16.0"
         }

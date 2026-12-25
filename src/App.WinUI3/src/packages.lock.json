@@ -2,15 +2,6 @@
   "version": 2,
   "dependencies": {
     "net11.0-windows10.0.17763": {
-      "EsUtil.Feature.ZoomView.Core": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.16.0"
-        }
-      },
       "EsUtil.Ui.WinUI3.Annotation": {
         "type": "Direct",
         "requested": "[0.16.0, )",
@@ -73,19 +64,6 @@
         "contentHash": "p7/SMFZLuUGiPw2YiVeKV1CA7ePMlOTLzK5P7S1R2+33zMubm65KmSNUETqLTJuaG+x7OzLIZ2yFpsVT5pryCQ==",
         "dependencies": {
           "EsUtil.Feature.Thumbnail.Core": "0.16.0",
-          "EsUtil.Platform.Core": "0.16.0",
-          "EsUtil.Ui.WinUI3.Interop": "0.16.0",
-          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
-          "Microsoft.WindowsAppSDK": "2.0.1"
-        }
-      },
-      "EsUtil.Ui.WinUI3.ZoomView": {
-        "type": "Direct",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "uoxW3vWyIA7bYxkCt1DxLlb8CEK0SDUD6alsKHgkSf9gFXqP2Ecnv7ZBELBgm5HE71ZznCK1CVVIdOsyq3L4lw==",
-        "dependencies": {
-          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.WinUI3.Interop": "0.16.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
@@ -507,6 +485,15 @@
           "EsUtil.Platform.Core": "0.16.0"
         }
       },
+      "EsUtil.Feature.ZoomView.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "/rgOEJPeXqxAzAPxFOj5L0OLD6DXUwV4TCaSWES3hecJsa1G3PEyl049iy1qwE6Ebaw17p4UnSScDZ5eXJYl3g==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
         "requested": "[0.16.0, )",
@@ -569,6 +556,19 @@
         "contentHash": "ItqbTEXsboaQOJWvNwfzuCauOqleGyubKg13AKIT3pgMYkWMJxTOnuLuOnNnSPeSenExwg4qRihBXkB/BUlGWA==",
         "dependencies": {
           "EsUtil.Feature.Marquee.Core": "0.16.0",
+          "EsUtil.Platform.Core": "0.16.0",
+          "EsUtil.Ui.WinUI3.Interop": "0.16.0",
+          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
+          "Microsoft.WindowsAppSDK": "2.0.1"
+        }
+      },
+      "EsUtil.Ui.WinUI3.ZoomView": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "uoxW3vWyIA7bYxkCt1DxLlb8CEK0SDUD6alsKHgkSf9gFXqP2Ecnv7ZBELBgm5HE71ZznCK1CVVIdOsyq3L4lw==",
+        "dependencies": {
+          "EsUtil.Feature.ZoomView.Core": "0.16.0",
           "EsUtil.Platform.Core": "0.16.0",
           "EsUtil.Ui.WinUI3.Interop": "0.16.0",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",

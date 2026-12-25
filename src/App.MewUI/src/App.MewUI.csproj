@@ -49,10 +49,4 @@
     <Using Include="EsUtil.Feature.Annotation" />
     <Using Include="EsUtil.Feature.ColorSelector" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- ズームビュー（画像の表示・ズーム・パン） -->
-    <PackageReference Include="EsUtil.Feature.ZoomView.Core" />
-    <PackageReference Include="EsUtil.Ui.MewUI.ZoomView" />
-  </ItemGroup>
-
 </Project>
