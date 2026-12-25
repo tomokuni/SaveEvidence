@@ -2,6 +2,16 @@
   "version": 2,
   "dependencies": {
     "net11.0-windows10.0.17763": {
+      "Aprillz.MewUI.Backend.Gdi": {
+        "type": "Direct",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "dmzPFsFarYi8zsIVG/pqD9/1F/YkMLnyZ4QTf+igrTlsG2rXaRhrrJHIbMw3iwn80TZgRC4sDJWVF1qyjaWGig==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
+        }
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.357, )",
@@ -512,16 +522,6 @@
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
-        }
-      },
-      "Aprillz.MewUI.Backend.Gdi": {
-        "type": "CentralTransitive",
-        "requested": "[0.23.0, )",
-        "resolved": "0.23.0",
-        "contentHash": "dmzPFsFarYi8zsIVG/pqD9/1F/YkMLnyZ4QTf+igrTlsG2rXaRhrrJHIbMw3iwn80TZgRC4sDJWVF1qyjaWGig==",
-        "dependencies": {
-          "Aprillz.MewUI.Core": "0.23.0",
-          "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
       "Aprillz.MewUI.Core": {
