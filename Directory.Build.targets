@@ -1,5 +1,12 @@
 <Project>
 
+  <!-- ネイティブ exe とタスクバーのピン止めが参照するアプリケーションアイコン。
+       Directory.Build.props はプロジェクトの OutputType より前に読み込まれるため、
+       WinExe の判定はプロジェクト内容を読み終えた Directory.Build.targets が所有する。 -->
+  <PropertyGroup>
+    <ApplicationIcon Condition="'$(OutputType)' == 'WinExe'">$(MSBuildThisFileDirectory)src\App.Core\src\Icons\SaveEvidence.ico</ApplicationIcon>
+  </PropertyGroup>
+
   <!-- ============================================================
        依存関係（ProjectReference）の検査。
        規則の所有者は .github/依存関係.md であり、本ファイルはその実装である。

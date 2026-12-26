@@ -20,7 +20,7 @@ SaveEvidence 本体（Avalonia UI 実装 `App.AvaloniaUI` / MewUI 実装 `App.Me
 | `Models.FileNameTemplate` | `public` | ファイル名テンプレートの解析・生成・検証（`GeneratedRegex` による最適化） |
 | `Models.UndoHistory` | `public` | 画像の Undo / Redo スタック（`EsReadOnlyBitmap` の複製（`Copy`）を保持。 Undo と Redo を合わせた画素メモリ上限で保持） |
 | `Services.FolderImageListReader` / `FolderImageListDiff` / `FolderImageListWatcher` | `public` | 保存フォルダーの画像一覧の列挙・差分・ファイルシステム監視 |
-| `Icons.AppIcons` | `internal` | 本アプリのアイコンの読み込み元（`App.Core` に埋め込んだ SVG）。 解析はコアの `SvgIconSource` が担う |
+| `Icons.AppIcons` | `internal` | 本アプリのアイコンの読み込み元（`App.Core` に埋め込んだ SVG）。 解析はコアの `SvgIconSource` が担う。 ネイティブ exe のアイコンは同じ SVG から組み立てた [`src/App.Core/src/Icons/SaveEvidence.ico`](src/Icons/SaveEvidence.ico) を `Directory.Build.targets` の `ApplicationIcon` が4つの WinExeへ埋め込む |
 | `ViewModels.ViewModeDisplay` | `internal` | 表示モード（特大 / 大 / 中）の表示文字列変換 |
 | `ViewModels.FolderViewViewModel` | `public` | 保存フォルダの表示モード・ソート状態 |
 | `ViewModels.UndoViewModel` | `public` | 履歴の表示モード状態 |

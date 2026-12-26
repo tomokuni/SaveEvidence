@@ -8,6 +8,7 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
 using EsUtil.Platform.Core;
 using EsUtil.SaveEvidence.App.Core.Enums;
+using EsUtil.SaveEvidence.App.Core.Icons;
 using EsUtil.SaveEvidence.App.Core.Services;
 using EsUtil.SaveEvidence.App.Core.ViewModels;
 using EsUtil.SaveEvidence.App.MewUI.Icons;
@@ -118,7 +119,7 @@ internal sealed partial class MainWindow
         // ページ内容は選択時に初めて生成する（起動を軽くする）
         NavEntry[] entries =
         [
-            new(AppPage.Capture, "キャプチャ", "ic_fluent_scan_table_24_regular.svg", () => CapturePage.Build(services)),
+            new(AppPage.Capture, "キャプチャ", CaptureIconFiles.CaptureNavigation, () => CapturePage.Build(services)),
             new(AppPage.FolderView, "保存フォルダ", "ic_fluent_folder_search_24_regular.svg", () => FolderViewPage.Build(services)),
             new(AppPage.Undo, "履歴", "ic_fluent_arrow_undo_24_regular.svg", () => UndoPage.Build(services.Main, settingsService, services.UndoHistory)),
             new(AppPage.Settings, "設定", "ic_fluent_settings_24_regular.svg", () => SettingsPage.Build(services)),

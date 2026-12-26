@@ -18,8 +18,11 @@ internal enum AppIcon
     /// <summary>ナビゲーション パネルを閉じる（開いているときに使う）。</summary>
     PanelClose,
 
-    /// <summary>キャプチャ（アプリのアイコン。 ウィンドウ アイコンにも使う）。</summary>
-    Capture,
+    /// <summary>キャプチャ ページのナビゲーションアイコン。</summary>
+    CaptureNavigation,
+
+    /// <summary>ウィンドウ（タスク バー）アイコン。</summary>
+    WindowIcon,
 
     /// <summary>保存フォルダ。</summary>
     Folder,

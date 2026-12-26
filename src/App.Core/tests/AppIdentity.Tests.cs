@@ -28,6 +28,47 @@ public class AppIdentityTests
         => Assert.Equal("ic_fluent_scan_table_24_regular.svg", AppIdentity.IconFileName);
 
     [Fact]
+    internal void ネイティブアイコン資源_は共有のICOを埋め込む()
+    {
+        var root = FindRepositoryRoot();
+        var iconPath = Path.Combine(root, "src", "App.Core", "src", "Icons", "SaveEvidence.ico");
+
+        Assert.True(File.Exists(iconPath), $"共有アイコンがありません: {iconPath}");
+
+        using var stream = File.OpenRead(iconPath);
+        Span<byte> header = stackalloc byte[6];
+        Assert.True(stream.Read(header) == header.Length, "ICO のヘッダーが短すぎます。");
+        Assert.Equal(0, header[0]);
+        Assert.Equal(0, header[1]);
+        Assert.Equal(1, header[2]);
+        Assert.Equal(0, header[3]);
+        Assert.True(header[4] != 0 || header[5] != 0, "ICO にアイコン画像がありません。");
+
+        var targets = File.ReadAllText(
+            Path.Combine(root, "Directory.Build.targets"),
+            System.Text.Encoding.UTF8);
+
+        Assert.Contains("<ApplicationIcon", targets, StringComparison.Ordinal);
+        Assert.Contains("SaveEvidence.ico", targets, StringComparison.Ordinal);
+        Assert.Contains("OutputType", targets, StringComparison.Ordinal);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "SaveEvidence.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new DirectoryNotFoundException("リポジトリのルートが見つかりません。");
+    }
+
+    [Fact]
     internal void 保存先_はLOCALAPPDATA配下の製品フォルダ()
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

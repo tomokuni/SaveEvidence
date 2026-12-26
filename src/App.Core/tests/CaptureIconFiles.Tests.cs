@@ -1,4 +1,5 @@
 using EsUtil.SaveEvidence.App.Core.Icons;
+using EsUtil.SaveEvidence.App.Core.Services;
 using Xunit;
 
 namespace EsUtil.SaveEvidence.App.Core.Tests;
@@ -11,6 +12,8 @@ public class CaptureIconFilesTests
     {
         var resources = AppIcons.Source.EnumerateKeys();
 
+        Assert.Contains(CaptureIconFiles.CaptureNavigation, resources);
+        Assert.NotEqual(AppIdentity.IconFileName, CaptureIconFiles.CaptureNavigation);
         Assert.Contains(CaptureIconFiles.Save, resources);
         Assert.Contains(CaptureIconFiles.ScreenSelect, resources);
         Assert.Contains(CaptureIconFiles.WindowSelect, resources);

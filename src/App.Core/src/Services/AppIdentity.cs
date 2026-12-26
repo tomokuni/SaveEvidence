@@ -25,7 +25,11 @@ public static class AppIdentity
     public const string AppUserModelId = "EsUtil.SaveEvidence";
 
     /// <summary>ウィンドウ（タスク バー）アイコンに使う SVG ファイル名。</summary>
-    /// <remarks>4 つの UI 版が同じアイコンを使う（各 UI 版のアイコン ローダーが読み込む）。</remarks>
+    /// <remarks>
+    /// 4 つの UI 版が実行時に同じアイコンを使う（各 UI 版のアイコン ローダーが読み込む）。<br/>
+    /// exe とタスクバーのピン止めが参照するネイティブアイコンは、同じ画像を
+    /// <c>src/App.Core/src/Icons/SaveEvidence.ico</c>へ組み立てたものを使う。
+    /// </remarks>
     public const string IconFileName = "ic_fluent_scan_table_24_regular.svg";
 
     /// <summary>設定・ログを置くフォルダ（<c>%LOCALAPPDATA%\SaveEvidence</c>）を取得する。</summary>
