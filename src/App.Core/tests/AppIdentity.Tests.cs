@@ -35,14 +35,23 @@ public class AppIdentityTests
 
         Assert.True(File.Exists(iconPath), $"共有アイコンがありません: {iconPath}");
 
-        using var stream = File.OpenRead(iconPath);
-        Span<byte> header = stackalloc byte[6];
-        Assert.True(stream.Read(header) == header.Length, "ICO のヘッダーが短すぎます。");
-        Assert.Equal(0, header[0]);
-        Assert.Equal(0, header[1]);
-        Assert.Equal(1, header[2]);
-        Assert.Equal(0, header[3]);
-        Assert.Equal(7, BitConverter.ToUInt16(header[4..6]));
+        var iconBytes = File.ReadAllBytes(iconPath);
+        Assert.True(iconBytes.Length >= 6, "ICO のヘッダーが短すぎます。");
+        Assert.Equal(0, iconBytes[0]);
+        Assert.Equal(0, iconBytes[1]);
+        Assert.Equal(1, iconBytes[2]);
+        Assert.Equal(0, iconBytes[3]);
+        var count = BitConverter.ToUInt16(iconBytes, 4);
+        Assert.Equal(7, count);
+
+        for (var i = 0; i < count; i++)
+        {
+            var entryOffset = 6 + (i * 16);
+            var payloadOffset = BitConverter.ToInt32(iconBytes, entryOffset + 12);
+            Assert.True(payloadOffset >= 6 + (count * 16), "ICO の画像データの位置がヘッダーへ重なっています。");
+            Assert.True(payloadOffset + 4 <= iconBytes.Length, "ICO の画像ヘッダーがファイルの外です。");
+            Assert.Equal(40, BitConverter.ToInt32(iconBytes, payloadOffset));
+        }
 
         var uiProjects = new[]
         {
