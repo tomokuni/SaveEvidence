@@ -275,7 +275,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CapturePreview.Core": "[0.12.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -288,7 +288,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.controlmewui": {
@@ -307,8 +307,8 @@
           "EsUtil.Ui.MewUI.Loupe": "[0.16.2, )",
           "EsUtil.Ui.MewUI.Marquee": "[0.16.2, )",
           "EsUtil.Ui.MewUI.ZoomView": "[0.16.2, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CapturePreview.Core": "[0.12.1, )",
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.core": {
@@ -321,7 +321,7 @@
       "SaveEvidence.MewUI": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.12.0, )",
+          "App.Core": "[0.12.1, )",
           "Aprillz.MewUI.Windows": "[0.23.0, )",
           "EsUtil.Ui.MewUI.Annotation": "[0.16.2, )",
           "EsUtil.Ui.MewUI.ColorSelector": "[0.16.2, )",
@@ -329,8 +329,8 @@
           "EsUtil.Ui.MewUI.TextRecognition": "[0.16.2, )",
           "EsUtil.Ui.MewUI.Thumbnail": "[0.16.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
-          "Parts.CaptureSelector.ControlMewUI": "[0.12.0, )",
+          "Parts.CapturePreview.Core": "[0.12.1, )",
+          "Parts.CaptureSelector.ControlMewUI": "[0.12.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"

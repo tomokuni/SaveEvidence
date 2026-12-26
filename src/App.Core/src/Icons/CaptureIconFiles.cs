@@ -1,8 +1,11 @@
 namespace EsUtil.SaveEvidence.App.Core.Icons;
 
-/// <summary>キャプチャ ページのツールバーとメニューで共有する SVG アイコン名。</summary>
+/// <summary>キャプチャ ページのナビゲーション、ツールバーとメニューで共有する SVG アイコン名。</summary>
 public static class CaptureIconFiles
 {
+    /// <summary>キャプチャ ページのナビゲーションアイコン。</summary>
+    public const string CaptureNavigation = "ic_fluent_image_alt_text_24_filled.svg";
+
     /// <summary>画像を保存するアイコン。</summary>
     public const string Save = "ic_fluent_save_24_regular.svg";
 

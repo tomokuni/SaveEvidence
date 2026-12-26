@@ -343,7 +343,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.controlavaloniaui": {
@@ -362,8 +362,8 @@
           "EsUtil.Ui.AvaloniaUI.Loupe": "[0.16.2, )",
           "EsUtil.Ui.AvaloniaUI.Marquee": "[0.16.2, )",
           "EsUtil.Ui.AvaloniaUI.ZoomView": "[0.16.2, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CapturePreview.Core": "[0.12.1, )",
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.core": {

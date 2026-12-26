@@ -28,6 +28,70 @@ public class AppIdentityTests
         => Assert.Equal("ic_fluent_scan_table_24_regular.svg", AppIdentity.IconFileName);
 
     [Fact]
+    internal void ネイティブアイコン資源_は共有のICOを埋め込む()
+    {
+        var root = FindRepositoryRoot();
+        var iconPath = Path.Combine(root, "src", "App.Core", "src", "Icons", "SaveEvidence.ico");
+
+        Assert.True(File.Exists(iconPath), $"共有アイコンがありません: {iconPath}");
+
+        var iconBytes = File.ReadAllBytes(iconPath);
+        Assert.True(iconBytes.Length >= 6, "ICO のヘッダーが短すぎます。");
+        Assert.Equal(0, iconBytes[0]);
+        Assert.Equal(0, iconBytes[1]);
+        Assert.Equal(1, iconBytes[2]);
+        Assert.Equal(0, iconBytes[3]);
+        var count = BitConverter.ToUInt16(iconBytes, 4);
+        Assert.Equal(7, count);
+
+        for (var i = 0; i < count; i++)
+        {
+            var entryOffset = 6 + (i * 16);
+            var payloadOffset = BitConverter.ToInt32(iconBytes, entryOffset + 12);
+            Assert.True(payloadOffset >= 6 + (count * 16), "ICO の画像データの位置がヘッダーへ重なっています。");
+            Assert.True(payloadOffset + 4 <= iconBytes.Length, "ICO の画像ヘッダーがファイルの外です。");
+            Assert.Equal(40, BitConverter.ToInt32(iconBytes, payloadOffset));
+        }
+
+        var uiProjects = new[]
+        {
+            "App.AvaloniaUI",
+            "App.MewUI",
+            "App.WinForms",
+            "App.WinUI3",
+        };
+        foreach (var uiProject in uiProjects)
+        {
+            var projectPath = Path.Combine(root, "src", uiProject, "src", uiProject + ".csproj");
+            var project = File.ReadAllText(projectPath, System.Text.Encoding.UTF8);
+            Assert.Contains("<OutputType>WinExe</OutputType>", project, StringComparison.Ordinal);
+        }
+
+        var targets = File.ReadAllText(
+            Path.Combine(root, "Directory.Build.targets"),
+            System.Text.Encoding.UTF8);
+
+        Assert.Contains("<ApplicationIcon", targets, StringComparison.Ordinal);
+        Assert.Contains("SaveEvidence.ico", targets, StringComparison.Ordinal);
+        Assert.Contains("OutputType", targets, StringComparison.Ordinal);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "SaveEvidence.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new DirectoryNotFoundException("リポジトリのルートが見つかりません。");
+    }
+
+    [Fact]
     internal void 保存先_はLOCALAPPDATA配下の製品フォルダ()
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

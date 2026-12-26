@@ -224,7 +224,7 @@
           "EsUtil.Feature.TextRecognition.RapidOcr": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
+          "Parts.CapturePreview.Core": "[0.12.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"
@@ -237,7 +237,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.controlwinforms": {
@@ -255,8 +255,8 @@
           "EsUtil.Ui.WinForms.Loupe": "[0.16.2, )",
           "EsUtil.Ui.WinForms.Marquee": "[0.16.2, )",
           "EsUtil.Ui.WinForms.ZoomView": "[0.16.2, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CapturePreview.Core": "[0.12.1, )",
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.core": {
@@ -269,14 +269,14 @@
       "SaveEvidence.WinForms": {
         "type": "Project",
         "dependencies": {
-          "App.Core": "[0.12.0, )",
+          "App.Core": "[0.12.1, )",
           "EsUtil.Ui.WinForms.Annotation": "[0.16.2, )",
           "EsUtil.Ui.WinForms.Interop": "[0.16.2, )",
           "EsUtil.Ui.WinForms.TextRecognition": "[0.16.2, )",
           "EsUtil.Ui.WinForms.Thumbnail": "[0.16.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
-          "Parts.CapturePreview.Core": "[0.12.0, )",
-          "Parts.CaptureSelector.ControlWinForms": "[0.12.0, )",
+          "Parts.CapturePreview.Core": "[0.12.1, )",
+          "Parts.CaptureSelector.ControlWinForms": "[0.12.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )"

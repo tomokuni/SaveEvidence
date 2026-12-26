@@ -71,6 +71,7 @@ dotnet test --project src/App.WinUI3/tests/App.WinUI3.Tests.csproj -c Debug
 | 実行時識別子 | `win-x64`（publish の `-r` で渡す。 Native AOT はアーキテクチャの指定を要求する。 `.csproj` へは書かない） |
 | DPI 認識 | `app.manifest` で PerMonitorV2 を宣言する |
 | 発行方式 | Native AOT のフォルダー配布（単一ファイル化はできない。 理由は [`buildScript/publish_WinUI3.bat`](../../buildScript/publish_WinUI3.bat) のコメント） |
+| アイコン | ネイティブ exe アイコンは `SaveEvidence.ico` を埋め込み、ウィンドウアイコンは共有 SVG（`ic_fluent_scan_table_24_regular.svg`）から生成する |
 | 配布スクリプト | [`buildScript/publish_WinUI3.bat`](../../buildScript/publish_WinUI3.bat)（方式は `buildScript/publish_ui.bat` が優先順に選ぶ） |
 
 `<EnableMsixTooling>true</EnableMsixTooling>` は **publish のためだけ**に必要です（付けないと publish が自分自身の `.pri` を発行せず、

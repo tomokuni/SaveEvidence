@@ -218,7 +218,7 @@
           "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
           "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
           "EsUtil.Platform.Core": "[0.16.2, )",
-          "Parts.CaptureSelector.Core": "[0.12.0, )"
+          "Parts.CaptureSelector.Core": "[0.12.1, )"
         }
       },
       "parts.captureselector.core": {

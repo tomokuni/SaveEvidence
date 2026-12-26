@@ -576,15 +576,18 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 ## 34. `Icons.CaptureIconFiles`（静的クラス）
 
-キャプチャ ページのツールバーとメニューで共用するアイコン ファイル名です。 アイコン画像は `AppIcons` が扱う埋め込み SVG から各 UI 版が描画します。
+キャプチャ ページのナビゲーション、ツールバーとメニューで共用するアイコン ファイル名です。 アイコン画像は `AppIcons` が扱う埋め込み SVG から各 UI 版が描画します。
 
 | 定数 | 用途 |
 | --- | --- |
+| `CaptureNavigation` | キャプチャ ページのナビゲーション項目 |
 | `Save` | 保存 |
 | `ScreenSelect` | スクリーン選択キャプチャ |
 | `WindowSelect` | ウィンドウ選択キャプチャ |
 | `AreaSelect` | 領域選択キャプチャ |
 | `Crop` | 切り出し |
+| `TextRecognition` | 文字認識（OCR） |
+| `Copy` | 認識した文字のコピー |
 | `Menu` | メニュー（三本線。 フォントのグリフではなくこの SVG を使う） |
 
 ## 35. `Services.LogLevelText`（内部・静的クラス）

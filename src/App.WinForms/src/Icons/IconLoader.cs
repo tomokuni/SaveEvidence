@@ -93,7 +93,7 @@ internal static class IconLoader
     /// <param name="size">一辺のピクセル数。</param>
     /// <returns>ウィンドウ アイコン。</returns>
     /// <remarks>
-    /// 他の UI 版と同じく <see cref="AppIcon.Capture"/> のアイコンを使う。<br/>
+    /// 他の UI 版と同じく <see cref="AppIcon.WindowIcon"/> のアイコンを使う。<br/>
     /// <b>ハンドルは保持し、<see cref="Icon"/> は呼び出しごとに作る</b>: <see cref="Icon.FromHandle"/> は<br/>
     /// ハンドルを所有せず、Windows Forms はフォームに設定された <see cref="Icon"/> を破棄するため、<br/>
     /// 同じインスタンスを共有すると 2 つ目のウィンドウで破棄済みのアイコンを使うことになる。<br/>
@@ -103,7 +103,7 @@ internal static class IconLoader
     {
         if (s_windowIconHandle == IntPtr.Zero)
         {
-            using var bitmap = Create(AppIcon.Capture, size, Color.Black);
+            using var bitmap = Create(AppIcon.WindowIcon, size, Color.Black);
             s_windowIconHandle = bitmap.GetHicon();
         }
 
@@ -118,7 +118,8 @@ internal static class IconLoader
     {
         AppIcon.PanelOpen => "ic_fluent_panel_right_contract_24_filled.svg",
         AppIcon.PanelClose => "ic_fluent_panel_left_contract_24_filled.svg",
-        AppIcon.Capture => AppIdentity.IconFileName,
+        AppIcon.CaptureNavigation => CaptureIconFiles.CaptureNavigation,
+        AppIcon.WindowIcon => AppIdentity.IconFileName,
         AppIcon.Folder => "ic_fluent_folder_search_24_regular.svg",
         AppIcon.Undo => "ic_fluent_arrow_undo_24_regular.svg",
         AppIcon.Settings => "ic_fluent_settings_24_regular.svg",
