@@ -42,7 +42,21 @@ public class AppIdentityTests
         Assert.Equal(0, header[1]);
         Assert.Equal(1, header[2]);
         Assert.Equal(0, header[3]);
-        Assert.True(header[4] != 0 || header[5] != 0, "ICO にアイコン画像がありません。");
+        Assert.Equal(7, BitConverter.ToUInt16(header[4..6]));
+
+        var uiProjects = new[]
+        {
+            "App.AvaloniaUI",
+            "App.MewUI",
+            "App.WinForms",
+            "App.WinUI3",
+        };
+        foreach (var uiProject in uiProjects)
+        {
+            var projectPath = Path.Combine(root, "src", uiProject, "src", uiProject + ".csproj");
+            var project = File.ReadAllText(projectPath, System.Text.Encoding.UTF8);
+            Assert.Contains("<OutputType>WinExe</OutputType>", project, StringComparison.Ordinal);
+        }
 
         var targets = File.ReadAllText(
             Path.Combine(root, "Directory.Build.targets"),
