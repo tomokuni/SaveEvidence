@@ -279,9 +279,14 @@ $cpmIssues = [System.Collections.Generic.List[string]]::new()
 if ($packagesPropsText -notmatch '<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>') {
     $cpmIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
 }
-# 版の範囲（`[1.*,)`）は使わない（同じタグでも復元結果が変わる）
+# 通常の依存は完全一致とする。Microsoft.WindowsAppSDKだけは下限レンジ [2.0.1,) を許可する。
 foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion Include="(?<id>[^"]+)" Version="(?<v>[^"]+)"')) {
-    if ($m.Groups['v'].Value -match '^[\[*]|\*') { $cpmIssues.Add(("{0}: 版が範囲指定です（固定する）: {1}" -f $m.Groups['id'].Value, $m.Groups['v'].Value)) }
+    $id = $m.Groups['id'].Value
+    $version = $m.Groups['v'].Value
+    $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
+    if (-not $isWindowsAppSdkRange -and $version -match '^[\[*]|\*') {
+        $cpmIssues.Add(("{0}: 版が範囲指定です（固定する）: {1}" -f $id, $version))
+    }
 }
 foreach ($csproj in (Get-ChildItem -Path (Join-Path $repoRoot 'src') -Recurse -File -Filter '*.csproj' |
         Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' })) {

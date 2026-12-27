@@ -105,8 +105,8 @@ jobs:
 
       # WinUI 3 版は Windows App Runtime へフレームワーク依存で動くため、**配布物の起動検証にもランナーの
       # ランタイムが要る**（イメージには 1.6 / 1.8 のみ）。 対象の UI は release-config.json の
-      # `requiresWindowsAppRuntime` が持つ。 版は Directory.Packages.props の Microsoft.WindowsAppSDK が
-      # 決める（スクリプトが導く）。 規則は .github/検証規約.md §17。
+      # `requiresWindowsAppRuntime` が持つ。 版は利用側アプリのロック済み解決版を優先し、
+      # 無ければ Directory.Packages.props の `[2.0.1,)` 下限をスクリプトが導く。規則は .github/検証規約.md §17。
       - name: Windows App Runtime を導入
         if: matrix.ui.requiresWindowsAppRuntime
         shell: pwsh

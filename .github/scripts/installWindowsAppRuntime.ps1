@@ -14,8 +14,8 @@ WinUI 3 版は Windows App Runtime へフレームワーク依存で動く（Win
 無ければ利用者へ案内する）。 CI でここで導入するのは、テスト（アプリを起動しない）にランタイムが要ることと、
 配布物の起動検証で案内 UI を出さずに済ませるためである。
 
-導入する版は `Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版から導く（`2.6.5` なら `2.6`）。
-実際に導入されるのは、その major.minor 系列の最新版である。
+導入する版は利用側アプリのロック済み解決版を優先し、無ければ
+`Directory.Packages.props` の下限レンジから lower bound を導く（`[2.0.1,)` なら 2.0）。
 
 .PARAMETER RepoRoot
 リポジトリのルート。 既定は本スクリプトの 1 つ上の階層。
@@ -41,6 +41,39 @@ $sdkVersion = (@($props.Project.ItemGroup.PackageVersion) |
     Select-Object -First 1).Version
 if (-not $sdkVersion) { throw "Microsoft.WindowsAppSDK の版がありません: $propsPath" }
 
+$resolvedSdkVersion = $null
+$lockCandidates = @(
+    (Join-Path $RepoRoot 'src\App.WinUI3\src\packages.win-x64.lock.json'),
+    (Join-Path $RepoRoot 'src\App.WinUI3\src\packages.lock.json'),
+    (Join-Path $RepoRoot 'src\App.WinUI3\tests\packages.win-x64.lock.json'),
+    (Join-Path $RepoRoot 'src\App.WinUI3\tests\packages.lock.json')
+) | Select-Object -Unique
+foreach ($lockPath in $lockCandidates) {
+    if (-not (Test-Path -LiteralPath $lockPath)) { continue }
+    $lockText = [IO.File]::ReadAllText($lockPath)
+    $match = [regex]::Match(
+        $lockText,
+        '(?s)"Microsoft\.WindowsAppSDK":\s*\{\s*"type"\s*:\s*"Direct",\s*"requested"[^\}]*?"resolved"\s*:\s*"(?<version>[0-9]+\.[0-9]+\.[0-9]+)')
+    if ($match.Success) {
+        $resolvedSdkVersion = $match.Groups['version'].Value
+        break
+    }
+}
+
+if (-not $resolvedSdkVersion) {
+    $rangeMatch = [regex]::Match($sdkVersion, '^\[(?<major>\d+)\.(?<minor>\d+)(?:\.(?<build>\d+))?,')
+    if ($rangeMatch.Success) {
+        $resolvedSdkVersion = $rangeMatch.Groups['major'].Value + '.' + $rangeMatch.Groups['minor'].Value
+        if ($rangeMatch.Groups['build'].Success) {
+            $resolvedSdkVersion += '.' + $rangeMatch.Groups['build'].Value
+        }
+    }
+    else {
+        $resolvedSdkVersion = $sdkVersion
+    }
+}
+
+$sdkVersion = $resolvedSdkVersion
 $majorMinor = ($sdkVersion -split '\.')[0..1] -join '.'
 
 $installer = Join-Path ([IO.Path]::GetTempPath()) "windowsappruntimeinstall-$([guid]::NewGuid().ToString('N')).exe"
