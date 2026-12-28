@@ -126,7 +126,7 @@ MTP モードではテスト対象を `--solution` / `--project` で指定しま
 | `output` | publish の出力パス（複数ファイルの場合はフォルダ） |
 | `asset` | Release に添付する zip の名前（`<アセンブリ名>.<版数>.zip`。 例: `SaveEvidence.MewUI.0.1.2.zip`。 **版数は `{version}` と書き、`publish.yml` が `<Version>` で置き換える**） |
 | `zip` | 配布前に zip 化する場合は `true`。 `output` が単一ファイル（exe）でもフォルダ（exe + ネイティブ DLL）でも同じ指定で扱える |
-| `requiresWindowsAppRuntime` | 配布物が Windows App Runtime へフレームワーク依存で動く場合は `true`（`publish.yml` が配布物の起動検証の前に [`.github/scripts/installWindowsAppRuntime.ps1`](scripts/installWindowsAppRuntime.ps1) を実行する。 **版は利用側ロックの解決版を優先し、無ければ `Directory.Packages.props` の `[2.0.1,)` 下限を使う**） |
+| `requiresWindowsAppRuntime` | 配布物が Windows App Runtime へフレームワーク依存で動く場合は `true`（`publish.yml` が配布物の起動検証の前に [`.github/scripts/installWindowsAppRuntime.ps1`](scripts/installWindowsAppRuntime.ps1) を実行する。 **版は利用側ロックの解決版を優先し、無ければ `Directory.Packages.props` の固定版2.7.2を使う**） |
 
 **UI を増やす場合はこの配列に要素を追加します。** ワークフローとスクリプトの変更は不要です。
 

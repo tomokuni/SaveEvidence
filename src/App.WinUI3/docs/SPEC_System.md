@@ -37,7 +37,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 言語 / ランタイム | C# 14 / .NET 11 |
-| UI フレームワーク | WinUI 3（`Microsoft.WindowsAppSDK` `[2.0.1,)` を利用側アプリで解決） |
+| UI フレームワーク | WinUI 3（`Microsoft.WindowsAppSDK` 2.7.2） |
 | 対象フレームワーク | `net11.0-windows10.0.17763.0`（下限は対象フレームワークが持つ） |
 | 配置 | アンパッケージ（`WindowsPackageType=None`）/ Windows App SDK フレームワーク依存（利用側が解決した **Windows App Runtime（x64）** が要り、無ければ起動時に `EsUtil.Ui.WinUI3.Interop` の Bootstrapper が導入する）/ `win-x64` |
 | 要求する Windows App Runtime | **このアプリのビルドに使った `Microsoft.WindowsAppSDK` の版**（`WindowsAppRuntimeRequirement`）。 `WindowsAppSdkIncludeVersionInfo` が生成する `Microsoft.WindowsAppSDK.Runtime.Version` から取り、`WindowsAppRuntimeBootstrapOptions.RequiredVersion` へ渡す |

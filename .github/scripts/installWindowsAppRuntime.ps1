@@ -15,7 +15,7 @@ WinUI 3 版は Windows App Runtime へフレームワーク依存で動く（Win
 配布物の起動検証で案内 UI を出さずに済ませるためである。
 
 導入する版は利用側アプリのロック済み解決版を優先し、無ければ
-`Directory.Packages.props` の下限レンジから lower bound を導く（`[2.0.1,)` なら 2.0）。
+`Directory.Packages.props` の固定版2.7.2を導入する。
 
 .PARAMETER RepoRoot
 リポジトリのルート。 既定は本スクリプトの 1 つ上の階層。
@@ -75,43 +75,56 @@ if (-not $resolvedSdkVersion) {
 
 $sdkVersion = $resolvedSdkVersion
 $majorMinor = ($sdkVersion -split '\.')[0..1] -join '.'
+$major = ($majorMinor -split '\.')[0]
+$versionParts = @(($sdkVersion -split '\.') + @('0', '0', '0'))[0..3]
+$required = [version]($versionParts -join '.')
+
+function Get-AllRuntimePackages {
+    $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*')
+    if ($packages.Count -eq 0) {
+        $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*' -AllUsers -ErrorAction SilentlyContinue)
+    }
+    return $packages
+}
+
+function Get-InstalledRuntimeVersions {
+    return @(Get-AllRuntimePackages | Where-Object {
+            $_.Name -eq "Microsoft.WindowsAppRuntime.$majorMinor" -or $_.Name -eq "Microsoft.WindowsAppRuntime.$major"
+        } | Where-Object { $_.Version -ge $required } | ForEach-Object { $_.Version })
+}
+
+function Show-InstalledRuntimes([string]$label) {
+    $all = @(Get-AllRuntimePackages)
+    $list = if ($all.Count -eq 0) { '（なし）' } else { ($all | ForEach-Object { "$($_.Name) $($_.Version)" } | Sort-Object -Unique) -join ', ' }
+    Write-Host "$label : $list"
+}
+
+$versions = @(Get-InstalledRuntimeVersions)
+if ($versions.Count -gt 0) {
+    Write-Host "Windows App Runtime $majorMinor 系の $required 以上が導入済みです（導入しません）"
+    ($versions | Sort-Object -Unique | ForEach-Object { "Microsoft.WindowsAppRuntime.$major $($_)" }) | Write-Host
+    return
+}
+
+Show-InstalledRuntimes '導入前の Windows App Runtime'
 
 $installer = Join-Path ([IO.Path]::GetTempPath()) "windowsappruntimeinstall-$([guid]::NewGuid().ToString('N')).exe"
-$uri = "https://aka.ms/windowsappsdk/$majorMinor/latest/windowsappruntimeinstall-x64.exe"
+$uri = "https://aka.ms/windowsappsdk/$majorMinor/$sdkVersion/windowsappruntimeinstall-x64.exe"
 Write-Host "Windows App Runtime $majorMinor 系を導入します: $uri"
 Invoke-WebRequest $uri -OutFile $installer
 try {
-    & $installer --quiet
+    & $installer --quiet --force
+    Write-Host "インストーラーの終了コード: $LASTEXITCODE"
     if ($LASTEXITCODE -ne 0) { throw "Windows App Runtime の導入に失敗しました（exit $LASTEXITCODE）" }
 }
 finally {
     Remove-Item $installer -Force -ErrorAction SilentlyContinue
 }
 
-# 導入されたことを確かめる。 パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、
-# 2.x が `Microsoft.WindowsAppRuntime.<major>`（版は `2.6.5.0` のように minor まで持つ）である。
-# 実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない。
-# **要求する版以上であればよい**（AKA.MS の `<major>.<minor>/latest` は、その系列より新しい minor を
-# 入れることがある。 実測 2026-11-30: 2.6 の latest が `Microsoft.WindowsAppRuntime.2` の 2.7.0.0 を入れた）。
-# 名前は `<major>` で始まるものに限る（`...CBS.1.6` のような別系統の版を拾わない）。
-$major = ($majorMinor -split '\.')[0]
-$requiredMinor = [int](($majorMinor -split '\.')[1])
-$installed = @(Get-AppxPackage -Name "Microsoft.WindowsAppRuntime.$major*" | Where-Object {
-        $_.Version -match '^(?<major>\d+)\.(?<minor>\d+)\.' -and
-        [int]$Matches['major'] -eq [int]$major -and
-        [int]$Matches['minor'] -ge $requiredMinor
-    })
-if ($installed.Count -eq 0) {
-    # 何が入っているかを残す（導入できなかった原因を CI のログだけで判断できるようにする）
-    Write-Host "導入されている Windows App Runtime（$majorMinor 以上を検出できませんでした）:"
-    $all = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime*')
-    if ($all.Count -eq 0) {
-        Write-Host '  （Microsoft.WindowsAppRuntime.* のパッケージがありません）'
-    }
-    else {
-        ($all | Select-Object Name, Version, Architecture | Sort-Object Name, Version | Format-Table | Out-String).Trim() | Write-Host
-    }
+Show-InstalledRuntimes '導入後の Windows App Runtime'
 
-    throw "Windows App Runtime $majorMinor 以上を導入できませんでした"
+$versions = @(Get-InstalledRuntimeVersions)
+if ($versions.Count -eq 0) {
+    throw "Windows App Runtime $majorMinor 系の $required 以上を導入できませんでした"
 }
-($installed | Select-Object Name, Version | Format-Table | Out-String).Trim() | Write-Host
+($versions | Sort-Object -Unique | ForEach-Object { "Microsoft.WindowsAppRuntime.$major $($_)" }) | Write-Host

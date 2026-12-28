@@ -90,10 +90,9 @@
     <!-- **Windows App SDK のマイナー更新は描画への影響を実測で確認する**（実測 2026-11-09: 2.6.4 と 2.6.5 のネイティブ差分は版スタンプの 8〜40 バイトだけで、
          DWriteCore.dll / Microsoft.ui.xaml.dll / Microsoft.ui.xaml.resources.common.dll の実体は同一。
          Windows Sandbox で文字が出ない現象は 2.6.4 へ下げても解消しなかった）。
-         版はアプリ側の解決対象であり、ライブラリの下限2.0.1以上のアプリが選択した版へ統合する。
-         固定の最新版をライブラリやアプリの共通ルールへ書かない（規則は .github/リリース規約.md「依存関係の更新」）。 -->
-    <!-- アプリ側の解決対象。ライブラリの下限2.0.1を超える利用側版へ統合する。 -->
-    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="[2.0.1,)" />
+         アプリ側のビルド版を2.7.2へ固定し、環境へ同じランタイムを要求する。 -->
+    <!-- アプリ側のビルド版。ライブラリの下限に依存せず、この版へランタイムを揃える。 -->
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />

@@ -22,7 +22,7 @@ SaveEvidence の **WinUI 3 版アプリ**（実行ファイル `SaveEvidence.Win
 ## 2. 前提
 
 - .NET 11 / Windows 10 バージョン 1809（ビルド 17763）以降
-- `Microsoft.WindowsAppSDK` のレンジ `[2.0.1,)`から利用側が解決した版（アンパッケージ / フレームワーク依存）
+- `Microsoft.WindowsAppSDK` 2.7.2（アンパッケージ / フレームワーク依存）
   と、解決版以上の **Windows App Runtime（x64）** （PC に無ければ起動時に案内を出して導入します）
 - WinUI 3 の `App.xaml` 以外に XAML ファイルを持たず、**画面は C# のマークアップで組む**
   （MewUI 版と同じ方針。 ページごとの XAML とコードビハインドの二重管理を避ける）

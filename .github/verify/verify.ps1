@@ -279,12 +279,12 @@ $cpmIssues = [System.Collections.Generic.List[string]]::new()
 if ($packagesPropsText -notmatch '<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>') {
     $cpmIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
 }
-# 通常の依存は完全一致とする。Microsoft.WindowsAppSDKだけは下限レンジ [2.0.1,) を許可する。
+# 通常の依存は完全一致とする。Microsoft.WindowsAppSDKはアプリの現行版2.7.2へ固定する。
 foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion Include="(?<id>[^"]+)" Version="(?<v>[^"]+)"')) {
     $id = $m.Groups['id'].Value
     $version = $m.Groups['v'].Value
-    $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
-    if (-not $isWindowsAppSdkRange -and $version -match '^[\[*]|\*') {
+    $isWindowsAppSdkFixed = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '2.7.2'
+    if (-not $isWindowsAppSdkFixed -and $version -match '^[\[*]|\*') {
         $cpmIssues.Add(("{0}: 版が範囲指定です（固定する）: {1}" -f $id, $version))
     }
 }
