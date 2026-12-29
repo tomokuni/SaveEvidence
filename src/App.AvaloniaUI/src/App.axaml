@@ -25,7 +25,7 @@
              - Avalonia 標準の FluentTheme（ContextMenu・ToolTip など、FluentAvalonia が持たない
                コントロールの見た目と色の資源を補う）
              後に置いた FluentTheme の資源を優先する（FluentAvalonia に無い色の資源があり、
-             そのままだとコンテキスト メニューの下地が透明になる。 実測 2026-11-12）。
+             そのままだとコンテキスト メニューの下地が透明になる。
              FluentAvalonia のアクセント色は 4 UI 版で共通の値（AppPalette の #0067C0）に固定する
              （既定はシステムのアクセント色になり、他の UI 版と色が変わる）。 -->
         <styling:FluentAvaloniaTheme CustomAccentColor="#FF0067C0" />
@@ -63,7 +63,7 @@
              Avalonia 12 の Button / ToggleButton のテンプレートは Border を使わないため、
              /template/ Border では一致せず、選択中の面（アクセント色）とホバーの色が
              塗られなかった（選択中はアイコンだけが白へ反転し、白い面に白いアイコンで
-             見えなくなっていた。 実測 2026-12-12）。 -->
+             見えなくなっていた）。 -->
         <Style Selector="Button.toolbar /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ToolbarButtonFaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarButtonBorderBrush}"/>
@@ -180,8 +180,7 @@
         </Style>
 
         <!-- ツールバーの区切り（縦線）。 Fluent の Separator は横線のため、縦の | を自前で置く
-             （見た目は他の UI 版の区切りと同じ 1 × 20 DIP・左右 3 DIP。 左右 4 DIP では、狭いウィンドウで
-             ファイル名の入力欄が末尾 2 文字だけ欠けた。 実測 2026-10-25）。 -->
+             （見た目は他の UI 版の区切りと揃え、狭いウィンドウで入力欄の末尾が欠けないようにする）。 -->
         <Style Selector="Border.toolbar-separator">
             <Setter Property="Width" Value="1"/>
             <Setter Property="Height" Value="20"/>

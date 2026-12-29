@@ -67,7 +67,7 @@
 | `システム` | OS のダーク / ライト設定に追従（既定値） |
 
 - **反映方式**: `ThemeMode`（`Settings.ThemeMode`）→ `App.RequestedThemeVariant` へ反映。 FluentAvalonia の DynamicResource により全コントロールの色が自動的に切り替わる
-- **テーマの実装**: **FluentAvalonia の `FluentAvaloniaTheme` と Avalonia 標準の `FluentTheme` を重ねる**（確認ダイアログに Fluent の `FAContentDialog` を使うため。 また FluentAvalonia は `ContextMenu` の見た目を持たず、単独では右クリック メニューが開かない）。 後に置いた `FluentTheme` の色の資源を優先する（逆順ではコンテキスト メニューの下地が透明になる。 実測 2026-11-12）。 アクセント色は 4 UI 版で共通の `#0067C0`（`AppPalette` と同じ）に固定する
+- **テーマの実装**: **FluentAvalonia の `FluentAvaloniaTheme` と Avalonia 標準の `FluentTheme` を重ねる**（確認ダイアログに Fluent の `FAContentDialog` を使うため。 また FluentAvalonia は `ContextMenu` の見た目を持たず、単独では右クリック メニューが開かない）。 後に置いた `FluentTheme` の色の資源を優先する（逆順ではコンテキスト メニューの下地が透明になる。
 - **コントロールのテンプレート**: ボタンのテンプレートは FluentAvalonia のものと `ContentPresenter` の名前が異なるため、ツールバーなど見た目を上書きするスタイルは `/template/ Border` を対象にする
 - **設定ファイル**: enum は文字列で保存（`"ThemeMode": "Dark"`）
 
@@ -207,10 +207,10 @@
 - **エラーメッセージ**: `ValidationMessage`（例: 「ファイル名に使用できない文字 ('/') が含まれています。」）
 - **即時反映**: テキスト入力中も含め即時検証・反映され、エラー解消で自動的に通常表示へ戻る
 - **自動保存**: ツールバーの「自動保存」トグル（**保存ボタンの右**。 高さは 4 UI 版で共通の `ToolbarMetrics.AutoSaveHeight` = 22.4 DIP）が有効な間は、画像が変わるたびに自動で保存する（`Settings.AutoSave`。 4 UI 版で共有）。 同名のファイルがある場合は確認せずに中止する（`StatusMessages.AutoSaveSkipped`）
-- **クリップボードへのコピー**: Avalonia の `Clipboard.SetDataObject`（`SetBitmapAsync`）ではなく、**共通基盤（EsUtil）の `WinClipboardImage`（`CF_DIB`。 下から上の向き）**へ書き込む（Avalonia の実装は上から下の DIB を書き、Paint など一部のアプリが画像として貼り付けできない。 実測 2026-11-12）。 書き込めない場合だけ Avalonia のクリップボードへ委譲する
+- **クリップボードへのコピー**: Avalonia の `Clipboard.SetDataObject`（`SetBitmapAsync`）ではなく、**共通基盤（EsUtil）の `WinClipboardImage`（`CF_DIB`。 下から上の向き）**へ書き込む（Avalonia の実装は上から下の DIB を書き、Paint など一部のアプリが画像として貼り付けできない。
 - **撮影後のコピー**: スクリーン・ウィンドウ・領域の選択キャプチャと切り出しの完了後に、結果の画像をクリップボードへ置く（`MainViewModel.CopyResultToClipboardAsync`。 設定に依らず常にコピーする）
 - **オートインクリメント**: 保存成功後に、テンプレート文字列の**右端の数値**をインクリメントして次のファイル名を自動生成する（`FileNameTemplate.IncrementRightmostNumber`。 桁数は維持: `screenshot_001.png` → `screenshot_002.png`）。 数値がなければそのまま維持される
-- **入力欄の幅**: 入力した文字列の実測幅に合わせて広がる（最小 100 DIP・左右の余白 24 DIP）。 上限は**ツールバーが折り返さない幅**（ツールバーの幅から自分以外の要素と余白を除いた幅）で、超える分は入力欄の中でスクロールする（アイコン類が 2 段にならない）。 ウィンドウの幅が変わったときも上限を計算し直す
+- **入力欄の幅**: 入力した文字列の。 上限は**ツールバーが折り返さない幅**（ツールバーの幅から自分以外の要素と余白を除いた幅）で、超える分は入力欄の中でスクロールする（アイコン類が 2 段にならない）。 ウィンドウの幅が変わったときも上限を計算し直す
 - **アイコン ボタンの外観**: WinUI 3 の既定のボタンと同じ外観にする（面 + 1 DIP の枠線 + 角丸 4 DIP。 面・枠線・選択中のアクセント色は `AppPalette.ButtonFace` / `ButtonBorder` / `ButtonCheckedFace` が単一所有し、MewUI 版・WinUI 3 版と揃える）。 マウスを重ねると薄いグレー、押している間はさらに濃くなる。 表示モードの `ToggleButton` は選択中にアクセント色で塗り、文字色を反転する（明色は白 / 暗色は黒）
 
 ### 5.1 プレースホルダ

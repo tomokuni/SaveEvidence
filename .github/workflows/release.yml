@@ -1,5 +1,4 @@
 # リリースワークフロー
-#
 # 実行契機は次のとおり。
 #   main 向け Pull Request … **前提検証だけを自動で実行する**（配布物は作らない。 版・タグ・CHANGELOG の
 #                             不備をマージ前に見つける）。 実行名は `DryRun <ブランチ> <SHA>`。
@@ -7,7 +6,6 @@
 #     dry-run       … 検証だけを行う（配布物も SBOM も作らない。 最も軽い）
 #     dry-run-pack  … 検証 + 配布物の作成と検証（`publish.yml`）+ SBOM。 **公開もタグ作成もしない**
 #     release       … 同じコミットの dry-run が成功していることを前提に、承認 → 配布 → **タグと Release** の順で進む
-#
 # 設計の要点:
 #   - **版は人が `Directory.Build.props` へ書いてコミットしておく**（自動採番しない）。
 #   - **dry-run-pack と release は配布・公開の前に UIUnitTest を実行する**（マウス・キー・ウィンドウ操作を許容）。
@@ -19,7 +17,6 @@
 #   - 配布物には **SBOM（CycloneDX）** を添付する（使った依存を配布物から辿れるようにする）。
 #   - **配布物には由来の証明（build provenance）を付ける**（`actions/attest-build-provenance`。
 #     どのワークフロー・どのコミットが作ったかを後から検証できる）。
-#
 # 前提検証: ブランチ（`releaseBranches`）/ semver / 系列 / タグ未作成 / dry-run の成功。
 # **`build.yml` の成功実行は探さない**（build.yml は Pull Request でだけ走り、マージ後のコミットには
 # 実行が無い。 マージの前提は ruleset の必須チェック `ci` が保証する）。
@@ -249,7 +246,7 @@ jobs:
     # Pull Request と dry-run（検証のみ）では作らない
     if: github.event_name != 'pull_request' && inputs.mode != 'dry-run'
     # Windows を対象にしたプロジェクト（`net11.0-windows…`）は Linux では復元できない
-    # （`NETSDK1100`。 実測 2026-10-26）ため、ビルドと同じランナーで作る
+    # （`NETSDK1100`。
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -262,7 +259,7 @@ jobs:
         with:
           global-json-file: global.json
 
-      # ツール（CycloneDX）の取得と復元をキャッシュする（初回は約 2 分かかる。 実測 2026-10-26）
+      # ツール（CycloneDX）の取得と復元をキャッシュする（初回は約 2 分かかる。
       - name: NuGet をキャッシュ
         uses: actions/cache@v6
         with:
@@ -292,7 +289,7 @@ jobs:
   # ────────────────────────────────────────────────────────────
   # 3. 配布物の作成（dry-run-pack と release で作る）
   # ────────────────────────────────────────────────────────────
-  # **sbom と並列に走らせる**（配布物は SBOM を使わない。 直列にすると SBOM の約 2 分を毎回待つ。 実測 2026-10-26）
+  # **sbom と並列に走らせる**（配布物は SBOM を使わない。 直列にすると SBOM の約 2 分を毎回待つ。
   publish:
     needs: [verify, uitests]
     # Pull Request と dry-run（検証のみ）では作らない

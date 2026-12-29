@@ -49,7 +49,7 @@ internal sealed partial class CaptureOverlayWindow
     {
         // **画像の原点で変換する**: ハイライトの矩形は画像ローカルの座標であるため、ウィンドウの現在位置ではなく
         // 撮影した画像の原点を使う。 表示前はウィンドウが最終の位置に無い（`Show` の時点では画面の左上に作られ、
-        // `Position` は後から効く）ため、現在位置で変換すると原点の分だけ穴がずれる（実測 2026-11-13）。
+        // `Position` は後から効く）ため、現在位置で変換すると原点の分だけ穴がずれる。
         var highlight = _highlight.Update(_captureType, detection, CaptureImageBounds.TopLeft);
         // 未検出は null で表す（null が「ハイライトしない」を意味する）
         Selector.HighlightSourceRect = highlight.SourceRect;
@@ -60,7 +60,7 @@ internal sealed partial class CaptureOverlayWindow
     /// <remarks>
     /// <b>なぜ必要か</b>: ハイライトはポインター移動でしか更新しないため、表示直後は<b>全面がマスクされた状態</b>に
     /// なり、最初の移動でカーソル下のモニター・ウィンドウのマスクが解除される。 これは
-    /// 「一度マスクされたかに見える」= ちらつきとして知覚される（実測 2026-11-13）。<br/>
+    /// 「一度マスクされたかに見える」= ちらつきとして知覚される。<br/>
     /// <b>呼ぶ位置</b>: 撮影画像を背景へ設定した後、オーバーレイを画面内へ移す前（画面外・不可視の間）。<br/>
     /// <b>対象</b>: ハイライト型（スクリーン選択 / ウィンドウ選択）だけ。 範囲選択はドラッグで矩形を作るため対象外。<br/>
     /// <b>取得できない場合</b>: カーソル位置が取れない環境では何もしない（全面マスクのまま操作できる）。
@@ -78,7 +78,7 @@ internal sealed partial class CaptureOverlayWindow
         }
 
         // **画像の原点で変換する**（ApplyHighlight が行う）: 表示前はウィンドウがまだ最終の位置に無いため、
-        // ウィンドウの現在位置で変換すると、ハイライトの穴が原点の分だけずれる（実測 2026-11-13）。
+        // ウィンドウの現在位置で変換すると、ハイライトの穴が原点の分だけずれる。
         ApplyHighlight(CaptureTypeTraits.FindUnderCursor(_detector, _captureType, screenPoint));
         RequestOverlayRender();
     }

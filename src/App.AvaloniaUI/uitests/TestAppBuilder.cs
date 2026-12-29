@@ -13,7 +13,7 @@ namespace EsUtil.SaveEvidence.App.AvaloniaUI.Tests;
 /// カスタムフレームワークがテスト本体を Avalonia のヘッドレスセッションへディスパッチしてセットアップする。<br/>
 /// Skia を有効化し、ヘッドレスのダミー描画を使わない（<c>UseHeadlessDrawing = false</c>）ことで、
 /// <see cref="Avalonia.Media.Imaging.RenderTargetBitmap"/> の画素を実際に描いて読めるようにする
-/// （ダミー描画では描画呼び出しが捨てられ、画素がすべて透明になる。 実測 2026-11-30）。
+/// （ダミー描画では描画呼び出しが捨てられ、画素がすべて透明になる。
 /// </remarks>
 public static class TestAppBuilder
 {

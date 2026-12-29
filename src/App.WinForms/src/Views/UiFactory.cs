@@ -110,7 +110,7 @@ internal static class UiFactory
     /// <b>基準の文字列と規則はコアが単一所有する</b>（<see cref="StatusBarMetrics.ResolveFieldWidths"/>）。
     /// 文字の送り幅はフォントと描画の実装で決まるため、測るのは UI の仕事である。<br/>
     /// 幅に内部余白（<c>TextRenderer</c> の既定の測定との差）を足さないのは、足すと右の空きが
-    /// 「W」より広く見えるため（実測 2026-11-13: 19 px = 「W」11 px + 内部余白 8 px）。<br/>
+    /// 「W」より広く見えるため。<br/>
     /// 文字は左寄せで描くため、送り幅で足りる。
     /// </remarks>
     public static StatusBarFieldWidths ResolveStatusFieldWidths()
@@ -183,7 +183,7 @@ internal static class UiFactory
     /// <param name="right">右の余白（物理ピクセル）。</param>
     /// <remarks>
     /// 幅を自動にしたラベルの上下の余白は <see cref="CreateStatusLabel"/> が中央揃えのために割り当てている。<br/>
-    /// <see cref="Control.Margin"/> を丸ごと置き換えると上下が 0 になり、文字が上へずれる（実測 2026-11-13）。
+    /// <see cref="Control.Margin"/> を丸ごと置き換えると上下が 0 になり、文字が上へずれる。
     /// </remarks>
     public static void SetStatusLabelSideMargins(Label label, int left, int right)
     {

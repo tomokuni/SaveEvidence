@@ -303,7 +303,7 @@ internal static class FolderViewPage
             folderWatcher.UpdateSnapshot(files);
 
             // 同じ内容なら並べ直さない: 並べ直すと項目の要素とサムネイルの生成（復号）を作り直すため、
-            // ページを表示するたびに作り直すと切り替えが待たされる（実測 2026-10-25: 31 件で目視できる遅さ）。
+            // ページを表示するたびに作り直すと切り替えが待たされる。
             // フォルダの列挙は残すため、新しいキャプチャは次に表示したときに反映される
             var unchanged = iconSize == builtIconSize
                 && files.Count == builtFiles.Count

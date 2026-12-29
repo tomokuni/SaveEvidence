@@ -30,7 +30,7 @@
       </_SeRef>
       <!-- 本リポジトリの外を指す参照。 EsUtil は公開パッケージなので ProjectReference を持たない。
            **比較は大文字小文字を区別しない**: Windows のパスは区別しないため、同じ場所でも
-           ドライブ文字の表記（`D:` / `d:`）が評価の経路で変わると誤検出する（実測 2026-12-14:
+           ドライブ文字の表記（`D:` / `d:`）が評価の経路で変わると誤検出する
            `dotnet publish -r win-x64` で復元したあとの評価が `d:` になり、リポジトリ内の参照が
            外出しと判定された）。 -->
       <_SeOutsideRef Include="@(ProjectReference)"
@@ -138,7 +138,7 @@
        実行時には読み込まれない。 単一ファイルの発行では、バンドラーが未知の拡張子として
        除外する一方、SDK の事前計算は IncludeNativeLibrariesForSelfExtract=true のとき
        同梱対象へ含めるため食い違い、-warnaserror で NETSDK1236 になって単一ファイルの
-       発行が失敗する（実測 2026-12-08: WinForms の single が失敗して exe 方式へ落ち、
+       発行が失敗する
        古い -single の出力が検査されていた）。
        ============================================================ -->
   <Target Name="RemoveRapidOcrNativeDllsFromPublish"

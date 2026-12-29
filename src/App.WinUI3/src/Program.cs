@@ -104,7 +104,7 @@ internal static class Program
     /// 案内は「自動インストールする / ダウンロードページを表示する / インストールせずにアプリを終了する」の 3 択であり、<br/>
     /// タスク ダイアログで出すため app.manifest で Common-Controls v6 を宣言している（宣言が無いとメッセージ ボックスへ落ちる）。<br/>
     /// <b>成否と版を必ず記録する</b>: 「入っていたのか」「今回入れたのか」が後から分からないと、環境の切り分けができない
-    /// （実測 2026-11-09: 導入に成功していたのに記録が無く、環境側の問題と誤認した）。
+    /// 。
     /// </remarks>
     private static bool EnsureWindowsAppRuntime()
     {
@@ -112,7 +112,7 @@ internal static class Program
         {
             InstallMode = WindowsAppRuntimeInstallMode.BootstrapUi,
             // **アプリのビルド版を要求する**: EsUtil より新しい本アプリが古いネイティブ ランタイムで初期化されると、
-            // レイアウト・画像は正常なまま本文のグリフだけが描かれない（実測 2026-11-10）
+            // レイアウト・画像は正常なまま本文のグリフだけが描かれない
             RequiredVersion = WindowsAppRuntimeRequirement.Version,
         };
 
@@ -120,7 +120,7 @@ internal static class Program
         var before = DescribeInstalledVersions();
 
         // **指定の有無を必ず確かめる**: 未指定だと EsUtil のビルド版へフォールバックし、アプリの
-        // マネージド アセンブリより古いネイティブ ランタイムで初期化が成功し得る（実測 2026-11-10）
+        // マネージド アセンブリより古いネイティブ ランタイムで初期化が成功し得る
         if (!WindowsAppRuntimeBootstrap.IsRequiredVersionSpecified(options))
         {
             s_logger.LogWindowsAppRuntimeVersionNotSpecified(

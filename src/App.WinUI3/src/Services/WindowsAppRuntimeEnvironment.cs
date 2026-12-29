@@ -6,7 +6,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Services;
 /// <summary>Windows App Runtime の版を診断用の値として取得する。</summary>
 /// <remarks>
 /// <b>なぜ必要か</b>: 「入っている版」と「実際に使っている版」は別であり、要求版より古いランタイムが選ばれると
-/// レイアウトは正常なのに本文のグリフだけ描かれない等の分かりにくい不具合になる（実測 2026-11-10）。<br/>
+/// レイアウトは正常なのに本文のグリフだけ描かれない等の分かりにくい不具合になる。<br/>
 /// OS・.NET・画面・GPU の値は <see cref="EsUtil.SaveEvidence.App.Core.Services.RenderEnvironment"/> が単一所有する
 /// （4 つの UI 版で同じ書式にするため）。 本クラスは Windows App Runtime に依存する値だけを持つ。
 /// </remarks>

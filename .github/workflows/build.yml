@@ -1,32 +1,25 @@
 # ビルドワークフロー
-#
 # 実行契機は次のとおり（**検証は Pull Request の 1 回だけ**）。
 #   main 向け Pull Request … 検証（唯一のゲート。 必須チェックは `ci`）
 #   手動実行（workflow_dispatch） … 任意のブランチで確認する場合に使用する
-#
 # **push では実行しない**。 `main` へ入るのは Pull Request だけであり（ruleset）、Pull Request の検証は
 # **マージ後に `main` へ載るツリーそのもの**を対象にする。 同じツリーをマージ後にもう一度検証しても
-# 結果は変わらないため、`dev` への push と `main` への push では実行しない（実測: 1 変更あたり
+# 結果は変わらないため、`dev` への push と `main` への push では実行しない
 # 最大 3 回、windows ランナーが走っていた）。 作業ブランチで早く壊れを見つけたいときは、手元の
 # `.github/verify/verify.ps1` か workflow_dispatch を使う。
-#
 # **ジョブは同時に走らせる**（直列だと 1 ジョブでビルドと走査を順に待つ）。
 #   verify … ビルドとテスト（走査を除く。 合否基準は .github/検証規約.md）
 #   uitests … UIUnitTest（UI を変更したときだけ。マウス・キー・ウィンドウ操作を許容）
 #   docs   … 文書とコードの走査（ビルドはしない。 文書の型参照検査のため復元だけ行う。 ubuntu で走らせる）
 # 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
-#
 # **文書（.md）だけの変更ではビルドもテストも要らない**（走査だけを実行する）。
 # 判定できない場合（手動実行・差分が取れない場合）は**コードの変更として扱う**（取りこぼしを避ける）。
-#
 # **配布物（4 UI の publish）はここでは作らない**。 Native AOT を含む重い処理であり、リリース時の
 # release.yml（publish.yml）が 1 度だけ作る（規則は .github/リリース規約.md）。
-#
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # **ランナー イメージには .NET 11 SDK がまだ含まれないため、actions/setup-dotnet で導入する**
-# （実測 2026-11-13: `windows-2025` のイメージは 10.0.4xx まで。 版は global.json から読む）。
+# 。
 # SDK はランナーのツール キャッシュへ入り、イメージに載れば取得は省略される。
-#
 # README の「build」バッジは `?event=pull_request` を指定する（既定は**既定ブランチの最新実行**であり、
 # push では実行しないため、古い push の結果が残って Pull Request の失敗を表示できない）。
 name: Build

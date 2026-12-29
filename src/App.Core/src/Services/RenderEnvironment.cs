@@ -10,7 +10,7 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <summary>実行環境（OS・.NET・セッション・画面・GPU）を診断用の値として取得する。</summary>
 /// <remarks>
 /// <b>なぜ必要か</b>: 描画の不具合は「アプリの値」ではなく環境（リモート セッション・GPU・倍率）で決まることがある。
-/// 実測 2026-11-08: Windows Sandbox（Indirect Display・VRAM 128MB・GPU パーティション）では文字が描かれず
+///
 /// 撮影画像も崩れたが、同じ exe をホスト機で動かすと正常だった。<br/>
 /// 環境を 1 行で残せば、次回からログだけで切り分けられる（4 つの UI 版で同じ書式にする）。<br/>
 /// <b>失敗を例外にしない</b>: 診断のための値であり、取得できなくても起動・描画を妨げない
@@ -41,7 +41,7 @@ public static class RenderEnvironment
     /// <returns>「<c>Microsoft Windows NT 10.0.26100.0 (X64)</c>」の形。 取得できない場合は <c>(不明)</c>。</returns>
     /// <remarks>
     /// <b>Sandbox との比較に要る</b>: Windows Sandbox は同じ OS でも表示経路が違い、それが描画の差になる
-    /// （実測 2026-11-10）。 版とアーキテクチャを 1 か所に残す。
+    /// 。 版とアーキテクチャを 1 か所に残す。
     /// </remarks>
     public static string DescribeOperatingSystem()
     {

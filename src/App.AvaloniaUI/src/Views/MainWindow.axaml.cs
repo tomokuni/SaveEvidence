@@ -561,7 +561,7 @@ public sealed partial class MainWindow : Window
         _viewModel.CopyToClipboardCallback = async image =>
         {
             // **共通基盤の CF_DIB 書き込みを使う**: Avalonia のクリップボードは DIB を上から下の向きで
-            // 書くため、Paint など一部のアプリが画像として読めない（貼り付けできない。 実測 2026-11-12）。
+            // 書くため、Paint など一部のアプリが画像として読めない（貼り付けできない。
             // 共通基盤（MewUI 版と同じ実装）は下から上の DIB を書くため、Windows の標準的な読み取りで扱える。
             var platformHandle = TryGetPlatformHandle().ToEsPlatformHandle();
             if (platformHandle.Handle != IntPtr.Zero

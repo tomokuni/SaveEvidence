@@ -89,7 +89,7 @@ public sealed partial class FolderViewPage : ViewModePageBase
         // 右クリックのメニュー: 一覧は「コピー」「削除」、保存先パスは「エクスプローラで表示」
         // （左クリックの操作はそのまま残す。 Delete キーの削除も維持する）。
         // **ContextMenu ではなく MenuFlyout を使う**: FluentAvalonia のテーマでは ContextMenu の
-        // ポップアップの下地が透明になり、一覧の画像の上に文字だけが重なって読めない（実測 2026-11-12）。
+        // ポップアップの下地が透明になり、一覧の画像の上に文字だけが重なって読めない。
         _listMenu = CreateListMenu();
         _pathMenu = CreatePathMenu();
         FileListBox.AddHandler(PointerPressedEvent, OnListRightPressed, RoutingStrategies.Tunnel);

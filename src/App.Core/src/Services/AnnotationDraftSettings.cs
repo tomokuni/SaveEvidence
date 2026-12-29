@@ -6,7 +6,7 @@ namespace EsUtil.SaveEvidence.App.Core.Services;
 /// <summary>設定ページの「注釈」を、新規作成する注釈の既定値（<see cref="AnnotationDraftDefaults"/>）へ写す。</summary>
 /// <remarks>
 /// <b>写しは 1 か所に置く</b>: 4 つの UI 版が同じ設定項目から同じ既定値を作る（UI ごとに写し忘れると、
-/// 設定ページで色を変えても新規作成した注釈が既定色のままになる。 実測 2026-11-30: 3 つの UI 版で
+/// 設定ページで色を変えても新規作成した注釈が既定色のままになる。
 /// <c>DraftDefaults</c> を設定しておらず、設定が一切反映されていなかった）。<br/>
 /// <b>項目と値の対応は EsUtil が単一所有する</b>（<see cref="AnnotationDraftDefaultsFactory.FromText"/>。
 /// 本クラスは設定の値を渡すだけ）。<br/>

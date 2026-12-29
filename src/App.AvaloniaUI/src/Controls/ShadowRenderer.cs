@@ -48,7 +48,7 @@ internal static class ShadowRenderer
     /// <returns>DIP の矩形（格子に一致する）。</returns>
     /// <remarks>
     /// 端数を持たないよう<b>わずかに内側へ寄せる</b>（<paramref name="x"/> ÷ 倍率は二進小数で表せず、
-    /// 掛け戻すと 1 画素の手前へ落ちて端の画素が塗られない。 実測: 影の内側に 1 画素の白い線）。
+    /// 掛け戻すと 1 画素の手前へ落ちて端の画素が塗られない。。
     /// </remarks>
     private static Rect ToDip(int x, int y, int width, int height, double scaling)
     {

@@ -878,7 +878,6 @@ internal static class SettingsPage
 
         // 行を組み立てている間はレイアウトを止める（AutoSize の表へ 1 件ずつ足すと、
         // 追加のたびに表全体と親の AutoSize が再レイアウトされ、行数に対して 2 乗の時間になる。
-        // 実測 2026-10-25: 止めない場合 2415 ms、止めた場合 36 ms（外観設定の節））
         table.SuspendLayout();
         section.Body.SuspendLayout();
         section.Body.Controls.Add(table);

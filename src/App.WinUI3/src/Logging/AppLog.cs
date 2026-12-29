@@ -106,7 +106,7 @@ internal static partial class AppLog
     /// 出力書式: <c>Windows App Runtime を用意しました (required={RequiredVersion}, before={InstalledBefore},
     /// after={InstalledAfter}, initialized={Initialized})</c><br/>
     /// <b>成功も記録する理由</b>: 「既に入っていたのか」「今回導入したのか」が分からないと、環境の切り分けができない<br/>
-    /// （実測 2026-11-09: Sandbox で導入に成功していたが記録が無く、環境側の問題と誤認した）。<br/>
+    /// 。<br/>
     /// 自己完結の診断ビルドでは <c>before</c> / <c>after</c> が <c>(なし)</c> のまま初期化も実行されない
     /// （<c>initialized</c> が true で、同梱したランタイムで動いていることを表す）。
     /// </remarks>
@@ -404,7 +404,7 @@ internal static partial class AppLog
     /// 出力書式: <c>要求する Windows App Runtime の版が指定されていません (library=…) — アプリは自分のビルド版を指定してください</c><br/>
     /// <b>未指定は本アセンブリ（EsUtil）のビルド版へフォールバックする</b>ため、アプリが EsUtil より新しい
     /// <c>Microsoft.WindowsAppSDK</c> でビルドされていると、アプリのマネージド アセンブリより古いネイティブ
-    /// ランタイムで初期化が成功し得る（実測 2026-11-10: 本文のグリフだけが描かれなかった）。
+    /// ランタイムで初期化が成功し得る。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
@@ -422,18 +422,18 @@ internal static partial class AppLog
     /// <summary>文字が描かれない環境かを切り分けるための値を記録する。</summary>
     /// <remarks>
     /// LogLevel: Debug <br/>
-    /// 出力書式: <c>文字の描画: 文字倍率={TextScaleFactor} / 実測={ProbeSize} / テーマ={Theme}</c><br/>
-    /// <b>「レイアウトが 0 か」「描画されないだけか」を分けるため</b>: 実測は 14px の <c>TextBlock</c> を
+    /// 出力書式: <c>文字の描画: 文字倍率={TextScaleFactor} / レイアウト={ProbeSize} / テーマ={Theme}</c><br/>
+    /// <b>「レイアウトが 0 か」「描画されないだけか」を分けるため</b>:
     /// 1 行ぶん計測した大きさである（既定のフォントと <c>Segoe UI</c> の 2 通り）。 0 ならフォント解決
     /// （文字倍率・フォント）の問題、正常な大きさなのに見えないなら描画（ラスタライズ）の問題として切り分けられる。<br/>
-    /// 実測 2026-11-09: Windows Sandbox で文字だけが描かれない現象の切り分けに使う。
+    ///
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="textScaleFactor">OS の文字の大きさ（1.0 = 100%）。</param>
     /// <param name="probeSize">計測した <c>TextBlock</c> の大きさ（フォントごとの幅x高さ。 装置非依存ピクセル）。</param>
     /// <param name="theme">実際に適用されているテーマ（Light / Dark）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix} 文字の描画: 文字倍率={TextScaleFactor} / 実測={ProbeSize} / テーマ={Theme}")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix} 文字の描画: 文字倍率={TextScaleFactor} / レイアウト={ProbeSize} / テーマ={Theme}")]
     private static partial void LogTextRenderProbeCore(
         this ILogger logger, string prefix, double textScaleFactor, string probeSize, string theme);
 

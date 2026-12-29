@@ -529,7 +529,7 @@ internal static class AppStyles
     /// </remarks>
     public static bool ApplyTheme(ThemeMode mode)
     {
-        // Application.Current は Run より前だと例外を投げる（実測 2026-10-25）ため、先に実行状態を見る
+        // Application.Current は Run より前だと例外を投げるため、先に実行状態を見る
         if (!Application.IsRunning || Application.Current is not { } application)
         {
             return false;
@@ -612,7 +612,7 @@ internal static class AppStyles
     /// <returns>生成したスタイル。</returns>
     /// <remarks>
     /// 通常時は面を塗り（<see cref="AppPalette.ButtonFace"/>）、マウスを重ねると薄いグレー、押している間は<br/>
-    /// さらに濃くする。 面・枠線・角丸は WinUI 3 の既定のボタンの実測値に合わせる（4 UI 版で同じ見え方にする）。
+    /// さらに濃くする。 面・枠線・角丸は WinUI 3 の既定のボタンの。
     /// </remarks>
     private static Style Filled(bool pressed = false)
         => new(typeof(Button))
@@ -627,7 +627,7 @@ internal static class AppStyles
             Triggers =
             [
                 // 面の色はトリガーで与える（既定のテーマは状態トリガーで面を塗るため、
-                // セッターだけでは既定の色に負ける。 実測: 面が既定のグレーのまま残った）
+                // セッターだけでは既定の色に負ける。
                 new StateTrigger
                 {
                     Match = VisualStateFlags.None,

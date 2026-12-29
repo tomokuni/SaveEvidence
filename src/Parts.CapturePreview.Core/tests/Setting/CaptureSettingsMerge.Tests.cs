@@ -47,7 +47,6 @@ public class CaptureSettingsMergeTests
     internal void Merge_タスクバーの設定も上書きする()
     {
         // 項目を追加したときにマージの列挙へ足し忘れると、設定画面の値が撮影へ届かない
-        // （実測 2026-11-13: HideTaskbar が常に false のままになっていた）
         var current = Current();
 
         var merged = CaptureSettingsMerge.Merge(new CaptureSettings { HideTaskbar = true }, current);

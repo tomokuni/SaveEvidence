@@ -862,7 +862,7 @@ internal static class SettingsPage
     /// <b>カードの枠 1 本に寄せる理由</b>: <see cref="Expander"/> は自分で枠（見出しの<b>角丸</b>の枠と中身の枠）を<br/>
     /// 描くため、カードの枠と重なって 2 重に見える。 見出しと中身の枠・背景・余白をすべて消し、<br/>
     /// ほかのセクション（<see cref="SectionCore"/>）と同じ<b>四角い 1 本の枠</b>にする<br/>
-    /// （枠の色もほかのセクションと同じ `#40808080` になる。 実測 2026-12-13）。<br/>
+    /// （枠の色もほかのセクションと同じ `#40808080` になる。
     /// <b>初期表示を閉じる理由</b>: 項目の多いセクションを開いたままにすると、ほかのセクションが画面の外へ押し出される。<br/>
     /// <b>操作ボタンを見出しへ置かない理由</b>: 見出しは開閉のボタンであるため、中にボタンを置くと<br/>
     /// そのボタンを押したときにも開閉してしまう（開閉と操作を取り違えないよう、中身の先頭へ置く）。
@@ -882,7 +882,7 @@ internal static class SettingsPage
             Spacing = 5,
 
             // 中身は横幅いっぱいに広げる（既定のままだと中身が使える幅へ縮み、
-            // 中央寄せに見える。 実測 2026-12-13）
+            // 中央寄せに見える。
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         foreach (var row in rows)
@@ -1073,7 +1073,7 @@ internal static class SettingsPage
             SmallChange = step,
             LargeChange = step * 5,
             // 増減ボタンは入力欄の中へ常時表示する（Compact はポップアップを開くため、
-            // 設定画面をスクロールするとポップアップが取り残されてウィンドウ外に見える。 実測 2026-10-24）
+            // 設定画面をスクロールするとポップアップが取り残されてウィンドウ外に見える。
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
             HorizontalAlignment = HorizontalAlignment.Left,
             MinWidth = 120,

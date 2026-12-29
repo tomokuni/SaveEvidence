@@ -1003,7 +1003,7 @@ internal static class CapturePage
 
         // プレビューのズーム・パンへ注釈を追従させる
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
-        // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
+        // 変わった後で注釈だけが画像からずれる。
         annotationEditor.Layer.ImageRectProvider = () => crop.ResolveImageRectViewport();
         void SyncAnnotationOverlay() => annotationEditor.Layer.InvalidateRender();
         SyncAnnotationOverlay();
@@ -1067,7 +1067,7 @@ internal static class CapturePage
         // **解除しないと終了時に例外になる**: 本ハンドラーは MainWindow の Closed より先に登録されるため
         // 最初に走る。 そこで破棄した後に MainWindow.OnWindowClosed が終了時の設定
         // （IsNavigationExpanded・MainWindowBounds）を書き込み、その PropertyChanged が破棄済みの
-        // セッションへ届いて ObjectDisposedException になる（実測 2026-11-09 / 2026-11-10）
+        // セッションへ届いて ObjectDisposedException になる
         window.Closed += (_, _) =>
         {
             settings.PropertyChanged -= applyAppearance;
@@ -1150,7 +1150,7 @@ internal static class CapturePage
     /// <param name="startCrop">「切り出し」を選んだときの処理。</param>
     /// <remarks>
     /// <b>メニューは重ねた要素として出す</b>: <see cref="MenuFlyout"/> はウィンドウの制約を外すと項目を
-    /// 押せなくなる（実測 2026-11-20）。 追加メニューは他の UI 版と同じく、押した場所へ重ねる。
+    /// 押せなくなる。 追加メニューは他の UI 版と同じく、押した場所へ重ねる。
     /// </remarks>
     private static void ShowAnnotationAddMenu(
         AnnotationEditorPanel annotation,
@@ -1265,7 +1265,7 @@ internal static class CapturePage
     /// <returns>閉じた（押下を消費すべき）場合は <see langword="true"/>。</returns>
     /// <remarks>
     /// メニューを開いた押下は、メニューを開いた後に同じ入力としてホストへ届く。 時刻で区別しないと
-    /// 開いた直後に閉じてしまい、メニューが一度も見えない（実測 2026-11-20）。
+    /// 開いた直後に閉じてしまい、メニューが一度も見えない。
     /// </remarks>
     private static bool CloseAnnotationAddMenuOnOutsidePress(Windows.Foundation.Point position)
     {

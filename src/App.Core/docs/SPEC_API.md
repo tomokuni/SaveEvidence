@@ -372,7 +372,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 
 `Width(bool isExpanded)` が展開・収納を切り替えます。 `MainViewModel.NavPanelWidth` は本クラスへ委譲します。
 
-項目の高さを `ItemHeight` に固定するのは、**文字の有無で高さが変わると開閉で項目の位置がずれる**ためです（AvaloniaUI 版の実測で 33.6 → 36.8 DIP と変わっていました）。
+項目の高さを `ItemHeight` に固定するのは、**文字の有無で高さが変わると開閉で項目の位置がずれる**ためです（AvaloniaUI 版の。
 
 ## 20. `Services.StartupPreviewImage`（静的クラス）
 
@@ -420,7 +420,7 @@ public MainViewModel(ISettingsService settingsService, IImageWriter imageWriter)
 **`ResolveFieldWidths(measureAdvance)` の規則**: **幅 = 基準の文字列の送り幅 + 「W」の送り幅**。 文字は**左寄せ**で表示するため、基準と同じ長さの値なら右側の空きがちょうど「W」になります（基準より短い値では、その余りが右側に出ます）。 幅は基準の文字列で決まるため、値が変わっても右側の項目は動きません。
 
 - **文字数で幅を決めません**。 文字はプロポーショナル フォントで描くため、`measureAdvance` で実際の文字列を測ります（測るのは UI の仕事。 送り幅はフォントと描画の実装で決まるため）。
-- **内部余白は足しません**。 コントロールの測定値（内部余白込みの推奨幅）を使うと、余白の分だけ右の空きが「W」より広くなります（実測 2026-11-13: WinForms 版で 19 px = 「W」11 px + 内部余白 8 px。 WinForms 版は `TextRenderer` を `NoPadding` で測ります）。
+- **内部余白は足しません**。 コントロールの測定値（内部余白込みの推奨幅）を使うと、余白の分だけ右の空きが「W」より広くなります。
 - 使う側は、幅に `Position` / `ImageSize` を設定し、**余白（`Margin`・`Padding`）を 0** にします（足すと空きが「W」より広くなります）。
 
 **文字サイズは 4 UI 版とも同じ値を使います**（テーマの既定は UI 版ごとに異なり、AvaloniaUI の既定は 14 DIP。 既定に任せると同じ行の文字の大きさが揃いません）。
@@ -564,7 +564,7 @@ UI フレームワーク（Avalonia / MewUI）への依存はありません。
 
 MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ既定は 14 DIP です。 WinForms の `Font` はポイント単位のため、使う側で DIP × 72 ÷ 96 に換算します。 アイコン単独のボタンは 32 × 32 DIP・16 DIP アイコン・内側余白 0 とし、文字付きボタンには表の余白を使います。
 
-**`AutoSaveHeight` を明示する理由**: 自動保存のトグルの高さは、既定の最小高（MewUI の `ThemeMetrics.BaseControlHeight` = 28 DIP、AvaloniaUI・WinUI 3 = 32 DIP、WinForms = 指定なし）に左右され、UI 版ごとにばらつきました（実測 2026-11-12: MewUI 28 DIP / 他 16 DIP）。 4 UI 版とも同じ値を明示し、既定の最小高に負けないよう最小高も同じ値にします。 値は MewUI で表示されていた 28 DIP の 80% です。
+**`AutoSaveHeight` を明示する理由**: 自動保存のトグルの高さは、既定の最小高（MewUI の `ThemeMetrics.BaseControlHeight` = 28 DIP、AvaloniaUI・WinUI 3 = 32 DIP、WinForms = 指定なし）に左右され、UI 版ごとにばらつきました。 4 UI 版とも同じ値を明示し、既定の最小高に負けないよう最小高も同じ値にします。 値は MewUI で表示されていた 28 DIP の 80% です。
 
 ## 33. ウィンドウ配置の復元規則（EsUtil.Platform.Core へ移設）
 
@@ -623,7 +623,7 @@ MewUI の既定値 12 DIP に揃えます。 AvaloniaUI と WinUI 3 のテーマ
 
 - 読み取りは `TryRead(out EsBitmap? image)`、書き込みは `TryWrite(image, ownerWindow)`、画像ファイルからの書き込みは `TryWriteFile(filePath, ownerWindow)` を使います（結果は `bool` で返します）。
 - 読み取りは 32 / 24 / 16 / 8 bpp（上下反転の有無を含む）を対象とし、画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ直します。 圧縮 DIB（JPEG / PNG）は対象外です。
-- 書き込みは 32bpp・圧縮なし・**下から上**（`biHeight` が正値）の DIB を組み立てます（上から下は一部の受け手が読めません。 実測 2026-11-12）。
+- 書き込みは 32bpp・圧縮なし・**下から上**（`biHeight` が正値）の DIB を組み立てます（上から下は一部の受け手が読めません。
 
 ## 38. `Services.StatusBarTexts`（静的クラス）
 

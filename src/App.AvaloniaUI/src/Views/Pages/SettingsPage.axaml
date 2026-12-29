@@ -20,7 +20,7 @@
         </Style>
         <!-- アコーディオンの枠はカード（外側の Border）が 1 本だけ描く。
              Expander のテンプレートは見出しの角丸の枠と中身の枠を自分で描くため、
-             そのままにするとカードの枠と重なって 2 重に見える（実測 2026-12-13）。 -->
+             そのままにするとカードの枠と重なって 2 重に見える。 -->
         <Style Selector="Expander /template/ Border">
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -344,7 +344,7 @@
                                     Height="1" Margin="0,0,0,8" VerticalAlignment="Top"
                                     Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4"/>
                             <TextBlock Text="選択枠・暗転" FontWeight="SemiBold" MinWidth="180"
-                                       HorizontalAlignment="Right" TextAlignment="Right" 
+                                       HorizontalAlignment="Right" TextAlignment="Right"
                                        Margin="0,8,16,0"
                                        Grid.Row="5" Grid.RowSpan="4" Grid.Column="0" VerticalAlignment="Top"/>
                             <Label Content="選択枠の色:"  Margin="0,8,0,0" Grid.Row="5" Grid.Column="1"/>

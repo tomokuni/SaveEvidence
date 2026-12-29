@@ -124,7 +124,7 @@ public sealed partial class SettingsPage : UserControl
     /// ずれて見える（キャプチャページの外観設定と注釈の外観設定の両方）。<br/>
     /// <b>セクションのグリッドからも辿る理由</b>: 畳んだ <c>Expander</c> の中身はページのビジュアル ツリーへ
     /// 繋がらないため、ページ全体を辿ると注釈の色選択が見つからない（数値入力だけが揃い、色選択が
-    /// 既定の幅のまま残る。 実測 2026-12-13）。<br/>
+    /// 既定の幅のまま残る。
     /// 文字の送り幅は文字整形の実装で決まるため、測るのは UI の仕事である。
     /// </remarks>
     private void ApplyColorSelectorLayout()

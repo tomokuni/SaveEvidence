@@ -207,11 +207,11 @@ public sealed partial class CapturePage : UserControl
 
         // **寸法が変わったときも取り直す**: 画像の差し替えやウィンドウの大きさの変更では
         // ZoomChanged / ViewportChanged が出ない。 取り直さないと前の画像の表示矩形のまま
-        // 注釈がずれる（実測 2026-11-20: MewUI 版で枠が画像の左・上へはみ出した）
+        // 注釈がずれる
         CropView.SizeChanged += (_, _) => ApplyAnnotationOverlayTransform();
 
         // 注釈の無い場所の操作（パン・ズーム・ホバー・ダブルクリック）は、注釈レイヤーが受け取ってここへ渡す。
-        // 入力を「注釈の有無」で切り替えると、切り替えた側が次の押下を受け取れなくなる（実測 2026-11-20）。
+        // 入力を「注釈の有無」で切り替えると、切り替えた側が次の押下を受け取れなくなる。
         AnnotationEditor.Layer.PreviewGestureRequested += (_, e) => ForwardAnnotationGesture(e);
 
         // 注釈の無い場所の右クリックは、その位置を左上とする注釈の追加メニューを出す
@@ -798,7 +798,7 @@ public sealed partial class CapturePage : UserControl
     private void ApplyAnnotationOverlayTransform()
     {
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
-        // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
+        // 変わった後で注釈だけが画像からずれる。
         AnnotationEditor.Layer.ImageRectProvider = () =>
         {
             var rect = CropView.ResolveImageRectViewport();
@@ -1072,7 +1072,7 @@ public sealed partial class CapturePage : UserControl
         }
 
         // **最小幅を守れないときは最小幅を諦める**: 余地が最小幅より狭いのに最小幅を守ると、
-        // 合計が必ず余地を超えて折り返す（実測 2026-11-22: MewUI 版で 2 段になった原因の 1 つ。
+        // 合計が必ず余地を超えて折り返す
         // 4 つの UI 版で同じ規則にする）。 丸めの分だけ余裕も残す
         var room = Math.Max(0, maxWidth - FileNameTemplateWrapReserve);
         if (room < box.MinWidth)

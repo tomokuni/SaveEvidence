@@ -75,7 +75,7 @@ public class AppLogTests
         }
         Assert.Equal(LogLevel.Information, logger.Levels[13]);
         Assert.Equal(
-            "[App.WinUI3] 文字の描画: 文字倍率=1 / 実測=既定 18x19 / Segoe UI 18x19 / テーマ=Light",
+            "[App.WinUI3] 文字の描画: 文字倍率=1 / レイアウト=既定 18x19 / Segoe UI 18x19 / テーマ=Light",
             logger.Messages[14]);
         Assert.Equal(LogLevel.Debug, logger.Levels[14]);
     }

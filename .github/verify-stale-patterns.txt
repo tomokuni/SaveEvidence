@@ -1,7 +1,6 @@
 # 陳腐化した識別子（改名・削除の残骸）のパターン。 1 行 1 つの正規表現。
 # verifyDocs.ps1 の 8c が全追跡ファイル（文書・スクリプトのコメントを含む）から探す。
 # 対象を追加して育てる。 `#` で始まる行と空行は無視される。
-#
 # 本リポジトリはアプリ（4 つの UI 版と撮影スタック）であり、可搬な層（EsUtil）の旧構成の
 # 名前は EsUtil 側が検査する。 ここでは本リポジトリに残ってはいけない名前を見る。
 
@@ -13,13 +12,13 @@ MarqueePresenter\.ResolveContent
 App\.(AvaloniaUI|MewUI)\.exe
 SaveEvidence\.exe
 app\.(Core|AvaloniaUI|MewUI)
-# 改名・分割で消えた型（コメントだけが残りやすい。 実測 2026-10-14 に 2 箇所の残骸を直した）
+# 改名・分割で消えた型（コメントだけが残りやすい）
 FadeMaskDragRect
-# EsUtil 0.4.0 で提示層が .Core へ統合され、ColorComboBox が ColorSelector へ改名された（実測 2026-11-03）
+# EsUtil の提示層が .Core へ統合され、ColorComboBox が ColorSelector へ改名された
 EsUtil\.Feature\.(Marquee|Loupe|Thumbnail)\.Presenter
 ColorComboBoxControl
 EsUtil\.Ui\.[A-Za-z0-9]+\.ColorComboBox
-# MarqueeAppearance の改名（EsUtil 0.5.0。 実測 2026-11-03）
+# MarqueeAppearance の改名
 MarqueeAppearance\.(OverlayColor|OuterBorderColor|OuterBorderThickness|InnerFillColor|InnerBorderColor|InnerBorderThickness)
 MarqueeAppearance\.Show(Overlay|OuterBorder|InnerFill|InnerBorder|FullOverlay)
 # EsUtil 0.14.0 の破壊的変更で改名・削除した API
@@ -33,3 +32,4 @@ SystemWindowCommands\.Begin(Move|Size)\b
 # 旧文書名（規約は「検証規約.md」と「リリース規約.md」）
 検証手順\.md
 リリース手順\.md
+実測\s*20[0-9]{2}[-/][0-9]{1,2}[-/][0-9]{1,2}

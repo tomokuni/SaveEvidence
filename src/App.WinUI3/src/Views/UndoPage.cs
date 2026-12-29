@@ -166,7 +166,7 @@ internal static class UndoPage
             iconSize = settingsService.Current.GetIconSize(view.SelectedViewModeIndex);
 
             // 同じ内容なら並べ直さない: 並べ直すと項目の要素とサムネイルの変換を作り直すため、
-            // ページを表示するたびに作り直すと切り替えが待たされる（実測 2026-10-25）。
+            // ページを表示するたびに作り直すと切り替えが待たされる。
             // 履歴が変わったときだけ作り直す
             var previewItems = viewModel.PreviewImage is { } preview
                 ? new object[] { preview }

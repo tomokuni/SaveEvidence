@@ -34,7 +34,7 @@ publish の入力が前回と同一でも publish する（入力が同一のと
 .PARAMETER SettleSeconds
 メイン ウィンドウが現れてから `WM_CLOSE` を送るまでの待ち時間（既定 2 秒）。
 ウィンドウ ハンドルは XAML の初期化が終わる前に作られるため、直後に閉じると初期化の途中で破棄され、
-アクセス違反（`0xC0000005`）で終了することがある（実測 2026-10-26: CI の dry-run で 1 回だけ
+アクセス違反（`0xC0000005`）で終了することがある
 起動直後に `0xC0000005` で終了し、同じ実行の再実行では成功した。 ローカルでは 20 回再現しなかった）。
 
 .PARAMETER ExitTimeoutSeconds
@@ -118,7 +118,7 @@ function Invoke-AppRoundTrip([string]$ExePath, [int]$WindowTimeout, [int]$Settle
     }
 
     # ウィンドウ ハンドルは XAML の初期化が終わる前に作られる。 直後に閉じると初期化の途中で
-    # 破棄され、アクセス違反（0xC0000005）で終了することがある（実測 2026-10-26: CI の dry-run で
+    # 破棄され、アクセス違反（0xC0000005）で終了することがある
     # 1 回だけ起動直後に 0xC0000005 で終了し、再実行では成功した。 ローカルでは 20 回再現しなかった）。
     # 立ち上がりきるのを待ってから閉じる（待つだけで、判定は弱めない）。
     Start-Sleep -Seconds $Settle
@@ -192,7 +192,7 @@ if ($targets.Count -eq 0) {
 }
 
 # publish の入力の指紋（追跡・未追跡のソース、ビルド設定、SDK のバージョン、publish スクリプト）。
-# 前回と同一で出力フォルダが残っていれば publish を省略する（検証手順 §18。 実測: 直前のビルドで
+# 前回と同一で出力フォルダが残っていれば publish を省略する（検証手順 §18。
 # AOT の無効化が起きると同じ入力でも 35 秒/UI かかるのに対し、検証そのものは 1.4 秒）。
 # 復元結果（各プロジェクトの `project.assets.json`）は毎回書き換わるため指紋に含めない（含めると常に「変化」になる）。
 function Get-PublishFingerprint([string]$ScriptPath) {
@@ -229,7 +229,7 @@ $fingerprintDir = Join-Path ([IO.Path]::GetTempPath()) ("{0}-verify-publish" -f 
 $settingsBackups = @{}
 # 退避先は**ユーザーのフォルダーの外**（一時フォルダー）へ置き、名前に GUID を付ける。
 # 設定ファイルの隣の固定名（`settings.json.bak`）へ `-Force` で上書きすると、利用者が残していた
-# 復旧用のバックアップを消してしまう（実測 2026-10-28: レビューで指摘）。
+# 復旧用のバックアップを消してしまう。
 $settingsBackupDir = Join-Path ([IO.Path]::GetTempPath()) ("{0}-verify-settings-{1}" -f $verifyConfig.product.ToLowerInvariant(), [guid]::NewGuid().ToString('N'))
 
 try {
@@ -355,7 +355,7 @@ try {
         # 5. 設定の往復（空になっていないこと・キーが保たれていること）
         # 判定は「設定が失われていないこと」。 UI によっては起動時に全ファイルを書かないため、
         # **各ファイルが空でないこと**ではなく「起動前にあったキーが残っていること」と
-        # 「1 つ以上の設定が書かれていること」で判定する（実測 2026-10-26: WinUI 3 版は
+        # 「1 つ以上の設定が書かれていること」で判定する
         # 終了時に AppSetting.json だけを書く）。
         $afterCount = 0
         $keysKept = $true
@@ -375,7 +375,7 @@ try {
 
         # 6. 設定ファイルを元へ戻す（次の UI の検証もユーザーの実設定から始める）
         #    **戻した退避ファイルは削除してから辞書を空にする**（空にしてからでは finally が
-        #    退避先を見つけられず、一時フォルダーにコピーが残る。 実測 2026-10-28: レビューで指摘）。
+        #    退避先を見つけられず、一時フォルダーにコピーが残る。
         foreach ($settingsPath in $settingsPaths) {
             if ($settingsBackups.ContainsKey($settingsPath)) {
                 Copy-Item -LiteralPath $settingsBackups[$settingsPath] -Destination $settingsPath -Force

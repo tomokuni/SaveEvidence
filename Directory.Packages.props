@@ -84,10 +84,10 @@
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <!-- 版の単一所有。 .NET 11 では Microsoft.Extensions.Logging.Abstractions がフレームワーク
          提供になり、直接参照すると NU1510（復元の警告をエラーにする）で失敗するため項目を持たない
-         （実測 2026-11-13）。 -->
+         。 -->
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
-    <!-- **Windows App SDK のマイナー更新は描画への影響を実測で確認する**（実測 2026-11-09: 2.6.4 と 2.6.5 のネイティブ差分は版スタンプの 8〜40 バイトだけで、
+    <!-- **Windows App SDK のマイナー更新は描画への影響を実測で確認する**
          DWriteCore.dll / Microsoft.ui.xaml.dll / Microsoft.ui.xaml.resources.common.dll の実体は同一。
          Windows Sandbox で文字が出ない現象は 2.6.4 へ下げても解消しなかった）。
          アプリ側のビルド版を2.7.2へ固定し、環境へ同じランタイムを要求する。 -->

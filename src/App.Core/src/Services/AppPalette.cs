@@ -76,7 +76,7 @@ public static class AppPalette
     /// <remarks>
     /// <b>4 UI 版で同じ値を使う理由</b>: 各 UI のテーマの既定色はそれぞれ違う（WinUI 3 と AvaloniaUI は
     /// 明色で <c>#000000</c>、WinForms はコントロールの既定色）。 同じアプリの同じ画面に見えるよう、
-    /// アプリの前景色を 1 か所で決める（実測 2026-11-09: UI 版ごとに文字の黒さが違って見えた）。
+    /// アプリの前景色を 1 か所で決める。
     /// </remarks>
     public static uint Foreground(bool isDark) => isDark ? ForegroundDark : ForegroundLight;
 
@@ -118,7 +118,7 @@ public static class AppPalette
     /// <summary>ナビゲーション項目の選択中の背景色（薄いグレー）を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    /// <remarks>WinUI 3 の <c>NavigationViewItem</c> の選択状態と同じ値（実測 2026-10-17）。</remarks>
+    /// <remarks>WinUI 3 の <c>NavigationViewItem</c> の選択状態と同じ値。</remarks>
     public static uint NavItemSelected(bool isDark) => isDark ? 0xFF373737 : 0xFFDEDEDE;
 
     /// <summary>サムネイル項目にカーソルが重なったときの背景色を取得する。</summary>
@@ -129,7 +129,7 @@ public static class AppPalette
     /// <summary>ナビゲーション項目の選択を示す左端のマークの色を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    /// <remarks>WinUI 3 の選択マークと同じ値（明色 <c>#0067C0</c> / 暗色 <c>#4CC2FF</c>。 実測 2026-10-17）。</remarks>
+    /// <remarks>WinUI 3 の選択マークと同じ値（明色 <c>#0067C0</c> / 暗色 <c>#4CC2FF</c>）。</remarks>
     public static uint NavItemSelectionAccent(bool isDark) => isDark ? 0xFF4CC2FF : 0xFF0067C0;
 
     /// <summary>リンク（青字）の文字色を取得する。</summary>
@@ -194,7 +194,7 @@ public static class AppPalette
     /// <remarks>
     /// <b>WinUI 3 の既定のボタンと同じ見え方にする</b>: WinUI 3 の面は半透明の白<br/>
     /// （明色 <c>#B3FFFFFF</c> / 暗色 <c>#0FFFFFFF</c>）であり、下地（明色 <c>#FFFFFF</c> / 暗色 <c>#202020</c>）<br/>
-    /// と重ねた結果の実測値（明色 <c>#FFFFFF</c> / 暗色 <c>#2D2D2D</c>）を opaque な値として持つ<br/>
+    /// と重ねた結果の
     /// （半透明のまま配ると、下地が変わったときに 4 UI 版で見え方がずれる）。
     /// </remarks>
     public static uint ButtonFace(bool isDark) => isDark ? 0xFF2D2D2D : 0xFFFFFFFF;
@@ -202,19 +202,19 @@ public static class AppPalette
     /// <summary>ボタンの枠線の色を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    /// <remarks>WinUI 3 の既定のボタンの枠線（下端）の実測値（明色 <c>#D6D6D6</c> / 暗色 <c>#303030</c>）。</remarks>
+    /// <remarks>WinUI 3 の既定のボタンの枠線（下端）の。</remarks>
     public static uint ButtonBorder(bool isDark) => isDark ? 0xFF303030 : 0xFFD6D6D6;
 
     /// <summary>選択中（チェック済み）のトグル ボタンの面の色を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    /// <remarks>WinUI 3 の既定のトグル ボタンの選択時（アクセント色）の実測値（明色 <c>#0067C0</c> / 暗色 <c>#4CC2FF</c>）。</remarks>
+    /// <remarks>WinUI 3 の既定のトグル ボタンの選択時（アクセント色）の。</remarks>
     public static uint ButtonCheckedFace(bool isDark) => isDark ? 0xFF4CC2FF : 0xFF0067C0;
 
     /// <summary>選択中（チェック済み）のトグル ボタンの枠線の色を取得する。</summary>
     /// <param name="isDark">暗色テーマかどうか。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    /// <remarks>WinUI 3 の既定のトグル ボタンの選択時の枠線（下端）の実測値（明色 <c>#003E73</c> / 暗色 <c>#42A7DC</c>）。</remarks>
+    /// <remarks>WinUI 3 の既定のトグル ボタンの選択時の枠線（下端）の。</remarks>
     public static uint ButtonCheckedBorder(bool isDark) => isDark ? 0xFF42A7DC : 0xFF003E73;
 
     /// <summary>選択中（チェック済み）のトグル ボタンの文字色を取得する。</summary>

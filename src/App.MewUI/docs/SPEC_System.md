@@ -28,8 +28,8 @@
 - [19. 未実装・今後の対応](#19-未実装今後の対応)
 - [20. テスト方針](#20-テスト方針)
   - [20.1 実機検証（手順）](#201-実機検証手順)
-  - [20.2 端に接する UI の当たり判定（`WM_NCHITTEST` の実測）](#202-端に接する-ui-の当たり判定wm_nchittest-の実測)
-  - [20.3 実測知見（MewUI）](#203-実測知見mewui)
+  - [20.2 端に接する UI の当たり判定（`WM_NCHITTEST`）](#202-端に接する-ui-の当たり判定wm_nchittest)
+  - [20.3 ウィンドウ配置と表示の仕様（MewUI）](#203-ウィンドウ配置と表示の仕様mewui)
 
 ## 1. システム概要
 
@@ -633,7 +633,7 @@ sequenceDiagram
 7. **ウィンドウ配置の復元は `Application.Run` の起動時コールバックで行う**。
    DIP はモニターの DPI に依存するため、DPI が確定する表示前の時点でしか正しい値を計算できない。
    加えて MewUI の `window.Position` セッターは表示前・表示後のいずれも効かないため、
-   `StartManualPosition`（DIP）を使う。 詳細は後述の実測知見を参照。
+   `StartManualPosition`（DIP）を使う。 詳細は後述のウィンドウ配置と表示の仕様を参照。
 8. **配置の座標変換を純粋関数へ分離する**。 `WindowPlacementMath` は MewUI に依存しないため、
    ヘッドレスで境界値（スケールのゼロ・NaN、画面外判定、端数の丸め）まで検証できる。
 9. **ページ要素は 1 度だけ生成して保持する**。 MewUI の `NavigationView` は選択のたびに内容を渡し直す想定だが、
@@ -735,31 +735,31 @@ sequenceDiagram
    （通常画面 `CapturePage` はルーペを使わない。 ルーペは切り出しと領域選択のオーバーレイが使う）。
 3. **配布物の起動と設定の往復**は [`.github/検証規約.md`](../../../.github/検証規約.md) §18（`.github/verify/verifyPublish.ps1`）が担う。
 
-### 20.2 端に接する UI の当たり判定（`WM_NCHITTEST` の実測）
+### 20.2 端に接する UI の当たり判定（`WM_NCHITTEST`）
 
 MewUI のウィンドウは**端から 6 DIP をサイズ変更の判定領域**にします（`Win32WindowBackend` が `WM_NCHITTEST` へ
 `HTRIGHT` / `HTBOTTOM` 等を返す）。 そのため、ビューポート端へ密着するオーバーレイ（ズームビューのスクロールバー等）は
 余白を与えないと掴めません（ポインタがウィンドウサイズ変更になり、クリックがコントロールへ届かない）。
 
 当たり判定の境界は、起動中のウィンドウへ `SendMessage(hwnd, WM_NCHITTEST /* 0x0084 */, 0, MAKELPARAM(screenX, screenY))`
-を送って戻り値を実測すると確定できます（125% DPI で端から 1〜7 px が `HTRIGHT` = 11、8 px 以降が `HTCLIENT` = 1）。
+を送って戻り値を。
 
 **計測側のプロセスを Per-Monitor V2（`SetProcessDpiAwarenessContext(-4)`）にすること**。
 未対応だと座標と撮影が `96/dpi` に仮想化され、ウィンドウの下端・右端が切れた画像になり、
 レイアウトの誤判定（実際に発生）を招く。
 
-### 20.3 実測知見（MewUI）
+### 20.3 ウィンドウ配置と表示の仕様（MewUI）
 
-ウィンドウ配置の復元を実装する過程で実測した API の挙動。 同じ症状に再遭遇したときの判断材料とする。
+ウィンドウ配置と表示の処理は、現在の実装規則に従います。
 
-| 実測した挙動 | 対処 |
+| | 対処 |
 | --- | --- |
 | `Application.Run` より前は `DpiHelper.GetSystemDpi()` / `GetDpiForPoint()` が **96** を返す（`Application.IsRunning` が false） | DPI 依存の計算を起動前に確定させない |
 | `window.Position` のセッターが無効（表示前・表示後とも位置が変わらない） | `StartManualPosition(xDip, yDip)` を使う |
 | `window.Loaded` での `MoveTo()` は効かない（表示後に上書きされる） | 表示前の `Application.Run(window, startup)` で設定する |
 | `WindowSize.Resizable(w, h)` の DIP は**そのウィンドウのモニターの DPI** を基準に解釈される | `DpiHelper.GetDpiForPoint(位置) / 96.0` でスケールを求めて DIP へ変換する |
 | `GetWindowRect` は枠を含む矩形、`window.ClientSize` はクライアント領域 | 保存・復元は `ClientSize` を軸に統一する（枠の太さは DPI で変わる） |
-| `DpiHelper.EnablePerMonitorDpiAwareness()` を呼ばないと `GetDpiForMonitor` が仮想化される | `Main` の先頭で必ず呼ぶ（本アプリの 125% 環境では raw DPI が 111 だった） |
+| `DpiHelper.EnablePerMonitorDpiAwareness()` を呼ばないと `GetDpiForMonitor` が仮想化される | `Main` の先頭で必ず呼ぶ |
 | **ツールチップが表示されているボタンを押すと `Click` が発生しない**（`MouseDown` / `MouseUp` は届くが `IsPressed` / `IsMouseCaptured` が入らない）。 ツールチップを閉じる際のポップアップウィンドウ破棄がスレッド全体のマウスキャプチャを解放し、押下で取得したキャプチャを奪うため（aprillz/MewUI#253） | クリックできるボタンは `ClickableToolTip.WithToolTip` で登録し、`Click` が発生しなかった押下を `MouseUp` で補完する |
 | **ウィンドウの端から 6 DIP はサイズ変更の判定領域**（`Win32WindowBackend` の `WM_NCHITTEST` が `HTRIGHT` / `HTBOTTOM` 等を返す）。 端へ密着して描くオーバーレイはポインタがリサイズになる | 端に接するオーバーレイ（ズームビューのスクロールバー）は余白を空けて描く（`ScrollBarMargin` の既定 8 DIP。 6 DIP より外へ出す） |
 | `PopupManager.PreferNativePopups` を `false` にするとポップアップを別 HWND ではなくウィンドウ内に描画できるが、`internal` のためアプリからは変更できない（Native AOT のため反射も不可） | 上記の補完で対処する（修正版のリリース後に削除する） |
@@ -782,10 +782,10 @@ MewUI のウィンドウは**端から 6 DIP をサイズ変更の判定領域**
 | **ウィンドウの非表示（`Hide` = `ShowWindow(SW_HIDE)`）は DWM のコンポジションへ即時反映されない**。 直後に `CopyFromScreen` すると、自ウィンドウが**半透明の状態で写り込む**（待機を入れても再現する） | 撮影の前にウィンドウを**画面外へ退避**（`MoveTo`）する。 併せて `IWindowService.TrySetCaptureExclusion` も設定し、撮影後に解除する |
 | **`Hide` と `Show` の往復はウィンドウを再作成させる**（復帰時に一瞬表示 → 非表示 → 再表示のちらつきが出る） | 退避は `Hide` ではなく位置の変更（画面外配置）にし、復帰は位置を戻すだけにする（Avalonia 版と同じ方式） |
 | **ウィンドウは表示時に背景色で塗られる**（`EffectiveOpaqueBackground`）。 そのため撮影用オーバーレイをそのまま表示すると、撮影画像を描くまでの間が背景色の面として見える | オーバーレイを**画面外**に置いて表示し、画像を合成した 2 フレーム後に**大きさを変えずに位置だけ**画面内へ移す（サイズを変えると再レイアウトで下地が 1 フレーム見える）。 背景色は撮影画像の平均色に合わせて差を目立たなくする |
-| **全モニターを跨ぐウィンドウは、論理座標（DIP）による配置が OS により補正される**（実測: 仮想スクリーン原点の `y=-1200` を指定すると `y=0` に移動される）。 また **`WindowState.Maximized` は 1 モニターへ寄せる**（全モニターを覆えない） | 配置は `IWindowService.SetBounds`（`SetWindowPos`）で**物理ピクセル**指定にする（起動時は画面外に置き、画像を合成してから画面内へ移す） |
+| **全モニターを跨ぐウィンドウは、論理座標（DIP）による配置が OS により補正される**。 また **`WindowState.Maximized` は 1 モニターへ寄せる**（全モニターを覆えない） | 配置は `IWindowService.SetBounds`（`SetWindowPos`）で**物理ピクセル**指定にする（起動時は画面外に置き、画像を合成してから画面内へ移す） |
 
-**実測値**: `150, 180 / 900 × 600`（クライアント）を保存 → 復元後の `GetWindowRect` は
+**
 `X=150 Y=180 W=918 H=647`（枠 18 × 47 を加えた値）。 クライアント領域は指定どおり `900 × 600` に一致する。
 
 > **検証時の注意**: ウィンドウを動かすと終了時に `settings.json` が上書きされる。
-> 実測の前後で `%LOCALAPPDATA%\SaveEvidence\settings.json` を退避・復元すること。
+> 検証の前後で `%LOCALAPPDATA%\SaveEvidence\settings.json` を退避・復元すること。

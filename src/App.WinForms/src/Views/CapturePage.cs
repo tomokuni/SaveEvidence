@@ -250,7 +250,7 @@ internal static class CapturePage
         };
 
         // **毎回取り直す**: レイアウトの途中で取得した値を保持すると、ツール バーや余白の寸法が
-        // 変わった後で注釈だけが画像からずれる（実測 2026-11-21）。
+        // 変わった後で注釈だけが画像からずれる。
         annotation.Layer.ImageRectProvider = () => crop.ResolveImageRectViewport();
         void SyncAnnotationOverlay() => annotation.Layer.InvalidateRender();
         SyncAnnotationOverlay();
@@ -543,7 +543,7 @@ internal static class CapturePage
             {
                 case AnnotationPreviewGesture.Press:
                     // 外観フライアウトは枠なしウィンドウへ出しているため、ウィンドウ内の押下はここへ届かない。
-                    // 画像側の押下は常に「外側」なので閉じる（実測 2026-11-23）。
+                    // 画像側の押下は常に「外側」なので閉じる。
                     if (annotation.IsStylePanelOpen)
                         annotation.CloseStylePanel();
 

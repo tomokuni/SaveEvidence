@@ -215,7 +215,7 @@ internal sealed class MainForm : Form
     /// <remarks>
     /// <b>読み込み時に行う理由</b>: <c>AutoScaleMode.Dpi</c> のとき、<br/>
     /// コンストラクタで設定した位置とサイズは読み込み時に DPI 倍率で<b>もう一度</b>掛け算される<br/>
-    /// （実測: 800 × 1.25 = 1000 になる）。 保存値は画面物理ピクセルのため、拡大の後の<br/>
+    /// 。 保存値は画面物理ピクセルのため、拡大の後の<br/>
     /// ここで設定して倍率の二重適用を避ける。 最小サイズも同じ理由でここで設定する<br/>
     /// （<see cref="Form.MinimumSize"/> は画面物理ピクセルで解釈される）。
     /// </remarks>
@@ -313,10 +313,10 @@ internal sealed class MainForm : Form
 
         // キャプチャ ページの描画後、先読み対象を 1 ページずつ生成する。
         // BeginInvoke を直後に呼ぶと、投稿されたメッセージが最初の描画（WM_PAINT）より先に処理され、
-        // キャプチャ ページが表示されるまで待たされる（実測）。 短いタイマーを 1 回だけ待つと、
+        // キャプチャ ページが表示されるまで待たされる。 短いタイマーを 1 回だけ待つと、
         // 最初の描画が済んでから先読みが始まる。
         // 設定ページも先読みする（他の UI 版と同じ）。 先読みしないと、アイコンを押した時点で
-        // 数十行の入力コントロールをまとめて生成するため、開くまで待たされる（実測 2026-10-25）
+        // 数十行の入力コントロールをまとめて生成するため、開くまで待たされる
         var pending = new Queue<AppPage>([AppPage.FolderView, AppPage.Undo, AppPage.Settings]);
         var warmUpDelay = new System.Windows.Forms.Timer { Interval = 200 };
         warmUpDelay.Tick += (_, _) =>
@@ -685,7 +685,7 @@ internal sealed class MainForm : Form
     /// <summary>現在のウィンドウ配置を設定へ保存する。</summary>
     /// <remarks>
     /// <b><see cref="Form.RestoreBounds"/> を使わない理由</b>: 最大化・最小化を一度もしていないウィンドウでは、<br/>
-    /// <see cref="Form.RestoreBounds"/> が復元した時点の矩形を返したまま更新されない（実測 2026-10-17:<br/>
+    /// <see cref="Form.RestoreBounds"/> が復元した時点の矩形を返したまま更新されない
     /// 移動後も起動時の矩形が保存される）。 通常表示のときは現在の <see cref="Control.Bounds"/> を使う。
     /// </remarks>
     private void SavePlacement()

@@ -205,7 +205,7 @@ internal static class CapturePage
 
         // メニューの開閉。 メニューを開いているときに同じボタンを押すと、押下は覆い（dismissLayer）が受け取り、
         // その後に届くマウス アップで ClickableToolTip の補完（ClickableToolTip のコメント参照）が走って
-        // 「閉じた直後に開き直す」ため、覆いで閉じた直後のクリックは無視する（実測 2026-10-18）。
+        // 「閉じた直後に開き直す」ため、覆いで閉じた直後のクリックは無視する。
         var suppressMenuToggleUntil = DateTime.MinValue;
 
         // メニュー・拡大率メニューを閉じる（外側のクリック・ページの切り替え・ウィンドウが非アクティブになったとき）
@@ -246,7 +246,7 @@ internal static class CapturePage
         // ウィンドウ幅が狭い・ファイル名テンプレートが長い場合はアイコンがウィンドウ操作ボタンへ重なるため、
         // 横方向へ折り返す（Avalonia 版のツールバーも WrapPanel）。
         // メニューのアイコンは他の UI 版と同じ SVG を使う（ベクターグリフの三本線は
-        // 描画時に縦横比が崩れて歪んで見える。 実測 2026-11-12）
+        // 描画時に縦横比が崩れて歪んで見える。
         var menuButton = new Button
         {
             Content = new Image
@@ -275,7 +275,7 @@ internal static class CapturePage
         // 保存するファイル名テンプレート（保存ボタンの左）
         // 幅はテキストの実測に合わせ、ツールバーが折り返さない幅を上限にする（下の UpdateTemplateWidth）。
         // **MinWidth は与えない**: 与えると計算した幅より広く配置され、折り返しを防ぐために縮められなく
-        // なる（実測 2026-11-22: 93.6 を指定しても 100 で配置された）。 下限は ResolveTemplateWidth が決める
+        // なる。 下限は ResolveTemplateWidth が決める
         var template = new TextBox
         {
             Text = viewModel.FileNameTemplateText,
@@ -428,7 +428,7 @@ internal static class CapturePage
 
         // レイアウトの後に決め直す（レイアウト中に幅を変えても再配置されないため）。
         // レイアウト中に変えてはいけない: SizeChanged は配置の最中に通知されるため、その中で幅を
-        // 変えても無効化が捨てられ、画面が古い幅のまま残る（実測 2026-11-22: 幅を 93.6 にしても
+        // 変えても無効化が捨てられ、画面が古い幅のまま残る
         // 222 のまま 2 段だった）。 次のレイアウト機会へ回す。
         // 同じ値なら何もしない: 呼び直しで無限にレイアウトが続くのを防ぐ。
         void ScheduleTemplateWidth()
@@ -461,12 +461,11 @@ internal static class CapturePage
             }
 
             // **折り返しの判定に残す余裕**: 合計が利用幅と「ちょうど同じ」でも WrapPanel は折り返す
-            // （実測 2026-11-22: 105.6 + 他の項目 457.6 + 余白 2 = 565.2 が利用幅 565.2 と一致し、
             // 2 段になった）。 丸めの分だけ残す。
             var room = limit - ToolbarWrapReserve;
 
             // **最小幅を守れないときは最小幅を諦める**: 余地が最小幅より狭いのに最小幅を守ると、
-            // 合計が必ず余地を超えて折り返す（実測 2026-11-22: 初期表示で 2 段になった）
+            // 合計が必ず余地を超えて折り返す
             var max = Math.Max(0, room);
             if (max < TemplateCompactWidth)
             {
@@ -482,7 +481,7 @@ internal static class CapturePage
         // 入れ物（ページ）の実幅から引く（WrapPanel の Bounds は中身の合計幅になることがある）。
         // 余白は二重に引かない: ツールバーの右余白（ToolbarMarginRight）がシステム ボタンの領域を
         // 確保しているため、さらに安全余白を引くと最小幅でも収まらず必ず折り返す
-        // （実測 2026-11-22: ページ 707 DIP・他の項目 457.6 DIP・最小幅 100 DIP で 18 DIP 超えた）。
+        // 。
         double ResolveTemplateLimit()
         {
             if (toolbar.Parent is not FrameworkElement host || host.ActualWidth <= 1)
@@ -661,7 +660,7 @@ internal static class CapturePage
             .Children(toolbar, preview, statusBar);
 
         // **入れ物（ページ）の幅が確定したら決め直す**: ツールバー自身の大きさは中身で決まるため、
-        // ページの幅が変わっても通知されないことがある（実測 2026-11-22: 初期表示でテキスト幅の
+        // ページの幅が変わっても通知されないことがある
         // まま 2 段になった）。
         page.SizeChanged += _ => ScheduleTemplateWidth();
 
@@ -714,7 +713,7 @@ internal static class CapturePage
                 var focused = (template.FindVisualRoot() as Window)?.FocusManager.FocusedElement;
 
                 // **注釈の入力中は画像のコピー・貼り付けを行わない**: 色の入力はコンボボックスと
-                // 文字入力を重ねて作るため、フォーカスの要素だけでは判断できない（実測 2026-11-23:
+                // 文字入力を重ねて作るため、フォーカスの要素だけでは判断できない
                 // 色の欄で Ctrl+V しても画像の貼り付けになった）。 注釈を編集している間・
                 // 右クリックのフライアウトを出している間は、文字の編集を優先する。
                 var isTextInput = focused is TextBox or ComboBox
@@ -1386,7 +1385,7 @@ internal static class CapturePage
         void SyncAnnotation()
         {
             // **画像の表示矩形を取り直す**: 画像を差し替えると縦横比が変わり、表示矩形も変わる。
-            // 取り直さないと前の画像の矩形のまま注釈がずれる（実測 2026-11-20）。
+            // 取り直さないと前の画像の矩形のまま注釈がずれる。
             // 座標はズーム ビューから注釈レイヤーへ写す（内部の余白・枠の分のずれを吸収する）
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
                 cropView.ResolveImageRectViewport(), cropView, annotationEditor.Layer);
@@ -1425,7 +1424,7 @@ internal static class CapturePage
         {
             // **ズーム ビューの座標を注釈レイヤーの座標へ写す**: 2 つは同じ領域を覆うが、
             // 内部の余白・枠の分だけ原点がずれることがある。 写さないと注釈が画像の左上へ
-            // ずれてはみ出す（実測 2026-11-21）。
+            // ずれてはみ出す。
             annotationEditor.Layer.ImageRectProvider = () => ResolveOverlayRect(
                 cropForAnnotation.ResolveImageRectViewport(), cropForAnnotation, annotationEditor.Layer);
         }
@@ -1436,7 +1435,7 @@ internal static class CapturePage
 
         // **寸法が変わったときも取り直す**: 画像の差し替えやウィンドウの大きさの変更では
         // ZoomChanged / ViewportChanged が出ない。 取り直さないと、前の画像の表示矩形のまま
-        // 注釈がずれる（実測 2026-11-20: 縦長の画像で枠が画像の左・上へはみ出した）
+        // 注釈がずれる
         cropForAnnotation.SizeChanged += _ => SyncAnnotationOverlay();
         settings.PropertyChanged += (_, e) =>
         {
@@ -1688,7 +1687,7 @@ internal static class CapturePage
     /// <remarks>
     /// <b>要素の DPI を使う理由</b>: 座標 (0, 0) のモニターの倍率で固定すると、ウィンドウを別の倍率の
     /// モニターへ移したときにルーペの拡大・サイズラベルの表示倍率が実際と食い違う（ルーペの拡大画像が
-    /// 実際と違う大きさで見える。 実測 2026-10-24）。
+    /// 実際と違う大きさで見える。
     /// </remarks>
     private static double ResolveRenderScaling(FrameworkElement element)
         => DpiScaler.NormalizeScaling(DpiScaler.ToScaling(element.GetDpi()));
@@ -1894,7 +1893,7 @@ internal static class CapturePage
     /// <returns>注釈レイヤーの座標での画像の表示矩形。</returns>
     /// <remarks>
     /// <b>同じ視覚ツリーに無い場合はそのまま返す</b>: 生成の途中ではまだ重なっていないため
-    /// <c>TranslatePoint</c> が例外になる（実測 2026-11-21）。 その場合も矩形そのものは正しいので
+    /// <c>TranslatePoint</c> が例外になる。 その場合も矩形そのものは正しいので
     /// そのまま使う（重なった後の再計算で直る）。
     /// </remarks>
     private static EsRect ResolveOverlayRect(
@@ -1904,7 +1903,7 @@ internal static class CapturePage
     {
         // **MewUI の Bounds はウィンドウの絶対座標**である（親からの相対ではない）。 したがって
         // 差を取るだけで写せる。 <c>TranslatePoint</c> は対象が同じ視覚ツリーに無い場合に変換せず
-        // 元の値を返すことがあり、注釈が画像からずれる（実測 2026-11-21: 右上方向へずれた）。
+        // 元の値を返すことがあり、注釈が画像からずれる。
         var offsetX = view.Bounds.X - target.Bounds.X;
         var offsetY = view.Bounds.Y - target.Bounds.Y;
         return new EsRect(rect.X + offsetX, rect.Y + offsetY, rect.Width, rect.Height);

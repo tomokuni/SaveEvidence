@@ -44,7 +44,7 @@ internal static class IconLoader
     /// <returns>暗色テーマの場合は true。</returns>
     /// <remarks>
     /// <b><c>Application.Current</c> は <c>Application.Run</c> より前だと例外を投げる</b>
-    /// （実測 2026-10-25: <c>InvalidOperationException</c>「Application not initialized. Call Application.Run() first.」）。<br/>
+    ///  first.」）。<br/>
     /// 例外は MewUI の getter が投げるため、捕捉してもデバッガーの出力に「例外がスローされました」が残る。<br/>
     /// <see cref="Application.IsRunning"/> は Run より前でも <c>false</c> を返し例外を投げないため、
     /// これを先に判定して <c>Application.Current</c> へ触らない（ウィンドウ生成時は明色として扱う）。

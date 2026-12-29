@@ -45,7 +45,7 @@ internal static class AppStyles
     /// <summary>ステータス バーの行の高さ（DIP）。 中身（スライダ 32・ボタン 20）より少しだけ広げる。</summary>
     /// <remarks>
     /// <b>32 にする理由</b>: スライダの標準テンプレートは高さ 32 を要求し、トラックはその中央に描かれる。<br/>
-    /// 行をそれより低くするとスライダが上端で切れ、トラックがボタンの中心より下へずれる（実測 2026-10-17）。<br/>
+    /// 行をそれより低くするとスライダが上端で切れ、トラックがボタンの中心より下へずれる。<br/>
     /// 行を 32 にすると、ボタン（20・垂直中央揃え）とトラックの中心が一致する。
     /// </remarks>
     public const double StatusBarRowHeight = 32;
@@ -173,7 +173,7 @@ internal static class AppStyles
     /// <value>現在のテーマの色。 値は <see cref="AppPalette"/>（App.Core）が単一所有する。</value>
     /// <remarks>
     /// <c>NavigationView</c> のペイン背景はテーマ リソースから解決されるが、ルートの <c>RequestedTheme</c> を<br/>
-    /// 実行時に変えてもペイン背景のブラシが追随しない（実測: 暗色にしても白のまま）。<br/>
+    /// 実行時に変えてもペイン背景のブラシが追随しない。<br/>
     /// そのため <c>NavigationViewDefaultPaneBackground</c> を自前の色で上書きする。
     /// </remarks>
     public static SolidColorBrush NavPanelBackground => new(ToColor(AppPalette.NavPanel(IsDarkTheme)));

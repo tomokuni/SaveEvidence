@@ -50,7 +50,7 @@ public sealed partial class MainViewModel
     /// <summary>重ねて描く文字の実寸を測る仕組み（UI が渡す。 未設定の場合は null）。</summary>
     /// <remarks>
     /// <b>文字の位置は UI のフォントで決まる</b>: 押した位置がどの文字かを判定するときも同じ実測を使わないと、
-    /// 重ねて表示した文字と選択の範囲がずれる（実測 2026-12-03）。
+    /// 重ねて表示した文字と選択の範囲がずれる。
     /// </remarks>
     public ITextRecognitionTextMeasurer? TextRecognitionMeasurer
     {

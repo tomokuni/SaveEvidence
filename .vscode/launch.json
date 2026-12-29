@@ -14,7 +14,7 @@
         {
             // **coreclr で起動する**: デバッガーの設定（logging / justMyCode）は coreclr の起動構成でだけ
             // 確実に効く。 `dotnet` 種別はプロジェクトの起動を包むため、指定がデバッガーまで届かないことがある
-            // （「モジュールが読み込まれました…」「シンボルの読み込みをスキップしました…」が消えない。 実測 2026-10-25）
+            // （「モジュールが読み込まれました…」「シンボルの読み込みをスキップしました…」が消えない。
             "name": "Avalonia: SaveEvidence",
             "type": "coreclr",
             "request": "launch",
@@ -50,7 +50,7 @@
         {
             // アンパッケージの WinUI 3 アプリは .NET ホスト（dotnet exec）から起動できない
             // （マニフェストによるアクティベーションと resources.pri の解決をアプリ ホストの exe が担うため、
-            //   Microsoft.UI.Xaml.dll の stowed exception 0xC000027B で即座に終了する。 実測 2026-10-17）。
+            //   Microsoft.UI.Xaml.dll の stowed exception 0xC000027B で即座に終了する。
             // そのため exe を直接起動する。
             "name": "WinUI3: SaveEvidence",
             "type": "coreclr",

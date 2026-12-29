@@ -40,7 +40,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3.Views;
 /// <b>グローバル ホットキー</b>: ウィンドウ ハンドルとウィンドウ プロシージャは生成時に確定するため、<br/>
 /// 要素ツリーの読み込み後（ウィンドウの表示後）に 1 度だけ登録する。 終了時に解除する。<br/>
 /// <b>有効化の通知は待たない</b>: 他のアプリから起動したとき・最小化で起動したときは有効化の通知が来ないため、<br/>
-/// 有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない（実測 2026-12-01）。<br/>
+/// 有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない。<br/>
 /// <br/>
 /// <b>先読み</b>: 初回の描画後に、一覧ページを表示せずに構築してサムネイルの低負荷生成を始める<br/>
 /// （起動を遅くせず、最初の切り替えを待たせない）。
@@ -243,7 +243,7 @@ internal sealed class MainWindow : Window
     /// <remarks>
     /// <see cref="OverlappedPresenter.PreferredMinimumWidth"/> / <c>PreferredMinimumHeight</c> は<br/>
     /// 画面物理ピクセルで解釈されるため、他の UI 版と同じ DIP の見た目にするには DPI 倍率を掛ける<br/>
-    /// （掛けないと高 DPI ほど最小サイズが他 UI 版より小さくなる。 実測 125%: 外寸 640 × 400 DIP = 800 × 500 ピクセル）。
+    /// （掛けないと高 DPI ほど最小サイズが他 UI 版より小さくなる。。
     /// </remarks>
     private void ApplyMinimumSize()
     {
@@ -290,7 +290,7 @@ internal sealed class MainWindow : Window
     /// <b>クライアント領域をタイトル バーへ拡張する</b>（<see cref="Window.ExtendsContentIntoTitleBar"/>）。<br/>
     /// 他の UI 版と同じく、<b>タイトル バーの位置にはツールバーを表示する</b>（専用の帯を作らない）。<br/>
     /// <b>ウィンドウ操作ボタンは自前で置かない</b>: 拡張しても標準のボタンが描画されるため、<br/>
-    /// 自前のボタンを重ねると 2 重に見える（実測 2026-10-17）。<br/>
+    /// 自前のボタンを重ねると 2 重に見える。<br/>
     /// <b>ドラッグ</b>: 見出し領域の押下で <c>WM_NCLBUTTONDOWN</c>（<c>HTCAPTION</c>）を送り、OS に移動を任せる。
     /// </remarks>
     private FrameworkElement BuildRoot()
@@ -611,7 +611,7 @@ internal sealed class MainWindow : Window
     /// <summary>ナビゲーションの項目（収納時のアイコン列）を組み立てる。</summary>
     /// <remarks>
     /// <b>NavigationView を使わない理由</b>: ペインの展開は窓の幅・DPI・テーマによってラベルが出ない、<br/>
-    /// 内容が上端から始まらないなど表示が安定しない（実測）。 4 つの UI 版で同じ見た目にするため、<br/>
+    /// 内容が上端から始まらないなど表示が安定しない。 4 つの UI 版で同じ見た目にするため、<br/>
     /// 収納時はアイコン列、展開時は一覧を自前で組み立てる（位置は <see cref="WindowLayout"/> と<br/>
     /// <see cref="NavPanelMetrics"/>（App.Core）が単一所有する）。
     /// </remarks>
@@ -764,7 +764,7 @@ internal sealed class MainWindow : Window
     /// <returns>見出しの下からページ領域の上へ重ねる要素。</returns>
     /// <remarks>
     /// <b>NavigationView のペインを使わない理由</b>: ペインの展開は窓の幅・DPI・テーマによって<br/>
-    /// ラベルが出ない、幅が収納時のままになるなど表示が安定しない（実測）。 4 つの UI 版で<br/>
+    /// ラベルが出ない、幅が収納時のままになるなど表示が安定しない。 4 つの UI 版で<br/>
     /// 同じ見た目にするため、展開時の一覧は自前で組み立てる（収納時はアイコン列を使う）。
     /// </remarks>
     private FrameworkElement BuildNavigationOverlay()
@@ -979,7 +979,7 @@ internal sealed class MainWindow : Window
 
         // 表示の切り替えは**可視性だけ**で行う（要素を付け替えない）。
         // 付け替えるとツリーが作り直され、一覧の項目（Composition の層を持つ）が再生成されて
-        // 切り替えに待たされる（実測 2026-10-25: 31 件の一覧で目視できる遅さ）。
+        // 切り替えに待たされる。
         foreach (var candidate in _pages)
         {
             if (candidate is not null)
@@ -1041,7 +1041,7 @@ internal sealed class MainWindow : Window
     /// <summary>グローバル ホットキーの受信を開始し、設定の組み合わせを登録する（1 度だけ）。</summary>
     /// <remarks>
     /// <b>ウィンドウの有効化を待たない</b>: 他のアプリから起動したとき・最小化で起動したときは有効化の通知が
-    /// 来ないため、有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない（実測 2026-12-01:
+    /// 来ないため、有効化で登録すると利用者がウィンドウをクリックするまでホットキーが効かない
     /// 有効化前は <c>RegisterHotKey</c> が 1 件も登録されておらず、最小化 → 復元で初めて登録された）。<br/>
     /// <b>要素ツリーの読み込み後に呼ぶ</b>: 表示前にウィンドウ プロシージャを差し替えると WinUI 側の設定で
     /// 上書きされ得る（<c>WM_HOTKEY</c> を受け取れなくなる）。

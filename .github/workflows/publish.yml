@@ -1,14 +1,10 @@
 # 全 UI を publish してアーティファクトとして保管する再利用ワークフロー（workflow_call）。
-#
 # 配布する UI の定義（名前・publish スクリプト・出力・配布名・zip の要否）は
 # .github/release-config.json が単一所有し、読み取りは .github/actions/read-config に集約している。
 # UI を追加・変更する場合はこのファイルだけを変更する（ワークフローの変更は不要）。
-#
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
-#
 # 呼び出し側:
 #   release.yml … リリース時に呼ぶ（version を渡し、そのバージョンで publish する）
-#
 # 配布物の作成は Native AOT を含む重い処理のため、push では実行しない（リリース時に 1 度だけ行う）。
 # build.yml（ゲート）はビルドとテストのみを行い、本ワークフローを呼ばない。
 name: Publish
@@ -31,7 +27,7 @@ jobs:
   # ────────────────────────────────────────────────────────────
   config:
     runs-on: ubuntu-latest
-    # 設定の読み取りのみ（実測 10 秒）。停止した場合に 6 時間（既定）待たないための上限
+    # 設定の読み取りのみ。停止した場合に 6 時間（既定）待たないための上限
     timeout-minutes: 10
     outputs:
       uis: ${{ steps.read.outputs.uis }}
@@ -52,7 +48,7 @@ jobs:
   publish:
     needs: config
     runs-on: windows-latest
-    # Native AOT / 単一 exe を含む（実測 3.7 分。コールド キャッシュではさらに伸びる）。
+    # Native AOT / 単一 exe を含む。
     # 停止した場合に 6 時間（既定）待たないための上限
     timeout-minutes: 60
     strategy:
@@ -104,9 +100,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "$env:SCRIPT が失敗しました（exit $LASTEXITCODE）" }
 
       # WinUI 3 版は Windows App Runtime へフレームワーク依存で動くため、**配布物の起動検証にもランナーの
-      # ランタイムが要る**（イメージには 1.6 / 1.8 のみ）。 対象の UI は release-config.json の
+      # ランタイムが要る。 対象の UI は release-config.json の
       # `requiresWindowsAppRuntime` が持つ。 版は利用側アプリのロック済み解決版を優先し、
-      # 無ければ Directory.Packages.props の `[2.0.1,)` 下限をスクリプトが導く。規則は .github/検証規約.md §17。
+      # 無ければ Directory.Packages.props の固定版をスクリプトが導く。規則は .github/検証規約.md。
       - name: Windows App Runtime を導入
         if: matrix.ui.requiresWindowsAppRuntime
         shell: pwsh

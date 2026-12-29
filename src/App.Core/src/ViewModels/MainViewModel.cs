@@ -50,7 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>最後に保存したファイル名（未保存の場合は空）。 保存のたびに更新して表示へ通知する。</summary>
     /// <remarks>
     /// <b>観測可能にしている理由</b>: 保存済みのまま再保存すると <see cref="IsSaved"/> が true のまま変わらず、<br/>
-    /// 通知が発火しないため、ステータスバーの表示が前回のファイル名のまま残る（実測 2026-11-11）。
+    /// 通知が発火しないため、ステータスバーの表示が前回のファイル名のまま残る。
     /// </remarks>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SavedFileName))]
@@ -500,7 +500,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <returns>待機タスク。</returns>
     /// <remarks>
     /// <b>1 度待つ理由</b>: 画像を差し替えた側（キャプチャ等）は、この後に「キャプチャしました（…）」を<br/>
-    /// ステータスへ設定する。 待たずに保存すると、その通知に「保存しました」が上書きされる（実測 2026-11-11）。
+    /// ステータスへ設定する。 待たずに保存すると、その通知に「保存しました」が上書きされる。
     /// </remarks>
     private async Task SaveAfterImageChangedAsync()
     {

@@ -7,7 +7,7 @@ namespace EsUtil.SaveEvidence.App.WinUI3;
 /// <b>何のためか</b>: EsUtil（<c>EsUtil.Ui.WinUI3.Interop</c>）は自分をビルドしたときの
 /// <c>Microsoft.WindowsAppSDK</c> の版を要求版として焼き込む。 本アプリがそれより新しい SDK で
 /// ビルドされている場合、EsUtil の版だけで初期化すると<b>アプリのマネージド アセンブリより古い
-/// ネイティブ ランタイム</b>が読み込まれる。 実測 2026-11-10: 2.6.5 でビルドしたアプリが 2.6.4 の
+/// ネイティブ ランタイム</b>が読み込まれる。
 /// ランタイムで初期化を通り、レイアウト・画像・アイコン フォントは正常なまま本文のグリフだけが描かれなかった。<br/>
 /// <b>版の出どころ</b>: <c>WindowsAppSdkIncludeVersionInfo</c>（<c>App.WinUI3.csproj</c>）が有効なとき
 /// 生成される <c>Microsoft.WindowsAppSDK.Runtime.Version</c>（internal）である。 値の所有者は

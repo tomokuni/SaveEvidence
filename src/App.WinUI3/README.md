@@ -40,14 +40,14 @@ dotnet run --project src/App.WinUI3/src/App.WinUI3.csproj
 **起動は実行ファイル（アプリ ホスト）から行います**。 アンパッケージの WinUI 3 アプリは、
 マニフェストによるアクティベーションと `resources.pri` の解決をアプリ ホストの exe が担うため、
 `dotnet <アプリ>.dll` / `dotnet exec <アプリ>.dll` では起動できません（`Microsoft.UI.Xaml.dll` の
-stowed exception `0xC000027B` で即座に終了します。 実測 2026-10-17）。 ビルド成果物の exe を直接起動してください。
+stowed exception `0xC000027B` で即座に終了します。
 
 ```powershell
 src/App.WinUI3/src/bin/Debug/net11.0-windows10.0.17763.0/win-x64/SaveEvidence.WinUI3.exe
 ```
 
 VS Code のデバッグ構成（[`.vscode/launch.json`](../../.vscode/launch.json) の `WinUI3: SaveEvidence`）は、
-この制約に合わせて **exe を起動する構成**（`type: coreclr`）にしています（`type: dotnet` は .NET ホスト経由で起動するため使えません）。 4 つの UI 版とも `coreclr` で起動します（デバッガーの設定 `logging.moduleLoad` / `justMyCode` が coreclr でだけ確実に効くため。 実測 2026-10-25）。
+この制約に合わせて **exe を起動する構成**（`type: coreclr`）にしています（`type: dotnet` は .NET ホスト経由で起動するため使えません）。 4 つの UI 版とも `coreclr` で起動します（デバッガーの設定 `logging.moduleLoad` / `justMyCode` が coreclr でだけ確実に効くため。
 
 ## 4. ビルドと検証
 
@@ -108,7 +108,7 @@ Common-Controls v6 を宣言しています。
 - サイズは大きくなります（配布物の構成とサイズは `.github/verify/verifyPublish.ps1` が実測して表示します）。
 - 起動時に一時フォルダーへ展開するため、初回の起動は AOT 版より遅くなります。
 - **`-p:WindowsAppSDKSelfContained=true` をコマンド ラインへ直接渡さないでください**（参照プロジェクトへ
-  伝播し、`WindowsAppSDKSelfContained requires a supported Windows architecture` で失敗します。 実測 2026-11-09）。
+  伝播し、`WindowsAppSDKSelfContained requires a supported Windows architecture` で失敗します。
   スクリプトがプロジェクト内のプロパティを切り替えます。
 
 **Windows App Runtime の状態は起動時のログに残ります**（成否・必要版・導入前後の版）。

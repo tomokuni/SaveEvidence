@@ -524,7 +524,7 @@ public class CaptureOverlayWindowTests
     internal void 検出_ハイライトの変換はウィンドウの位置ではなく画像の原点を使う()
     {
         // 表示前はウィンドウが最終の位置に無い（`Show` の時点では画面の左上に作られる）。
-        // 変換の基準をウィンドウの位置にすると、穴が原点の分だけずれる（実測 2026-11-13）。
+        // 変換の基準をウィンドウの位置にすると、穴が原点の分だけずれる。
         var finder = new MockElementFinder
         {
             ScreenResult = new ElementFinderResults(
