@@ -12,6 +12,15 @@
           "Aprillz.MewUI.Platform.Win32": "0.23.0"
         }
       },
+      "Aprillz.MewUI.Headless": {
+        "type": "Direct",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "f2lKoR8PufMclpQA+sy4/V6y3BWmSktp2BoY7hSYhk+DJnbFBC+F3qAMgpvMRDdwhJSud42GrwS8aFB6ea/nlA==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0"
+        }
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.357, )",

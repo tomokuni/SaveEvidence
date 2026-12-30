@@ -67,6 +67,7 @@
   <ItemGroup Label="サードパーティ">
     <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
     <PackageVersion Include="Aprillz.MewUI.Core" Version="0.23.0" />
+    <PackageVersion Include="Aprillz.MewUI.Headless" Version="0.23.0" />
     <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
     <PackageVersion Include="Avalonia" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />

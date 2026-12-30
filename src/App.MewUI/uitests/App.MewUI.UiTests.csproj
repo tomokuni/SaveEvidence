@@ -14,6 +14,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Aprillz.MewUI.Backend.Gdi" />
+    <PackageReference Include="Aprillz.MewUI.Headless" />
   </ItemGroup>
 
   <ItemGroup>
